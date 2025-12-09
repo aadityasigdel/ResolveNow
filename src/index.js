@@ -1,14 +1,14 @@
-const express = require("express");
-const {createServer} = require("http");
+require('dotenv').config();
+const express = require('express');
+const route = require('./routers/route.js');
+
 const app = express();
 
-const server = createServer(app);
+app.use(express.json());
 
-server.listen(3000,()=>{
-    console.log("Connected to port 3000")
+app.use('/', route);
 
+const PORT = process.env.PORT || 3000;
+app.listen(PORT, () => {
+    console.log(`Server running on port ${PORT}`);
 });
-
-app.use('/',(req , res) =>{
-    res.send('Connected');
-})
