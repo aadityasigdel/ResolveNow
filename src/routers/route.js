@@ -1,11 +1,17 @@
 const express = require('express');
 const route = express.Router();
+
+const authenticateToken = require('../middleware/auth.js');
+
 const { GetAllUsers, GetUserByID } = require('../controllers/User.js');
 const { GetAllComplaints } = require('../controllers/complaint.js');
-const { GetAllPost } = require('../controllers/Post.js');
+const { GetPostByFeed } = require('../controllers/Post.js');
 
-// Get all users
-route.get('/getallusers', async (req, res) => {
+const {IncreaseVote} = require("../controllers/Vote.js")
+
+
+// GET ALL USERS
+route.get('/getallusers', authenticateToken, async (req, res) => {
     try {
         const users = await GetAllUsers();
         res.json(users);
@@ -15,8 +21,9 @@ route.get('/getallusers', async (req, res) => {
     }
 });
 
-// Get user by ID
-route.get('/getuser/:id', async (req, res) => {
+
+// GET  USERS with ID
+route.get('/getuser/:id', authenticateToken, async (req, res) => {
     const userid = req.params.id;
 
     if (isNaN(userid)) {
@@ -35,21 +42,33 @@ route.get('/getuser/:id', async (req, res) => {
     }
 });
 
-route.get('/getallcomplaints', async (req, res) => {
+
+//GET ALL COMPLAINTS
+route.get('/getallcomplaints', authenticateToken, async (req, res) => {
     const complaint = await GetAllComplaints();
     res.json(complaint);
-
 });
 
-route.get('/getallpost', async (req, res) => {
-    const complaint = await GetAllPost();
-    res.json(complaint);
 
-})
+//GET ALL POST
+route.get('/getFeed', authenticateToken, async (req, res) => {
+    const post = await GetPostByFeed();
+    res.json(post);
+});
+
+route.post('/vote', async (req, res) => {
+    const { complaintId, userId } = req.body;
+    try {
+        const result = await IncreaseVote(complaintId, userId);
+        res.json(result);
+    } catch (err) {
+        res.status(500).json({ error: err.message });
+    }
+});
 
 
 
-
+// TEST ROUTE
 route.get('/', (req, res) => {
     res.send("connected");
 });

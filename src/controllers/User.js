@@ -1,4 +1,5 @@
 const pool = require('../db.js');
+const bcrypt = require('bcrypt');
 
 const GetAllUsers = async () => {
     try {
@@ -23,4 +24,21 @@ const GetUserByID = async (userid) => {
     }
 };
 
-module.exports = { GetAllUsers, GetUserByID };
+// controllers/User.js
+
+const CreateUser = async (email, password, name) => {
+  const passwordHash = await bcrypt.hash(password, 10);
+  const result = await pool.query(
+    `INSERT INTO users (email, password, name, role)
+     VALUES ($1, $2, $3, $4)
+     RETURNING user_id, email, name`,
+    [email, passwordHash, name, 'user']
+  );
+  return result.rows[0];
+};
+
+module.exports = { CreateUser };
+
+
+
+module.exports = { GetAllUsers, GetUserByID , CreateUser};
