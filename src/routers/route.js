@@ -20,6 +20,7 @@ const { EditProfile } = require("../controllers/EditProfile.js")
 const { ResolveComplaint } = require("../controllers/ComplaintManagement/ResolveComplaint.js")
 const { GetAllComplaints } = require('../controllers/ComplaintManagement/Complaint.js');
 const { ReportComplaint } = require('../controllers/ComplaintManagement/ReportComplaint.js');
+const {DeclineReport} = require("../controllers/ComplaintManagement/DeclineComplaint.js")
 
 
 // GET ALL USERS
@@ -203,6 +204,17 @@ route.post('/complaint/report', authenticateToken, async (req, res) => {
             userId
         );
 
+        res.json(result);
+    } catch (err) {
+        res.status(400).json({ error: err.message });
+    }
+});
+
+//complaint decline
+route.post('/complaint/report/decline', authenticateToken, async (req, res) => {
+    try {
+        const { reportId, reason } = req.body;
+        const result = await DeclineReport(reportId, reason);
         res.json(result);
     } catch (err) {
         res.status(400).json({ error: err.message });
