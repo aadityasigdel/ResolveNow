@@ -4,10 +4,12 @@ const route = express.Router();
 const authenticateToken = require('../middleware/auth.js');
 
 const { GetAllUsers, GetUserByID } = require('../controllers/User.js');
-const { GetAllComplaints } = require('../controllers/complaint.js');
+const { GetAllComplaints } = require('../controllers/ComplaintManagement/Complaint.js');
 const { GetPostByFeed } = require('../controllers/Post.js');
 
 const {IncreaseVote} = require("../controllers/Vote.js")
+const {CreateFeedback} = require("../controllers/Feedback.js")
+const {EditProfile} = require("../controllers/EditProfile.js")
 
 
 // GET ALL USERS
@@ -56,6 +58,7 @@ route.get('/getFeed', authenticateToken, async (req, res) => {
     res.json(post);
 });
 
+//For vote
 route.post('/vote', async (req, res) => {
     const { complaintId, userId } = req.body;
     try {
@@ -66,7 +69,43 @@ route.post('/vote', async (req, res) => {
     }
 });
 
+//for feedback
+route.post('/feedback', authenticateToken, async (req, res) => {
+    try {
+        const userId = req.user.user_id;
+        const complaintId = req.body.complaintId ? Number(req.body.complaintId) : null;
+        const organizationId = req.body.organizationId ? Number(req.body.organizationId) : null;
+        const rating = req.body.rating ? Number(req.body.rating) : null;
+        const comment = req.body.comment || null;
 
+        const result = await CreateFeedback(
+            userId,
+            complaintId,
+            organizationId,
+            rating,
+            comment
+        );
+
+        res.json(result);
+    } catch (err) {
+        console.error(err);
+        res.status(500).json({ error: err.message });
+    }
+});
+
+
+// Edit user profile
+route.put('/editProfile', authenticateToken, async (req, res) => {
+    const userId = req.user.user_id;
+    const profileData = req.body;
+
+    try {
+        const result = await EditProfile(userId, profileData);
+        res.json(result);
+    } catch (err) {
+        res.status(500).json({ error: err.message });
+    }
+});
 
 // TEST ROUTE
 route.get('/', (req, res) => {

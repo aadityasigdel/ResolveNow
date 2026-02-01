@@ -7,7 +7,7 @@ const pool = require('../db.js');
  */
 const IncreaseVote = async (complaintId, userId) => {
     try {
-        // Check if the user has already voted
+        // Check if vote already done
         const checkQuery = `
             SELECT * FROM vote 
             WHERE user_id = $1 AND complaint_id = $2
