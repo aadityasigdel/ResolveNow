@@ -1,15 +1,24 @@
 const express = require('express');
 const route = express.Router();
 
+const { SendFriendRequest } = require('../controllers/Friend/SendRequest.js');
+const { AcceptFriendRequest } = require('../controllers/Friend/AcceptRequest.js');
+const { DeclineFriendRequest } = require('../controllers/Friend/DeclineRequest.js');
+const { GetFriends } = require('../controllers/Friend/AllFriend.js');
+const { GetPendingRequests } = require('../controllers/Friend/PendingRequest.js');
+
+
 const authenticateToken = require('../middleware/auth.js');
 
 const { GetAllUsers, GetUserByID } = require('../controllers/User.js');
-const { GetAllComplaints } = require('../controllers/ComplaintManagement/Complaint.js');
 const { GetPostByFeed } = require('../controllers/Post.js');
 
-const {IncreaseVote} = require("../controllers/Vote.js")
-const {CreateFeedback} = require("../controllers/Feedback.js")
-const {EditProfile} = require("../controllers/EditProfile.js")
+const { IncreaseVote } = require("../controllers/Vote.js")
+const { CreateFeedback } = require("../controllers/Feedback.js")
+const { EditProfile } = require("../controllers/EditProfile.js")
+
+const {ResolveComplaint} = require("../controllers/ComplaintManagement/ResolveComplaint.js")
+const { GetAllComplaints } = require('../controllers/ComplaintManagement/Complaint.js');
 
 
 // GET ALL USERS
@@ -106,6 +115,80 @@ route.put('/editProfile', authenticateToken, async (req, res) => {
         res.status(500).json({ error: err.message });
     }
 });
+
+//get all Friends
+route.get('/friend/list', authenticateToken, async (req, res) => {
+    try {
+        const userId = req.user.user_id;
+        const friends = await GetFriends(userId);
+        res.json(friends);
+    } catch (err) {
+        res.status(500).json({ error: err.message });
+    }
+});
+
+//friend request send
+route.post('/friend/request', authenticateToken, async (req, res) => {
+    try {
+        const senderId = req.user.user_id;
+        const { receiverId } = req.body;
+
+        const result = await SendFriendRequest(senderId, receiverId);
+        res.json(result);
+    } catch (err) {
+        res.status(400).json({ error: err.message });
+    }
+});
+
+
+//friend request pending
+route.get('/friend/pending', authenticateToken, async (req, res) => {
+    try {
+        const userId = req.user.user_id;
+        const pending = await GetPendingRequests(userId);
+        res.json(pending);
+    } catch (err) {
+        res.status(500).json({ error: err.message });
+    }
+});
+
+//friend request accept
+route.post('/friend/accept', authenticateToken, async (req, res) => {
+    try {
+        const receiverId = req.user.user_id;
+        const { senderId } = req.body;
+
+        const result = await AcceptFriendRequest(senderId, receiverId);
+        res.json(result);
+    } catch (err) {
+        res.status(400).json({ error: err.message });
+    }
+});
+
+//friend request decline
+route.post('/friend/decline', authenticateToken, async (req, res) => {
+    try {
+        const receiverId = req.user.user_id;
+        const { senderId } = req.body;
+
+        const result = await DeclineFriendRequest(senderId, receiverId);
+        res.json(result);
+    } catch (err) {
+        res.status(400).json({ error: err.message });
+    }
+});
+
+//complaint as resolved
+route.post('/complaint/resolve', authenticateToken, async (req, res) => {
+    try {
+        const { complaintId } = req.body;
+        const result = await ResolveComplaint(complaintId);
+        res.json(result);
+    } catch (err) {
+        res.status(400).json({ error: err.message });
+    }
+});
+
 
 // TEST ROUTE
 route.get('/', (req, res) => {
