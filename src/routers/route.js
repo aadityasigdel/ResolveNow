@@ -17,8 +17,9 @@ const { IncreaseVote } = require("../controllers/Vote.js")
 const { CreateFeedback } = require("../controllers/Feedback.js")
 const { EditProfile } = require("../controllers/EditProfile.js")
 
-const {ResolveComplaint} = require("../controllers/ComplaintManagement/ResolveComplaint.js")
+const { ResolveComplaint } = require("../controllers/ComplaintManagement/ResolveComplaint.js")
 const { GetAllComplaints } = require('../controllers/ComplaintManagement/Complaint.js');
+const { ReportComplaint } = require('../controllers/ComplaintManagement/ReportComplaint.js');
 
 
 // GET ALL USERS
@@ -183,6 +184,25 @@ route.post('/complaint/resolve', authenticateToken, async (req, res) => {
     try {
         const { complaintId } = req.body;
         const result = await ResolveComplaint(complaintId);
+        res.json(result);
+    } catch (err) {
+        res.status(400).json({ error: err.message });
+    }
+});
+
+
+//complaint post
+route.post('/complaint/report', authenticateToken, async (req, res) => {
+    try {
+        const userId = req.user.user_id;
+        const { complaintId, organizationId } = req.body;
+
+        const result = await ReportComplaint(
+            complaintId,
+            organizationId,
+            userId
+        );
+
         res.json(result);
     } catch (err) {
         res.status(400).json({ error: err.message });
