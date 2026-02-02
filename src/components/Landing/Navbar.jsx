@@ -1,5 +1,5 @@
 import { useNavigate, Link } from "react-router-dom";
-
+import LogoImg from "/Image/Logo.png";
 const Navbar = () => {
     const nav = useNavigate();
     const HandleNavigation = () => {
@@ -15,7 +15,10 @@ const Navbar = () => {
                 onClick={HandleNavigationLogo}
                 className="flex items-center gap-2 cursor-pointer"
             >
-                <div className="w-8 h-8 rounded-lg bg-gradient-to-r from-blue-500 to-indigo-600"></div>
+                <img
+                    src={LogoImg}
+                    className="w-8 h-8 rounded-lg bg-gradient-to-r from-blue-500 to-indigo-600"
+                />
                 <span className="font-bold text-xl text-white">ResolveNow</span>
             </div>
             <div className="flex items-center gap-6">

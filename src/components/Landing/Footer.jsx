@@ -1,6 +1,6 @@
 import React from "react";
 import { FaTwitter, FaFacebook, FaInstagram, FaLinkedin } from "react-icons/fa";
-
+import LogoImg from "/Image/Logo.png";
 const Footer = () => {
     const currentYear = new Date().getFullYear();
 
@@ -9,7 +9,10 @@ const Footer = () => {
             <div className="grid md:grid-cols-4 gap-8 px-6 md:px-10 py-12">
                 <div>
                     <div className="flex items-center gap-2 mb-4">
-                        <div className="w-10 h-10 rounded-lg bg-gradient-to-r from-blue-500 to-indigo-600"></div>
+                        <img
+                            src={LogoImg}
+                            className="w-10 h-10 rounded-lg bg-gradient-to-r from-blue-500 to-indigo-600"
+                        />
                         <span className="font-bold text-xl text-white">
                             ResolveNow
                         </span>

@@ -3,6 +3,8 @@ import { FaCheckCircle, FaShieldAlt } from "react-icons/fa";
 import LogImg from "../../../assets/Login/LoginImg.png";
 import Navbar from "../../../components/Landing/Navbar";
 
+
+
 const LoginForm = lazy(
     () => import("../../../components/Auth/Login/LoginForm"),
 );
@@ -69,15 +71,7 @@ const LoginPage = () => {
                     <div className="lg:w-1/2 h-full min-h-[420px] order-1 lg:order-2">
                         <div className="h-full bg-gradient-to-br from-[#1E1B4B] to-[#4F33B3] border border-gray-800 rounded-2xl lg:rounded-r-2xl lg:rounded-l-none p-4 sm:p-6 md:p-8 lg:p-10 shadow-2xl flex items-center backdrop-blur-sm">
                             <div className="w-full items-center ">
-                                <Suspense
-                                    fallback={
-                                        <div className="flex justify-center items-center h-64">
-                                            <div className="animate-spin rounded-full h-12 w-12 border-t-2 border-b-2 border-white"></div>
-                                        </div>
-                                    }
-                                >
-                                    <LoginForm />
-                                </Suspense>
+                                <LoginForm />
                             </div>
                         </div>
                     </div>

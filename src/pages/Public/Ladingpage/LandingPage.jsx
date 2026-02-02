@@ -16,6 +16,7 @@ const LandingPage = () => {
 
             {/* Why Us */}
             <Section
+                id="LearnMore"
                 title="Why Us?"
                 subtitle="Discover what makes ResolveNow the right choice for voicing your concerns"
             >

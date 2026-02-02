@@ -1,8 +1,7 @@
-import React from "react";
 
-const Section = ({ title, subtitle, children }) => {
+const Section = ({ id, title, subtitle, children }) => {
     return (
-        <section className="py-16 px-4 sm:px-6 bg-gray-950">
+        <section id={id} className="py-16 px-4 sm:px-6 bg-gray-950">
             <div className="max-w-6xl mx-auto">
                 <h2 className="text-2xl sm:text-3xl font-bold text-center mb-3 text-white">
                     {title}

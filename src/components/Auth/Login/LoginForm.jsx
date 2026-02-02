@@ -67,7 +67,7 @@ const LoginForm = () => {
                     <p className="text-gray-400">
                         Don't have an account?{" "}
                         <a
-                            href="/signup"
+                            href="/register"
                             className="text-blue-400 hover:text-blue-300 font-medium"
                         >
                             Sign Up
