@@ -1,3 +1,4 @@
+import { useState } from "react";
 import { FaEnvelope, FaLock } from "react-icons/fa";
 import Button from "../../UI/Button";
 import Checkbox from "../../UI/Checkbox";
@@ -6,20 +7,26 @@ import InputField from "../../UI/InputField";
 import AuthHeader from "./AuthHeader";
 import SocialLogin from "./SocialLogin";
 
-
 const LoginForm = () => {
+    const [loading, setLoading] = useState(false);
+
     const handleSubmit = (e) => {
         e.preventDefault();
+        setLoading(true);
+
+        setTimeout(() => {
+            setLoading(false);
+        }, 1500);
     };
 
     return (
-        <div className="w-full max-w-md ">
+        <div className="w-full max-w-md flex flex-col justify-center items-center mx-auto">
             <AuthHeader
                 title="Welcome Back"
-                subtitle="Enter Your Correct credentials to access"
+                subtitle="Enter your correct credentials to access"
             />
 
-            <form onSubmit={handleSubmit}>
+            <form onSubmit={handleSubmit} className="w-full">
                 <InputField
                     label="Email"
                     type="email"
@@ -36,32 +43,34 @@ const LoginForm = () => {
                     required
                 />
 
-                <div className="flex items-center justify-between mb-6">
-                    <Checkbox label="Remember" />
-                    <a
-                        href="#"
-                        className="text-sm text-blue-400 hover:text-blue-300"
-                    >
+                <div className="flex items-center justify-between mb-6 text-sm">
+                    <Checkbox label="Remember me" />
+                    <a href="#" className="text-blue-400 hover:text-blue-300">
                         Forgot Password?
                     </a>
                 </div>
 
-                <Button type="submit" variant="primary" fullWidth>
-                    Sign In
+                <Button
+                    type="submit"
+                    variant="primary"
+                    fullWidth
+                    disabled={loading}
+                >
+                    {loading ? "Signing in..." : "Sign In"}
                 </Button>
 
                 <Divider />
 
                 <SocialLogin />
 
-                <div className="mt-6 text-center">
+                <div className="mt-6 text-center text-sm">
                     <p className="text-gray-400">
                         Don't have an account?{" "}
                         <a
                             href="/signup"
                             className="text-blue-400 hover:text-blue-300 font-medium"
                         >
-                            SignUp
+                            Sign Up
                         </a>
                     </p>
                 </div>

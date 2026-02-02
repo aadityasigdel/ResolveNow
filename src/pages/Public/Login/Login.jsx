@@ -1,63 +1,84 @@
-import LoginForm from "../../../components/Auth/Login/LoginForm";
+import { lazy, memo, Suspense } from "react";
+import { FaCheckCircle, FaShieldAlt } from "react-icons/fa";
+import LogImg from "../../../assets/Login/LoginImg.png";
 import Navbar from "../../../components/Landing/Navbar";
+
+const LoginForm = lazy(
+    () => import("../../../components/Auth/Login/LoginForm"),
+);
+
+const FeatureTag = memo(function FeatureTag({ icon: Icon, text, colorClass }) {
+    return (
+        <div className="flex items-center gap-2">
+            <Icon className={`${colorClass} text-lg`} />
+            <span className="text-gray-200 font-medium">{text}</span>
+        </div>
+    );
+});
 
 const LoginPage = () => {
     return (
-        <div className="min-h-screen bg-[#0F172A]">
+        <div className="min-h-screen bg-gradient-to-br from-[#0F172A] via-[#1E1B4B] to-[#0F172A]">
             {/* Navbar */}
             <Navbar />
 
-            <div className="container mx-auto px-4 py-16">
-                <div className="flex flex-col lg:flex-row items-stretch justify-between max-w-6xl mx-auto">
-                    {/* Left Side - Welcome Text */}
-                    <div
-                        className="lg:w-1/2 bg-gradient-to-r from-[#1E1B4B] to-[#4F33B3] 
-    rounded-l-2xl p-10"
-                    >
-                        <div className="mb-8 ">
-                            <div className="flex items-center gap-3 mb-8">
-                                <div className="w-12 h-12 rounded-xl  flex items-center justify-center">
-                                    <span className="text-white font-bold text-xl">
-                                        RN
-                                    </span>
+            <div className="container mx-auto px-4 py-6 sm:py-8 md:py-12 lg:py-16">
+                <div className="flex flex-col lg:flex-row items-stretch justify-between max-w-6xl mx-auto gap-6 lg:gap-0">
+                    {/* Left Side */}
+                    <div className="lg:w-1/2 flex flex-col h-full min-h-[420px] bg-gradient-to-br from-[#1E1B4B] to-[#4F33B3] rounded-2xl lg:rounded-l-2xl lg:rounded-r-none p-4 sm:p-6 md:p-8 lg:p-10 order-2 lg:order-1">
+                        <div className="flex flex-col items-center lg:items-start gap-6 mb-8">
+                            {/* Image */}
+                            <div className="flex-shrink-0 w-full flex justify-center lg:justify-center">
+                                <img
+                                    src={LogImg}
+                                    alt="Secure Login Illustration"
+                                    width="396"
+                                    height="300"
+                                    className="w-full max-w-[260px] sm:max-w-[320px] md:max-w-[380px] lg:max-w-[392px] h-auto rounded-xl"
+                                    loading="lazy"
+                                />
+                            </div>
+
+                            {/* Content */}
+                            <div className="flex-1 text-center lg:text-left w-full">
+                                <div className="flex justify-center lg:justify-around gap-6 mb-6">
+                                    <FeatureTag
+                                        icon={FaCheckCircle}
+                                        text="Fast"
+                                        colorClass="text-green-500"
+                                    />
+                                    <FeatureTag
+                                        icon={FaShieldAlt}
+                                        text="Secure"
+                                        colorClass="text-blue-500"
+                                    />
                                 </div>
-                                <h1 className="text-4xl font-bold text-white">
-                                    Logo Name
+
+                                <h1 className="flex text-2x justify-center sm:text-3xl md:text-4xl font-bold text-white mb-4 w-full">
+                                    Welcome Back
                                 </h1>
-                            </div>
 
-                            <div className="flex items-center gap-8 mb-12">
-                                <div className="flex items-center gap-2">
-                                    <div className="w-3 h-3 rounded-full bg-green-500"></div>
-                                    <span className="text-gray-300 font-medium">
-                                        Fast
-                                    </span>
-                                </div>
-                                <div className="flex items-center gap-2">
-                                    <div className="w-3 h-3 rounded-full bg-blue-500"></div>
-                                    <span className="text-gray-300 font-medium">
-                                        Secure
-                                    </span>
-                                </div>
+                                <h2 className="flex text-lg justify-center sm:text-xl md:text-2xl font-bold text-blue-300 mb-6 w-full">
+                                    Login to Your Account
+                                </h2>
                             </div>
-
-                            <h2 className="text-3xl font-bold text-white mb-6">
-                                Login
-                            </h2>
                         </div>
-
-                        <p className="text-gray-400 text-lg leading-relaxed">
-                            It was popularised in the 1960s with the release of
-                            Letraset sheets containing Lorem Ipsum passages, and
-                            more recently with desktop publishing software like
-                            Aldus PageMaker including versions of Lorem Ipsum.
-                        </p>
                     </div>
 
-                    {/* Right Side - Login Form */}
-                    <div className="lg:w-1/2">
-                        <div className="bg-gradient-to-r from-[#1E1B4B] to-[#4F33B3] backdrop-blur-sm border border-gray-800 rounded-r-2xl p-8 shadow-2xl">
-                            <LoginForm />
+                    {/* Right Side - Login */}
+                    <div className="lg:w-1/2 h-full min-h-[420px] order-1 lg:order-2">
+                        <div className="h-full bg-gradient-to-br from-[#1E1B4B] to-[#4F33B3] border border-gray-800 rounded-2xl lg:rounded-r-2xl lg:rounded-l-none p-4 sm:p-6 md:p-8 lg:p-10 shadow-2xl flex items-center backdrop-blur-sm">
+                            <div className="w-full items-center ">
+                                <Suspense
+                                    fallback={
+                                        <div className="flex justify-center items-center h-64">
+                                            <div className="animate-spin rounded-full h-12 w-12 border-t-2 border-b-2 border-white"></div>
+                                        </div>
+                                    }
+                                >
+                                    <LoginForm />
+                                </Suspense>
+                            </div>
                         </div>
                     </div>
                 </div>
@@ -66,4 +87,4 @@ const LoginPage = () => {
     );
 };
 
-export default LoginPage;
+export default memo(LoginPage);

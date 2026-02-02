@@ -1,9 +1,15 @@
-import React from "react";
 import { FaFileAlt } from "react-icons/fa";
+import HeroImg from "../../assets/Landing/HeroImg.png";
 
 const HeroSection = () => {
     return (
         <section className="text-center py-20 md:py-24 px-6 bg-gradient-to-b from-gray-900 to-gray-950">
+            <img
+                src={HeroImg}
+                alt="Hero"
+                className="mx-auto w-full max-w-lg object-contain"
+            />
+
             <div className="max-w-4xl mx-auto">
                 <h1 className="text-4xl md:text-5xl font-bold mb-6 text-white">
                     Together for a{" "}

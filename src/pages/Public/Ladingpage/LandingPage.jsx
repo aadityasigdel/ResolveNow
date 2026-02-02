@@ -1,8 +1,4 @@
-import {
-    FaBullhorn,
-    FaChartLine,
-    FaShieldAlt
-} from "react-icons/fa";
+import { FaBullhorn, FaChartLine, FaShieldAlt } from "react-icons/fa";
 
 // Import modular components
 import Card from "../../../components/Landing/Card";
@@ -14,7 +10,7 @@ import StepCard from "../../../components/Landing/StepCard";
 
 const LandingPage = () => {
     return (
-        <div className="min-h-screen bg-gray-950 text-white">
+        <div className="min-h-screen bg-[#0F172A] text-white">
             <Navbar />
             <Hero />
 
