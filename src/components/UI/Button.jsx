@@ -8,23 +8,30 @@ const Button = ({
     ...props
 }) => {
     const baseClasses =
-        "py-3 px-6 rounded-lg font-medium transition-all duration-300 focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-offset-gray-900";
+        "rounded-lg font-medium transition-all duration-300 " +
+        "focus:outline-none focus:ring-2 focus:ring-blue-300 focus:ring-offset-1 focus:ring-offset-purple-900";
 
     const variants = {
         primary:
-            "bg-gradient-to-r from-blue-600 to-indigo-600 hover:from-blue-700 hover:to-indigo-700 text-white",
-        secondary:
-            "bg-gray-800 hover:bg-gray-700 text-white border border-gray-700",
-        outline:
-            "bg-transparent hover:bg-gray-800 text-gray-300 border border-gray-600",
-        ghost: "bg-transparent hover:bg-gray-800 text-gray-300",
-    };
+            "py-3 px-6 bg-gradient-to-r from-[#0EA5E9] to-[#6D28D9] " +
+            "hover:from-[#38BDF8] hover:to-[#7C3AED] text-white",
 
-    const widthClass = fullWidth ? "w-full" : "";
+        secondary:
+            "py-3 px-6 border-2 border-gray-600 text-gray-300 " +
+            "hover:border-blue-500 hover:text-blue-400 " +
+            "flex items-center justify-center gap-3 hover:scale-105",
+
+        outline:
+            "py-3 px-6 bg-transparent hover:bg-gray-800 text-gray-300 border border-gray-600",
+
+        ghost: "py-3 px-6 bg-transparent hover:bg-gray-800 text-gray-300",
+    };
 
     return (
         <button
-            className={`${baseClasses} ${variants[variant]} ${widthClass} ${className}`}
+            className={`${baseClasses} ${variants[variant]} ${
+                fullWidth ? "w-full" : ""
+            } ${className}`}
             {...props}
         >
             {children}

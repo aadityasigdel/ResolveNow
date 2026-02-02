@@ -1,19 +1,22 @@
 import LoginForm from "../../../components/Auth/Login/LoginForm";
-import Navbar from "../../../components/Layout/Landing/Navbar";
+import Navbar from "../../../components/Landing/Navbar";
 
 const LoginPage = () => {
     return (
-        <div className="min-h-screen bg-gradient-to-br from-gray-900 via-gray-950 to-black">
+        <div className="min-h-screen bg-[#0F172A]">
             {/* Navbar */}
             <Navbar />
 
             <div className="container mx-auto px-4 py-16">
-                <div className="flex flex-col lg:flex-row items-center justify-between gap-12 max-w-6xl mx-auto">
+                <div className="flex flex-col lg:flex-row items-stretch justify-between max-w-6xl mx-auto">
                     {/* Left Side - Welcome Text */}
-                    <div className="lg:w-1/2">
-                        <div className="mb-8">
+                    <div
+                        className="lg:w-1/2 bg-gradient-to-r from-[#1E1B4B] to-[#4F33B3] 
+    rounded-l-2xl p-10"
+                    >
+                        <div className="mb-8 ">
                             <div className="flex items-center gap-3 mb-8">
-                                <div className="w-12 h-12 rounded-xl bg-gradient-to-r from-blue-500 to-indigo-600 flex items-center justify-center">
+                                <div className="w-12 h-12 rounded-xl  flex items-center justify-center">
                                     <span className="text-white font-bold text-xl">
                                         RN
                                     </span>
@@ -53,7 +56,7 @@ const LoginPage = () => {
 
                     {/* Right Side - Login Form */}
                     <div className="lg:w-1/2">
-                        <div className="bg-gray-900/50 backdrop-blur-sm border border-gray-800 rounded-2xl p-8 shadow-2xl">
+                        <div className="bg-gradient-to-r from-[#1E1B4B] to-[#4F33B3] backdrop-blur-sm border border-gray-800 rounded-r-2xl p-8 shadow-2xl">
                             <LoginForm />
                         </div>
                     </div>

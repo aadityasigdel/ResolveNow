@@ -1,4 +1,4 @@
-import { useNavigate } from "react-router-dom";
+import { useNavigate, Link } from "react-router-dom";
 
 const Navbar = () => {
     const nav = useNavigate();
@@ -12,9 +12,13 @@ const Navbar = () => {
                 <span className="font-bold text-xl text-white">ResolveNow</span>
             </div>
             <div className="flex items-center gap-6">
-                <a className="text-sm text-gray-300 hover:text-white transition-colors">
+                <Link
+                    to="/support"
+                    className="text-sm text-gray-300 hover:text-white transition-colors"
+                >
                     Support
-                </a>
+                </Link>
+                
                 <button
                     onClick={HandleNavigation}
                     className=" px-6 py-2 rounded-full bg-gradient-to-r from-[#0EA5E9] to-[#6D28D9] hover:from-[#0284C7] hover:to-[#5B21B6]  text-white text-sm font-medium transition-all duration-300 hover:scale-105 shadow-md "
