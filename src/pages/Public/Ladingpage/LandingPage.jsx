@@ -1,18 +1,16 @@
-import React from "react";
 import {
     FaBullhorn,
     FaChartLine,
-    FaFileAlt,
-    FaShieldAlt,
+    FaShieldAlt
 } from "react-icons/fa";
 
 // Import modular components
-import Navbar from "../components/Landing/Navbar";
-import Hero from "../components/Landing/HeroSection";
-import Card from "../components/Landing/Card";
-import StepCard from "../components/Landing/StepCard";
-import Section from "../components/Landing/Section";
-import Footer from "../components/Landing/Footer";
+import Card from "../../../components/Landing/Card";
+import Footer from "../../../components/Landing/Footer";
+import Hero from "../../../components/Landing/HeroSection";
+import Navbar from "../../../components/Landing/Navbar";
+import Section from "../../../components/Landing/Section";
+import StepCard from "../../../components/Landing/StepCard";
 
 const LandingPage = () => {
     return (
