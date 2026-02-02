@@ -18,10 +18,10 @@ const HeroSection = () => {
                 </p>
 
                 <div className="flex flex-col sm:flex-row justify-center gap-4">
-                    <button className=" px-8 py-4 rounded-full bg-gradient-to-r from-[#0EA5E9] to-[#6D28D9] hover:from-[#0284C7] hover:to-[#5B21B6]  text-white flex items-center justify-center gap-3 font-medium transition-all duration-300 hover:scale-105 shadow-md ">
+                    <button className=" cursor-pointer px-8 py-4 rounded-full bg-gradient-to-r from-[#0EA5E9] to-[#6D28D9] hover:from-[#0284C7] hover:to-[#5B21B6]  text-white flex items-center justify-center gap-3 font-medium transition-all duration-300 hover:scale-105 shadow-md ">
                         <FaFileAlt /> File a Complaint
                     </button>
-                    <button className="px-8 py-4 rounded-full border-2 border-gray-600 text-gray-300 hover:border-blue-500 hover:text-blue-400 font-medium flex items-center justify-center gap-3 transition-all duration-300 hover:scale-105">
+                    <button className=" cursor-pointer px-8 py-4 rounded-full border-2 border-gray-600 text-gray-300 hover:border-blue-500 hover:text-blue-400 font-medium flex items-center justify-center gap-3 transition-all duration-300 hover:scale-105">
                         ℹ Learn More
                     </button>
                 </div>

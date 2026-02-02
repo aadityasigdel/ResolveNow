@@ -1,4 +1,3 @@
-import React from "react";
 
 const Button = ({
     children,
@@ -13,18 +12,13 @@ const Button = ({
 
     const variants = {
         primary:
-            "py-3 px-6 bg-gradient-to-r from-[#0EA5E9] to-[#6D28D9] " +
+            "py-3 px-6 bg-gradient-to-r cursor-pointer from-[#0EA5E9] to-[#6D28D9] " +
             "hover:from-[#38BDF8] hover:to-[#7C3AED] text-white",
 
         secondary:
             "py-3 px-6 border-2 border-gray-600 text-gray-300 " +
             "hover:border-blue-500 hover:text-blue-400 " +
-            "flex items-center justify-center gap-3 hover:scale-105",
-
-        outline:
-            "py-3 px-6 bg-transparent hover:bg-gray-800 text-gray-300 border border-gray-600",
-
-        ghost: "py-3 px-6 bg-transparent hover:bg-gray-800 text-gray-300",
+            "flex items-center justify-center gap-3 hover:scale-105 cursor-pointer",
     };
 
     return (
