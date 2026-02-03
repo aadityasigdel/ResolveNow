@@ -7,14 +7,22 @@ export default function useFetchData() {
     const [errorCode, setErrorCode] = useState(null);
     const [statusCode, setStatusCode] = useState(null);
 
-    const fetchData = async (url) => {
+    const fetchData = async (url, token = null) => {
         setLoading(true);
         setResponseError(null);
         setErrorCode(null);
         setStatusCode(null);
 
         try {
-            const response = await fetch(url);
+            const headers = {
+                "Content-Type": "application/json",
+            };
+
+            if (token) {
+                headers["Authorization"] = `Bearer ${token}`;
+            }
+
+            const response = await fetch(url, { headers });
             setStatusCode(response.status);
 
             const data = await response.json();
@@ -25,10 +33,8 @@ export default function useFetchData() {
                 return;
             }
 
-            // set Data to hooks
             setResult(data);
         } catch (error) {
-            // Display Errors
             setResponseError(error.message || "Network error");
         } finally {
             setLoading(false);

@@ -4,7 +4,6 @@ import { useDispatch } from "react-redux";
 import { useNavigate } from "react-router-dom";
 import { logout } from "../../Store/AuthSlice";
 import Button from "../UI/Button";
-imortgit
 
 export default function Navbar() {
     const dispatch = useDispatch();
