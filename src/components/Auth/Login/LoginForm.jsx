@@ -1,12 +1,19 @@
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import { FaEnvelope, FaLock } from "react-icons/fa";
+import { useDispatch, useSelector } from "react-redux";
+import { useNavigate } from "react-router-dom";
+import usePostData from "../../../hooks/PostData";
+import {
+    loginFailure,
+    loginStart,
+    loginSuccess,
+} from "../../../Store/AuthSlice";
 import Button from "../../UI/Button";
 import Checkbox from "../../UI/Checkbox";
 import Divider from "../../UI/Divider";
 import InputField from "../../UI/InputField";
 import AuthHeader from "./AuthHeader";
 import SocialLogin from "./SocialLogin";
-import usePostData from "../../../hooks/PostData";
 
 const LoginForm = () => {
     const [formData, setFormData] = useState({
@@ -14,7 +21,11 @@ const LoginForm = () => {
         password: "",
     });
 
+    const dispatch = useDispatch();
+    const navigate = useNavigate();
+
     const { postData, loading, responseError, result } = usePostData();
+    const { isAuthenticated, error } = useSelector((state) => state.auth);
 
     const handleChange = (e) => {
         setFormData({
@@ -23,16 +34,27 @@ const LoginForm = () => {
         });
     };
 
-    const handleSubmit = (e) => {
+    const handleSubmit = async (e) => {
         e.preventDefault();
-        postData("http://localhost:3000/auth/login", formData);
+        dispatch(loginStart());
+        await postData("http://localhost:3000/auth/login", formData);
     };
 
-    // When login succeeds
-    if (result?.success) {
-        localStorage.setItem("token", result.token);
-        window.location.href = "/dashboard"; // or home page
-    }
+    // Update Redux state when API result changes
+    useEffect(() => {
+        if (result?.success && result.token) {
+            dispatch(loginSuccess(result.token));
+        } else if (responseError) {
+            dispatch(loginFailure(responseError));
+        }
+    }, [result, responseError, dispatch]);
+
+    // Redirect if logged in
+    useEffect(() => {
+        if (isAuthenticated) {
+            navigate("/home");
+        }
+    }, [isAuthenticated, navigate]);
 
     return (
         <div className="w-full max-w-md flex flex-col justify-center items-center mx-auto">
@@ -78,15 +100,9 @@ const LoginForm = () => {
                     {loading ? "Signing in..." : "Sign In"}
                 </Button>
 
-                {responseError && (
+                {error && (
                     <p className="mt-4 text-red-400 text-sm text-center">
-                        {responseError}
-                    </p>
-                )}
-
-                {result && !result.success && (
-                    <p className="mt-4 text-red-400 text-sm text-center">
-                        Login failed
+                        {error}
                     </p>
                 )}
 
