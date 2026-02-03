@@ -1,21 +1,47 @@
-import React from 'react'
+import { useState } from "react";
 
-export default function PutData() {
-  const [result, setResult] = useState([]);
+export default function usePutData() {
+    const [result, setResult] = useState(null);
     const [responseError, setResponseError] = useState(null);
     const [loading, setLoading] = useState(false);
-    const [errorCode, setErrorCode] = useState();
+    const [errorCode, setErrorCode] = useState(null);
     const [statusCode, setStatusCode] = useState(null);
 
-    const usePutData = async (url, updateFormData) => {
+    const putData = async (url, updateFormData) => {
+        setLoading(true);
+        setResponseError(null);
+        setErrorCode(null);
+        setStatusCode(null);
+
         try {
-            //set Data to hooks
-        } catch {
-            //Display Errors
+            const response = await fetch(url, {
+                method: "PUT",
+                headers: {
+                    "Content-Type": "application/json",
+                },
+                body: JSON.stringify(updateFormData),
+            });
+
+            setStatusCode(response.status);
+
+            const data = await response.json();
+
+            if (!response.ok) {
+                setErrorCode(response.status);
+                setResponseError(data.message || "Failed to update");
+                return;
+            }
+
+            setResult(data);
+        } catch (error) {
+            setResponseError(error.message || "Network error");
+        } finally {
+            setLoading(false);
         }
     };
 
     return {
+        putData,
         result,
         responseError,
         loading,

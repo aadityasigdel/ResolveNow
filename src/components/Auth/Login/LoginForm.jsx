@@ -6,18 +6,33 @@ import Divider from "../../UI/Divider";
 import InputField from "../../UI/InputField";
 import AuthHeader from "./AuthHeader";
 import SocialLogin from "./SocialLogin";
+import usePostData from "../../../hooks/PostData";
 
 const LoginForm = () => {
-    const [loading, setLoading] = useState(false);
+    const [formData, setFormData] = useState({
+        email: "",
+        password: "",
+    });
+
+    const { postData, loading, responseError, result } = usePostData();
+
+    const handleChange = (e) => {
+        setFormData({
+            ...formData,
+            [e.target.name]: e.target.value,
+        });
+    };
 
     const handleSubmit = (e) => {
         e.preventDefault();
-        setLoading(true);
-
-        setTimeout(() => {
-            setLoading(false);
-        }, 1500);
+        postData("http://localhost:3000/auth/login", formData);
     };
+
+    // When login succeeds
+    if (result?.success) {
+        localStorage.setItem("token", result.token);
+        window.location.href = "/dashboard"; // or home page
+    }
 
     return (
         <div className="w-full max-w-md flex flex-col justify-center items-center mx-auto">
@@ -30,16 +45,20 @@ const LoginForm = () => {
                 <InputField
                     label="Email"
                     type="email"
+                    name="email"
                     placeholder="Enter your email"
                     icon={<FaEnvelope />}
+                    onChange={handleChange}
                     required
                 />
 
                 <InputField
                     label="Password"
                     type="password"
+                    name="password"
                     placeholder="Enter your password"
                     icon={<FaLock />}
+                    onChange={handleChange}
                     required
                 />
 
@@ -59,8 +78,19 @@ const LoginForm = () => {
                     {loading ? "Signing in..." : "Sign In"}
                 </Button>
 
-                <Divider />
+                {responseError && (
+                    <p className="mt-4 text-red-400 text-sm text-center">
+                        {responseError}
+                    </p>
+                )}
 
+                {result && !result.success && (
+                    <p className="mt-4 text-red-400 text-sm text-center">
+                        Login failed
+                    </p>
+                )}
+
+                <Divider />
                 <SocialLogin />
 
                 <div className="mt-6 text-center text-sm">
