@@ -1,9 +1,10 @@
-import { FaSearch, FaUser, FaBars } from "react-icons/fa";
+import { useState } from "react";
+import { FaBars, FaSearch, FaUser } from "react-icons/fa";
 import { useDispatch } from "react-redux";
 import { useNavigate } from "react-router-dom";
-import { useState } from "react";
 import { logout } from "../../Store/AuthSlice";
 import Button from "../UI/Button";
+imortgit
 
 export default function Navbar() {
     const dispatch = useDispatch();
@@ -23,7 +24,7 @@ export default function Navbar() {
                     <div className="w-10 h-10 bg-gray-200 rounded-md" />
 
                     {/* Desktop Menu */}
-                    <div className="hidden md:flex gap-6 text-white text-sm">
+                    <div className="hidden lg:flex gap-6 text-white text-sm">
                         <span className="bg-white text-[#1B1C4A] px-4 py-1 rounded-full">
                             Home
                         </span>
@@ -34,7 +35,7 @@ export default function Navbar() {
                 </div>
 
                 {/* Center Search (hide on mobile) */}
-                <div className="hidden md:flex items-center bg-white rounded-full px-4 py-2 w-72">
+                <div className="hidden lg:flex items-center bg-white rounded-full px-4 py-2 w-72">
                     <FaSearch className="text-gray-500 mr-2" />
                     <input
                         type="text"
@@ -44,7 +45,7 @@ export default function Navbar() {
                 </div>
 
                 {/* Right */}
-                <div className="hidden md:flex items-center gap-4">
+                <div className="hidden lg:flex items-center gap-4">
                     <button className="px-6 py-2 rounded-full bg-gradient-to-r from-purple-600 to-blue-500 text-white text-sm">
                         File Complaint
                     </button>
@@ -65,7 +66,7 @@ export default function Navbar() {
 
                 {/* Mobile Hamburger */}
                 <button
-                    className="md:hidden text-white text-xl"
+                    className="lg:hidden text-white text-xl"
                     onClick={() => setOpen(!open)}
                 >
                     <FaBars />
@@ -74,7 +75,7 @@ export default function Navbar() {
 
             {/* Mobile Menu */}
             {open && (
-                <div className="md:hidden mt-4 flex flex-col gap-4 text-white text-sm">
+                <div className="lg:hidden mt-4 flex flex-col gap-4 text-white text-sm">
                     <span className="bg-white text-[#1B1C4A] px-4 py-1 rounded-full w-fit">
                         Home
                     </span>
