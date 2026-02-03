@@ -7,25 +7,34 @@ export default function usePostData() {
     const [errorCode, setErrorCode] = useState(null);
     const [statusCode, setStatusCode] = useState(null);
 
-    const postData = async (url, newFormData) => {
+    const postData = async (url, newFormData, token) => {
         setLoading(true);
         setResponseError(null);
         setErrorCode(null);
         setStatusCode(null);
 
         try {
+            const headers = {
+                "Content-Type": "application/json",
+            };
+
+            if (token) {
+                headers.Authorization = `Bearer ${token}`;
+            }
+
             const response = await fetch(url, {
                 method: "POST",
-                headers: { "Content-Type": "application/json" },
+                headers,
                 body: JSON.stringify(newFormData),
             });
 
             setStatusCode(response.status);
+
             const data = await response.json();
 
             if (!response.ok) {
                 setErrorCode(response.status);
-                setResponseError(data.message || "Something went wrong");
+                setResponseError(data?.message || "Something went wrong");
                 return;
             }
 
