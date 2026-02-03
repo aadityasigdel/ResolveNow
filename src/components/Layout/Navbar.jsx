@@ -4,6 +4,7 @@ import { useDispatch } from "react-redux";
 import { useNavigate } from "react-router-dom";
 import { logout } from "../../Store/AuthSlice";
 import Button from "../UI/Button";
+import LogoImg from "/Image/Logo.png";
 
 export default function Navbar() {
     const dispatch = useDispatch();
@@ -20,7 +21,11 @@ export default function Navbar() {
             <div className="flex items-center justify-between">
                 {/* Left */}
                 <div className="flex items-center gap-4 md:gap-10">
-                    <div className="w-10 h-10 bg-gray-200 rounded-md" />
+                    <img
+                        src={LogoImg}
+                        alt="Logo"
+                        className="w-8 h-8 rounded-lg bg-gradient-to-r from-blue-500 to-indigo-600"
+                    />
 
                     {/* Desktop Menu */}
                     <div className="hidden lg:flex gap-6 text-white text-sm">
