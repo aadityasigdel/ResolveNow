@@ -19,7 +19,7 @@ export default function Navbar() {
 
     const menuItems = [
         { label: "Home", url: "/home" },
-        { label: "Trending", url: "/about" },
+        { label: "Trending", url: "/trending" },
         { label: "Notifications", url: "/notify" },
         { label: "Map", url: "/map" },
     ];
