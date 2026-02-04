@@ -5,6 +5,7 @@ import { useNavigate } from "react-router-dom";
 import { logout } from "../../Store/AuthSlice";
 import Button from "../UI/Button";
 import LogoImg from "/Image/Logo.png";
+import InputField from "../UI/InputField";
 
 export default function Navbar() {
     const dispatch = useDispatch();
@@ -16,8 +17,15 @@ export default function Navbar() {
         navigate("/login");
     };
 
+    const menuItems = [
+        { label: "Home", url: "/home" },
+        { label: "Trending", url: "/about" },
+        { label: "Notifications", url: "/notify" },
+        { label: "Map", url: "/map" },
+    ];
+
     return (
-        <nav className="w-full bg-[#1B1C4A] px-4 md:px-10 py-4">
+        <nav className="w-full sticky top-0 z-50 bg-[#1B1C4A] px-4 md:px-10 py-4">
             <div className="flex items-center justify-between">
                 {/* Left */}
                 <div className="flex items-center gap-4 md:gap-10">
@@ -29,22 +37,22 @@ export default function Navbar() {
 
                     {/* Desktop Menu */}
                     <div className="hidden lg:flex gap-6 text-white text-sm">
-                        <span className="bg-white text-[#1B1C4A] px-4 py-1 rounded-full">
-                            Home
-                        </span>
-                        <span>About</span>
-                        <span>Market</span>
-                        <span>Services</span>
+                        {menuItems.map((item) => (
+                            <span
+                                key={item.url}
+                                onClick={() => navigate(item.url)}
+                                className="cursor-pointer hover:text-gray-300"
+                            >
+                                {item.label}
+                            </span>
+                        ))}
                     </div>
                 </div>
 
-                {/* Center Search (hide on mobile) */}
-                <div className="hidden lg:flex items-center bg-white rounded-full px-4 py-2 w-72">
-                    <FaSearch className="text-gray-500 mr-2" />
-                    <input
-                        type="text"
+                <div className="hidden lg:flex items-center justify-center w-72 text-gray-600">
+                    <InputField
                         placeholder="Track Complaints..."
-                        className="outline-none w-full text-sm"
+                        icon={<FaSearch />}
                     />
                 </div>
 

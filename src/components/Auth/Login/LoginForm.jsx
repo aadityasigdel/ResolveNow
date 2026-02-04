@@ -40,7 +40,6 @@ const LoginForm = () => {
         await postData("http://localhost:3000/auth/login", formData);
     };
 
-    // Update Redux state when API result changes
     useEffect(() => {
         if (result?.success && result.token) {
             dispatch(loginSuccess(result.token));
@@ -49,7 +48,6 @@ const LoginForm = () => {
         }
     }, [result, responseError, dispatch]);
 
-    // Redirect if logged in
     useEffect(() => {
         if (isAuthenticated) {
             navigate("/home");
@@ -57,7 +55,7 @@ const LoginForm = () => {
     }, [isAuthenticated, navigate]);
 
     return (
-        <div className="w-full max-w-md flex flex-col justify-center items-center mx-auto">
+        <div className="w-full max-w-md flex flex-col justify-center items-center px-6">
             <AuthHeader
                 title="Welcome Back"
                 subtitle="Enter your correct credentials to access"
@@ -84,9 +82,9 @@ const LoginForm = () => {
                     required
                 />
 
-                <div className="flex items-center justify-between mb-6 text-sm">
+                <div className="flex items-center justify-between mb-6 mt-6 text-sm">
                     <Checkbox label="Remember me" />
-                    <a href="#" className="text-blue-400 hover:text-blue-300">
+                    <a className="text-blue-400 hover:text-blue-300 cursor-pointer">
                         Forgot Password?
                     </a>
                 </div>

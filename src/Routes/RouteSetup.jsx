@@ -4,7 +4,7 @@ import LandingPage from "../pages/Public/Ladingpage/LandingPage";
 import LoginPage from "../pages/Public/Login/Login";
 import RegisterPage from "../pages/Public/Register/Register";
 import AuthRoutes from "./AuTHRoutes";
-
+import Notification from "../pages/Individuals/Notification";
 export default function RouteSetup() {
     return (
         <Routes>
@@ -13,6 +13,7 @@ export default function RouteSetup() {
             <Route path="/" element={<LandingPage />} />
 
             <Route element={<AuthRoutes />}>
+                <Route path="/notify" element={<Notification />} />
                 <Route path="/home" element={<HomePage />} />
             </Route>
         </Routes>
