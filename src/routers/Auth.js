@@ -1,5 +1,5 @@
 const express = require('express');
-const router = express.Router();
+const route = express.Router();
 const bcrypt = require('bcrypt');
 const jwt = require('jsonwebtoken');
 const pool = require('../db');
@@ -7,16 +7,14 @@ const { CreateUser } = require('../controllers/User');
 
 
 // LOGIN
-router.post('/login', async (req, res) => {
+route.post('/login', async (req, res) => {
   try {
     const { email, password } = req.body;
 
-   
     if (!email || !password) {
       return res.status(400).json({ message: 'Email and password required' });
     }
 
-    
     const result = await pool.query(
       'SELECT * FROM users WHERE email = $1',
       [email]
@@ -27,7 +25,6 @@ router.post('/login', async (req, res) => {
       return res.status(401).json({ message: 'Invalid email or password' });
     }
 
-    
     const isMatch = await bcrypt.compare(password, user.password);
     if (!isMatch) {
       return res.status(401).json({ message: 'Invalid email or password' });
@@ -42,10 +39,13 @@ router.post('/login', async (req, res) => {
       { expiresIn: '3d' }
     );
 
-   
+
+    const { password: _, ...userWithoutPassword } = user;
+
     res.status(200).json({
       success: true,
-      token
+      token,
+      user: userWithoutPassword
     });
 
   } catch (err) {
@@ -57,7 +57,7 @@ router.post('/login', async (req, res) => {
 
 
 // REGISTER
-router.post('/register', async (req, res) => {
+route.post('/register', async (req, res) => {
   try {
     const { name, email, password } = req.body;
 
@@ -87,4 +87,4 @@ router.post('/register', async (req, res) => {
 
 
 
-module.exports = router;
+module.exports = route;

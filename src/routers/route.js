@@ -20,7 +20,7 @@ const { EditProfile } = require("../controllers/EditProfile.js")
 const { ResolveComplaint } = require("../controllers/ComplaintManagement/ResolveComplaint.js")
 const { GetAllComplaints } = require('../controllers/ComplaintManagement/Complaint.js');
 const { ReportComplaint } = require('../controllers/ComplaintManagement/ReportComplaint.js');
-const {DeclineReport} = require("../controllers/ComplaintManagement/DeclineComplaint.js")
+const { DeclineReport } = require("../controllers/ComplaintManagement/DeclineComplaint.js")
 
 
 // GET ALL USERS
@@ -37,21 +37,35 @@ route.get('/getallusers', authenticateToken, async (req, res) => {
 
 // GET  USERS with ID
 route.get('/getuser/:id', authenticateToken, async (req, res) => {
-    const userid = req.params.id;
+    const userid = Number(req.params.id);
 
-    if (isNaN(userid)) {
-        return res.status(400).json({ success: false, error: 'Invalid user ID' });
+    if (!Number.isInteger(userid)) {
+        return res.status(400).json({
+            success: false,
+            error: 'Invalid user ID'
+        });
     }
 
     try {
         const user = await GetUserByID(userid);
-        if (user.length === 0) {
-            return res.status(404).json({ success: false, error: 'User not found' });
+
+        if (!user) {
+            return res.status(404).json({
+                success: false,
+                error: 'User not found'
+            });
         }
-        res.status(200).json({ success: true, data: user[0] });
+
+        res.status(200).json({
+            success: true,
+            data: user
+        });
     } catch (err) {
         console.error('Database query failed:', err);
-        res.status(500).json({ success: false, error: 'Database error' });
+        res.status(500).json({
+            success: false,
+            error: 'Database error'
+        });
     }
 });
 
@@ -70,13 +84,25 @@ route.get('/getFeed', authenticateToken, async (req, res) => {
 });
 
 //For vote
-route.post('/vote', async (req, res) => {
-    const { complaintId, userId } = req.body;
+route.post("/vote", authenticateToken, async (req, res) => {
     try {
+        const { complaintId } = req.body;
+        const userId = req.user.user_id;
+
+        if (!complaintId) {
+            return res.status(400).json({ message: "complaintId required" });
+        }
+
         const result = await IncreaseVote(complaintId, userId);
-        res.json(result);
+
+        if (!result.success) {
+            return res.status(409).json({ message: result.message });
+        }
+
+        res.status(200).json(result);
     } catch (err) {
-        res.status(500).json({ error: err.message });
+        console.error("Vote route error:", err);
+        res.status(500).json({ message: "Server error" });
     }
 });
 
