@@ -8,6 +8,7 @@ import Notification from "../pages/Individuals/Notification";
 import Trending from "../pages/Individuals/Trending";
 import Map from "../pages/Individuals/Map";
 import Profile from "../pages/Individuals/Profile";
+import ComplaintSubmit from "../pages/Individuals/ComplaintSubmit";
 
 export default function RouteSetup() {
     return (
@@ -22,6 +23,7 @@ export default function RouteSetup() {
                 <Route path="/trending" element={<Trending />} />
                 <Route path="/map" element={<Map />} />
                 <Route path="/profile" element={<Profile />} />
+                <Route path="/Submit" element={<ComplaintSubmit />} />
             </Route>
         </Routes>
     );

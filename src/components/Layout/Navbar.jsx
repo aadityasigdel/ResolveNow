@@ -79,7 +79,7 @@ export default function Navbar() {
 
                 <div className="hidden lg:flex items-center gap-8">
                     <button
-                        onClick={() => navigate("/file-complaint")}
+                        onClick={() => navigate("/submit")}
                         className="flex items-center gap-2 px-4 py-2 bg-purple-600 rounded-lg text-white"
                     >
                         <FaPlus />
