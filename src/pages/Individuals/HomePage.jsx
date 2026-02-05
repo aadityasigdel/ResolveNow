@@ -133,7 +133,7 @@ export default function HomePage() {
 
                     {!hasMore && (
                         <p className="text-gray-500 text-center mt-6">
-                            You reached the end 🚀
+                            No More Feed
                         </p>
                     )}
                 </main>

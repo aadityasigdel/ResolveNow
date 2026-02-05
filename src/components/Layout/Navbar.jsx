@@ -1,5 +1,5 @@
 import { useState } from "react";
-import { FaBars, FaSearch, FaUser } from "react-icons/fa";
+import { FaBars, FaUser } from "react-icons/fa";
 import { useDispatch } from "react-redux";
 import { useNavigate } from "react-router-dom";
 import { logout } from "../../Store/AuthSlice";
@@ -51,13 +51,6 @@ export default function Navbar() {
                             </span>
                         ))}
                     </div>
-                </div>
-
-                <div className="hidden lg:flex items-center justify-center w-72 text-gray-600">
-                    <InputField
-                        placeholder="Track Complaints..."
-                        icon={<FaSearch />}
-                    />
                 </div>
 
                 {/* Right */}
