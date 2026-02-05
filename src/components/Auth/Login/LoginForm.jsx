@@ -42,7 +42,12 @@ const LoginForm = () => {
 
     useEffect(() => {
         if (result?.success && result.token) {
-            dispatch(loginSuccess(result.token));
+            dispatch(
+                loginSuccess({
+                    token: result.token,
+                    user: result.user,
+                }),
+            );
         } else if (responseError) {
             dispatch(loginFailure(responseError));
         }

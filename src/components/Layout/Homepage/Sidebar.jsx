@@ -6,7 +6,7 @@ export default function Sidebar() {
     const token = useSelector((state) => state.auth.token);
     const {
         fetchData,
-        result: friends,
+        result: response,
         loading,
         responseError,
     } = useFetchData();
@@ -17,14 +17,14 @@ export default function Sidebar() {
         }
     }, [token]);
 
+    const friends = response?.data || [];
+
     return (
         <aside className="hidden md:flex flex-col w-72 bg-[#14184B] border-r border-[#1f246b]">
-            {/* Header */}
             <div className="sticky top-0 bg-[#14184B] p-4 border-b border-[#1f246b] z-10">
                 <h2 className="text-white font-semibold text-lg">Friends</h2>
             </div>
 
-            {/* Content */}
             <div className="flex-1 overflow-y-auto p-3 space-y-2">
                 {loading && (
                     <p className="text-gray-400 text-sm text-center mt-4">
@@ -38,7 +38,7 @@ export default function Sidebar() {
                     </p>
                 )}
 
-                {friends?.map((friend) => (
+                {friends.map((friend) => (
                     <div
                         key={friend.user_id}
                         className="flex items-center gap-3 p-2 rounded-lg hover:bg-[#1f246b] cursor-pointer transition"
@@ -58,7 +58,7 @@ export default function Sidebar() {
                     </div>
                 ))}
 
-                {!loading && friends?.length === 0 && (
+                {!loading && friends.length === 0 && (
                     <p className="text-gray-400 text-sm text-center mt-4">
                         No friends found
                     </p>

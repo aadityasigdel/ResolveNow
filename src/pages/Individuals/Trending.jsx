@@ -7,11 +7,17 @@ import useFetchData from "../../hooks/FetchData";
 
 export default function Trending() {
     const token = useSelector((state) => state.auth.token);
-    const { fetchData, result: feed, loading, responseError } = useFetchData();
+    const {
+        fetchData,
+        result: response,
+        loading,
+        responseError,
+    } = useFetchData();
 
     const [page, setPage] = useState(1);
     const [allPosts, setAllPosts] = useState([]);
     const [hasMore, setHasMore] = useState(true);
+    const feed = response?.data || [];
 
     // Fetch feed
     useEffect(() => {

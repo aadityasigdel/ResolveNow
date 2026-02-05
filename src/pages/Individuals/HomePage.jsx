@@ -8,11 +8,20 @@ import useFetchData from "../../hooks/FetchData";
 
 export default function HomePage() {
     const token = useSelector((state) => state.auth.token);
-    const { fetchData, result: feed, loading, responseError } = useFetchData();
+    const {
+        fetchData,
+        result: response,
+        loading,
+        responseError,
+    } = useFetchData();
 
     const [page, setPage] = useState(1);
     const [allPosts, setAllPosts] = useState([]);
     const [hasMore, setHasMore] = useState(true);
+
+    const user = useSelector((state) => state.auth.user);
+
+    const feed = response?.data || [];
 
     // Fetch when page changes
     useEffect(() => {
@@ -77,13 +86,13 @@ export default function HomePage() {
                             description={complaint.description}
                             imageUrl={complaint.img_proof}
                             critical={complaint.priority === "High"}
-                            votes={complaint.vote_count || 0} // pass live vote count
+                            votes={complaint.vote_count || 0}
                             reviews={complaint.feedback_count || 0}
                             location={complaint.address || "Unknown"}
                             VoteComponent={() => (
                                 <Vote
                                     complaintId={complaint.complaint_id}
-                                    userId={token.userId}
+                                    userId={user?.user_id}
                                     onVoteSuccess={(updatedData) => {
                                         setAllPosts((prev) =>
                                             prev.map((p) =>

@@ -4,8 +4,8 @@ import { useDispatch } from "react-redux";
 import { useNavigate } from "react-router-dom";
 import { logout } from "../../Store/AuthSlice";
 import Button from "../UI/Button";
-import LogoImg from "/Image/Logo.png";
 import InputField from "../UI/InputField";
+import LogoImg from "/Image/Logo.png";
 
 export default function Navbar() {
     const dispatch = useDispatch();
@@ -15,6 +15,10 @@ export default function Navbar() {
     const handleLogout = () => {
         dispatch(logout());
         navigate("/login");
+    };
+
+    const handleNavigationProfile = () => {
+        navigate("/profile");
     };
 
     const menuItems = [
@@ -62,7 +66,10 @@ export default function Navbar() {
                         File Complaint
                     </button>
 
-                    <div className="w-9 h-9 flex items-center justify-center bg-white rounded-full cursor-pointer">
+                    <div
+                        onClick={handleNavigationProfile}
+                        className="w-9 h-9 flex items-center justify-center bg-white rounded-full cursor-pointer"
+                    >
                         <FaUser className="text-gray-700" />
                     </div>
 
