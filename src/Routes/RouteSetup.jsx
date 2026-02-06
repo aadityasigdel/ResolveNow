@@ -10,6 +10,7 @@ import Map from "../pages/Individuals/Map";
 import Profile from "../pages/Individuals/Profile";
 import ComplaintSubmit from "../pages/Individuals/ComplaintSubmit";
 import Friends from "../pages/Individuals/Friend";
+import EditUser from "../pages/Individuals/EditUser"
 
 export default function RouteSetup() {
     return (
@@ -26,6 +27,7 @@ export default function RouteSetup() {
                 <Route path="/profile" element={<Profile />} />
                 <Route path="/Submit" element={<ComplaintSubmit />} />
                 <Route path="/friend" element={<Friends />} />
+                <Route path="/EditUser" element={<EditUser />} />
             </Route>
         </Routes>
     );

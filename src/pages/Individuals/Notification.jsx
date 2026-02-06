@@ -5,7 +5,7 @@ import Navbar from "../../components/Layout/Navbar";
 import useFetchData from "../../hooks/FetchData";
 
 export default function Notification() {
-    const token = useSelector((state) => state.auth.token);
+   cc
     const { fetchData, result, loading, responseError } = useFetchData();
 
     const [filter, setFilter] = useState("all");
@@ -62,7 +62,7 @@ export default function Notification() {
                 {/* List */}
                 {filteredItems.map((item) => (
                     <div
-                        key={item.id}
+                        key={item.notification_id}
                         className={`p-4 rounded-xl mb-3 ${
                             item.is_read
                                 ? "bg-white/5"

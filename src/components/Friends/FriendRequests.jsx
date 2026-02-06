@@ -1,19 +1,42 @@
-import { FaUserClock } from "react-icons/fa";
 import FriendRequestCard from "./FriendRequestCard";
+import usePostData from "../../hooks/PostData";
+import { useSelector } from "react-redux";
 
 export default function FriendRequests({ requests }) {
-    return (
-        <div className="bg-white/5 rounded-2xl border border-white/10 p-5">
-            <h2 className="text-white text-xl font-semibold flex items-center gap-2 mb-6">
-                <FaUserClock className="text-purple-400" />
-                Friend Requests ({requests.length})
-            </h2>
+    const token = useSelector((state) => state.auth.token);
+    const acceptApi = usePostData();
+    const declineApi = usePostData();
 
-            <div className="space-y-4">
-                {requests.map((r) => (
-                    <FriendRequestCard key={r.user_id} request={r} />
-                ))}
-            </div>
+    const acceptRequest = (senderId) => {
+        acceptApi.postData(
+            "http://localhost:3000/api/friend/accept",
+            { senderId },
+            token,
+        );
+    };
+
+    const declineRequest = (senderId) => {
+        declineApi.postData(
+            "http://localhost:3000/api/friend/decline",
+            { senderId },
+            token,
+        );
+    };
+
+    if (!requests.length) {
+        return <div className="text-white">No pending requests</div>;
+    }
+
+    return (
+        <div className="space-y-4">
+            {requests.map((req) => (
+                <FriendRequestCard
+                    key={req.user_id}
+                    request={req}
+                    onAccept={acceptRequest}
+                    onDecline={declineRequest}
+                />
+            ))}
         </div>
     );
 }

@@ -1,7 +1,10 @@
 import { FaMapMarkerAlt, FaEdit, FaEnvelope, FaPhone } from "react-icons/fa";
+import { useNavigate } from "react-router-dom";
 
 export default function ProfileHeader({ user }) {
     if (!user) return null;
+
+    const navigate = useNavigate();
 
     const initials = user.name
         ? user.name
@@ -10,6 +13,10 @@ export default function ProfileHeader({ user }) {
               .join("")
               .toUpperCase()
         : "U";
+
+    const HandleNav = () => {
+        navigate("/EditUser");
+    };
 
     return (
         <div className="bg-[#14184B] rounded-2xl p-6 shadow-xl">
@@ -45,7 +52,10 @@ export default function ProfileHeader({ user }) {
                     )}
                 </div>
 
-                <button className="flex items-center gap-2 px-4 py-2 rounded-lg bg-gradient-to-r from-blue-500 to-purple-600 hover:scale-105 transition mt-4 md:mt-0">
+                <button
+                    onClick={HandleNav}
+                    className="flex items-center gap-2 px-4 py-2 rounded-lg bg-gradient-to-r from-blue-500 to-purple-600 hover:scale-105 transition mt-4 md:mt-0"
+                >
                     <FaEdit /> Edit Profile
                 </button>
             </div>

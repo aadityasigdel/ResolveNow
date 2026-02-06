@@ -19,6 +19,7 @@ export default function Friends() {
 
     const [searchQuery, setSearchQuery] = useState("");
 
+    // Load friends + pending
     useEffect(() => {
         if (token) {
             friendsApi.fetchData(
@@ -32,6 +33,7 @@ export default function Friends() {
         }
     }, [token]);
 
+    // Search users (debounced)
     useEffect(() => {
         if (searchQuery.length < 2 || !token) return;
 
@@ -45,24 +47,36 @@ export default function Friends() {
         return () => clearTimeout(timeout);
     }, [searchQuery]);
 
+    // Refresh pending after sending request
+    useEffect(() => {
+        if (requestApi.result?.success) {
+            pendingApi.fetchData(
+                "http://localhost:3000/api/friend/pending",
+                token,
+            );
+        }
+    }, [requestApi.result]);
+
     const friendsList = Array.isArray(friendsApi.result)
         ? friendsApi.result
-        : friendsApi.result.friends || friendsApi.result.data || [];
+        : friendsApi.result.data || [];
 
     const pendingList = Array.isArray(pendingApi.result)
         ? pendingApi.result
-        : pendingApi.result.requests || pendingApi.result.data || [];
+        : pendingApi.result.data || [];
+
+    const pendingIds = pendingList.map((p) => p.sender_id);
 
     const searchResults = (
         Array.isArray(searchUsersApi.result)
             ? searchUsersApi.result
             : searchUsersApi.result.data || []
-    ).filter((u) => u.user_id !== myId);
+    ).filter((u) => u.user_id !== myId && !pendingIds.includes(u.user_id));
 
     const sendFriendRequest = (receiverId) => {
         requestApi.postData(
             "http://localhost:3000/api/friend/request",
-            { receiverId: receiverId },
+            { receiverId },
             token,
         );
     };
