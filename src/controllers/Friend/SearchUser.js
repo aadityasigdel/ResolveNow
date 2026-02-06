@@ -1,0 +1,23 @@
+const pool = require('../../db');
+
+const SearchUsers = async (query) => {
+    try {
+        const result = await pool.query(
+            `SELECT 
+                user_id,
+                name,
+                email,
+                profile_image
+             FROM users 
+             WHERE name ILIKE $1 
+                OR email ILIKE $1
+             LIMIT 10`,
+            [`%${query}%`]
+        );
+        return result.rows;
+    } catch (err) {
+        console.error("Search error:", err.stack);
+        throw err;
+    }
+};
+

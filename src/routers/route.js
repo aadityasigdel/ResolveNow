@@ -21,13 +21,17 @@ const { ResolveComplaint } = require("../controllers/ComplaintManagement/Resolve
 const { GetAllComplaints } = require('../controllers/ComplaintManagement/Complaint.js');
 const { ReportComplaint } = require('../controllers/ComplaintManagement/ReportComplaint.js');
 const { DeclineReport } = require("../controllers/ComplaintManagement/DeclineComplaint.js")
+const { createComplaint } = require("../controllers/ComplaintManagement/createComplaint.js")
+
+const { GetNotificationByUserID } = require("../controllers/Notification/Notify.js")
 
 
 // GET ALL USERS
 route.get('/getallusers', authenticateToken, async (req, res) => {
     try {
         const users = await GetAllUsers();
-        res.json(users);
+        res.status(200).json({ success: true, data: users });
+
     } catch (err) {
         console.error(err);
         res.status(500).json({ error: 'Database error' });
@@ -72,16 +76,49 @@ route.get('/getuser/:id', authenticateToken, async (req, res) => {
 
 //GET ALL COMPLAINTS
 route.get('/getallcomplaints', authenticateToken, async (req, res) => {
-    const complaint = await GetAllComplaints();
-    res.json(complaint);
+    try {
+        const complaint = await GetAllComplaints();
+        res.status(200).json({ success: true, data: complaint });
+
+    } catch (err) {
+        res.status(500).json({ error: "Database error" });
+    }
 });
 
+route.post('/complaint/create', authenticateToken, async (req, res) => {
+    try {
+        const userId = req.user.user_id;
+
+        const complaintData = {
+            ...req.body,
+            user_id: userId   
+        };
+
+        const result = await createComplaint(complaintData);
+
+        res.status(201).json({
+            success: true,
+            data: result
+        });
+    } catch (err) {
+        console.error("Create complaint error:", err);
+        res.status(500).json({
+            success: false,
+            error: "Failed to create complaint"
+        });
+    }
+});
 
 //GET ALL POST
 route.get('/getFeed', authenticateToken, async (req, res) => {
-    const post = await GetPostByFeed();
-    res.json(post);
+    try {
+        const post = await GetPostByFeed();
+        res.status(200).json({ success: true, data: post });
+    } catch (err) {
+        res.status(500).json({ success: false, error: "Database error" });
+    }
 });
+
 
 //For vote
 route.post("/vote", authenticateToken, async (req, res) => {
@@ -148,10 +185,18 @@ route.put('/editProfile', authenticateToken, async (req, res) => {
 route.get('/friend/list', authenticateToken, async (req, res) => {
     try {
         const userId = req.user.user_id;
+
         const friends = await GetFriends(userId);
-        res.json(friends);
+
+        res.status(200).json({
+            success: true,
+            data: friends
+        });
     } catch (err) {
-        res.status(500).json({ error: err.message });
+        res.status(500).json({
+            success: false,
+            error: err.message
+        });
     }
 });
 
@@ -160,11 +205,21 @@ route.post('/friend/request', authenticateToken, async (req, res) => {
     try {
         const senderId = req.user.user_id;
         const { receiverId } = req.body;
-
+        if (!receiverId || isNaN(receiverId)) {
+            return res.status(400).json({
+                success: false,
+                error: "Valid receiverId required"
+            });
+        }
         const result = await SendFriendRequest(senderId, receiverId);
-        res.json(result);
+        res.status(200).json({
+            success: true,
+            data: result
+        });
+
     } catch (err) {
-        res.status(400).json({ error: err.message });
+        res.status(500).json({ success: false, error: err.message });
+
     }
 });
 
@@ -173,6 +228,12 @@ route.post('/friend/request', authenticateToken, async (req, res) => {
 route.get('/friend/pending', authenticateToken, async (req, res) => {
     try {
         const userId = req.user.user_id;
+        if (!receiverId || isNaN(receiverId)) {
+            return res.status(400).json({
+                success: false,
+                error: "Valid receiverId required"
+            });
+        }
         const pending = await GetPendingRequests(userId);
         res.json(pending);
     } catch (err) {
@@ -185,11 +246,18 @@ route.post('/friend/accept', authenticateToken, async (req, res) => {
     try {
         const receiverId = req.user.user_id;
         const { senderId } = req.body;
+        if (!receiverId || isNaN(receiverId)) {
+            return res.status(400).json({
+                success: false,
+                error: "Valid receiverId required"
+            });
+        }
 
         const result = await AcceptFriendRequest(senderId, receiverId);
         res.json(result);
     } catch (err) {
-        res.status(400).json({ error: err.message });
+        res.status(500).json({ success: false, error: err.message });
+
     }
 });
 
@@ -198,11 +266,18 @@ route.post('/friend/decline', authenticateToken, async (req, res) => {
     try {
         const receiverId = req.user.user_id;
         const { senderId } = req.body;
+        if (!receiverId || isNaN(receiverId)) {
+            return res.status(400).json({
+                success: false,
+                error: "Valid receiverId required"
+            });
+        }
 
         const result = await DeclineFriendRequest(senderId, receiverId);
         res.json(result);
     } catch (err) {
-        res.status(400).json({ error: err.message });
+        res.status(500).json({ success: false, error: err.message });
+
     }
 });
 
@@ -210,10 +285,15 @@ route.post('/friend/decline', authenticateToken, async (req, res) => {
 route.post('/complaint/resolve', authenticateToken, async (req, res) => {
     try {
         const { complaintId } = req.body;
+        if (!complaintId || isNaN(complaintId)) {
+            return res.status(400).json({ success: false, error: "Valid complaintId required" });
+        }
+
         const result = await ResolveComplaint(complaintId);
         res.json(result);
     } catch (err) {
-        res.status(400).json({ error: err.message });
+        res.status(500).json({ success: false, error: err.message });
+
     }
 });
 
@@ -223,6 +303,10 @@ route.post('/complaint/report', authenticateToken, async (req, res) => {
     try {
         const userId = req.user.user_id;
         const { complaintId, organizationId } = req.body;
+        if (!complaintId || !organizationId) {
+            return res.status(400).json({ success: false, error: "complaintId and organizationId required" });
+        }
+
 
         const result = await ReportComplaint(
             complaintId,
@@ -232,7 +316,8 @@ route.post('/complaint/report', authenticateToken, async (req, res) => {
 
         res.json(result);
     } catch (err) {
-        res.status(400).json({ error: err.message });
+        res.status(500).json({ success: false, error: err.message });
+
     }
 });
 
@@ -243,10 +328,38 @@ route.post('/complaint/report/decline', authenticateToken, async (req, res) => {
         const result = await DeclineReport(reportId, reason);
         res.json(result);
     } catch (err) {
-        res.status(400).json({ error: err.message });
+        res.status(500).json({ success: false, error: err.message });
+
     }
 });
 
+//Notification
+route.get('/notification/list', authenticateToken, async (req, res) => {
+    try {
+        const userId = req.user.user_id;
+
+
+        if (!userId || isNaN(userId)) {
+            return res.status(400).json({
+                success: false,
+                error: "Valid userId required"
+            });
+        }
+
+        const notifications = await GetNotificationByUserID(userId);
+
+        res.status(200).json({
+            success: true,
+            data: notifications
+        });
+
+    } catch (err) {
+        res.status(500).json({
+            success: false,
+            error: err.message
+        });
+    }
+});
 
 // TEST ROUTE
 route.get('/', (req, res) => {
