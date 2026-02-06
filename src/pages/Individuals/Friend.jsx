@@ -1,0 +1,109 @@
+import { useEffect, useState } from "react";
+import { useSelector } from "react-redux";
+import Navbar from "../../components/Layout/Navbar";
+import FriendsHeader from "../../components/Friends/FriendsHeader";
+import FriendsList from "../../components/Friends/FriendsList";
+import FriendRequests from "../../components/Friends/FriendRequests";
+import SearchResults from "../../components/Friends/SearchResults";
+import useFetchData from "../../hooks/FetchData";
+import usePostData from "../../hooks/PostData";
+
+export default function Friends() {
+    const token = useSelector((state) => state.auth.token);
+    const myId = useSelector((state) => state.auth.user?.user_id);
+
+    const friendsApi = useFetchData();
+    const pendingApi = useFetchData();
+    const searchUsersApi = useFetchData();
+    const requestApi = usePostData();
+
+    const [searchQuery, setSearchQuery] = useState("");
+
+    useEffect(() => {
+        if (token) {
+            friendsApi.fetchData(
+                "http://localhost:3000/api/friend/list",
+                token,
+            );
+            pendingApi.fetchData(
+                "http://localhost:3000/api/friend/pending",
+                token,
+            );
+        }
+    }, [token]);
+
+    useEffect(() => {
+        if (searchQuery.length < 2 || !token) return;
+
+        const timeout = setTimeout(() => {
+            searchUsersApi.fetchData(
+                `http://localhost:3000/api/users/search?q=${searchQuery}`,
+                token,
+            );
+        }, 400);
+
+        return () => clearTimeout(timeout);
+    }, [searchQuery]);
+
+    const friendsList = Array.isArray(friendsApi.result)
+        ? friendsApi.result
+        : friendsApi.result.friends || friendsApi.result.data || [];
+
+    const pendingList = Array.isArray(pendingApi.result)
+        ? pendingApi.result
+        : pendingApi.result.requests || pendingApi.result.data || [];
+
+    const searchResults = (
+        Array.isArray(searchUsersApi.result)
+            ? searchUsersApi.result
+            : searchUsersApi.result.data || []
+    ).filter((u) => u.user_id !== myId);
+
+    const sendFriendRequest = (receiverId) => {
+        requestApi.postData(
+            "http://localhost:3000/api/friend/request",
+            { receiverId: receiverId },
+            token,
+        );
+    };
+
+    return (
+        <div className="flex-1 bg-gradient-to-b from-[#0F172A] to-[#0B1120] min-h-screen">
+            <Navbar />
+
+            <div className="max-w-7xl mx-auto p-4 md:p-6 space-y-6">
+                <FriendsHeader
+                    searchQuery={searchQuery}
+                    setSearchQuery={setSearchQuery}
+                />
+
+                {searchQuery.length >= 2 && (
+                    <SearchResults
+                        loading={searchUsersApi.loading}
+                        results={searchResults}
+                        onAddFriend={sendFriendRequest}
+                        requestLoading={requestApi.loading}
+                        requestResult={requestApi.result}
+                        requestError={requestApi.responseError}
+                    />
+                )}
+
+                <div className="grid grid-cols-1 lg:grid-cols-3 gap-6">
+                    <div className="lg:col-span-2 bg-white/5 rounded-2xl border border-white/10 p-5">
+                        {friendsApi.loading ? (
+                            <div className="text-white">Loading friends...</div>
+                        ) : (
+                            <FriendsList friends={friendsList} />
+                        )}
+                    </div>
+
+                    {pendingApi.loading ? (
+                        <div className="text-white">Loading requests...</div>
+                    ) : (
+                        <FriendRequests requests={pendingList} />
+                    )}
+                </div>
+            </div>
+        </div>
+    );
+}

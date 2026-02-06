@@ -1,0 +1,11 @@
+import FriendCard from "./FriendCard";
+
+export default function FriendsList({ friends }) {
+    return (
+        <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
+            {friends.map((f) => (
+                <FriendCard key={f.user_id} friend={f} />
+            ))}
+        </div>
+    );
+}

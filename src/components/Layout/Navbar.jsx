@@ -1,16 +1,17 @@
 import { useState } from "react";
 import {
     FaBars,
-    FaUser,
-    FaHome,
-    FaFire,
     FaBell,
+    FaFire,
+    FaHome,
     FaMapMarkerAlt,
     FaPlus,
     FaSignOutAlt,
+    FaUser,
+    FaUserFriends,
 } from "react-icons/fa";
 import { useDispatch, useSelector } from "react-redux";
-import { useNavigate, useLocation } from "react-router-dom";
+import { useLocation, useNavigate } from "react-router-dom";
 import { logout } from "../../Store/AuthSlice";
 import Button from "../UI/Button";
 import LogoImg from "/Image/Logo.png";
@@ -28,6 +29,7 @@ export default function Navbar() {
         { label: "Trending", url: "/trending", icon: <FaFire /> },
         { label: "Notifications", url: "/notify", icon: <FaBell /> },
         { label: "Map", url: "/map", icon: <FaMapMarkerAlt /> },
+        { label: "Friends", url: "/friend", icon: <FaUserFriends /> },
     ];
 
     const isActive = (url) => location.pathname === url;

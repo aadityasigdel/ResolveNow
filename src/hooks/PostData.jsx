@@ -34,7 +34,8 @@ export default function usePostData() {
 
             if (!response.ok) {
                 setErrorCode(response.status);
-                setResponseError(data?.message || "Something went wrong");
+                setResponseError(data?.error || data?.message || "Something went wrong");
+
                 return;
             }
 
