@@ -7,18 +7,26 @@ export default function usePutData() {
     const [errorCode, setErrorCode] = useState(null);
     const [statusCode, setStatusCode] = useState(null);
 
-    const putData = async (url, updateFormData) => {
+    // Accept an optional token as 3rd argument
+    const putData = async (url, updateFormData, token) => {
         setLoading(true);
         setResponseError(null);
         setErrorCode(null);
         setStatusCode(null);
 
         try {
+            const headers = {
+                "Content-Type": "application/json",
+            };
+
+            // Add token to Authorization header if provided
+            if (token) {
+                headers["Authorization"] = `Bearer ${token}`;
+            }
+
             const response = await fetch(url, {
                 method: "PUT",
-                headers: {
-                    "Content-Type": "application/json",
-                },
+                headers,
                 body: JSON.stringify(updateFormData),
             });
 
@@ -28,7 +36,7 @@ export default function usePutData() {
 
             if (!response.ok) {
                 setErrorCode(response.status);
-                setResponseError(data.message || "Failed to update");
+                setResponseError(data?.message || "Failed to update");
                 return;
             }
 
