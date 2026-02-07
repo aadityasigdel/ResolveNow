@@ -7,7 +7,7 @@ export default function usePutData() {
     const [errorCode, setErrorCode] = useState(null);
     const [statusCode, setStatusCode] = useState(null);
 
-    // Accept an optional token as 3rd argument
+   
     const putData = async (url, updateFormData, token) => {
         setLoading(true);
         setResponseError(null);
@@ -19,7 +19,7 @@ export default function usePutData() {
                 "Content-Type": "application/json",
             };
 
-            // Add token to Authorization header if provided
+       
             if (token) {
                 headers["Authorization"] = `Bearer ${token}`;
             }

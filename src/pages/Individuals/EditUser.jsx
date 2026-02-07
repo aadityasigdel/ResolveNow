@@ -1,6 +1,8 @@
 import React, { useState, useEffect } from "react";
 import { useSelector } from "react-redux";
 import usePutData from "../../hooks/PutData";
+import Button from "../../components/UI/Button";
+import InputField from "../../components/UI/InputField";
 
 export default function EditUser() {
     const token = useSelector((state) => state.auth.token);
@@ -17,7 +19,6 @@ export default function EditUser() {
 
     const { putData, result, responseError, loading } = usePutData();
 
-    // Pre-fill form with existing user data
     useEffect(() => {
         if (users) {
             setFormData({
@@ -37,7 +38,6 @@ export default function EditUser() {
 
     const handleSubmit = async (e) => {
         e.preventDefault();
-
         if (!userId) return;
 
         await putData(
@@ -47,85 +47,73 @@ export default function EditUser() {
         );
     };
 
-    console.log(token);
-
     return (
-        <div className="max-w-md mx-auto mt-10 p-6 bg-white shadow rounded">
-            <h2 className="text-2xl font-bold mb-4">Edit Profile</h2>
+        <div className="max-w-md mx-auto mt-10 p-6 bg-white shadow-lg rounded-lg">
+            <h2 className="text-2xl font-bold mb-6 text-center">
+                Edit Profile
+            </h2>
 
             {/* Success/Error messages */}
-            {result && <p className="mb-4 text-green-600">{result.message}</p>}
+            {result && (
+                <p className="mb-4 text-green-600 text-center">
+                    {result.message}
+                </p>
+            )}
             {responseError && (
-                <p className="mb-4 text-red-600">{responseError}</p>
+                <p className="mb-4 text-red-600 text-center">{responseError}</p>
             )}
 
             <form onSubmit={handleSubmit} className="space-y-4">
-                <div>
-                    <label className="block font-semibold mb-1">Name</label>
-                    <input
-                        type="text"
-                        name="name"
-                        value={formData.name}
-                        onChange={handleChange}
-                        className="w-full border px-3 py-2 rounded"
-                    />
-                </div>
+                <InputField
+                    label="Name"
+                    name="name"
+                    value={formData.name}
+                    onChange={handleChange}
+                    placeholder="Enter your name"
+                />
 
-                <div>
-                    <label className="block font-semibold mb-1">
-                        Contact Number
+                <InputField
+                    label="Contact Number"
+                    name="contactNumber"
+                    value={formData.contactNumber}
+                    onChange={handleChange}
+                    placeholder="Enter your contact number"
+                />
+
+                <InputField
+                    label="Address"
+                    name="address"
+                    value={formData.address}
+                    onChange={handleChange}
+                    placeholder="Enter your address"
+                />
+
+                <InputField
+                    label="Avatar URL"
+                    name="avatar"
+                    value={formData.avatar}
+                    onChange={handleChange}
+                    placeholder="Enter avatar URL"
+                />
+
+                {/* Styled textarea to match InputField */}
+                <div className="w-full">
+                    <label className="block text-gray-300 text-sm font-medium mb-2">
+                        Bio
                     </label>
-                    <input
-                        type="text"
-                        name="contactNumber"
-                        value={formData.contactNumber}
-                        onChange={handleChange}
-                        className="w-full border px-3 py-2 rounded"
-                    />
-                </div>
-
-                <div>
-                    <label className="block font-semibold mb-1">Address</label>
-                    <input
-                        type="text"
-                        name="address"
-                        value={formData.address}
-                        onChange={handleChange}
-                        className="w-full border px-3 py-2 rounded"
-                    />
-                </div>
-
-                <div>
-                    <label className="block font-semibold mb-1">
-                        Avatar URL
-                    </label>
-                    <input
-                        type="text"
-                        name="avatar"
-                        value={formData.avatar}
-                        onChange={handleChange}
-                        className="w-full border px-3 py-2 rounded"
-                    />
-                </div>
-
-                <div>
-                    <label className="block font-semibold mb-1">Bio</label>
                     <textarea
                         name="bio"
                         value={formData.bio}
                         onChange={handleChange}
-                        className="w-full border px-3 py-2 rounded"
                         rows={4}
-                    ></textarea>
+                        placeholder="Tell us about yourself"
+                        className="w-full py-2 px-4 bg-white border rounded-full focus:outline-none focus:ring-2 focus:ring-blue-500"
+                    />
                 </div>
 
-                <button
-                    type="submit"
-                    className="w-full bg-blue-600 text-white py-2 rounded hover:bg-blue-700"
-                    disabled={loading}
-                >
+                <Button type="submit" fullWidth disabled={loading}>
                     {loading ? "Updating..." : "Update Profile"}
-                </button>
+                </Button>
             </form>
         </div>
     );

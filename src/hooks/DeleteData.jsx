@@ -20,7 +20,7 @@ export default function useDeleteData() {
 
             setStatusCode(response.status);
 
-            // some APIs return empty body on delete
+          
             let data = null;
             try {
                 data = await response.json();

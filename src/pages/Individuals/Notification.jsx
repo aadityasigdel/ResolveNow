@@ -5,8 +5,8 @@ import Navbar from "../../components/Layout/Navbar";
 import useFetchData from "../../hooks/FetchData";
 
 export default function Notification() {
-   cc
     const { fetchData, result, loading, responseError } = useFetchData();
+    const token = useSelector((state) => state.auth.token);
 
     const [filter, setFilter] = useState("all");
 
@@ -16,7 +16,6 @@ export default function Notification() {
         }
     }, [token]);
 
-    // IMPORTANT: match your backend shape
     const items = result?.data || [];
 
     const unreadCount = items.filter((n) => !n.is_read).length;
