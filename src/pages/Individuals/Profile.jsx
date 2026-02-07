@@ -39,7 +39,6 @@ export default function Profile() {
 
             <div className="max-w-5xl mx-auto px-6 py-10 text-white">
                 <ProfileHeader user={user} />
-                <StatsSection userId={user.user_id} />
             </div>
         </div>
     );

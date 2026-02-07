@@ -44,11 +44,18 @@ export default function EditUser() {
             console.error("User ID not found");
             return;
         }
-        await putData(
-            "http://localhost:3000/api/editProfile",
-            { userId, ...formData },
-            token,
-        );
+
+ 
+        const payload = {
+            userId,
+            name: formData.name || users.name,
+            contactNumber: formData.contactNumber || users.contact_number,
+            address: formData.address || users.address,
+            avatar: formData.avatar || users.avatar,
+            bio: formData.bio || users.bio,
+        };
+
+        await putData("http://localhost:3000/api/editProfile", payload, token);
     };
 
     return (

@@ -2,6 +2,9 @@ import { useEffect, useState } from "react";
 import { useSelector } from "react-redux";
 import { useNavigate } from "react-router-dom";
 import usePostData from "../../hooks/PostData";
+import Button from "../../components/UI/Button";
+import InputField from "../../components/UI/InputField";
+import Navbar from "../../components/Layout/Navbar";
 
 import {
     FaBus,
@@ -60,6 +63,7 @@ export default function ComplaintSubmit() {
 
     useEffect(() => {
         localStorage.setItem("complaintDraft", JSON.stringify(form));
+        setImagePreview(form.img_proof || null);
     }, [form]);
 
     useEffect(() => {
@@ -72,19 +76,8 @@ export default function ComplaintSubmit() {
     }, [result]);
 
     const handleChange = (e) => {
-        setForm({ ...form, [e.target.name]: e.target.value });
-    };
-
-    const handleImageUpload = (e) => {
-        const file = e.target.files[0];
-        if (!file) return;
-
-        const reader = new FileReader();
-        reader.onloadend = () => {
-            setImagePreview(reader.result);
-            setForm((prev) => ({ ...prev, img_proof: "uploaded_image_url" }));
-        };
-        reader.readAsDataURL(file);
+        const { name, value } = e.target;
+        setForm((prev) => ({ ...prev, [name]: value }));
     };
 
     const getCurrentLocation = () => {
@@ -106,7 +99,6 @@ export default function ComplaintSubmit() {
 
     const handleSubmit = (e) => {
         e.preventDefault();
-
         const payload = {
             title: form.title.trim(),
             description: form.description.trim(),
@@ -117,7 +109,6 @@ export default function ComplaintSubmit() {
             address: form.address.trim(),
             img_proof: form.img_proof,
         };
-
         postData("http://localhost:3000/api/complaint/create", payload, token);
     };
 
@@ -139,7 +130,8 @@ export default function ComplaintSubmit() {
     );
 
     return (
-        <div className="min-h-screen bg-gradient-to-b from-[#0b132b] to-[#020617] py-10 px-4">
+        <div className="min-h-screen bg-gradient-to-b from-[#0b132b] to-[#020617] ">
+            <Navbar />
             <div className="max-w-2xl mx-auto">
                 <h1 className="text-3xl font-bold text-white text-center mb-8">
                     Report an Issue
@@ -152,129 +144,145 @@ export default function ComplaintSubmit() {
                         onSubmit={handleSubmit}
                         className="bg-[#1B1C4A] border border-[#3d3f99]/30 rounded-xl p-6 space-y-6"
                     >
-                        <input
+                        {/* Title */}
+                        <InputField
+                            label="Title"
                             name="title"
-                            placeholder="Title"
                             value={form.title}
                             onChange={handleChange}
-                            className="w-full p-3 rounded bg-[#0f1029] text-white"
+                            placeholder="Enter complaint title"
                             required
                         />
 
-                        <textarea
+                        {/* Description */}
+                        <InputField
+                            label="Description"
                             name="description"
-                            placeholder="Description"
                             value={form.description}
                             onChange={handleChange}
-                            className="w-full p-3 rounded bg-[#0f1029] text-white min-h-[120px]"
+                            placeholder="Enter description"
+                            as="textarea"
+                            rows={4}
                             required
                         />
 
+                        {/* Category */}
                         <div className="grid grid-cols-3 gap-2">
                             {categories.map((c) => (
-                                <button
+                                <Button
                                     key={c.value}
                                     type="button"
+                                    variant={
+                                        form.category === c.value
+                                            ? "primary"
+                                            : "secondary"
+                                    }
                                     onClick={() =>
                                         setForm((p) => ({
                                             ...p,
                                             category: c.value,
                                         }))
                                     }
-                                    className={`p-3 rounded border ${
-                                        form.category === c.value
-                                            ? "bg-blue-600 border-blue-500"
-                                            : "bg-[#0f1029] border-[#25267a]"
-                                    }`}
+                                    className="flex flex-col items-center gap-1 text-xs py-2 px-0"
                                 >
-                                    <div className="text-white text-lg">
-                                        {c.icon}
-                                    </div>
-                                    <div className="text-xs text-white">
-                                        {c.value}
-                                    </div>
-                                </button>
+                                    {c.icon}
+                                    {c.value}
+                                </Button>
                             ))}
                         </div>
 
+                        {/* Priority */}
                         <div className="flex gap-2">
                             {["Low", "Medium", "High"].map((p) => (
-                                <button
+                                <Button
                                     key={p}
                                     type="button"
+                                    variant={
+                                        form.priority === p
+                                            ? "primary"
+                                            : "secondary"
+                                    }
                                     onClick={() =>
                                         setForm((prev) => ({
                                             ...prev,
                                             priority: p,
                                         }))
                                     }
-                                    className={`flex-1 p-2 rounded ${
-                                        form.priority === p
-                                            ? "bg-blue-600 text-white"
-                                            : "bg-[#0f1029] text-gray-400"
-                                    }`}
+                                    className="flex-1 py-2"
                                 >
                                     {p}
-                                </button>
+                                </Button>
                             ))}
                         </div>
 
-                        <button
+                        {/* Location */}
+                        <Button
                             type="button"
+                            variant="secondary"
                             onClick={getCurrentLocation}
-                            className="text-blue-400 text-sm"
+                            disabled={isGettingLocation}
+                            className="flex items-center gap-2"
                         >
-                            <FaMapMarkerAlt className="inline mr-1" />
-                            Use my location
-                        </button>
+                            <FaMapMarkerAlt />
+                            {isGettingLocation
+                                ? "Getting location..."
+                                : "Use my location"}
+                        </Button>
 
-                        <input
+                        <InputField
+                            label="Address"
                             name="address"
-                            placeholder="Address"
                             value={form.address}
                             onChange={handleChange}
-                            className="w-full p-3 rounded bg-[#0f1029] text-white"
+                            placeholder="Enter address"
                             required
                         />
 
-                        <label className="block border-dashed border-2 border-gray-600 p-4 text-center rounded cursor-pointer">
-                            <FaCamera className="mx-auto text-gray-400" />
-                            <p className="text-gray-300 text-sm">
-                                Upload image (optional)
-                            </p>
-                            <input
-                                type="file"
-                                hidden
-                                onChange={handleImageUpload}
-                            />
-                        </label>
+                        {/* Image URL */}
+                        <InputField
+                            label="Image URL (optional)"
+                            name="img_proof"
+                            value={form.img_proof}
+                            onChange={handleChange}
+                            placeholder="https://example.com/image.jpg"
+                        />
 
+                        {/* Preview */}
                         {imagePreview && (
                             <div className="relative">
                                 <img
                                     src={imagePreview}
                                     className="w-full h-40 object-cover rounded"
                                 />
-                                <button
+                                <Button
                                     type="button"
-                                    onClick={() => setImagePreview(null)}
-                                    className="absolute top-2 right-2 bg-red-500 p-2 rounded-full text-white"
+                                    variant="secondary"
+                                    onClick={() =>
+                                        setForm((prev) => ({
+                                            ...prev,
+                                            img_proof: "",
+                                        }))
+                                    }
+                                    className="absolute top-2 right-2 p-2 rounded-full bg-red-500 text-white"
                                 >
                                     <FaTimes />
-                                </button>
+                                </Button>
                             </div>
                         )}
 
+                        {/* Error */}
                         {responseError && (
                             <div className="bg-red-500/10 border border-red-500/30 p-3 rounded text-red-400 text-center">
                                 {responseError}
                             </div>
                         )}
 
-                        <button
+                        {/* Submit */}
+                        <Button
                             type="submit"
+                            fullWidth
                             disabled={loading}
-                            className="w-full py-3 bg-blue-600 hover:bg-blue-700 rounded text-white flex items-center justify-center gap-2"
+                            className="flex items-center justify-center gap-2 py-3"
                         >
                             {loading ? (
                                 <>
@@ -287,7 +295,7 @@ export default function ComplaintSubmit() {
                                     Submit Complaint
                                 </>
                             )}
-                        </button>
+                        </Button>
                     </form>
                 )}
             </div>
