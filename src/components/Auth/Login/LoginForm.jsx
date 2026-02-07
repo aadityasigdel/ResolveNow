@@ -23,29 +23,28 @@ const LoginForm = () => {
 
     const dispatch = useDispatch();
     const navigate = useNavigate();
-
     const { postData, loading, responseError, result } = usePostData();
-    const { isAuthenticated, error } = useSelector((state) => state.auth);
+    const { isAuthenticated, user, error } = useSelector((state) => state.auth);
 
+    // Handle input change
     const handleChange = (e) => {
-        setFormData({
-            ...formData,
-            [e.target.name]: e.target.value,
-        });
+        setFormData({ ...formData, [e.target.name]: e.target.value });
     };
 
+    // Handle form submit
     const handleSubmit = async (e) => {
         e.preventDefault();
         dispatch(loginStart());
         await postData("http://localhost:3000/auth/login", formData);
     };
 
+    // Handle login result
     useEffect(() => {
         if (result?.success && result.token) {
             dispatch(
                 loginSuccess({
                     token: result.token,
-                    user: result.user,
+                    user: result.user, // result.user.role included
                 }),
             );
         } else if (responseError) {
@@ -53,11 +52,21 @@ const LoginForm = () => {
         }
     }, [result, responseError, dispatch]);
 
+    // Redirect based on role safely
     useEffect(() => {
-        if (isAuthenticated) {
-            navigate("/home");
+        if (isAuthenticated && user) {
+            switch (user.role) {
+                case "admin":
+                    navigate("/admin/dashboard");
+                    break;
+                case "organization":
+                    navigate("/organization/dashboard");
+                    break;
+                default:
+                    navigate("/home");
+            }
         }
-    }, [isAuthenticated, navigate]);
+    }, [isAuthenticated, user, navigate]);
 
     return (
         <div className="w-full max-w-md flex flex-col justify-center items-center px-6">

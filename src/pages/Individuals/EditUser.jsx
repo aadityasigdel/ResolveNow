@@ -45,7 +45,6 @@ export default function EditUser() {
             return;
         }
 
- 
         const payload = {
             userId,
             name: formData.name || users.name,

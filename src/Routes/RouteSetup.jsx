@@ -10,7 +10,15 @@ import Map from "../pages/Individuals/Map";
 import Profile from "../pages/Individuals/Profile";
 import ComplaintSubmit from "../pages/Individuals/ComplaintSubmit";
 import Friends from "../pages/Individuals/Friend";
-import EditUser from "../pages/Individuals/EditUser"
+import EditUser from "../pages/Individuals/EditUser";
+import AdminProtection from "./AdminProtection";
+import OrganizationProtection from "./OrganizationProtection";
+import OrganizationDashboard from "../pages/Organization/OrganizationDashboard";
+import AdminDashboard from "../pages/admin/AdminDash";
+import AdminSettings from "../pages/admin/AdminSettings";
+import UserManagement from "../pages/admin/UserManagement";
+import Report from "../pages/admin/Report";
+import ComplaintManagement from "../pages/admin/ComplaintManagement";
 
 export default function RouteSetup() {
     return (
@@ -28,6 +36,21 @@ export default function RouteSetup() {
                 <Route path="/Submit" element={<ComplaintSubmit />} />
                 <Route path="/friend" element={<Friends />} />
                 <Route path="/EditUser" element={<EditUser />} />
+            </Route>
+
+            <Route element={<AdminProtection />}>
+                <Route path="/admin/dashboard" element={<AdminDashboard />} />
+                <Route path="/admin/setting" element={<AdminSettings />} />
+                <Route path="/admin/user" element={<UserManagement />} />
+                <Route path="/admin/report" element={<Report />} />
+                <Route path="/admin/complaint" element={<ComplaintManagement />} />
+            </Route>
+
+            <Route element={<OrganizationProtection />}>
+                <Route
+                    path="/organization/dashboard"
+                    element={<OrganizationDashboard />}
+                />
             </Route>
         </Routes>
     );
