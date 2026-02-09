@@ -32,6 +32,13 @@ export default function Friends() {
             );
         }
     }, [token]);
+    const refreshFriends = () => {
+        friendsApi.fetchData("http://localhost:3000/api/friend/list", token);
+    };
+
+    const refreshPending = () => {
+        pendingApi.fetchData("http://localhost:3000/api/friend/pending", token);
+    };
 
     // Search users (debounced)
     useEffect(() => {
@@ -107,14 +114,26 @@ export default function Friends() {
                         {friendsApi.loading ? (
                             <div className="text-white">Loading friends...</div>
                         ) : (
-                            <FriendsList friends={friendsList} />
+                            <FriendsList
+                                friends={friendsList}
+                                onRespond={() => {
+                                    refreshPending();
+                                    refreshFriends();
+                                }}
+                            />
                         )}
                     </div>
 
                     {pendingApi.loading ? (
                         <div className="text-white">Loading requests...</div>
                     ) : (
-                        <FriendRequests requests={pendingList} />
+                        <FriendRequests
+                            requests={pendingList}
+                            onRespond={() => {
+                                refreshPending();
+                                refreshFriends();
+                            }}
+                        />
                     )}
                 </div>
             </div>

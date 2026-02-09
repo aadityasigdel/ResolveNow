@@ -2,7 +2,9 @@ import FriendRequestCard from "./FriendRequestCard";
 import usePostData from "../../hooks/PostData";
 import { useSelector } from "react-redux";
 
-export default function FriendRequests({ requests }) {
+import { useEffect } from "react";
+
+export default function FriendRequests({ requests, onRespond }) {
     const token = useSelector((state) => state.auth.token);
     const acceptApi = usePostData();
     const declineApi = usePostData();
@@ -23,9 +25,18 @@ export default function FriendRequests({ requests }) {
         );
     };
 
-    if (!requests.length) {
+    useEffect(() => {
+        if (acceptApi.result?.success && typeof onRespond === "function")
+            onRespond();
+    }, [acceptApi.result]);
+
+    useEffect(() => {
+        if (declineApi.result?.success && typeof onRespond === "function")
+            onRespond();
+    }, [declineApi.result]);
+
+    if (!requests.length)
         return <div className="text-white">No pending requests</div>;
-    }
 
     return (
         <div className="space-y-4">
