@@ -1,6 +1,6 @@
-import React from "react";
+import React, { useState } from "react";
 
-export default function PostCard({
+const PostCard = React.memo(function PostCard({
     user,
     avatar,
     timeAgo,
@@ -24,16 +24,22 @@ export default function PostCard({
     const safeTime = timeAgo || "Just now";
     const safeDistance = distance || "";
 
+    // Cache avatar locally to prevent reload flicker
+    const [avatarSrc, setAvatarSrc] = useState(safeAvatar);
+
     return (
         <div className="bg-[#1B1C4A] rounded-2xl overflow-hidden shadow-lg mb-8">
             {/* Header */}
             <div className="p-5 border-b border-[#2A2B6B]">
                 <div className="flex items-center gap-3 mb-2">
                     <img
-                        src={safeAvatar}
+                        src={avatarSrc}
                         alt={safeUser}
                         className="w-10 h-10 rounded-full object-cover"
-                        onError={(e) => (e.target.src = "/default-avatar.png")}
+                        onError={(e) => {
+                            e.target.onerror = null;
+                            setAvatarSrc("/default-avatar.png");
+                        }}
                     />
                     <div>
                         <p className="font-semibold text-white">{safeUser}</p>
@@ -55,7 +61,10 @@ export default function PostCard({
                         src={imageUrl}
                         alt={safeTitle}
                         className="w-full h-56 object-cover"
-                        onError={(e) => (e.target.style.display = "none")}
+                        onError={(e) => {
+                            e.target.onerror = null;
+                            e.target.style.display = "none";
+                        }}
                     />
                     {critical && (
                         <div className="absolute top-3 right-3 bg-black/80 px-3 py-1 rounded-full text-sm">
@@ -72,20 +81,19 @@ export default function PostCard({
             {/* Footer */}
             <div className="p-4 border-t border-[#2A2B6B] flex justify-between items-center">
                 <div className="flex items-center gap-4">
-                    {/* Vote Button */}
                     {VoteComponent && <VoteComponent />}
                     {safeVotes}
 
-                    {/* Reviews */}
                     <span className="text-gray-300 text-sm">
                         💬 {safeReviews}{" "}
                         {safeReviews === 1 ? "review" : "reviews"}
                     </span>
                 </div>
 
-                {/* Location */}
                 <span className="text-sm text-gray-400">📍 {safeLocation}</span>
             </div>
         </div>
     );
-}
+});
+
+export default PostCard;
