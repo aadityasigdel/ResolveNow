@@ -7,7 +7,7 @@ const SearchUsers = async (query) => {
                 user_id,
                 name,
                 email,
-                profile_image
+                avatar
              FROM users 
              WHERE name ILIKE $1 
                 OR email ILIKE $1
@@ -20,4 +20,6 @@ const SearchUsers = async (query) => {
         throw err;
     }
 };
+
+module.exports = { SearchUsers };
 

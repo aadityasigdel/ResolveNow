@@ -1,35 +1,44 @@
 const pool = require('../db.js');
+const ToggleVote = async (complaintId, userId) => {
+    // Check if user already voted
+    const existing = await pool.query(
+        "SELECT vote_id FROM vote WHERE user_id=$1 AND complaint_id=$2",
+        [userId, complaintId]
+    );
 
-/**
- * 
- * @param {number} complaintId 
- * @param {number} userId 
- */
-const IncreaseVote = async (complaintId, userId) => {
-    try {
-        // Check if vote already done
-        const checkQuery = `
-            SELECT * FROM vote 
-            WHERE user_id = $1 AND complaint_id = $2
-        `;
-        const { rows: existing } = await pool.query(checkQuery, [userId, complaintId]);
+    let action;
 
-        if (existing.length > 0) {
-            return { success: false, message: 'User has already voted' };
-        }
-
-        const insertQuery = `
-            INSERT INTO vote (user_id, complaint_id)
-            VALUES ($1, $2)
-            RETURNING vote_id
-        `;
-        const { rows } = await pool.query(insertQuery, [userId, complaintId]);
-
-        return { success: true, vote_id: rows[0].vote_id };
-    } catch (err) {
-        console.error('Error increasing vote:', err);
-        throw err;
+    if (existing.rows.length > 0) {
+        // REMOVE vote
+        await pool.query(
+            "DELETE FROM vote WHERE user_id=$1 AND complaint_id=$2",
+            [userId, complaintId]
+        );
+        action = "removed";
+    } else {
+        // ADD vote
+        await pool.query(
+            "INSERT INTO vote (user_id, complaint_id) VALUES ($1,$2)",
+            [userId, complaintId]
+        );
+        action = "added";
     }
+
+    // Recalculate count
+    const count = await pool.query(
+        "SELECT COUNT(*) FROM vote WHERE complaint_id=$1",
+        [complaintId]
+    );
+
+    return {
+        success: true,
+        action,
+        complaint_id: complaintId,
+        vote_count: Number(count.rows[0].count)
+    };
 };
 
-module.exports = { IncreaseVote };
+
+
+
+module.exports = { ToggleVote };

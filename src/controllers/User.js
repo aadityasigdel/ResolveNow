@@ -23,7 +23,7 @@ const GetUserByID = async (userid) => {
                 address,
                 org_type,
                 org_description,
-                profile_image,
+                avatar,
                 bio,
                 created_at
              FROM users 

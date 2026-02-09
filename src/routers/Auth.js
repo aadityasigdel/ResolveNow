@@ -6,7 +6,7 @@ const pool = require('../db');
 const { CreateUser } = require('../controllers/User');
 
 
-// LOGIN
+// Login
 route.post('/login', async (req, res) => {
   try {
     const { email, password } = req.body;
@@ -33,7 +33,8 @@ route.post('/login', async (req, res) => {
     const token = jwt.sign(
       {
         user_id: user.user_id,
-        email: user.email
+        email: user.email,
+        role: user.role
       },
       process.env.JWT_SECRET,
       { expiresIn: '3d' }
@@ -56,7 +57,7 @@ route.post('/login', async (req, res) => {
 
 
 
-// REGISTER
+// Register
 route.post('/register', async (req, res) => {
   try {
     const { name, email, password } = req.body;

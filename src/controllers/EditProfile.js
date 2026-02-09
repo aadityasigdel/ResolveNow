@@ -4,10 +4,8 @@ const EditProfile = async (userId, {
     name,
     contactNumber,
     address,
-    profileImage,
-    bio,
-    orgType,
-    orgDescription
+    avatar,
+    bio
 }) => {
     try {
         const updateQuery = `
@@ -16,11 +14,9 @@ const EditProfile = async (userId, {
                 name = COALESCE($1, name),
                 contact_number = COALESCE($2, contact_number),
                 address = COALESCE($3, address),
-                profile_image = COALESCE($4, profile_image),
-                bio = COALESCE($5, bio),
-                org_type = COALESCE($6, org_type),
-                org_description = COALESCE($7, org_description)
-            WHERE user_id = $8
+                avatar = COALESCE($4, avatar),
+                bio = COALESCE($5, bio)
+            WHERE user_id = $6
             RETURNING user_id
         `;
 
@@ -28,10 +24,8 @@ const EditProfile = async (userId, {
             name,
             contactNumber,
             address,
-            profileImage,
+            avatar,
             bio,
-            orgType,
-            orgDescription,
             userId
         ]);
 
