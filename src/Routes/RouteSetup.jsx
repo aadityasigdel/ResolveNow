@@ -1,24 +1,24 @@
 import { Route, Routes } from "react-router-dom";
+import ComplaintSubmit from "../pages/Individuals/ComplaintSubmit";
+import EditUser from "../pages/Individuals/EditUser";
+import Friends from "../pages/Individuals/Friend";
 import HomePage from "../pages/Individuals/HomePage";
-import LandingPage from "../pages/Public/Ladingpage/LandingPage";
+import Map from "../pages/Individuals/Map";
+import Notification from "../pages/Individuals/Notification";
+import Profile from "../pages/Individuals/Profile";
+import Trending from "../pages/Individuals/Trending";
+import OrganizationDashboard from "../pages/Organization/OrganizationDashboard";
+import LandingPage from "../pages/Public/Landingpage/LandingPage";
 import LoginPage from "../pages/Public/Login/Login";
 import RegisterPage from "../pages/Public/Register/Register";
-import AuthRoutes from "./AuTHRoutes";
-import Notification from "../pages/Individuals/Notification";
-import Trending from "../pages/Individuals/Trending";
-import Map from "../pages/Individuals/Map";
-import Profile from "../pages/Individuals/Profile";
-import ComplaintSubmit from "../pages/Individuals/ComplaintSubmit";
-import Friends from "../pages/Individuals/Friend";
-import EditUser from "../pages/Individuals/EditUser";
-import AdminProtection from "./AdminProtection";
-import OrganizationProtection from "./OrganizationProtection";
-import OrganizationDashboard from "../pages/Organization/OrganizationDashboard";
 import AdminDashboard from "../pages/admin/AdminDash";
 import AdminSettings from "../pages/admin/AdminSettings";
-import UserManagement from "../pages/admin/UserManagement";
-import Report from "../pages/admin/Report";
 import ComplaintManagement from "../pages/admin/ComplaintManagement";
+import Report from "../pages/admin/Report";
+import UserManagement from "../pages/admin/UserManagement";
+import AdminProtection from "./AdminProtection";
+import AuthRoutes from "./AuTHRoutes";
+import OrganizationProtection from "./OrganizationProtection";
 
 export default function RouteSetup() {
     return (
@@ -43,7 +43,10 @@ export default function RouteSetup() {
                 <Route path="/admin/setting" element={<AdminSettings />} />
                 <Route path="/admin/user" element={<UserManagement />} />
                 <Route path="/admin/report" element={<Report />} />
-                <Route path="/admin/complaint" element={<ComplaintManagement />} />
+                <Route
+                    path="/admin/complaint"
+                    element={<ComplaintManagement />}
+                />
             </Route>
 
             <Route element={<OrganizationProtection />}>

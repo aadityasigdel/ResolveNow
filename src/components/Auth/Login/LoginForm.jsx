@@ -44,7 +44,7 @@ const LoginForm = () => {
             dispatch(
                 loginSuccess({
                     token: result.token,
-                    user: result.user, // result.user.role included
+                    user: result.user,
                 }),
             );
         } else if (responseError) {

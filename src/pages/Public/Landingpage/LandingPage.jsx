@@ -13,8 +13,7 @@ const LandingPage = () => {
         <div className="min-h-screen bg-[#0F172A] text-white">
             <Navbar />
             <Hero />
-
-            {/* Why Us */}
+         
             <Section
                 id="LearnMore"
                 title="Why Us?"
@@ -36,8 +35,7 @@ const LandingPage = () => {
                     text="Monitor progress and responses in real-time. Stay updated on your complaint's status."
                 />
             </Section>
-
-            {/* How it Works */}
+         
             <Section
                 title="How it Works"
                 subtitle="Simple steps to make your voice heard"
@@ -59,7 +57,6 @@ const LandingPage = () => {
                     text="Work together with stakeholders towards effective and lasting solutions."
                 />
             </Section>
-
             <Footer />
         </div>
     );

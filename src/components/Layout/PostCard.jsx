@@ -74,7 +74,8 @@ export default function PostCard({
                 <div className="flex items-center gap-4">
                     {/* Vote Button */}
                     {VoteComponent && <VoteComponent />}
-                    {votes}
+                    {safeVotes}
+
                     {/* Reviews */}
                     <span className="text-gray-300 text-sm">
                         💬 {safeReviews}{" "}
