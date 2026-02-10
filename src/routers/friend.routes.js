@@ -1,0 +1,60 @@
+const express = require("express");
+const router = express.Router();
+const authenticateToken = require("../middleware/AuthMiddleware");
+
+const { SendFriendRequest } = require("../controllers/Friend/SendRequest");
+const { AcceptFriendRequest } = require("../controllers/Friend/AcceptRequest");
+const {
+    DeclineFriendRequest,
+} = require("../controllers/Friend/DeclineRequest");
+const { GetFriends } = require("../controllers/Friend/AllFriend");
+
+const { GetPendingRequests } = require("../controllers/Friend/PendingRequest");
+const { SearchUsers } = require("../controllers/Friend/SearchUser");
+
+// LIST FRIENDS
+router.get("/list", authenticateToken, async (req, res) => {
+    const data = await GetFriends(req.user.user_id);
+    res.json({ success: true, data });
+});
+
+// SEND REQUEST
+router.post("/request", authenticateToken, async (req, res) => {
+    const result = await SendFriendRequest(
+        req.user.user_id,
+        req.body.receiverId,
+    );
+    res.json(result);
+});
+
+// ACCEPT
+router.post("/accept", authenticateToken, async (req, res) => {
+    const result = await AcceptFriendRequest(
+        req.body.senderId,
+        req.user.user_id,
+    );
+    res.json(result);
+});
+
+// DECLINE
+router.post("/decline", authenticateToken, async (req, res) => {
+    const result = await DeclineFriendRequest(
+        req.body.senderId,
+        req.user.user_id,
+    );
+    res.json(result);
+});
+
+// PENDING
+router.get("/pending", authenticateToken, async (req, res) => {
+    const data = await GetPendingRequests(req.user.user_id);
+    res.json(data);
+});
+
+// SEARCH
+router.get("/search", authenticateToken, async (req, res) => {
+    const data = await SearchUsers(req.query.q, req.user.user_id);
+    res.json(data);
+});
+
+module.exports = router;

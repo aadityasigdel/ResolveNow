@@ -4,16 +4,16 @@ const http = require('http');
 const cors = require("cors");
 const { Server } = require("socket.io");
 
-const apiRoutes = require('./routers/route.js');
+const apiRoutes = require('./routers/RoutePath.js');
 const authRoutes = require('./routers/Auth.js');
 
 const app = express();
 const server = http.createServer(app);
 
-// Socket
+
 const io = new Server(server, {
   cors: {
-    origin: "*"
+    origin: ["http://localhost:5173"]
   }
 });
 
@@ -36,6 +36,8 @@ io.on("connection", (socket) => {
 
 app.use(cors());
 app.use(express.json());
+console.log(__dirname);
+
 
 // Routes
 app.use('/api', apiRoutes);

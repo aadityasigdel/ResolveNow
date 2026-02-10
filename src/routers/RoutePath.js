@@ -1,0 +1,15 @@
+const express = require("express");
+const router = express.Router();
+
+router.use("/user", require("./user.routes"));
+router.use("/friend", require("./friend.routes"));
+router.use("/complaint", require("./complaint.routes"));
+router.use("/post", require("./post.routes"));
+router.use("/vote", require("./vote.routes"));
+router.use("/notification", require("./notification.routes"));
+
+router.get("/", (req, res) => {
+    res.send("API working");
+});
+
+module.exports = router;
