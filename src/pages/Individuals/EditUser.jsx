@@ -1,10 +1,10 @@
-import React, { useState, useEffect } from "react";
+import { Save, UserCircle } from "lucide-react";
+import { useEffect, useState } from "react";
 import { useSelector } from "react-redux";
-import usePutData from "../../hooks/PutData";
+import Navbar from "../../components/Layout/Navbar";
 import Button from "../../components/UI/Button";
 import InputField from "../../components/UI/InputField";
-import { UserCircle, Save } from "lucide-react";
-import Navbar from "../../components/Layout/Navbar";
+import usePutData from "../../hooks/PutData";
 
 export default function EditUser() {
     const token = useSelector((state) => state.auth.token);
@@ -54,7 +54,7 @@ export default function EditUser() {
             bio: formData.bio || users.bio,
         };
 
-        await putData("http://localhost:3000/api/editProfile", payload, token);
+        await putData("http://localhost:3000/api/user/edit", payload, token);
     };
 
     return (

@@ -70,7 +70,7 @@ export default function ComplaintSubmit() {
         if (result?.success) {
             localStorage.removeItem("complaintDraft");
             setTimeout(() => {
-                navigate(`/complaint/${result.data.complaint_id}`);
+                navigate(`/home`);
             }, 2000);
         }
     }, [result]);

@@ -27,7 +27,10 @@ export default function HomePage() {
     // Fetch feed
     useEffect(() => {
         if (token && hasMore) {
-            fetchData(`http://localhost:3000/api/getFeed?page=${page}`, token);
+            fetchData(
+                `http://localhost:3000/api/post/feed?page=${page}`,
+                token,
+            );
         }
     }, [token, page, hasMore]);
 

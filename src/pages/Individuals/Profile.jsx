@@ -16,12 +16,8 @@ export default function Profile() {
     useEffect(() => {
         if (!token || !userId) return;
 
-        fetchData(`http://localhost:3000/api/getuser/${userId}`, token);
+        fetchData(`http://localhost:3000/api/user/${userId}`, token);
     }, [userId, token]);
-
-    console.log("TOKEN:", token);
-    console.log("USER ID:", userId);
-    console.log("RESULT:", result);
 
     if (loading) return <p className="text-white p-10">Loading profile...</p>;
     if (responseError)
