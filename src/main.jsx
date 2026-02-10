@@ -1,16 +1,17 @@
 import { StrictMode } from "react";
 import { createRoot } from "react-dom/client";
 import "./index.css";
-import React from "react";
-import ReactDOM from "react-dom/client";
 import { Provider } from "react-redux";
+import { LoadScript } from "@react-google-maps/api";
 import App from "./App";
 import { store } from "./Store/Store";
 
-ReactDOM.createRoot(document.getElementById("root")).render(
-    <React.StrictMode>
+createRoot(document.getElementById("root")).render(
+    <StrictMode>
         <Provider store={store}>
-            <App />
+            <LoadScript googleMapsApiKey={import.meta.env.VITE_GOOGLE_MAPS_KEY}>
+                <App />
+            </LoadScript>
         </Provider>
-    </React.StrictMode>,
+    </StrictMode>
 );

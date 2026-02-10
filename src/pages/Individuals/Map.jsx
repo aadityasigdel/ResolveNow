@@ -1,64 +1,50 @@
-import { GoogleMap, LoadScript, Marker } from "@react-google-maps/api";
+import { useEffect } from "react";
+import { useSelector } from "react-redux";
 import Navbar from "../../components/Layout/Navbar";
+import MapContainer from "../../components/Map/MapContainer";
+import useFetchData from "../../hooks/FetchData";
 
-const containerStyle = {
-    width: "100%",
-    height: "calc(100vh - 64px)",
-};
+export default function MapPage() {
+    const token = useSelector((state) => state.auth.token);
 
-const center = {
-    lat: 26.7,
-    lng: 87.3,
-};
+    const { fetchData, result, loading, responseError } = useFetchData();
 
-const complaints = [
-    { id: 1, lat: 26.5, lng: 87.3, title: "Water Pipeline Hole" },
-    { id: 2, lat: 26.7, lng: 87.4, title: "Road Flooding" },
-];
+    useEffect(() => {
+        if (token) {
+            fetchData("http://localhost:3000/api/complaint/all", token);
+        }
+    }, [token]);
 
-export default function Map() {
+    const complaints =
+        result?.data?.rows
+            ?.filter((c) => c.latitude && c.longitude)
+            ?.map((c) => ({
+                id: c.complaint_id,
+                lat: Number(c.latitude),
+                lng: Number(c.longitude),
+                title: c.title,
+                description: c.description,
+                category: c.category || "",
+                imageUrl: c.img_proof || null,
+            })) || [];
+
     return (
         <div className="min-h-screen bg-[#0B1026]">
-            {/* Sticky Navbar */}
             <div className="sticky top-0 z-50">
                 <Navbar />
             </div>
 
-            {/* Map */}
-            <LoadScript googleMapsApiKey={import.meta.env.VITE_GOOGLE_MAPS_KEY}>
-                <GoogleMap
-                    mapContainerStyle={containerStyle}
-                    center={center}
-                    zoom={12}
-                    options={{
-                        disableDefaultUI: true,
-                        zoomControl: true,
-                        styles: [
-                            {
-                                elementType: "geometry",
-                                stylers: [{ color: "#1d2c4d" }],
-                            },
-                            {
-                                elementType: "labels.text.fill",
-                                stylers: [{ color: "#8ec3b9" }],
-                            },
-                            {
-                                elementType: "labels.text.stroke",
-                                stylers: [{ color: "#1a3646" }],
-                            },
-                        ],
-                    }}
-                >
-                    {/* Markers */}
-                    {complaints.map((c) => (
-                        <Marker
-                            key={c.id}
-                            position={{ lat: c.lat, lng: c.lng }}
-                            title={c.title}
-                        />
-                    ))}
-                </GoogleMap>
-            </LoadScript>
+            {loading && (
+                <p className="text-white text-center mt-4">
+                    Loading complaints on map...
+                </p>
+            )}
+
+            {responseError && (
+                <p className="text-red-400 text-center mt-4">{responseError}</p>
+            )}
+
+            {!loading && <MapContainer complaints={complaints} />}
         </div>
     );
 }
