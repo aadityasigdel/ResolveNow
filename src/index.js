@@ -5,7 +5,7 @@ const cors = require("cors");
 const { Server } = require("socket.io");
 
 const apiRoutes = require('./routers/RoutePath.js');
-const authRoutes = require('./routers/Auth.js');
+const authRoutes = require('./routers/Authentication/Auth.js');
 
 const app = express();
 const server = http.createServer(app);

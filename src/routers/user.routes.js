@@ -26,9 +26,15 @@ router.get("/:id", authenticateToken, async (req, res) => {
 
 // EDIT PROFILE
 router.put("/edit", authenticateToken, async (req, res) => {
-    const userId = req.user.user_id;
-    const result = await EditProfile(userId, req.body);
-    res.json(result);
+    try {
+        const userId = req.user.user_id;
+        const result = await EditProfile(userId, req.body);
+        res.json(result);
+    } catch (err) {
+        console.error(err);
+        res.status(500).json({ success: false, error: "Update failed" });
+    }
 });
+
 
 module.exports = router;

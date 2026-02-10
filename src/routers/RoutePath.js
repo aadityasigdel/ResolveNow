@@ -7,6 +7,8 @@ router.use("/complaint", require("./complaint.routes"));
 router.use("/post", require("./post.routes"));
 router.use("/vote", require("./vote.routes"));
 router.use("/notification", require("./notification.routes"));
+router.use("/trending", require("./Trending.routes"));
+
 
 router.get("/", (req, res) => {
     res.send("API working");
