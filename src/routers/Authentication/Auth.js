@@ -1,9 +1,12 @@
 const express = require('express');
 const route = express.Router();
 const bcrypt = require('bcrypt');
+const crypto = require("crypto");
 const jwt = require('jsonwebtoken');
 const pool = require('../../db');
 const { CreateUser } = require('../../controllers/User');
+const { resetPassword } = require('../../controllers/Auth/ResetPassword');
+const { forgotPassword } = require('../../controllers/Auth/ForgotPassword');
 
 
 // Login
@@ -86,6 +89,24 @@ route.post('/register', async (req, res) => {
   }
 });
 
+
+//forgot passord
+route.post("/forgotpassword", async (req, res) => {
+  const token = await forgotPassword(req.body.email);
+  res.json({ success: true, token });
+});
+
+
+//resetpassword
+route.post("/resetpassword", async (req, res) => {
+  const ok = await resetPassword(
+    req.body.token,
+    req.body.newPassword
+  );
+
+  if (!ok) return res.status(400).json({ error: "Invalid token" });
+  res.json({ success: true });
+});
 
 
 module.exports = route;
