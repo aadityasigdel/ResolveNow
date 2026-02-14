@@ -19,6 +19,7 @@ import UserManagement from "../pages/admin/UserManagement";
 import AdminProtection from "./AdminProtection";
 import AuthRoutes from "./AuTHRoutes";
 import OrganizationProtection from "./OrganizationProtection";
+import UserDetails from "../pages/admin/UserDetails";
 
 export default function RouteSetup() {
     return (
@@ -42,6 +43,7 @@ export default function RouteSetup() {
                 <Route path="/admin/dashboard" element={<AdminDashboard />} />
                 <Route path="/admin/setting" element={<AdminSettings />} />
                 <Route path="/admin/user" element={<UserManagement />} />
+                <Route path="/admin/user/:userId" element={<UserDetails />} />
                 <Route path="/admin/report" element={<Report />} />
                 <Route
                     path="/admin/complaint"
