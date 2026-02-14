@@ -21,8 +21,10 @@ const resetPassword = async (token, newPassword) => {
         "DELETE FROM password_reset WHERE token=$1",
         [token]
     );
+    
 
     return true;
+    
 };
 
 module.exports = { resetPassword };
