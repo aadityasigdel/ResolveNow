@@ -5,14 +5,9 @@ import { logout } from "../../Store/AuthSlice";
 import Sidebar from "../../components/UI/Sidebar";
 import StatsGrid from "../../components/AdminLayout/StatsGrid";
 import NotificationsList from "../../components/AdminLayout/NotificationsList";
+import SIDEBAR_MENU from "../../components/Data/AdminMenu"
 
-// Sidebar menu
-const SIDEBAR_MENU = [
-    { id: 1, path: "/admin/dashboard", icon: "📊", name: "Dashboard" },
-    { id: 2, path: "/admin/complaint", icon: "📋", name: "Complaints" },
-    { id: 3, path: "/admin/user", icon: "🔔", name: "Users" },
-    { id: 4, path: "/admin/setting", icon: "⚙️", name: "Settings" },
-];
+
 
 // Stats data
 const STATS_DATA = [
@@ -76,11 +71,6 @@ export default function AdminDashboard() {
     const [activeMenu, setActiveMenu] = useState("Dashboard");
     const [notifications, setNotifications] = useState(NOTIFICATIONS_DATA);
 
-    const handleLogout = () => {
-        dispatch(logout());
-        navigate("/login");
-    };
-
     const handleNotificationDismiss = (id) => {
         setNotifications((prev) => prev.filter((n) => n.id !== id));
     };
@@ -98,7 +88,6 @@ export default function AdminDashboard() {
                     menuItems={SIDEBAR_MENU}
                     activeMenu={activeMenu}
                     onMenuClick={setActiveMenu}
-                    onLogout={handleLogout}
                     headerText="Admin Panel"
                 />
 

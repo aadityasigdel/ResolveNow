@@ -3,7 +3,7 @@ import { FaCamera, FaMapMarkerAlt, FaPlus, FaShareAlt } from "react-icons/fa";
 import { MdPriorityHigh } from "react-icons/md";
 import { useSelector } from "react-redux";
 import { useNavigate } from "react-router-dom";
-import Sidebar from "../../components/Layout/Homepage/Sidebar";
+import Sidebar from "../../components/Layout/Homepage/FriendsSidebar";
 import Navbar from "../../components/Layout/Navbar";
 import PostCard from "../../components/Layout/PostCard";
 import Vote from "../../features/complaints/FeedFeatures/Vote";
