@@ -5,8 +5,8 @@ import FriendsHeader from "../../components/Friends/FriendsHeader";
 import FriendsList from "../../components/Friends/FriendsList";
 import FriendRequests from "../../components/Friends/FriendRequests";
 import SearchResults from "../../components/Friends/SearchResults";
-import useFetchData from "../../hooks/FetchData";
-import usePostData from "../../hooks/PostData";
+import useFetchData from "../../hooks/FetchData.js";
+import usePostData from "../../hooks/PostData.js";
 
 export default function Friends() {
     const token = useSelector((state) => state.auth.token);

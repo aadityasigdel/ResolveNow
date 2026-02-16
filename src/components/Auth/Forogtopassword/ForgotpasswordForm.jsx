@@ -1,7 +1,7 @@
 import { useState } from "react";
 import { FaArrowLeft } from "react-icons/fa";
 import { Link } from "react-router-dom";
-import usePostData from "../../../hooks/PostData";
+import usePostData from "../../../hooks/PostData.js";
 
 const ForgotPasswordForm = () => {
     const [email, setEmail] = useState("");

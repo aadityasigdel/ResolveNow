@@ -1,6 +1,6 @@
 import { useEffect } from "react";
 import { useSelector } from "react-redux";
-import useFetchData from "../../../hooks/FetchData";
+import useFetchData from "../../../hooks/FetchData.js";
 
 export default function FriendsSidebar() {
     const token = useSelector((state) => state.auth.token);

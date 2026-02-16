@@ -2,7 +2,7 @@ import { useEffect } from "react";
 import { useSelector } from "react-redux";
 import Navbar from "../../components/Layout/Navbar";
 import MapContainer from "../../components/Map/MapContainer";
-import useFetchData from "../../hooks/FetchData";
+import useFetchData from "../../hooks/FetchData.js";
 
 export default function MapPage() {
     const token = useSelector((state) => state.auth.token);

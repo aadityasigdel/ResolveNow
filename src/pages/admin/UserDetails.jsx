@@ -2,7 +2,7 @@ import { useEffect, useMemo } from "react";
 import { useSelector } from "react-redux";
 import { useParams, useNavigate } from "react-router-dom";
 import Navbar from "../../components/Layout/Navbar";
-import useFetchData from "../../hooks/FetchData";
+import useFetchData from "../../hooks/FetchData.js";
 
 const UserInfoRow = ({ label, value, isImportant = false }) => (
     <div className="flex flex-col sm:flex-row sm:items-center py-3 border-b border-gray-700 last:border-0">

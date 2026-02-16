@@ -1,7 +1,7 @@
 import { useEffect } from "react";
 import { useSelector } from "react-redux";
 import Navbar from "../../components/Layout/Navbar";
-import useFetchData from "../../hooks/FetchData";
+import useFetchData from "../../hooks/FetchData.js";
 
 import ProfileHeader from "../../components/Layout/Profile/ProfileHeader";
 import StatsSection from "../../components/Layout/Profile/StatsSection";

@@ -2,7 +2,7 @@ import { useEffect, useState } from "react";
 import { FaEnvelope, FaLock } from "react-icons/fa";
 import { useDispatch, useSelector } from "react-redux";
 import { useNavigate } from "react-router-dom";
-import usePostData from "../../../hooks/PostData";
+import usePostData from "../../../hooks/PostData.js";
 import {
     loginFailure,
     loginStart,

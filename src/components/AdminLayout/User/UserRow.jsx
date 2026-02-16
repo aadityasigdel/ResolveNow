@@ -1,5 +1,5 @@
 import React from "react"; 
-import { useNavigate } from "react-router-dom"; // Import navigation
+import { useNavigate } from "react-router-dom"; 
 import RoleButton from "./RoleButton";
 
 export default function UserRow({ user, onSwitch, disabled }) {

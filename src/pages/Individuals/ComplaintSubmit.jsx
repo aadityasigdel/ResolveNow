@@ -1,7 +1,7 @@
 import { useEffect, useState } from "react";
 import { useSelector } from "react-redux";
 import { useNavigate } from "react-router-dom";
-import usePostData from "../../hooks/PostData";
+import usePostData from "../../hooks/PostData.js";
 import Button from "../../components/UI/Button";
 import InputField from "../../components/UI/InputField";
 import Navbar from "../../components/Layout/Navbar";

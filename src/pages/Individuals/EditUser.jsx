@@ -4,7 +4,7 @@ import { useSelector } from "react-redux";
 import Navbar from "../../components/Layout/Navbar";
 import Button from "../../components/UI/Button";
 import InputField from "../../components/UI/InputField";
-import usePutData from "../../hooks/PutData";
+import usePutData from "../../hooks/PutData.js";
 
 export default function EditUser() {
     const token = useSelector((state) => state.auth.token);

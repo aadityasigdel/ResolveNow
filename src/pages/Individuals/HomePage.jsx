@@ -7,7 +7,7 @@ import Sidebar from "../../components/Layout/Homepage/FriendsSidebar";
 import Navbar from "../../components/Layout/Navbar";
 import PostCard from "../../components/Layout/PostCard";
 import Vote from "../../features/complaints/FeedFeatures/Vote";
-import useFetchData from "../../hooks/FetchData";
+import useFetchData from "../../hooks/FetchData.js";
 
 export default function HomePage() {
     const navigate = useNavigate();

@@ -1,5 +1,5 @@
 import FriendRequestCard from "./FriendRequestCard";
-import usePostData from "../../hooks/PostData";
+import usePostData from "../../hooks/PostData.js";
 import { useSelector } from "react-redux";
 
 import { useEffect } from "react";

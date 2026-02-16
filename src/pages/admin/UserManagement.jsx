@@ -2,7 +2,7 @@ import { useCallback, useEffect, useState } from "react";
 import { useSelector } from "react-redux";
 import UserTable from "../../components/AdminLayout/User/UserTable";
 import Sidebar from "../../components/UI/Sidebar";
-import usePutData from "../../hooks/PutData";
+import usePutData from "../../hooks/PutData.js";
 import SIDEBAR_MENU from "../../components/Data/AdminMenu";
 
 export default function UserManagement() {

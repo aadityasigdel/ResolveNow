@@ -1,6 +1,6 @@
 import { useEffect } from "react";
 import { useSelector } from "react-redux";
-import usePostData from "../../../hooks/PostData";
+import usePostData from "../../../hooks/PostData.js";
 
 export default function Vote({ complaintId, onVoteSuccess }) {
     const token = useSelector((state) => state.auth.token);

@@ -3,7 +3,7 @@ import { useSelector } from "react-redux";
 import Navbar from "../../components/Layout/Navbar";
 import PostCard from "../../components/Layout/PostCard";
 import Vote from "../../features/complaints/FeedFeatures/Vote";
-import useFetchData from "../../hooks/FetchData";
+import useFetchData from "../../hooks/FetchData.js";
 import InputField from "../../components/UI/InputField";
 import {
     FaSearch,

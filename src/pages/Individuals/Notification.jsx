@@ -4,7 +4,7 @@ import { IoMdCheckmarkCircle } from "react-icons/io";
 import { useSelector } from "react-redux";
 import { io } from "socket.io-client";
 import Navbar from "../../components/Layout/Navbar";
-import useFetchData from "../../hooks/FetchData";
+import useFetchData from "../../hooks/FetchData.js";
 
 export default function Notification() {
     const { fetchData, result, loading, responseError } = useFetchData();

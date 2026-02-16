@@ -1,7 +1,7 @@
 import { useState } from "react";
 import { FaEnvelope, FaEye, FaLock, FaUser } from "react-icons/fa";
 import InputField from "../../UI/InputField";
-import usePostData from "../../../hooks/PostData";
+import usePostData from "../../../hooks/PostData.js";
 
 export default function RegisterForm() {
     const [formData, setFormData] = useState({

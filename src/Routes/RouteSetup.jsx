@@ -1,4 +1,10 @@
 import { Route, Routes } from "react-router-dom";
+import AdminDashboard from "../pages/admin/AdminDash";
+import AdminSettings from "../pages/admin/AdminSettings";
+import ComplaintManagement from "../pages/admin/ComplaintManagement";
+import Report from "../pages/admin/Report";
+import UserDetails from "../pages/admin/UserDetails";
+import UserManagement from "../pages/admin/UserManagement";
 import ComplaintSubmit from "../pages/Individuals/ComplaintSubmit";
 import EditUser from "../pages/Individuals/EditUser";
 import Friends from "../pages/Individuals/Friend";
@@ -8,19 +14,14 @@ import Notification from "../pages/Individuals/Notification";
 import Profile from "../pages/Individuals/Profile";
 import Trending from "../pages/Individuals/Trending";
 import OrganizationDashboard from "../pages/Organization/OrganizationDashboard";
+import Forgotpassword from "../pages/Public/ForogotPassword/Forgotpassword";
 import LandingPage from "../pages/Public/Landingpage/LandingPage";
 import LoginPage from "../pages/Public/Login/Login";
 import RegisterPage from "../pages/Public/Register/Register";
-import AdminDashboard from "../pages/admin/AdminDash";
-import AdminSettings from "../pages/admin/AdminSettings";
-import ComplaintManagement from "../pages/admin/ComplaintManagement";
-import Report from "../pages/admin/Report";
-import UserManagement from "../pages/admin/UserManagement";
+import ResetPasswordPage from "../pages/Public/ResetPassword/ResetPasswordPage";
 import AdminProtection from "./AdminProtection";
 import AuthRoutes from "./AuTHRoutes";
 import OrganizationProtection from "./OrganizationProtection";
-import UserDetails from "../pages/admin/UserDetails";
-import Forgotpassword from "../pages/Public/ForogotPassword/Forgotpassword";
 export default function RouteSetup() {
     return (
         <Routes>
@@ -28,6 +29,7 @@ export default function RouteSetup() {
             <Route path="/register" element={<RegisterPage />} />
             <Route path="/" element={<LandingPage />} />
             <Route path="/forgotpassword" element={<Forgotpassword />} />
+            <Route path="/resetpassword" element={<ResetPasswordPage />} />
 
             <Route element={<AuthRoutes />}>
                 <Route path="/notify" element={<Notification />} />
