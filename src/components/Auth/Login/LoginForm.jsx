@@ -51,7 +51,10 @@ const LoginForm = () => {
             dispatch(loginFailure(responseError));
         }
     }, [result, responseError, dispatch]);
-
+    
+    const handeleNavigation = ()=>{
+        navigate("/forgotpassword")
+    }
     // Redirect based on role safely
     useEffect(() => {
         if (isAuthenticated && user) {
@@ -98,7 +101,7 @@ const LoginForm = () => {
 
                 <div className="flex items-center justify-between mb-6 mt-6 text-sm">
                     <Checkbox label="Remember me" />
-                    <a className="text-blue-400 hover:text-blue-300 cursor-pointer">
+                    <a onClick={handeleNavigation} className="text-blue-400 hover:text-blue-300 cursor-pointer">
                         Forgot Password?
                     </a>
                 </div>

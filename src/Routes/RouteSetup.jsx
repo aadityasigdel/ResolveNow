@@ -20,13 +20,14 @@ import AdminProtection from "./AdminProtection";
 import AuthRoutes from "./AuTHRoutes";
 import OrganizationProtection from "./OrganizationProtection";
 import UserDetails from "../pages/admin/UserDetails";
-
+import Forgotpassword from "../pages/Public/ForogotPassword/Forgotpassword";
 export default function RouteSetup() {
     return (
         <Routes>
             <Route path="/login" element={<LoginPage />} />
             <Route path="/register" element={<RegisterPage />} />
             <Route path="/" element={<LandingPage />} />
+            <Route path="/forgotpassword" element={<Forgotpassword />} />
 
             <Route element={<AuthRoutes />}>
                 <Route path="/notify" element={<Notification />} />
