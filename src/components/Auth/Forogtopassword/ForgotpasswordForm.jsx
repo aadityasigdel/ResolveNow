@@ -1,24 +1,37 @@
-// ForgotPasswordForm.jsx
 import { useState } from "react";
 import { FaArrowLeft } from "react-icons/fa";
 import { Link } from "react-router-dom";
+import usePostData from "../../../hooks/PostData";
 
 const ForgotPasswordForm = () => {
     const [email, setEmail] = useState("");
     const [isSubmitted, setIsSubmitted] = useState(false);
     const [isLoading, setIsLoading] = useState(false);
+    const [error, setError] = useState("");
+
+    const { postData } = usePostData();
 
     const handleSubmit = async (e) => {
         e.preventDefault();
-        setIsLoading(true);
+        if (isLoading) return;
 
-        // Simulate API call
+        setIsLoading(true);
+        setError("");
+
         try {
-            // Add your password reset logic here
-            await new Promise((resolve) => setTimeout(resolve, 1500));
-            setIsSubmitted(true);
-        } catch (error) {
-            console.error("Password reset error:", error);
+            const res = await postData(
+                "http://localhost:3000/auth/forgotpassword",
+                { email },
+            );
+
+            // Always show success for security
+            if (res?.success !== false) {
+                setIsSubmitted(true);
+            } else {
+                setError(res?.message || "Something went wrong");
+            }
+        } catch (err) {
+            setError("Server error. Try again later.");
         } finally {
             setIsLoading(false);
         }
@@ -46,27 +59,27 @@ const ForgotPasswordForm = () => {
     return (
         <form onSubmit={handleSubmit} className="w-full max-w-md space-y-6">
             <div>
-                <label
-                    htmlFor="email"
-                    className="block text-white text-sm font-medium mb-2"
-                >
+                <label className="block text-white text-sm font-medium mb-2">
                     Email Address
                 </label>
                 <input
                     type="email"
-                    id="email"
                     value={email}
                     onChange={(e) => setEmail(e.target.value)}
                     required
-                    className="w-full px-4 py-3 rounded-lg bg-white/10 border border-white/20 text-white placeholder-gray-400 focus:outline-none focus:border-blue-500 transition-colors"
+                    className="w-full px-4 py-3 rounded-lg bg-white/10 border border-white/20 text-white placeholder-gray-400 focus:outline-none focus:border-blue-500"
                     placeholder="Enter your email"
                 />
             </div>
 
+            {error && (
+                <p className="text-red-400 text-sm text-center">{error}</p>
+            )}
+
             <button
                 type="submit"
                 disabled={isLoading}
-                className="w-full bg-blue-600 hover:bg-blue-700 disabled:bg-blue-800 disabled:cursor-not-allowed text-white font-semibold py-3 px-4 rounded-lg transition-colors duration-200 flex items-center justify-center gap-2"
+                className="w-full bg-blue-600 hover:bg-blue-700 disabled:bg-blue-800 text-white font-semibold py-3 rounded-lg flex items-center justify-center gap-2"
             >
                 {isLoading ? (
                     <>
@@ -81,7 +94,7 @@ const ForgotPasswordForm = () => {
             <div className="text-center">
                 <Link
                     to="/login"
-                    className="inline-flex items-center gap-2 text-blue-300 hover:text-blue-200 transition-colors text-sm"
+                    className="inline-flex items-center gap-2 text-blue-300 hover:text-blue-200 text-sm"
                 >
                     <FaArrowLeft size={12} />
                     Back to Login
