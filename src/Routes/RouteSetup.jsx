@@ -22,6 +22,7 @@ import ResetPasswordPage from "../pages/Public/ResetPassword/ResetPasswordPage";
 import AdminProtection from "./AdminProtection";
 import AuthRoutes from "./AuTHRoutes";
 import OrganizationProtection from "./OrganizationProtection";
+import EditUserAdmin from "../pages/admin/EditUser";
 export default function RouteSetup() {
     return (
         <Routes>
@@ -48,6 +49,11 @@ export default function RouteSetup() {
                 <Route path="/admin/user" element={<UserManagement />} />
                 <Route path="/admin/user/:userId" element={<UserDetails />} />
                 <Route path="/admin/report" element={<Report />} />
+                <Route
+                    path="/admin/:role/user/edit/:userId"
+                    element={<EditUserAdmin />}
+                />
+
                 <Route
                     path="/admin/complaint"
                     element={<ComplaintManagement />}

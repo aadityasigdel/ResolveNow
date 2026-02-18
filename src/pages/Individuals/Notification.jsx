@@ -55,7 +55,7 @@ export default function Notification() {
 
             <div className="max-w-4xl mx-auto w-full p-4 md:p-6">
                 {/* Header Section */}
-                <div className="bg-white/5 backdrop-blur-sm rounded-2xl p-6 mb-8 border border-white/10">
+                <div className="bg-[#14184B]/50  backdrop-blur-sm rounded-2xl p-6 mb-8 border border-white/10">
                     <div className="flex flex-col md:flex-row md:items-center justify-between gap-4">
                         <div className="flex items-center gap-3">
                             <div className="p-3 bg-blue-600/20 rounded-xl">

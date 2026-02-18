@@ -110,7 +110,7 @@ export default function Friends() {
                 )}
 
                 <div className="grid grid-cols-1 lg:grid-cols-3 gap-6">
-                    <div className="lg:col-span-2 bg-white/5 rounded-2xl border border-white/10 p-5">
+                    <div className="lg:col-span-2 bg-[#14184B]/50  rounded-2xl border border-white/10 p-5">
                         {friendsApi.loading ? (
                             <div className="text-white">Loading friends...</div>
                         ) : (
