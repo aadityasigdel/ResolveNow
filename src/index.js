@@ -6,6 +6,7 @@ const { Server } = require("socket.io");
 
 const apiRoutes = require('./routers/RoutePath.js');
 const authRoutes = require('./routers/Authentication/Auth.js');
+const adminRoutes = require('./routers/Admin/AdminManagement.js')
 
 const app = express();
 const server = http.createServer(app);
@@ -42,6 +43,7 @@ console.log(__dirname);
 // Routes
 app.use('/api', apiRoutes);
 app.use('/auth', authRoutes);
+app.use('/admin',adminRoutes);
 
 // Start server
 const PORT = process.env.PORT || 3000;
