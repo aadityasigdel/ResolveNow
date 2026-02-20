@@ -18,11 +18,9 @@ const {
     deleteComplaint
 } = require("../../controllers/Admin/ComplaintManagement");
 
-
+const { generateReportSnapshot } = require("../../controllers/Admin/ReportGeneration");
 
 // COMPLAINT MANAGEMENT
-
-
 // Get all complaints with pagination
 router.get("/complaints/all", authenticateToken, async (req, res) => {
     try {
@@ -224,4 +222,28 @@ router.put("/:id/password", authenticateToken, async (req, res) => {
     }
 });
 
+//Report Generation
+
+
+// Report generation
+router.post("/reports/generate/:reportTypeId", authenticateToken, async (req, res) => {
+    try {
+        if (req.user.role !== "admin")
+            return res.status(403).json({ success: false, message: "Admin only" });
+
+        // Read timeframe from query string
+        const timeframe = req.query.timeframe || 'all';
+
+        const snapshot = await generateReportSnapshot(
+            parseInt(req.params.reportTypeId, 10),
+            req.user.user_id,
+            timeframe
+        );
+
+        res.json({ success: true, snapshot });
+    } catch (err) {
+        console.error(err);
+        res.status(500).json({ success: false, message: "Server error" });
+    }
+});
 module.exports = router;
