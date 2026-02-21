@@ -1,18 +1,14 @@
 const pool = require("../../db");
 
-// Get all complaints with pagination
+// Get all complaints with pagination 
 const getAllComplaints = async (page = 1, limit = 10) => {
     const offset = (page - 1) * limit;
 
     const complaintsResult = await pool.query(
         `
-        SELECT 
-            c.*, 
-            u.name AS user_name, 
-            u.email AS user_email
-        FROM complaint c
-        JOIN users u ON c.user_id = u.user_id
-        ORDER BY c.submission_date DESC
+        SELECT *
+        FROM complaint
+        ORDER BY submission_date DESC
         LIMIT $1 OFFSET $2
         `,
         [limit, offset]
@@ -24,27 +20,23 @@ const getAllComplaints = async (page = 1, limit = 10) => {
 
     return {
         complaints: complaintsResult.rows,
-        total: parseInt(totalResult.rows[0].count, 10)
+        total: parseInt(totalResult.rows[0].count, 10),
     };
 };
 
-// Get a single complaint by ID
+// Get single complaint
 const getComplaintById = async (id) => {
     const query = `
-        SELECT 
-            c.*, 
-            u.name AS user_name,
-            u.email AS user_email
-        FROM complaint c
-        JOIN users u ON c.user_id = u.user_id
-        WHERE c.complaint_id = $1
+        SELECT *
+        FROM complaint
+        WHERE complaint_id = $1
     `;
 
     const { rows } = await pool.query(query, [id]);
     return rows[0] || null;
 };
 
-// Update complaint details
+// Update complaint
 const updateComplaint = async (id, data) => {
     const {
         title,
@@ -55,7 +47,8 @@ const updateComplaint = async (id, data) => {
         latitude,
         longitude,
         address,
-        img_proof
+        img_proof,
+        resolution_date
     } = data;
 
     const query = `
@@ -70,8 +63,8 @@ const updateComplaint = async (id, data) => {
             longitude = COALESCE($7, longitude),
             address = COALESCE($8, address),
             img_proof = COALESCE($9, img_proof),
-            updated_at = NOW()
-        WHERE complaint_id = $10
+            resolution_date = COALESCE($10, resolution_date)
+        WHERE complaint_id = $11
         RETURNING *
     `;
 
@@ -85,6 +78,7 @@ const updateComplaint = async (id, data) => {
         longitude ?? null,
         address ?? null,
         img_proof ?? null,
+        resolution_date ?? null,
         id
     ];
 
@@ -92,7 +86,7 @@ const updateComplaint = async (id, data) => {
     return rows[0] || null;
 };
 
-// Delete a complaint
+// Delete complaint
 const deleteComplaint = async (id) => {
     const query = `
         DELETE FROM complaint
