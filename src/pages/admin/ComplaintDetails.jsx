@@ -59,7 +59,7 @@ const ComplaintRow = ({ complaint, role, navigate }) => (
     </tr>
 );
 
-export default function ComplaintManagement() {
+export default function ComplaintDetails() {
     const { role } = useParams();
     const navigate = useNavigate();
     const token = useSelector((state) => state.auth.token);
