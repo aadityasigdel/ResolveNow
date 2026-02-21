@@ -1,6 +1,6 @@
 import { useEffect, useState } from "react";
-import { useParams, useNavigate } from "react-router-dom";
 import { useSelector } from "react-redux";
+import { useNavigate, useParams } from "react-router-dom";
 import Navbar from "../../components/Layout/Navbar";
 import useFetchData from "../../hooks/FetchData";
 import usePutData from "../../hooks/PutData";
@@ -27,7 +27,7 @@ export default function EditUser() {
 
     useEffect(() => {
         if (token) {
-            fetchData(`http://localhost:3000/admin/${userId}`, token);
+            fetchData(`http://localhost:3000/admin/user/${userId}`, token);
         }
     }, [userId, token]);
 
@@ -52,7 +52,7 @@ export default function EditUser() {
 
     const handleSubmit = async (e) => {
         e.preventDefault();
-        await putData(`http://localhost:3000/admin/${userId}`, form, token);
+        await putData(`http://localhost:3000/admin/user/${userId}`, form, token);
         navigate(-1);
     };
 

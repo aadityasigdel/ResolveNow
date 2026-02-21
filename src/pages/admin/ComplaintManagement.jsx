@@ -25,7 +25,7 @@ export default function ComplaintManagement() {
 
             try {
                 const res = await fetch(
-                    `http://localhost:3000/admin/complaints/all?page=${page}&limit=8`,
+                    `http://localhost:3000/admin/complaints?page=${page}&limit=8`,
                     {
                         headers: {
                             Authorization: `Bearer ${token}`,

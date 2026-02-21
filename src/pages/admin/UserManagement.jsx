@@ -1,9 +1,9 @@
 import { useCallback, useEffect, useState } from "react";
 import { useSelector } from "react-redux";
 import UserTable from "../../components/AdminLayout/User/UserTable";
+import SIDEBAR_MENU from "../../components/Data/AdminMenu";
 import Sidebar from "../../components/UI/Sidebar";
 import usePutData from "../../hooks/PutData.js";
-import SIDEBAR_MENU from "../../components/Data/AdminMenu";
 
 export default function UserManagement() {
     const token = useSelector((state) => state.auth.token);
@@ -25,7 +25,7 @@ export default function UserManagement() {
 
             try {
                 const res = await fetch(
-                    `http://localhost:3000/admin/?page=${page}&limit=8`,
+                    `http://localhost:3000/admin/user?page=${page}&limit=8`,
                     {
                         headers: {
                             Authorization: `Bearer ${token}`,
