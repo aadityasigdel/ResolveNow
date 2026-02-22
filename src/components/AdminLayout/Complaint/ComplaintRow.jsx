@@ -4,36 +4,34 @@ export default function ComplaintRow({
     complaint,
     onStatusChange,
     disabled,
+    onComplaintClick,
 }) {
-    const {
-        complaint_id,
-        title,
-        category,
-        priority,
-        status,
-        submission_date,
-    } = complaint;
+    const { complaint_id, title, category, priority, status, submission_date } =
+        complaint;
 
     // Priority color styling
     const priorityColor =
         priority === "High"
             ? "text-red-400"
             : priority === "Medium"
-            ? "text-yellow-400"
-            : "text-green-400";
+              ? "text-yellow-400"
+              : "text-green-400";
 
     // Status badge styling
     const statusColor =
         status === "Resolved"
             ? "bg-green-600"
             : status === "In Progress"
-            ? "bg-yellow-600"
-            : status === "Rejected"
-            ? "bg-red-600"
-            : "bg-blue-600"; // Default: Posted
+              ? "bg-yellow-600"
+              : status === "Rejected"
+                ? "bg-red-600"
+                : "bg-blue-600";
 
     return (
-        <tr className="hover:bg-gray-800 transition">
+        <tr
+            onClick={() => onComplaintClick(complaint_id)}
+            className="hover:bg-gray-800 transition cursor-pointer"
+        >
             <td className="p-4">{complaint_id}</td>
 
             <td className="p-4 font-medium">{title}</td>

@@ -1,11 +1,16 @@
 import React from "react";
 import ComplaintRow from "./ComplaintRow";
 
-export default function ComplaintTable({ complaints, onStatusChange, disabled }) {
+export default function ComplaintTable({
+    complaints,
+    onStatusChange,
+    disabled,
+    onComplaintClick,
+}) {
     // Ensure complaints is an array and filter out invalid values
     const validComplaints = Array.isArray(complaints)
         ? complaints.filter(
-              (complaint) => complaint != null && typeof complaint === "object"
+              (complaint) => complaint != null && typeof complaint === "object",
           )
         : [];
 
@@ -20,7 +25,7 @@ export default function ComplaintTable({ complaints, onStatusChange, disabled })
     return (
         <div className="overflow-x-auto rounded-lg border border-gray-700 bg-[#1B1C4A]/80">
             <table className="w-full text-sm">
-                <thead className="bg-gray-800 text-gray-300">
+                <thead className="bg-gray-800 text-gray-300 ">
                     <tr>
                         <th className="p-4 text-left font-medium">ID</th>
                         <th className="p-4 text-left font-medium">Title</th>
@@ -37,6 +42,7 @@ export default function ComplaintTable({ complaints, onStatusChange, disabled })
                             key={complaint?.complaint_id || Math.random()}
                             complaint={complaint}
                             onStatusChange={onStatusChange}
+                            onComplaintClick={onComplaintClick}
                             disabled={disabled}
                         />
                     ))}

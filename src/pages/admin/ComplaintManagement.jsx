@@ -4,6 +4,7 @@ import Sidebar from "../../components/UI/Sidebar";
 import usePutData from "../../hooks/PutData.js";
 import SIDEBAR_MENU from "../../components/Data/AdminMenu";
 import ComplaintTable from "../../components/AdminLayout/Complaint/ComplaintTable.jsx";
+import { useNavigate } from "react-router-dom";
 
 export default function ComplaintManagement() {
     const token = useSelector((state) => state.auth.token);
@@ -17,6 +18,11 @@ export default function ComplaintManagement() {
     const [totalItems, setTotalItems] = useState(0);
 
     const { putData, loading: putLoading, responseError } = usePutData();
+    const navigate = useNavigate();
+
+    const handleComplaintClick = (complaintId) => {
+        navigate(`/admin/complaint/${complaintId}`);
+    };
 
     const fetchComplaints = useCallback(
         async (page = 1) => {
@@ -123,6 +129,7 @@ export default function ComplaintManagement() {
                     <ComplaintTable
                         complaints={complaints}
                         onStatusChange={handleStatusChange}
+                        onComplaintClick={handleComplaintClick}
                         disabled={putLoading}
                     />
                 )}

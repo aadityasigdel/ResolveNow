@@ -1,6 +1,6 @@
 import UserInfoRow from "./UserInfoRow";
 
-export default function UserCard({ user, onEdit, onBack }) {
+export default function UserCard({ user, onEdit }) {
     const formatDate = (dateString) => {
         if (!dateString) return "—";
         return new Date(dateString).toLocaleDateString("en-US", {
@@ -50,12 +50,7 @@ export default function UserCard({ user, onEdit, onBack }) {
                 >
                     Edit User
                 </button>
-                <button
-                    onClick={onBack}
-                    className="px-4 py-2 bg-[#1B1C4A] hover:bg-[#25267a] rounded-lg"
-                >
-                    Back to Users
-                </button>
+              
             </div>
         </div>
     );

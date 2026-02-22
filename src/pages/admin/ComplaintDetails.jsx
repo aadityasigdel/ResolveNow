@@ -1,84 +1,32 @@
 import { useEffect } from "react";
 import { useParams, useNavigate } from "react-router-dom";
 import { useSelector } from "react-redux";
-
 import Navbar from "../../components/Layout/Navbar";
 import useFetchData from "../../hooks/FetchData";
 
-// Modular Components
-const StatusBadge = ({ status }) => (
-    <span
-        className={`px-2 py-1 rounded text-sm ${
-            status === "open"
-                ? "bg-yellow-500/20 text-yellow-400"
-                : "bg-green-500/20 text-green-400"
-        }`}
-    >
-        {status}
-    </span>
-);
-
-const ActionButtons = ({ role, status, complaintId, navigate }) => (
-    <div className="space-x-2">
-        <button
-            onClick={() => navigate(`/admin/${role}/complaints/${complaintId}`)}
-            className="px-3 py-1 bg-blue-600/30 hover:bg-blue-600/50 rounded"
-        >
-            View
-        </button>
-
-        {role === "admin" && status === "open" && (
-            <button
-                onClick={() =>
-                    navigate(`/admin/${role}/complaints/${complaintId}/resolve`)
-                }
-                className="px-3 py-1 bg-green-600/30 hover:bg-green-600/50 rounded"
-            >
-                Resolve
-            </button>
-        )}
-    </div>
-);
-
-const ComplaintRow = ({ complaint, role, navigate }) => (
-    <tr className="border-t border-white/10 hover:bg-white/5">
-        <td className="p-4">{complaint.id}</td>
-        <td className="p-4">{complaint.user_name}</td>
-        <td className="p-4">{complaint.subject}</td>
-        <td className="p-4">
-            <StatusBadge status={complaint.status} />
-        </td>
-        <td className="p-4">
-            <ActionButtons
-                role={role}
-                status={complaint.status}
-                complaintId={complaint.id}
-                navigate={navigate}
-            />
-        </td>
-    </tr>
-);
-
 export default function ComplaintDetails() {
-    const { role } = useParams();
+    const { complaintId } = useParams();
     const navigate = useNavigate();
     const token = useSelector((state) => state.auth.token);
 
     const { fetchData, result, loading, responseError } = useFetchData();
 
     useEffect(() => {
-        if (token && role) {
-            fetchData(`http://localhost:3000/admin/${role}/complaints`, token);
+        if (token && complaintId) {
+            fetchData(
+                `http://localhost:3000/admin/complaints/${complaintId}`,
+                token,
+            );
         }
-    }, [role, token]);
+    }, [complaintId, token]);
 
-    const complaints = result?.complaints || result?.data || [];
+    const complaint = result?.complaint;
 
     return (
         <div className="min-h-screen bg-gradient-to-b from-[#0B1026] via-[#0f142e] to-[#070a1a] text-white">
             <Navbar />
 
-            <div className="max-w-6xl mx-auto p-6">
+            <div className="max-w-4xl mx-auto p-6">
                 <div className="flex items-center gap-4 mb-6">
                     <button
                         onClick={() => navigate(-1)}
@@ -86,12 +34,12 @@ export default function ComplaintDetails() {
                     >
                         ←
                     </button>
-                    <h1 className="text-3xl font-bold">Complaint Management</h1>
+                    <h1 className="text-3xl font-bold">Complaint Details</h1>
                 </div>
 
                 {loading && (
                     <p className="text-gray-400 text-center">
-                        Loading complaints...
+                        Loading complaint...
                     </p>
                 )}
 
@@ -99,35 +47,81 @@ export default function ComplaintDetails() {
                     <p className="text-red-400 text-center">{responseError}</p>
                 )}
 
-                {!loading && complaints.length === 0 && (
-                    <p className="text-gray-400 text-center">
-                        No complaints found.
-                    </p>
-                )}
+                {complaint && (
+                    <div className="bg-[#1B1C4A]/60 p-6 rounded-xl border border-white/10 space-y-8">
+                        {/* Title Section */}
+                        <div>
+                            <h2 className="text-2xl font-bold">
+                                {complaint.title}
+                            </h2>
+                            <p className="text-gray-400 text-sm mt-1">
+                                Complaint ID: {complaint.complaint_id}
+                            </p>
+                        </div>
 
-                {complaints.length > 0 && (
-                    <div className="overflow-x-auto bg-[#1B1C4A]/60 rounded-xl border border-white/10">
-                        <table className="w-full text-left">
-                            <thead className="bg-[#1B1C4A]">
-                                <tr>
-                                    <th className="p-4">ID</th>
-                                    <th className="p-4">User</th>
-                                    <th className="p-4">Subject</th>
-                                    <th className="p-4">Status</th>
-                                    <th className="p-4">Actions</th>
-                                </tr>
-                            </thead>
-                            <tbody>
-                                {complaints.map((c) => (
-                                    <ComplaintRow
-                                        key={c.id}
-                                        complaint={c}
-                                        role={role}
-                                        navigate={navigate}
-                                    />
-                                ))}
-                            </tbody>
-                        </table>
+                        {/* Status + Meta */}
+                        <div className="flex flex-wrap gap-6 text-sm">
+                            <span>Status: {complaint.status}</span>
+                            <span>Priority: {complaint.priority}</span>
+                            <span>Category: {complaint.category || "-"}</span>
+                        </div>
+
+                        {/* Description */}
+                        <div>
+                            <p className="mb-2 font-semibold">Description</p>
+                            <div className="bg-gray-900 p-4 rounded text-gray-300">
+                                {complaint.description}
+                            </div>
+                        </div>
+
+                        {/* Location Info (if exists) */}
+                        {complaint.address && (
+                            <div>
+                                <p className="mb-2 font-semibold">Location</p>
+                                <div className="bg-gray-900 p-4 rounded text-gray-300">
+                                    {complaint.address}
+                                </div>
+                            </div>
+                        )}
+
+                        {/* Evidence Image */}
+
+                        {/* Posted By Section */}
+                        <div className="bg-gray-900 p-4 rounded space-y-2">
+                            <h3 className="font-semibold text-lg">Posted By</h3>
+                            <p>Name: {complaint.user_name}</p>
+                            <p>Email: {complaint.user_email}</p>
+                            <p>Contact: {complaint.contact_number || "-"}</p>
+                        </div>
+
+                        {/* Organization Section */}
+                        <div className="bg-gray-900 p-4 rounded space-y-2">
+                            <h3 className="font-semibold text-lg">
+                                Organization
+                            </h3>
+                            <p>Type: {complaint.org_type || "-"}</p>
+                            <p>
+                                Description: {complaint.org_description || "-"}
+                            </p>
+                        </div>
+
+                        {/* Submission Date */}
+                        <div className="text-gray-400 text-sm">
+                            Submitted:{" "}
+                            {complaint.submission_date
+                                ? new Date(
+                                      complaint.submission_date,
+                                  ).toLocaleString()
+                                : "-"}
+                        </div>
+                        <button
+                            onClick={() =>
+                                navigate(`/admin/complaints/edit/${complaintId}`)
+                            }
+                            className="px-4 py-2 bg-blue-600 hover:bg-blue-700 rounded-lg text-sm font-medium transition"
+                        >
+                            Edit
+                        </button>
                     </div>
                 )}
             </div>

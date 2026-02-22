@@ -23,6 +23,9 @@ import AdminProtection from "./AdminProtection";
 import AuthRoutes from "./AuTHRoutes";
 import OrganizationProtection from "./OrganizationProtection";
 import EditUserAdmin from "../pages/admin/EditUser";
+import ComplaintDetails from "../pages/admin/ComplaintDetails";
+import EditComplaint from "../pages/admin/EditComplaints";
+import Analytics from "../pages/admin/Analytics";
 export default function RouteSetup() {
     return (
         <Routes>
@@ -49,6 +52,7 @@ export default function RouteSetup() {
                 <Route path="/admin/user" element={<UserManagement />} />
                 <Route path="/admin/user/:userId" element={<UserDetails />} />
                 <Route path="/admin/report" element={<Report />} />
+                 <Route path="/admin/analytics" element={<Analytics />} />
                 <Route
                     path="/admin/:role/user/edit/:userId"
                     element={<EditUserAdmin />}
@@ -58,8 +62,16 @@ export default function RouteSetup() {
                     path="/admin/complaint"
                     element={<ComplaintManagement />}
                 />
+                <Route
+                    path="/admin/complaint/:complaintId"
+                    element={<ComplaintDetails />}
+                />
             </Route>
 
+            <Route
+                path="/admin/complaints/edit/:complaintId"
+                element={<EditComplaint />}
+            />
             <Route element={<OrganizationProtection />}>
                 <Route
                     path="/organization/dashboard"

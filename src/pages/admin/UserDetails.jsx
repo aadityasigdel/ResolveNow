@@ -15,7 +15,7 @@ export default function UserDetails() {
 
     useEffect(() => {
         if (token) {
-           fetchData(`http://localhost:3000/admin/user/${userId}`, token);
+            fetchData(`http://localhost:3000/admin/user/${userId}`, token);
         }
     }, [userId, token]);
 
@@ -53,7 +53,6 @@ export default function UserDetails() {
                         onEdit={() =>
                             navigate(`/admin/${role}/user/edit/${userId}`)
                         }
-                        onBack={() => navigate("/admin/user")}
                     />
                 )}
             </div>
