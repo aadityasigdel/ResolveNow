@@ -24,15 +24,24 @@ const getAllComplaints = async (page = 1, limit = 10) => {
     };
 };
 
-// Get single complaint
+// Get single complaint 
 const getComplaintById = async (id) => {
     const query = `
-        SELECT *
-        FROM complaint
-        WHERE complaint_id = $1
+        SELECT 
+            c.*,
+            u.name AS user_name,
+            u.email AS user_email,
+            u.contact_number,
+            u.org_type,
+            u.org_description
+        FROM complaint c
+        JOIN users u 
+            ON c.user_id = u.user_id
+        WHERE c.complaint_id = $1
     `;
 
     const { rows } = await pool.query(query, [id]);
+
     return rows[0] || null;
 };
 
