@@ -1,4 +1,4 @@
-import { useCallback, useEffect, useState } from "react";
+import { useCallback, useEffect, useState, useMemo } from "react";
 import { useSelector } from "react-redux";
 import Sidebar from "../../components/UI/Sidebar";
 import usePutData from "../../hooks/PutData.js";
@@ -16,6 +16,12 @@ export default function ComplaintManagement() {
     const [currentPage, setCurrentPage] = useState(1);
     const [totalPages, setTotalPages] = useState(1);
     const [totalItems, setTotalItems] = useState(0);
+
+    // Filter states
+    const [search, setSearch] = useState("");
+    const [statusFilter, setStatusFilter] = useState("");
+    const [categoryFilter, setCategoryFilter] = useState("");
+    const [dateFilter, setDateFilter] = useState("");
 
     const { putData, loading: putLoading, responseError } = usePutData();
     const navigate = useNavigate();
@@ -68,7 +74,60 @@ export default function ComplaintManagement() {
         fetchComplaints(1);
     }, [fetchComplaints]);
 
-    // Example: Update complaint status
+    // Filter function
+    const filteredComplaints = useMemo(() => {
+        return complaints.filter((complaint) => {
+            // Search filter
+            const matchesSearch =
+                !search ||
+                complaint.title?.toLowerCase().includes(search.toLowerCase()) ||
+                complaint.description
+                    ?.toLowerCase()
+                    .includes(search.toLowerCase());
+
+            // Status filter
+            const matchesStatus =
+                !statusFilter || complaint.status === statusFilter;
+
+            // Category filter
+            const matchesCategory =
+                !categoryFilter || complaint.category === categoryFilter;
+
+            // Date filter
+            let matchesDate = true;
+            if (dateFilter && complaint.createdAt) {
+                const complaintDate = new Date(complaint.createdAt);
+                const today = new Date();
+
+                switch (dateFilter) {
+                    case "today":
+                        matchesDate =
+                            complaintDate.toDateString() ===
+                            today.toDateString();
+                        break;
+                    case "week":
+                        const weekAgo = new Date(
+                            today.setDate(today.getDate() - 7),
+                        );
+                        matchesDate = complaintDate >= weekAgo;
+                        break;
+                    case "month":
+                        const monthAgo = new Date(
+                            today.setMonth(today.getMonth() - 1),
+                        );
+                        matchesDate = complaintDate >= monthAgo;
+                        break;
+                    default:
+                        matchesDate = true;
+                }
+            }
+
+            return (
+                matchesSearch && matchesStatus && matchesCategory && matchesDate
+            );
+        });
+    }, [complaints, search, statusFilter, categoryFilter, dateFilter]);
+
     const handleStatusChange = async (complaintId, status) => {
         try {
             await putData(
@@ -88,8 +147,27 @@ export default function ComplaintManagement() {
         }
     };
 
+    const clearFilters = () => {
+        setSearch("");
+        setStatusFilter("");
+        setCategoryFilter("");
+        setDateFilter("");
+    };
+
+    // Get unique values for filters
+    const statuses = useMemo(() => {
+        return [...new Set(complaints.map((c) => c.status).filter(Boolean))];
+    }, [complaints]);
+
+    const categories = useMemo(() => {
+        return [...new Set(complaints.map((c) => c.category).filter(Boolean))];
+    }, [complaints]);
+
+    const hasFilters = search || statusFilter || categoryFilter || dateFilter;
+    const displayComplaints = hasFilters ? filteredComplaints : complaints;
+
     return (
-        <div className="flex min-h-screen bg-gradient-to-b from-[#0B1026] via-[#0f142e] to-[#070a1a]  text-white">
+        <div className="flex min-h-screen bg-gradient-to-b from-[#0B1026] via-[#0f142e] to-[#070a1a] text-white">
             {/* Sidebar */}
             <Sidebar
                 menuItems={SIDEBAR_MENU}
@@ -103,6 +181,78 @@ export default function ComplaintManagement() {
                 <h1 className="text-3xl font-bold mb-6">
                     Complaint Management
                 </h1>
+
+                {/* Search and Filter Bar */}
+                <div className="bg-[#0f142e] rounded-lg p-4 mb-6 border border-white/10">
+                    <div className="flex flex-wrap gap-3">
+                        {/* Search Input */}
+                        <input
+                            type="text"
+                            placeholder="Search by title or description..."
+                            value={search}
+                            onChange={(e) => setSearch(e.target.value)}
+                            className="flex-1 min-w-[200px] px-4 py-2 rounded-lg bg-white/5 border border-white/10 text-white placeholder-gray-400"
+                        />
+
+                        {/* Status Filter */}
+                        <select
+                            value={statusFilter}
+                            onChange={(e) => setStatusFilter(e.target.value)}
+                            className="px-4 py-2 rounded-lg bg-white/5 border border-white/10 text-white min-w-[120px]"
+                        >
+                            <option value="">All Status</option>
+                            {statuses.map((status) => (
+                                <option key={status} value={status}>
+                                    {status}
+                                </option>
+                            ))}
+                        </select>
+
+                        {/* Category Filter */}
+                        <select
+                            value={categoryFilter}
+                            onChange={(e) => setCategoryFilter(e.target.value)}
+                            className="px-4 py-2 rounded-lg bg-white/5 border border-white/10 text-white min-w-[120px]"
+                        >
+                            <option value="">All Categories</option>
+                            {categories.map((category) => (
+                                <option key={category} value={category}>
+                                    {category}
+                                </option>
+                            ))}
+                        </select>
+
+                        {/* Date Filter */}
+                        <select
+                            value={dateFilter}
+                            onChange={(e) => setDateFilter(e.target.value)}
+                            className="px-4 py-2 rounded-lg bg-white/5 border border-white/10 text-white min-w-[120px]"
+                        >
+                            <option value="">All Time</option>
+                            <option value="today">Today</option>
+                            <option value="week">Last 7 Days</option>
+                            <option value="month">Last 30 Days</option>
+                        </select>
+
+                        {/* Clear Filters */}
+                        {hasFilters && (
+                            <button
+                                onClick={clearFilters}
+                                className="px-4 py-2 rounded-lg bg-red-600 text-white hover:bg-red-700"
+                            >
+                                Clear All
+                            </button>
+                        )}
+                    </div>
+
+                    {/* Results count */}
+                    {hasFilters && !loading && (
+                        <p className="text-sm text-gray-400 mt-2">
+                            Found {filteredComplaints.length} of{" "}
+                            {complaints.length} complaints
+                        </p>
+                    )}
+                </div>
 
                 {/* Loading */}
                 {loading && complaints.length === 0 && (
@@ -124,18 +274,33 @@ export default function ComplaintManagement() {
                     </div>
                 )}
 
+                {/* No Results */}
+                {!loading && !error && displayComplaints.length === 0 && (
+                    <div className="text-center py-8">
+                        <p className="text-gray-400">No complaints found</p>
+                        {hasFilters && (
+                            <button
+                                onClick={clearFilters}
+                                className="mt-2 px-4 py-2 bg-blue-600 rounded"
+                            >
+                                Clear Filters
+                            </button>
+                        )}
+                    </div>
+                )}
+
                 {/* Table */}
-                {!error && (
+                {!error && displayComplaints.length > 0 && (
                     <ComplaintTable
-                        complaints={complaints}
+                        complaints={displayComplaints}
                         onStatusChange={handleStatusChange}
                         onComplaintClick={handleComplaintClick}
                         disabled={putLoading}
                     />
                 )}
 
-                {/* Pagination */}
-                {totalPages > 1 && (
+                {/* Pagination - Only show when not filtering */}
+                {!hasFilters && totalPages > 1 && (
                     <div className="mt-6 flex justify-between items-center">
                         <button
                             onClick={() => handlePageChange(currentPage - 1)}
