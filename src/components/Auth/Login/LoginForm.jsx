@@ -25,6 +25,13 @@ const LoginForm = () => {
     const navigate = useNavigate();
     const { postData, loading, responseError, result } = usePostData();
     const { isAuthenticated, user, error } = useSelector((state) => state.auth);
+    const [showErrorPopup, setShowErrorPopup] = useState(false);
+
+    useEffect(() => {
+        if (error) {
+            setShowErrorPopup(true);
+        }
+    }, [error]);
 
     // Handle input change
     const handleChange = (e) => {
@@ -51,10 +58,10 @@ const LoginForm = () => {
             dispatch(loginFailure(responseError));
         }
     }, [result, responseError, dispatch]);
-    
-    const handeleNavigation = ()=>{
-        navigate("/forgotpassword")
-    }
+
+    const handeleNavigation = () => {
+        navigate("/forgotpassword");
+    };
     // Redirect based on role safely
     useEffect(() => {
         if (isAuthenticated && user) {
@@ -101,7 +108,10 @@ const LoginForm = () => {
 
                 <div className="flex items-center justify-between mb-6 mt-6 text-sm">
                     <Checkbox label="Remember me" />
-                    <a onClick={handeleNavigation} className="text-blue-400 hover:text-blue-300 cursor-pointer">
+                    <a
+                        onClick={handeleNavigation}
+                        className="text-blue-400 hover:text-blue-300 cursor-pointer"
+                    >
                         Forgot Password?
                     </a>
                 </div>
@@ -116,9 +126,24 @@ const LoginForm = () => {
                 </Button>
 
                 {error && (
-                    <p className="mt-4 text-red-400 text-sm text-center">
-                        {error}
-                    </p>
+                    <div className="fixed inset-0 flex items-center justify-center bg-black/50 backdrop-blur-sm z-50">
+                        <div className="bg-[#1B1C4A] border border-red-500/30 rounded-xl p-6 w-80 text-center shadow-xl">
+                            <h2 className="text-xl font-semibold text-red-400 mb-3">
+                                ❌Login Failed
+                            </h2>
+
+                            <p className="text-gray-300 text-sm mb-5">
+                                {error}
+                            </p>
+
+                            <button
+                                onClick={() => window.location.reload()}
+                                className="bg-red-500 hover:bg-red-600 text-white px-4 py-2 rounded-lg text-sm transition w-full"
+                            >
+                                Close
+                            </button>
+                        </div>
+                    </div>
                 )}
 
                 <Divider />

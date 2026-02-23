@@ -89,7 +89,7 @@ export default function ComplaintManagement() {
     };
 
     return (
-        <div className="flex min-h-screen bg-gray-900 text-white">
+        <div className="flex min-h-screen bg-gradient-to-b from-[#0B1026] via-[#0f142e] to-[#070a1a]  text-white">
             {/* Sidebar */}
             <Sidebar
                 menuItems={SIDEBAR_MENU}

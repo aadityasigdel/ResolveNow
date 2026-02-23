@@ -1,7 +1,8 @@
-import { useState } from "react";
+import { useState, useEffect } from "react";
 import { FaEnvelope, FaEye, FaLock, FaUser } from "react-icons/fa";
 import InputField from "../../UI/InputField";
 import usePostData from "../../../hooks/PostData.js";
+import { useNavigate } from "react-router-dom";
 
 export default function RegisterForm() {
     const [formData, setFormData] = useState({
@@ -11,7 +12,10 @@ export default function RegisterForm() {
         confirmPassword: "",
     });
 
+    const navigate = useNavigate();
+    const [showPopup, setShowPopup] = useState(false);
     const { postData, loading, responseError, result } = usePostData();
+    const [passwordError, setPasswordError] = useState("");
 
     const handleChange = (e) => {
         setFormData({
@@ -22,9 +26,11 @@ export default function RegisterForm() {
 
     const handleSubmit = () => {
         if (formData.password !== formData.confirmPassword) {
-            alert("Passwords do not match");
+            setPasswordError("Passwords do not match");
             return;
         }
+
+        setPasswordError(""); // clear previous error
 
         postData("http://localhost:3000/auth/register", {
             name: formData.name,
@@ -32,6 +38,11 @@ export default function RegisterForm() {
             password: formData.password,
         });
     };
+    useEffect(() => {
+        if (result) {
+            setShowPopup(true);
+        }
+    }, [result]);
 
     return (
         <div className="p-10 bg-gradient-to-br from-[#1E1B4B] to-[#4F33B3]">
@@ -84,15 +95,68 @@ export default function RegisterForm() {
             </button>
 
             {responseError && (
-                <p className="mt-4 text-red-400 text-sm text-center">
-                    {responseError}
-                </p>
+                <div className="fixed inset-0 flex items-center justify-center bg-black/50 backdrop-blur-sm z-50">
+                    <div className="bg-[#1B1C4A] border border-red-500/30 rounded-xl p-6 w-80 text-center shadow-xl">
+                        <h2 className="text-xl font-semibold text-red-400 mb-3">
+                            ❌ Error
+                        </h2>
+
+                        <p className="text-gray-300 text-sm mb-5">
+                            {responseError}
+                        </p>
+
+                        <button
+                            onClick={() => window.location.reload()}
+                            className="bg-red-500 hover:bg-red-600 text-white px-4 py-2 rounded-lg text-sm transition w-full"
+                        >
+                            Close
+                        </button>
+                    </div>
+                </div>
             )}
 
-            {result && (
-                <p className="mt-4 text-green-400 text-sm text-center">
-                    Registration successful!
-                </p>
+            {showPopup && (
+                <div className="fixed inset-0 flex items-center justify-center bg-black/50 backdrop-blur-sm z-50 animate-fadeIn">
+                    <div className="bg-[#1B1C4A] border border-white/10 rounded-xl p-6 w-80 text-center shadow-xl transform animate-scaleIn">
+                        <h2 className="text-xl font-semibold text-green-400 mb-3">
+                            ✅ Registration Successful
+                        </h2>
+
+                        <p className="text-gray-300 text-sm mb-5">
+                            Your account has been created successfully.
+                        </p>
+
+                        <button
+                            onClick={() => navigate("/login")}
+                            className="bg-gradient-to-r cursor-pointer from-[#0EA5E9] to-[#6D28D9] 
+                           hover:opacity-90 text-white px-4 py-2 
+                           rounded-lg text-sm transition w-full"
+                        >
+                            Go to Login
+                        </button>
+                    </div>
+                </div>
+            )}
+
+            {passwordError && (
+                <div className="fixed inset-0 flex items-center justify-center bg-black/50 backdrop-blur-sm z-50">
+                    <div className="bg-[#1B1C4A] border border-red-500/30 rounded-xl p-6 w-80 text-center shadow-xl">
+                        <h2 className="text-xl font-semibold text-red-400 mb-3">
+                            ❌ Error
+                        </h2>
+
+                        <p className="text-gray-300 text-sm mb-5">
+                            {passwordError}
+                        </p>
+
+                        <button
+                            onClick={() => setPasswordError("")}
+                            className="bg-red-500 hover:bg-red-600 text-white px-4 py-2 rounded-lg text-sm transition w-full"
+                        >
+                            Close
+                        </button>
+                    </div>
+                </div>
             )}
 
             <p className="mt-6 text-center text-gray-300 text-sm">

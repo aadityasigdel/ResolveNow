@@ -25,7 +25,7 @@ const InputField = ({
 
                 <input
                     type={type}
-                    className={`w-full py-2 px-4 bg-white border rounded-full 
+                    className={`w-full py-2 px-4 bg-white border rounded-xl
                     focus:outline-none focus:ring-2 focus:ring-blue-500 
                     ${icon ? "pl-10" : ""} ${className}`}
                     placeholder={placeholder}

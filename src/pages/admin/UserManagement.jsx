@@ -1,4 +1,5 @@
-import { useCallback, useEffect, useState } from "react";
+import { useEffect, useState } from "react";
+import { FiSearch, FiUserCheck, FiX } from "react-icons/fi";
 import { useSelector } from "react-redux";
 import UserTable from "../../components/AdminLayout/User/UserTable";
 import SIDEBAR_MENU from "../../components/Data/AdminMenu";
@@ -9,149 +10,145 @@ export default function UserManagement() {
     const token = useSelector((state) => state.auth.token);
 
     const [users, setUsers] = useState([]);
-     const [activeMenu, setActiveMenu] = useState("User");
-    const [loading, setLoading] = useState(true);
+    const [filtered, setFiltered] = useState([]);
+    const [loading, setLoading] = useState(false);
     const [error, setError] = useState(null);
-    const [currentPage, setCurrentPage] = useState(1);
-    const [totalPages, setTotalPages] = useState(1);
-    const [totalItems, setTotalItems] = useState(0);
 
-    const { putData, loading: putLoading, responseError } = usePutData();
+    const [search, setSearch] = useState("");
+    const [role, setRole] = useState("");
 
-    const fetchUsers = useCallback(
-        async (page = 1) => {
-            setLoading(true);
-            setError(null);
+    const { putData, loading: saving } = usePutData();
 
-            try {
-                const res = await fetch(
-                    `http://localhost:3000/admin/user?page=${page}&limit=8`,
-                    {
-                        headers: {
-                            Authorization: `Bearer ${token}`,
-                            "Content-Type": "application/json",
-                        },
-                    },
-                );
+    const fetchUsers = async () => {
+        setLoading(true);
+        setError(null);
 
-                if (!res.ok)
-                    throw new Error(`HTTP error! status: ${res.status}`);
-
-                const data = await res.json();
-
-                if (data.success) {
-                    setUsers(data.users || data.data);
-                    const pagination = data.pagination || {};
-                    setCurrentPage(pagination.currentPage || 1);
-                    setTotalPages(pagination.totalPages || 1);
-                    setTotalItems(pagination.totalItems || 0);
-                } else {
-                    setError(data.message || "Failed to fetch users");
-                }
-            } catch (err) {
-                console.error(err);
-                setError(err.message || "Server error");
-            } finally {
-                setLoading(false);
-            }
-        },
-        [token],
-    );
-
-    useEffect(() => {
-        fetchUsers(1);
-    }, [fetchUsers]);
-
-    const handleRoleChange = async (userId, role) => {
         try {
-            await putData(
-                `http://localhost:3000/admin/${userId}/role`,
-                { role },
-                token,
-            );
-            fetchUsers(currentPage);
-        } catch (err) {
-            console.error("Failed to update role:", err);
+            const res = await fetch("http://localhost:3000/admin/user", {
+                headers: { Authorization: `Bearer ${token}` },
+            });
+
+            const data = await res.json();
+            if (data.success) {
+                setUsers(data.users);
+                setFiltered(data.users);
+            } else {
+                setError(data.message);
+            }
+        } catch {
+            setError("Failed to load users");
         }
+
+        setLoading(false);
     };
 
-    const handlePageChange = (page) => {
-        if (page >= 1 && page <= totalPages) {
-            fetchUsers(page);
+    useEffect(() => {
+        fetchUsers();
+    }, []);
+
+    useEffect(() => {
+        let result = users;
+
+        if (search) {
+            const s = search.toLowerCase();
+            result = result.filter(
+                (u) =>
+                    u.name?.toLowerCase().includes(s) ||
+                    u.email?.toLowerCase().includes(s) ||
+                    u.username?.toLowerCase().includes(s),
+            );
         }
+
+        if (role) {
+            result = result.filter((u) => u.role === role);
+        }
+
+        setFiltered(result);
+    }, [users, search, role]);
+
+    const handleRoleChange = async (id, newRole) => {
+        await putData(
+            `http://localhost:3000/admin/${id}/role`,
+            { role: newRole },
+            token,
+        );
+        fetchUsers();
+    };
+
+    const clearFilters = () => {
+        setSearch("");
+        setRole("");
     };
 
     return (
-        <div className="flex min-h-screen bg-gray-900 text-white">
-            {/* Sidebar */}
-            <Sidebar
-                menuItems={SIDEBAR_MENU}
-                activeMenu={activeMenu}
-                onMenuClick={setActiveMenu}
-                headerText="Admin Panel"
-            />
+        <div className="flex min-h-screen  bg-gradient-to-b from-[#0B1026] via-[#0f142e] to-[#070a1a]  text-white">
+            <Sidebar menuItems={SIDEBAR_MENU} headerText="Admin Panel" />
 
-            {/* Main Content */}
-            <main className="flex-1 p-6 overflow-y-auto">
-                <h1 className="text-3xl font-bold mb-6">User Management</h1>
+            <main className="flex-1 p-6">
+                <h1 className="text-3xl mb-4">User Management</h1>
+
+                {/* Search */}
+                <div className="flex items-center bg-gray-800 p-3 rounded mb-4">
+                    <FiSearch className="mr-2 text-gray-400" />
+                    <input
+                        value={search}
+                        onChange={(e) => setSearch(e.target.value)}
+                        placeholder="Search..."
+                        className="flex-1 bg-transparent outline-none"
+                    />
+                    {search && (
+                        <FiX
+                            onClick={() => setSearch("")}
+                            className="cursor-pointer"
+                        />
+                    )}
+                </div>
+
+                {/* Role Filter */}
+                <select
+                    value={role}
+                    onChange={(e) => setRole(e.target.value)}
+                    className="bg-gray-800 p-2 rounded mb-4"
+                >
+                    <option value="">All Roles</option>
+                    {[...new Set(users.map((u) => u.role).filter(Boolean))].map(
+                        (r) => (
+                            <option key={r} value={r}>
+                                {r}
+                            </option>
+                        ),
+                    )}
+                </select>
 
                 {/* Loading */}
-                {loading && users.length === 0 && (
-                    <p className="text-gray-400 text-center">
-                        Loading users...
-                    </p>
-                )}
+                {loading && <p>Loading...</p>}
 
                 {/* Error */}
                 {error && (
+                    <div>
+                        <p className="text-red-400">{error}</p>
+                        <button onClick={fetchUsers}>Retry</button>
+                    </div>
+                )}
+
+                {/* No Results */}
+                {!loading && filtered.length === 0 && (
                     <div className="text-center">
-                        <p className="text-red-400">Error: {error}</p>
-                        <button
-                            onClick={() => fetchUsers(currentPage)}
-                            className="mt-4 px-4 py-2 bg-blue-600 rounded"
-                        >
-                            Try Again
-                        </button>
+                        <FiUserCheck className="w-12 h-12 text-gray-600 mx-auto" />
+                        <p>No users found</p>
+                        {(search || role) && (
+                            <button onClick={clearFilters}>Clear</button>
+                        )}
                     </div>
                 )}
 
                 {/* Table */}
-                {!error && (
+                {filtered.length > 0 && (
                     <UserTable
-                        users={users}
+                        users={filtered}
                         onSwitch={handleRoleChange}
-                        disabled={putLoading}
+                        disabled={saving}
                     />
-                )}
-
-                {/* Pagination */}
-                {totalPages > 1 && (
-                    <div className="mt-6 flex justify-between items-center">
-                        <button
-                            onClick={() => handlePageChange(currentPage - 1)}
-                            disabled={currentPage === 1 || loading}
-                            className="px-4 py-2 bg-gray-800 rounded disabled:opacity-50"
-                        >
-                            Previous
-                        </button>
-
-                        <span className="text-gray-300">
-                            Page {currentPage} of {totalPages} ({totalItems}{" "}
-                            users)
-                        </span>
-
-                        <button
-                            onClick={() => handlePageChange(currentPage + 1)}
-                            disabled={currentPage === totalPages || loading}
-                            className="px-4 py-2 bg-gray-800 rounded disabled:opacity-50"
-                        >
-                            Next
-                        </button>
-                    </div>
-                )}
-
-                {responseError && (
-                    <p className="text-red-400 mt-4">{responseError}</p>
                 )}
             </main>
         </div>

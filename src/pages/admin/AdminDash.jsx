@@ -81,7 +81,7 @@ export default function AdminDashboard() {
     }));
 
     return (
-        <div className="min-h-screen bg-[#0F172A] text-[#FFFFFF]">
+        <div className="min-h-screen  bg-gradient-to-b from-[#0B1026] via-[#0f142e] to-[#070a1a]  text-[#FFFFFF]">
             <div className="flex flex-col md:flex-row">
                 {/* Sidebar */}
                 <Sidebar

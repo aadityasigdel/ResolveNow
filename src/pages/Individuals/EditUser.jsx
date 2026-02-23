@@ -5,6 +5,7 @@ import { useNavigate } from "react-router-dom";
 import Button from "../../components/UI/Button";
 import InputField from "../../components/UI/InputField";
 import usePutData from "../../hooks/PutData.js";
+import useFetchData from "../../hooks/FetchData.js";
 
 export default function EditUser() {
     const token = useSelector((state) => state.auth.token);
@@ -24,19 +25,30 @@ export default function EditUser() {
     const [avatarError, setAvatarError] = useState(false);
 
     const { putData, result, responseError, loading } = usePutData();
+    const { fetchData, result: userData } = useFetchData();
 
+    // Fetch user data from backend
     useEffect(() => {
-        if (users) {
+        if (!token || !userId) return;
+        fetchData(`http://localhost:3000/api/user/${userId}`, token);
+    }, [userId, token]);
+
+    // Fill form when data arrives
+    useEffect(() => {
+        if (userData?.data) {
+            const data = userData.data;
+
             setFormData({
-                name: users.name || "",
-                contactNumber: users.contact_number || "",
-                address: users.address || "",
-                avatar: users.avatar || "",
-                bio: users.bio || "",
+                name: data.name || "",
+                contactNumber: data.contact_number || "",
+                address: data.address || "",
+                avatar: data.avatar || "",
+                bio: data.bio || "",
             });
-            setAvatarPreview(users.avatar || "");
+
+            setAvatarPreview(data.avatar || "");
         }
-    }, [users]);
+    }, [userData]);
 
     const handleChange = (e) => {
         const { name, value } = e.target;
@@ -86,15 +98,12 @@ export default function EditUser() {
     return (
         <div className="min-h-screen bg-gradient-to-b from-[#0B1026] via-[#0f142e] to-[#070a1a]">
             <div className="max-w-4xl mx-auto px-4 py-8">
-                {/* Main Card */}
                 <div className="bg-[#1B1C4A]/40 backdrop-blur-sm rounded-2xl border border-white/10 shadow-xl overflow-hidden">
-                    {/* Header with gradient */}
+                    {/* Header */}
                     <div className="relative px-8 pt-8 pb-6 bg-gradient-to-r from-blue-600/20 to-purple-600/20 border-b border-white/10">
                         <div className="flex items-center gap-4">
-                            <div className="relative">
-                                <div className="p-4 bg-gradient-to-br from-blue-500 to-purple-600 rounded-2xl shadow-lg">
-                                    <UserCircle className="h-8 w-8 text-white" />
-                                </div>
+                            <div className="p-4 bg-gradient-to-br from-blue-500 to-purple-600 rounded-2xl shadow-lg">
+                                <UserCircle className="h-8 w-8 text-white" />
                             </div>
                             <div>
                                 <h2 className="text-2xl font-bold text-white">
@@ -107,30 +116,37 @@ export default function EditUser() {
                         </div>
                     </div>
 
-                    {/* Success/Error Messages */}
-                    {(result || responseError) && (
+                    {/* Success Popup */}
+                    {result && (
+                        <div className="fixed inset-0 flex items-center justify-center bg-black/50 backdrop-blur-sm z-50">
+                            <div className="bg-[#1B1C4A] border border-white/10 rounded-xl p-6 w-80 text-center shadow-xl">
+                                <p className="text-white mb-4">
+                                    {typeof result === "object"
+                                        ? result.message
+                                        : result}
+                                </p>
+
+                                <button
+                                    onClick={() => navigate("/profile")}
+                                    className="bg-red-500 hover:bg-red-600 text-white px-4 py-2 rounded-lg text-sm transition w-full"
+                                >
+                                    Close
+                                </button>
+                            </div>
+                        </div>
+                    )}
+
+                    {/* Error Message */}
+                    {responseError && (
                         <div className="px-8 pt-6">
-                            {result && (
-                                <div className="p-4 bg-green-500/10 border border-green-500/20 rounded-xl">
-                                    <p className="text-green-400 text-sm flex items-center gap-2">
-                                        <span className="h-5 w-5 rounded-full bg-green-500/20 flex items-center justify-center">
-                                            ✓
-                                        </span>
-                                        {result.message ||
-                                            "Profile updated successfully!"}
-                                    </p>
-                                </div>
-                            )}
-                            {responseError && (
-                                <div className="p-4 bg-red-500/10 border border-red-500/20 rounded-xl">
-                                    <p className="text-red-400 text-sm flex items-center gap-2">
-                                        <span className="h-5 w-5 rounded-full bg-red-500/20 flex items-center justify-center">
-                                            ⚠
-                                        </span>
-                                        {responseError}
-                                    </p>
-                                </div>
-                            )}
+                            <div className="p-4 bg-red-500/10 border border-red-500/20 rounded-xl">
+                                <p className="text-red-400 text-sm flex items-center gap-2">
+                                    <span className="h-5 w-5 rounded-full bg-red-500/20 flex items-center justify-center">
+                                        ⚠
+                                    </span>
+                                    {responseError}
+                                </p>
+                            </div>
                         </div>
                     )}
 
@@ -187,9 +203,8 @@ export default function EditUser() {
                             </div>
                         </div>
 
-                        {/* Double Column Form Fields */}
+                        {/* Form Fields */}
                         <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
-                            {/* Left Column */}
                             <div className="space-y-5">
                                 <InputField
                                     label="Full Name"
@@ -210,7 +225,6 @@ export default function EditUser() {
                                 />
                             </div>
 
-                            {/* Right Column */}
                             <div className="space-y-5">
                                 <InputField
                                     label="Address"
@@ -232,7 +246,7 @@ export default function EditUser() {
                             </div>
                         </div>
 
-                        {/* Bio - Full Width */}
+                        {/* Bio */}
                         <div className="mt-6 space-y-2">
                             <label className="block text-gray-300 text-sm font-medium">
                                 Bio
