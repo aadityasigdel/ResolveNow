@@ -20,7 +20,7 @@ const {
 } = require("../../controllers/Admin/ComplaintManagement");
 
 const {
-    generateReportSnapshot,
+    generateReportSnapshot, getAllReports
 } = require("../../controllers/Admin/ReportGeneration");
 
 // COMPLAINT MANAGEMENT
@@ -179,8 +179,8 @@ router.get("/user", authenticateToken, requireAdmin, async (req, res) => {
                 currentPage: page,
                 totalPages: Math.ceil(total / limit),
                 totalItems: total,
-                itemsPerPage: limit
-            }
+                itemsPerPage: limit,
+            },
         });
     } catch (err) {
         console.error(err);
@@ -256,6 +256,7 @@ router.put("/:id/password", authenticateToken, async (req, res) => {
 });
 
 // REPORT GENERATION
+// REPORT GENERATION
 router.post(
     "/reports/generate/:reportTypeId",
     authenticateToken,
@@ -264,28 +265,61 @@ router.post(
         try {
             const reportTypeId = parseInt(req.params.reportTypeId, 10);
 
-            if (isNaN(reportTypeId))
-                return res
-                    .status(400)
-                    .json({
-                        success: false,
-                        message: "Invalid report type ID",
-                    });
+            if (isNaN(reportTypeId)) {
+                return res.status(400).json({
+                    success: false,
+                    message: "Invalid report type ID",
+                });
+            }
 
-            const timeframe = req.query.timeframe || "all";
+            const { startDate, endDate, timeframe } = req.body;
+
+            // Optional validation
+            if (startDate && endDate) {
+                if (new Date(endDate) < new Date(startDate)) {
+                    return res.status(400).json({
+                        success: false,
+                        message: "End date must be after start date",
+                    });
+                }
+            }
 
             const snapshot = await generateReportSnapshot(
                 reportTypeId,
                 req.user.user_id,
-                timeframe,
+                {
+                    startDate,
+                    endDate,
+                    timeframe: timeframe || "all",
+                }
             );
 
-            res.json({ success: true, snapshot });
+            res.json({
+                success: true,
+                snapshot,
+            });
+        } catch (err) {
+            console.error("Report generation error:", err);
+            res.status(500).json({
+                success: false,
+                message: "Server error",
+            });
+        }
+    }
+);
+
+router.get(
+    "/reports/snapshots",
+    authenticateToken,
+    requireAdmin,
+    async (req, res) => {
+        try {
+            const reports = await getAllReports();
+            res.json({ success: true, snapshots: reports });
         } catch (err) {
             console.error(err);
             res.status(500).json({ success: false, message: "Server error" });
         }
-    },
+    }
 );
-
 module.exports = router;

@@ -63,32 +63,69 @@ route.post('/login', async (req, res) => {
 // Register
 route.post('/register', async (req, res) => {
   try {
-    const { name, email, password } = req.body;
+    let { name, email, password } = req.body;
 
-    // Validate input
+    // Basic validation
     if (!name || !email || !password) {
-      return res.status(400).json({ message: 'Name, email and password required' });
+      return res.status(400).json({
+        success: false,
+        message: "Name, email and password are required"
+      });
     }
 
-    // Create user
+  
+    name = name.trim();
+    email = email.trim().toLowerCase();
+
+  
+    const emailRegex = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
+    if (!emailRegex.test(email)) {
+      return res.status(400).json({
+        success: false,
+        message: "Invalid email format"
+      });
+    }
+
+
+    if (password.length < 6) {
+      return res.status(400).json({
+        success: false,
+        message: "Password must be at least 6 characters"
+      });
+    }
+
+
     const user = await CreateUser(email, password, name);
 
-    res.status(201).json({
+    return res.status(201).json({
       success: true,
+      message: "User registered successfully",
       user
     });
 
   } catch (err) {
-    console.error('Register error:', err);
+    console.error("Register error:", err);
 
-    if (err.code === '23505') {
-      return res.status(409).json({ message: 'Email already exists' });
+    if (err.code === "23505") {
+      return res.status(409).json({
+        success: false,
+        message: "Email already exists"
+      });
     }
 
-    res.status(500).json({ message: 'Server error' });
+    if (err.message === "Email already registered") {
+      return res.status(409).json({
+        success: false,
+        message: err.message
+      });
+    }
+
+    return res.status(500).json({
+      success: false,
+      message: "Internal server error"
+    });
   }
 });
-
 
 //forgot passord
 route.post("/forgotpassword", async (req, res) => {
