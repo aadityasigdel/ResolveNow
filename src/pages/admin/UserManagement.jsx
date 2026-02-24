@@ -1,5 +1,4 @@
-import { useEffect, useState } from "react";
-import { FiSearch, FiUserCheck, FiX } from "react-icons/fi";
+import { useEffect, useState, useMemo } from "react";
 import { useSelector } from "react-redux";
 import UserTable from "../../components/AdminLayout/User/UserTable";
 import SIDEBAR_MENU from "../../components/Data/AdminMenu";
@@ -10,12 +9,12 @@ export default function UserManagement() {
     const token = useSelector((state) => state.auth.token);
 
     const [users, setUsers] = useState([]);
-    const [filtered, setFiltered] = useState([]);
     const [loading, setLoading] = useState(false);
     const [error, setError] = useState(null);
 
+    // Filter states (same pattern as ComplaintManagement)
     const [search, setSearch] = useState("");
-    const [role, setRole] = useState("");
+    const [roleFilter, setRoleFilter] = useState("");
 
     const { putData, loading: saving } = usePutData();
 
@@ -29,11 +28,11 @@ export default function UserManagement() {
             });
 
             const data = await res.json();
+
             if (data.success) {
-                setUsers(data.users);
-                setFiltered(data.users);
+                setUsers(data.users || []);
             } else {
-                setError(data.message);
+                setError(data.message || "Failed to load users");
             }
         } catch {
             setError("Failed to load users");
@@ -46,25 +45,20 @@ export default function UserManagement() {
         fetchUsers();
     }, []);
 
-    useEffect(() => {
-        let result = users;
+    // Filtering using useMemo (consistent pattern)
+    const filteredUsers = useMemo(() => {
+        return users.filter((u) => {
+            const matchesSearch =
+                !search ||
+                u.name?.toLowerCase().includes(search.toLowerCase()) ||
+                u.email?.toLowerCase().includes(search.toLowerCase()) ||
+                u.username?.toLowerCase().includes(search.toLowerCase());
 
-        if (search) {
-            const s = search.toLowerCase();
-            result = result.filter(
-                (u) =>
-                    u.name?.toLowerCase().includes(s) ||
-                    u.email?.toLowerCase().includes(s) ||
-                    u.username?.toLowerCase().includes(s),
-            );
-        }
+            const matchesRole = !roleFilter || u.role === roleFilter;
 
-        if (role) {
-            result = result.filter((u) => u.role === role);
-        }
-
-        setFiltered(result);
-    }, [users, search, role]);
+            return matchesSearch && matchesRole;
+        });
+    }, [users, search, roleFilter]);
 
     const handleRoleChange = async (id, newRole) => {
         await putData(
@@ -77,75 +71,107 @@ export default function UserManagement() {
 
     const clearFilters = () => {
         setSearch("");
-        setRole("");
+        setRoleFilter("");
     };
 
+    const roles = useMemo(() => {
+        return [...new Set(users.map((u) => u.role).filter(Boolean))];
+    }, [users]);
+
+    const hasFilters = search || roleFilter;
+    const displayUsers = hasFilters ? filteredUsers : users;
+
     return (
-        <div className="flex min-h-screen  bg-gradient-to-b from-[#0B1026] via-[#0f142e] to-[#070a1a]  text-white">
+        <div className="flex min-h-screen bg-gradient-to-b from-[#0B1026] via-[#0f142e] to-[#070a1a] text-white">
             <Sidebar menuItems={SIDEBAR_MENU} headerText="Admin Panel" />
 
-            <main className="flex-1 p-6">
-                <h1 className="text-3xl mb-4">User Management</h1>
+            <main className="flex-1 p-6 overflow-y-auto">
+                <h1 className="text-3xl font-bold mb-6">User Management</h1>
 
-                {/* Search */}
-                <div className="flex items-center bg-gray-800 p-3 rounded mb-4">
-                    <FiSearch className="mr-2 text-gray-400" />
-                    <input
-                        value={search}
-                        onChange={(e) => setSearch(e.target.value)}
-                        placeholder="Search..."
-                        className="flex-1 bg-transparent outline-none"
-                    />
-                    {search && (
-                        <FiX
-                            onClick={() => setSearch("")}
-                            className="cursor-pointer"
+                {/* Search and Filter Bar */}
+                <div className="bg-[#0f142e] rounded-lg p-4 mb-6 border border-white/10">
+                    <div className="flex flex-wrap gap-3">
+                        {/* Search Input */}
+                        <input
+                            type="text"
+                            placeholder="Search by name, email or username..."
+                            value={search}
+                            onChange={(e) => setSearch(e.target.value)}
+                            className="flex-1 min-w-[200px] px-4 py-2 rounded-lg bg-white/5 border border-white/10 text-white placeholder-gray-400"
                         />
+
+                        {/* Role Filter */}
+                        <select
+                            value={roleFilter}
+                            onChange={(e) => setRoleFilter(e.target.value)}
+                            className="px-4 py-2 rounded-lg bg-gray-700 border border-white/10 text-white min-w-[150px]"
+                        >
+                            <option value="">All Roles</option>
+                            {roles.map((r) => (
+                                <option key={r} value={r}>
+                                    {r}
+                                </option>
+                            ))}
+                        </select>
+
+                        {/* Clear Filters */}
+                        {hasFilters && (
+                            <button
+                                onClick={clearFilters}
+                                className="px-4 py-2 rounded-lg bg-red-600 text-white hover:bg-red-700"
+                            >
+                                Clear All
+                            </button>
+                        )}
+                    </div>
+
+                    {/* Results Count */}
+                    {hasFilters && !loading && (
+                        <p className="text-sm text-gray-400 mt-2">
+                            Found {filteredUsers.length} of {users.length} users
+                        </p>
                     )}
                 </div>
 
-                {/* Role Filter */}
-                <select
-                    value={role}
-                    onChange={(e) => setRole(e.target.value)}
-                    className="bg-gray-800 p-2 rounded mb-4"
-                >
-                    <option value="">All Roles</option>
-                    {[...new Set(users.map((u) => u.role).filter(Boolean))].map(
-                        (r) => (
-                            <option key={r} value={r}>
-                                {r}
-                            </option>
-                        ),
-                    )}
-                </select>
-
                 {/* Loading */}
-                {loading && <p>Loading...</p>}
+                {loading && users.length === 0 && (
+                    <p className="text-gray-400 text-center">
+                        Loading users...
+                    </p>
+                )}
 
                 {/* Error */}
                 {error && (
-                    <div>
-                        <p className="text-red-400">{error}</p>
-                        <button onClick={fetchUsers}>Retry</button>
+                    <div className="text-center">
+                        <p className="text-red-400">Error: {error}</p>
+                        <button
+                            onClick={fetchUsers}
+                            className="mt-4 px-4 py-2 bg-blue-600 rounded"
+                        >
+                            Try Again
+                        </button>
                     </div>
                 )}
 
                 {/* No Results */}
-                {!loading && filtered.length === 0 && (
-                    <div className="text-center">
-                        <FiUserCheck className="w-12 h-12 text-gray-600 mx-auto" />
-                        <p>No users found</p>
-                        {(search || role) && (
-                            <button onClick={clearFilters}>Clear</button>
+                {!loading && !error && displayUsers.length === 0 && (
+                    <div className="text-center py-8">
+                        <p className="text-gray-400">No users found</p>
+                        {hasFilters && (
+                            <button
+                                onClick={clearFilters}
+                                className="mt-2 px-4 py-2 bg-blue-600 rounded"
+                            >
+                                Clear Filters
+                            </button>
                         )}
                     </div>
                 )}
 
                 {/* Table */}
-                {filtered.length > 0 && (
+                {!error && displayUsers.length > 0 && (
                     <UserTable
-                        users={filtered}
+                        users={displayUsers}
                         onSwitch={handleRoleChange}
                         disabled={saving}
                     />

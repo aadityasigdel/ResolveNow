@@ -2,7 +2,6 @@ import { Route, Routes } from "react-router-dom";
 import AdminDashboard from "../pages/admin/AdminDash";
 import AdminSettings from "../pages/admin/AdminSettings";
 import ComplaintManagement from "../pages/admin/ComplaintManagement";
-import Report from "../pages/admin/Report";
 import UserDetails from "../pages/admin/UserDetails";
 import UserManagement from "../pages/admin/UserManagement";
 import ComplaintSubmit from "../pages/Individuals/ComplaintSubmit";
@@ -51,7 +50,6 @@ export default function RouteSetup() {
                 <Route path="/admin/setting" element={<AdminSettings />} />
                 <Route path="/admin/user" element={<UserManagement />} />
                 <Route path="/admin/user/:userId" element={<UserDetails />} />
-                <Route path="/admin/report" element={<Report />} />
                  <Route path="/admin/analytics" element={<Analytics />} />
                 <Route
                     path="/admin/:role/user/edit/:userId"
