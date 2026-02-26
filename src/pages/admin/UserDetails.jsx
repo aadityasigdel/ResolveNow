@@ -26,7 +26,7 @@ export default function UserDetails() {
     const role = user?.role;
 
     return (
-        <div className="min-h-screen bg-gradient-to-b from-[#0B1026] via-[#0f142e] to-[#070a1a] text-white">
+        <div className="min-h-screen bg-gradient-to-b from-[#0B1026] via-[#0f142e] to-[#070a1a] text-white ">
             <Navbar />
             <div className="max-w-3xl mx-auto p-6">
                 <div className="flex items-center gap-4 mb-6">

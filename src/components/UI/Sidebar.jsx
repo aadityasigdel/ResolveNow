@@ -48,7 +48,7 @@ const Sidebar = ({
             {/* Logout */}
             <button
                 onClick={handleLogout}
-                className="mt-auto px-4 py-2 bg-gradient-to-r from-[#F59E0B] to-[#FBBF24] rounded-lg font-semibold shadow-lg hover:opacity-90"
+                className="mt-auto px-4 py-2 bg-red-500 rounded-lg font-semibold shadow-lg hover:opacity-90"
             >
                 Logout
             </button>

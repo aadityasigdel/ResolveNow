@@ -12,7 +12,6 @@ export default function UserManagement() {
     const [loading, setLoading] = useState(false);
     const [error, setError] = useState(null);
 
-    // Filter states (same pattern as ComplaintManagement)
     const [search, setSearch] = useState("");
     const [roleFilter, setRoleFilter] = useState("");
 
@@ -45,7 +44,6 @@ export default function UserManagement() {
         fetchUsers();
     }, []);
 
-    // Filtering using useMemo (consistent pattern)
     const filteredUsers = useMemo(() => {
         return users.filter((u) => {
             const matchesSearch =
@@ -86,96 +84,100 @@ export default function UserManagement() {
             <Sidebar menuItems={SIDEBAR_MENU} headerText="Admin Panel" />
 
             <main className="flex-1 p-6 overflow-y-auto">
-                <h1 className="text-3xl font-bold mb-6">User Management</h1>
+                <div className="max-w-7xl mx-auto">
+                    <h1 className="text-3xl font-bold mb-6">
+                        User Management
+                    </h1>
 
-                {/* Search and Filter Bar */}
-                <div className="bg-[#0f142e] rounded-lg p-4 mb-6 border border-white/10">
-                    <div className="flex flex-wrap gap-3">
-                        {/* Search Input */}
-                        <input
-                            type="text"
-                            placeholder="Search by name, email or username..."
-                            value={search}
-                            onChange={(e) => setSearch(e.target.value)}
-                            className="flex-1 min-w-[200px] px-4 py-2 rounded-lg bg-white/5 border border-white/10 text-white placeholder-gray-400"
-                        />
+                    {/* Search & Filter Card */}
+                    <div className="bg-[#0f142e] rounded-lg border border-white/10 p-4 mb-6">
+                        <div className="flex flex-wrap gap-3">
+                            <input
+                                type="text"
+                                placeholder="Search by name, email or username..."
+                                value={search}
+                                onChange={(e) => setSearch(e.target.value)}
+                                className="flex-1 min-w-[200px] px-4 py-2 rounded-lg bg-white/5 border border-white/10 text-white placeholder-gray-400"
+                            />
 
-                        {/* Role Filter */}
-                        <select
-                            value={roleFilter}
-                            onChange={(e) => setRoleFilter(e.target.value)}
-                            className="px-4 py-2 rounded-lg bg-gray-700 border border-white/10 text-white min-w-[150px]"
-                        >
-                            <option value="">All Roles</option>
-                            {roles.map((r) => (
-                                <option key={r} value={r}>
-                                    {r}
-                                </option>
-                            ))}
-                        </select>
-
-                        {/* Clear Filters */}
-                        {hasFilters && (
-                            <button
-                                onClick={clearFilters}
-                                className="px-4 py-2 rounded-lg bg-red-600 text-white hover:bg-red-700"
+                            <select
+                                value={roleFilter}
+                                onChange={(e) => setRoleFilter(e.target.value)}
+                                className="px-4 py-2 rounded-lg bg-white/5 border border-white/10 text-white min-w-[150px]"
                             >
-                                Clear All
-                            </button>
+                                <option value="">All Roles</option>
+                                {roles.map((r) => (
+                                    <option key={r} value={r}>
+                                        {r}
+                                    </option>
+                                ))}
+                            </select>
+
+                            {hasFilters && (
+                                <button
+                                    onClick={clearFilters}
+                                    className="px-4 py-2 rounded-lg bg-red-600 text-white hover:bg-red-700 transition"
+                                >
+                                    Clear All
+                                </button>
+                            )}
+                        </div>
+
+                        {hasFilters && !loading && (
+                            <p className="text-sm text-gray-400 mt-2">
+                                Found {filteredUsers.length} of {users.length} users
+                            </p>
                         )}
                     </div>
 
-                    {/* Results Count */}
-                    {hasFilters && !loading && (
-                        <p className="text-sm text-gray-400 mt-2">
-                            Found {filteredUsers.length} of {users.length} users
+                    {/* Loading */}
+                    {loading && users.length === 0 && (
+                        <p className="text-gray-400 text-center">
+                            Loading users...
                         </p>
                     )}
-                </div>
 
-                {/* Loading */}
-                {loading && users.length === 0 && (
-                    <p className="text-gray-400 text-center">
-                        Loading users...
-                    </p>
-                )}
-
-                {/* Error */}
-                {error && (
-                    <div className="text-center">
-                        <p className="text-red-400">Error: {error}</p>
-                        <button
-                            onClick={fetchUsers}
-                            className="mt-4 px-4 py-2 bg-blue-600 rounded"
-                        >
-                            Try Again
-                        </button>
-                    </div>
-                )}
-
-                {/* No Results */}
-                {!loading && !error && displayUsers.length === 0 && (
-                    <div className="text-center py-8">
-                        <p className="text-gray-400">No users found</p>
-                        {hasFilters && (
+                    {/* Error */}
+                    {error && (
+                        <div className="text-center">
+                            <p className="text-red-400">Error: {error}</p>
                             <button
-                                onClick={clearFilters}
-                                className="mt-2 px-4 py-2 bg-blue-600 rounded"
+                                onClick={fetchUsers}
+                                className="mt-4 px-4 py-2 bg-blue-600 rounded-lg"
                             >
-                                Clear Filters
+                                Try Again
                             </button>
-                        )}
-                    </div>
-                )}
+                        </div>
+                    )}
 
-                {/* Table */}
-                {!error && displayUsers.length > 0 && (
-                    <UserTable
-                        users={displayUsers}
-                        onSwitch={handleRoleChange}
-                        disabled={saving}
-                    />
-                )}
+                    {/* No Results */}
+                    {!loading && !error && displayUsers.length === 0 && (
+                        <div className="text-center py-8">
+                            <p className="text-gray-400">No users found</p>
+                            {hasFilters && (
+                                <button
+                                    onClick={clearFilters}
+                                    className="mt-2 px-4 py-2 bg-blue-600 rounded-lg"
+                                >
+                                    Clear Filters
+                                </button>
+                            )}
+                        </div>
+                    )}
+
+                    {/* Table Wrapper */}
+                    {!error && displayUsers.length > 0 && (
+                        <div className="bg-[#0f142e] rounded-lg border border-white/10 p-4">
+                            <div className="overflow-x-auto">
+                                <UserTable
+                                    users={displayUsers}
+                                    onSwitch={handleRoleChange}
+                                    disabled={saving}
+                                />
+                            </div>
+                        </div>
+                    )}
+                </div>
             </main>
         </div>
     );

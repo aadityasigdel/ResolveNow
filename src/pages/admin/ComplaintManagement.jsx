@@ -17,7 +17,6 @@ export default function ComplaintManagement() {
     const [totalPages, setTotalPages] = useState(1);
     const [totalItems, setTotalItems] = useState(0);
 
-    // Filter states
     const [search, setSearch] = useState("");
     const [statusFilter, setStatusFilter] = useState("");
     const [categoryFilter, setCategoryFilter] = useState("");
@@ -74,10 +73,8 @@ export default function ComplaintManagement() {
         fetchComplaints(1);
     }, [fetchComplaints]);
 
-    // Filter function
     const filteredComplaints = useMemo(() => {
         return complaints.filter((complaint) => {
-            // Search filter
             const matchesSearch =
                 !search ||
                 complaint.title?.toLowerCase().includes(search.toLowerCase()) ||
@@ -85,15 +82,12 @@ export default function ComplaintManagement() {
                     ?.toLowerCase()
                     .includes(search.toLowerCase());
 
-            // Status filter
             const matchesStatus =
                 !statusFilter || complaint.status === statusFilter;
 
-            // Category filter
             const matchesCategory =
                 !categoryFilter || complaint.category === categoryFilter;
 
-            // Date filter
             let matchesDate = true;
             if (dateFilter && complaint.createdAt) {
                 const complaintDate = new Date(complaint.createdAt);
@@ -105,18 +99,18 @@ export default function ComplaintManagement() {
                             complaintDate.toDateString() ===
                             today.toDateString();
                         break;
-                    case "week":
-                        const weekAgo = new Date(
-                            today.setDate(today.getDate() - 7),
-                        );
+                    case "week": {
+                        const weekAgo = new Date();
+                        weekAgo.setDate(today.getDate() - 7);
                         matchesDate = complaintDate >= weekAgo;
                         break;
-                    case "month":
-                        const monthAgo = new Date(
-                            today.setMonth(today.getMonth() - 1),
-                        );
+                    }
+                    case "month": {
+                        const monthAgo = new Date();
+                        monthAgo.setMonth(today.getMonth() - 1);
                         matchesDate = complaintDate >= monthAgo;
                         break;
+                    }
                     default:
                         matchesDate = true;
                 }
@@ -154,7 +148,6 @@ export default function ComplaintManagement() {
         setDateFilter("");
     };
 
-    // Get unique values for filters
     const statuses = useMemo(() => {
         return [...new Set(complaints.map((c) => c.status).filter(Boolean))];
     }, [complaints]);
@@ -168,7 +161,6 @@ export default function ComplaintManagement() {
 
     return (
         <div className="flex min-h-screen bg-gradient-to-b from-[#0B1026] via-[#0f142e] to-[#070a1a] text-white">
-            {/* Sidebar */}
             <Sidebar
                 menuItems={SIDEBAR_MENU}
                 activeMenu={activeMenu}
@@ -176,158 +168,163 @@ export default function ComplaintManagement() {
                 headerText="Admin Panel"
             />
 
-            {/* Main Content */}
             <main className="flex-1 p-6 overflow-y-auto">
-                <h1 className="text-3xl font-bold mb-6">
-                    Complaint Management
-                </h1>
+                <div className="max-w-7xl mx-auto">
+                    <h1 className="text-3xl font-bold mb-6">
+                        Complaint Management
+                    </h1>
 
-                {/* Search and Filter Bar */}
-                <div className="bg-[#0f142e] rounded-lg p-4 mb-6 border border-white/10">
-                    <div className="flex flex-wrap gap-3">
-                        {/* Search Input */}
-                        <input
-                            type="text"
-                            placeholder="Search by title or description..."
-                            value={search}
-                            onChange={(e) => setSearch(e.target.value)}
-                            className="flex-1 min-w-[200px] px-4 py-2 rounded-lg bg-white/5 border border-white/10 text-white placeholder-gray-400"
-                        />
+                    {/* Search & Filter Card */}
+                    <div className="bg-[#0f142e] rounded-lg border border-white/10 p-4 mb-6">
+                        <div className="flex flex-wrap gap-3">
+                            <input
+                                type="text"
+                                placeholder="Search by title or description..."
+                                value={search}
+                                onChange={(e) => setSearch(e.target.value)}
+                                className="flex-1 min-w-[200px] px-4 py-2 rounded-lg bg-white/5 border border-white/10 text-white placeholder-gray-400"
+                            />
 
-                        {/* Status Filter */}
-                        <select
-                            value={statusFilter}
-                            onChange={(e) => setStatusFilter(e.target.value)}
-                            className="px-4 py-2 rounded-lg bg-gray-700 border border-white/10 text-white min-w-[120px]"
-                        >
-                            <option value="">All Status</option>
-                            {statuses.map((status) => (
-                                <option key={status} value={status}>
-                                    {status}
-                                </option>
-                            ))}
-                        </select>
-
-                        {/* Category Filter */}
-                        <select
-                            value={categoryFilter}
-                            onChange={(e) => setCategoryFilter(e.target.value)}
-                            className="px-4 py-2 rounded-lg bg-gray-700 border border-white/10 text-white min-w-[120px]"
-                        >
-                            <option value="">All Categories</option>
-                            {categories.map((category) => (
-                                <option key={category} value={category}>
-                                    {category}
-                                </option>
-                            ))}
-                        </select>
-
-                        {/* Date Filter */}
-                        <select
-                            value={dateFilter}
-                            onChange={(e) => setDateFilter(e.target.value)}
-                            className="px-4 py-2 rounded-lg bg-gray-700 border border-white/10 text-white min-w-[120px]"
-                        >
-                            <option value="">All Time</option>
-                            <option value="today">Today</option>
-                            <option value="week">Last 7 Days</option>
-                            <option value="month">Last 30 Days</option>
-                        </select>
-
-                        {/* Clear Filters */}
-                        {hasFilters && (
-                            <button
-                                onClick={clearFilters}
-                                className="px-4 py-2 rounded-lg bg-red-600 text-white hover:bg-red-700"
+                            <select
+                                value={statusFilter}
+                                onChange={(e) => setStatusFilter(e.target.value)}
+                                className="px-4 py-2 rounded-lg bg-white/5 border border-white/10 text-white min-w-[120px]"
                             >
-                                Clear All
-                            </button>
+                                <option value="">All Status</option>
+                                {statuses.map((status) => (
+                                    <option key={status} value={status}>
+                                        {status}
+                                    </option>
+                                ))}
+                            </select>
+
+                            <select
+                                value={categoryFilter}
+                                onChange={(e) =>
+                                    setCategoryFilter(e.target.value)
+                                }
+                                className="px-4 py-2 rounded-lg bg-white/5 border border-white/10 text-white min-w-[120px]"
+                            >
+                                <option value="">All Categories</option>
+                                {categories.map((category) => (
+                                    <option key={category} value={category}>
+                                        {category}
+                                    </option>
+                                ))}
+                            </select>
+
+                            <select
+                                value={dateFilter}
+                                onChange={(e) => setDateFilter(e.target.value)}
+                                className="px-4 py-2 rounded-lg bg-white/5 border border-white/10 text-white min-w-[120px]"
+                            >
+                                <option value="">All Time</option>
+                                <option value="today">Today</option>
+                                <option value="week">Last 7 Days</option>
+                                <option value="month">Last 30 Days</option>
+                            </select>
+
+                            {hasFilters && (
+                                <button
+                                    onClick={clearFilters}
+                                    className="px-4 py-2 rounded-lg bg-red-600 text-white hover:bg-red-700 transition"
+                                >
+                                    Clear All
+                                </button>
+                            )}
+                        </div>
+
+                        {hasFilters && !loading && (
+                            <p className="text-sm text-gray-400 mt-2">
+                                Found {filteredComplaints.length} of{" "}
+                                {complaints.length} complaints
+                            </p>
                         )}
                     </div>
 
-                    {/* Results count */}
-                    {hasFilters && !loading && (
-                        <p className="text-sm text-gray-400 mt-2">
-                            Found {filteredComplaints.length} of{" "}
-                            {complaints.length} complaints
+                    {/* Loading */}
+                    {loading && complaints.length === 0 && (
+                        <p className="text-gray-400 text-center">
+                            Loading complaints...
                         </p>
                     )}
-                </div>
 
-                {/* Loading */}
-                {loading && complaints.length === 0 && (
-                    <p className="text-gray-400 text-center">
-                        Loading complaints...
-                    </p>
-                )}
-
-                {/* Error */}
-                {error && (
-                    <div className="text-center">
-                        <p className="text-red-400">Error: {error}</p>
-                        <button
-                            onClick={() => fetchComplaints(currentPage)}
-                            className="mt-4 px-4 py-2 bg-blue-600 rounded"
-                        >
-                            Try Again
-                        </button>
-                    </div>
-                )}
-
-                {/* No Results */}
-                {!loading && !error && displayComplaints.length === 0 && (
-                    <div className="text-center py-8">
-                        <p className="text-gray-400">No complaints found</p>
-                        {hasFilters && (
+                    {/* Error */}
+                    {error && (
+                        <div className="text-center">
+                            <p className="text-red-400">Error: {error}</p>
                             <button
-                                onClick={clearFilters}
-                                className="mt-2 px-4 py-2 bg-blue-600 rounded"
+                                onClick={() => fetchComplaints(currentPage)}
+                                className="mt-4 px-4 py-2 bg-blue-600 rounded-lg"
                             >
-                                Clear Filters
+                                Try Again
                             </button>
-                        )}
-                    </div>
-                )}
+                        </div>
+                    )}
 
-                {/* Table */}
-                {!error && displayComplaints.length > 0 && (
-                    <ComplaintTable
-                        complaints={displayComplaints}
-                        onStatusChange={handleStatusChange}
-                        onComplaintClick={handleComplaintClick}
-                        disabled={putLoading}
-                    />
-                )}
+                    {/* No Results */}
+                    {!loading && !error && displayComplaints.length === 0 && (
+                        <div className="text-center py-8">
+                            <p className="text-gray-400">No complaints found</p>
+                            {hasFilters && (
+                                <button
+                                    onClick={clearFilters}
+                                    className="mt-2 px-4 py-2 bg-blue-600 rounded-lg"
+                                >
+                                    Clear Filters
+                                </button>
+                            )}
+                        </div>
+                    )}
 
-                {/* Pagination - Only show when not filtering */}
-                {!hasFilters && totalPages > 1 && (
-                    <div className="mt-6 flex justify-between items-center">
-                        <button
-                            onClick={() => handlePageChange(currentPage - 1)}
-                            disabled={currentPage === 1 || loading}
-                            className="px-4 py-2 bg-gray-800 rounded disabled:opacity-50"
-                        >
-                            Previous
-                        </button>
+                    {/* Table */}
+                    {!error && displayComplaints.length > 0 && (
+                        <div className="bg-[#0f142e] rounded-lg border border-white/10 p-4">
+                            <ComplaintTable
+                                complaints={displayComplaints}
+                                onStatusChange={handleStatusChange}
+                                onComplaintClick={handleComplaintClick}
+                                disabled={putLoading}
+                            />
+                        </div>
+                    )}
 
-                        <span className="text-gray-300">
-                            Page {currentPage} of {totalPages} ({totalItems}{" "}
-                            complaints)
-                        </span>
+                    {/* Pagination */}
+                    {!hasFilters && totalPages > 1 && (
+                        <div className="mt-6 flex justify-between items-center">
+                            <button
+                                onClick={() =>
+                                    handlePageChange(currentPage - 1)
+                                }
+                                disabled={currentPage === 1 || loading}
+                                className="px-4 py-2 bg-gray-800 rounded-lg disabled:opacity-50"
+                            >
+                                Previous
+                            </button>
 
-                        <button
-                            onClick={() => handlePageChange(currentPage + 1)}
-                            disabled={currentPage === totalPages || loading}
-                            className="px-4 py-2 bg-gray-800 rounded disabled:opacity-50"
-                        >
-                            Next
-                        </button>
-                    </div>
-                )}
+                            <span className="text-gray-300">
+                                Page {currentPage} of {totalPages} (
+                                {totalItems} complaints)
+                            </span>
 
-                {responseError && (
-                    <p className="text-red-400 mt-4">{responseError}</p>
-                )}
+                            <button
+                                onClick={() =>
+                                    handlePageChange(currentPage + 1)
+                                }
+                                disabled={
+                                    currentPage === totalPages || loading
+                                }
+                                className="px-4 py-2 bg-gray-800 rounded-lg disabled:opacity-50"
+                            >
+                                Next
+                            </button>
+                        </div>
+                    )}
+
+                    {responseError && (
+                        <p className="text-red-400 mt-4">{responseError}</p>
+                    )}
+                </div>
             </main>
         </div>
     );

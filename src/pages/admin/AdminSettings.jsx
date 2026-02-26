@@ -106,7 +106,7 @@ export default function AdminSettings() {
                                             onClick={() =>
                                                 navigate("/EditUser")
                                             }
-                                            className="px-6 py-3 bg-blue-600 hover:bg-blue-700 rounded-xl font-medium transition-all duration-200 shadow-lg shadow-blue-600/20 hover:scale-105"
+                                            className="px-6 py-3 bg-gradient-to-r cursor-pointer from-[#0EA5E9] to-[#6D28D9] rounded-xl font-medium transition-all duration-200 shadow-lg shadow-blue-600/20 hover:scale-105"
                                         >
                                             Edit Profile
                                         </button>
