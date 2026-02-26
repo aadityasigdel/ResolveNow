@@ -2,6 +2,7 @@ const express = require("express");
 const router = express.Router();
 const authenticateToken = require("../../middleware/AuthMiddleware");
 const requireAdmin = require("../../middleware/AdminMiddleware");
+const { admindata } = require("../../controllers/Admin/AdminDashboard");
 
 const {
     getAllUsers,
@@ -319,6 +320,29 @@ router.get(
         } catch (err) {
             console.error(err);
             res.status(500).json({ success: false, message: "Server error" });
+        }
+    }
+);
+
+
+router.get(
+    "/dashboard",
+    authenticateToken,
+    requireAdmin,
+    async (req, res) => {
+        try {
+            const data = await admindata();
+
+            res.json({
+                success: true,
+                ...data,
+            });
+        } catch (err) {
+            console.error(err);
+            res.status(500).json({
+                success: false,
+                message: "Server error",
+            });
         }
     }
 );

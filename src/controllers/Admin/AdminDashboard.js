@@ -1,0 +1,160 @@
+const pool = require("../../db");
+
+const admindata = async () => {
+    const query = `
+        WITH current_month_complaints AS (
+            SELECT COUNT(*) AS count
+            FROM complaint
+            WHERE DATE_TRUNC('month', submission_date) = DATE_TRUNC('month', CURRENT_DATE)
+        ),
+        previous_month_complaints AS (
+            SELECT COUNT(*) AS count
+            FROM complaint
+            WHERE DATE_TRUNC('month', submission_date) =
+                  DATE_TRUNC('month', CURRENT_DATE - INTERVAL '1 month')
+        ),
+        current_month_users AS (
+            SELECT COUNT(*) AS count
+            FROM users
+            WHERE DATE_TRUNC('month', created_at) = DATE_TRUNC('month', CURRENT_DATE)
+        ),
+        previous_month_users AS (
+            SELECT COUNT(*) AS count
+            FROM users
+            WHERE DATE_TRUNC('month', created_at) =
+                  DATE_TRUNC('month', CURRENT_DATE - INTERVAL '1 month')
+        ),
+        daily_complaints AS (
+            SELECT COUNT(*) AS count
+            FROM complaint
+            WHERE DATE(submission_date) = CURRENT_DATE
+        ),
+        resolved_issues AS (
+            SELECT COUNT(*) AS count
+            FROM complaint
+            WHERE status = 'Resolved'
+        ),
+        pending_reports AS (
+            SELECT COUNT(*) AS count
+            FROM complaint_report
+            WHERE report_status = 'Pending'
+        ),
+        total_votes AS (
+            SELECT COUNT(*) AS count
+            FROM vote
+        ),
+        -- FIXED: Using submission_date instead of updated_at for complaints trend
+        weekly_complaints_trend AS (
+            SELECT 
+                DATE(submission_date) as date,
+                COUNT(*) as count
+            FROM complaint
+            WHERE submission_date >= CURRENT_DATE - INTERVAL '7 days'
+            GROUP BY DATE(submission_date)
+            ORDER BY date
+        ),
+        -- FIXED: Users trend using created_at
+        weekly_users_trend AS (
+            SELECT 
+                DATE(created_at) as date,
+                COUNT(*) as count
+            FROM users
+            WHERE created_at >= CURRENT_DATE - INTERVAL '7 days'
+            GROUP BY DATE(created_at)
+            ORDER BY date
+        ),
+        -- FIXED: Resolution trend using resolution_date instead of updated_at
+        resolution_trend AS (
+            SELECT 
+                DATE(resolution_date) as date,
+                COUNT(*) as count
+            FROM complaint
+            WHERE status = 'Resolved' 
+                AND resolution_date >= CURRENT_DATE - INTERVAL '7 days'
+            GROUP BY DATE(resolution_date)
+            ORDER BY date
+        )
+        SELECT
+            cmc.count AS monthly_complaints,
+            pmc.count AS prev_month_complaints,
+            cmu.count AS monthly_users,
+            pmu.count AS prev_month_users,
+            dc.count AS daily_complaints,
+            ri.count AS resolved_issues,
+            pr.count AS pending_reports,
+            tv.count AS total_votes,
+            (
+                SELECT json_agg(json_build_object('date', date, 'count', count))
+                FROM weekly_complaints_trend
+            ) AS complaints_trend,
+            (
+                SELECT json_agg(json_build_object('date', date, 'count', count))
+                FROM weekly_users_trend
+            ) AS users_trend,
+            (
+                SELECT json_agg(json_build_object('date', date, 'count', count))
+                FROM resolution_trend
+            ) AS resolution_trend
+        FROM current_month_complaints cmc,
+             previous_month_complaints pmc,
+             current_month_users cmu,
+             previous_month_users pmu,
+             daily_complaints dc,
+             resolved_issues ri,
+             pending_reports pr,
+             total_votes tv;
+    `;
+
+    const { rows } = await pool.query(query);
+    const result = rows[0];
+
+    const calculateChange = (current, previous) => {
+        const curr = Number(current);
+        const prev = Number(previous);
+
+        if (prev === 0) {
+            return curr === 0 ? 0 : 100;
+        }
+
+        return Number((((curr - prev) / prev) * 100).toFixed(1));
+    };
+
+    // Extract just the count values from trend data for sparklines
+    const extractTrendValues = (trendData) => {
+        if (!trendData) return [];
+        return trendData.map(item => item.count);
+    };
+
+    return {
+        stats: {
+            monthlyComplaints: {
+                value: parseInt(result.monthly_complaints),
+                change: calculateChange(
+                    result.monthly_complaints,
+                    result.prev_month_complaints
+                ),
+                trend: extractTrendValues(result.complaints_trend),
+            },
+            monthlyUsers: {
+                value: parseInt(result.monthly_users),
+                change: calculateChange(
+                    result.monthly_users,
+                    result.prev_month_users
+                ),
+                trend: extractTrendValues(result.users_trend),
+            },
+            dailyComplaints: {
+                value: parseInt(result.daily_complaints),
+                trend: extractTrendValues(result.complaints_trend).slice(-1), // Last day's trend
+            },
+            resolvedIssues: {
+                value: parseInt(result.resolved_issues),
+                trend: extractTrendValues(result.resolution_trend),
+            },
+            pendingReports: parseInt(result.pending_reports),
+            totalVotes: parseInt(result.total_votes),
+        },
+    };
+};
+
+module.exports = { admindata };
