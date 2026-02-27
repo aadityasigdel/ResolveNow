@@ -8,15 +8,10 @@ const {
 const {
     createComplaint,
 } = require("../controllers/ComplaintManagement/createComplaint");
-const {
-    ResolveComplaint,
-} = require("../controllers/ComplaintManagement/ResolveComplaint");
+
 const {
     ReportComplaint,
 } = require("../controllers/ComplaintManagement/ReportComplaint");
-const {
-    DeclineReport,
-} = require("../controllers/ComplaintManagement/DeclineComplaint");
 
 // GET ALL
 router.get("/all", authenticateToken, async (req, res) => {
@@ -64,40 +59,6 @@ router.post("/create", authenticateToken, async (req, res) => {
     }
 });
 
-// RESOLVE
-router.post("/resolve", authenticateToken, async (req, res) => {
-    try {
-        const { complaintId } = req.body;
-
-        if (!Number.isInteger(Number(complaintId))) {
-            return res.status(400).json({
-                success: false,
-                error: "Invalid complaint ID",
-            });
-        }
-
-        const data = await ResolveComplaint(complaintId);
-
-        if (!data) {
-            return res.status(404).json({
-                success: false,
-                error: "Complaint not found",
-            });
-        }
-
-        res.status(200).json({
-            success: true,
-            data,
-        });
-    } catch (err) {
-        console.error("ResolveComplaint error:", err);
-        res.status(500).json({
-            success: false,
-            error: "Failed to resolve complaint",
-        });
-    }
-});
-
 // REPORT
 router.post("/report", authenticateToken, async (req, res) => {
     try {
@@ -132,46 +93,4 @@ router.post("/report", authenticateToken, async (req, res) => {
     }
 });
 
-// DECLINE REPORT
-router.post("/report/decline", authenticateToken, async (req, res) => {
-    try {
-        const { reportId, reason } = req.body;
-
-        if (!Number.isInteger(Number(reportId))) {
-            return res.status(400).json({
-                success: false,
-                error: "Invalid report ID",
-            });
-        }
-
-        if (!reason || reason.trim().length < 3) {
-            return res.status(400).json({
-                success: false,
-                error: "Decline reason is required",
-            });
-        }
-
-        const data = await DeclineReport(reportId, reason);
-
-        if (!data) {
-            return res.status(404).json({
-                success: false,
-                error: "Report not found",
-            });
-        }
-
-        res.status(200).json({
-            success: true,
-            data,
-        });
-    } catch (err) {
-        console.error("DeclineReport error:", err);
-        res.status(500).json({
-            success: false,
-            error: "Failed to decline report",
-        });
-    }
-});
-
 module.exports = router;
- 
