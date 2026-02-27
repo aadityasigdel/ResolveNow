@@ -70,7 +70,7 @@ const LoginForm = () => {
                     navigate("/admin/dashboard");
                     break;
                 case "organization":
-                    navigate("/organization/dashboard");
+                    navigate("/org/dashboard");
                     break;
                 default:
                     navigate("/home");

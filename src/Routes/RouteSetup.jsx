@@ -1,7 +1,11 @@
 import { Route, Routes } from "react-router-dom";
 import AdminDashboard from "../pages/admin/AdminDash";
 import AdminSettings from "../pages/admin/AdminSettings";
+import Analytics from "../pages/admin/Analytics";
+import ComplaintDetails from "../pages/admin/ComplaintDetails";
 import ComplaintManagement from "../pages/admin/ComplaintManagement";
+import EditComplaint from "../pages/admin/EditComplaints";
+import EditUserAdmin from "../pages/admin/EditUser";
 import UserDetails from "../pages/admin/UserDetails";
 import UserManagement from "../pages/admin/UserManagement";
 import ComplaintSubmit from "../pages/Individuals/ComplaintSubmit";
@@ -21,10 +25,6 @@ import ResetPasswordPage from "../pages/Public/ResetPassword/ResetPasswordPage";
 import AdminProtection from "./AdminProtection";
 import AuthRoutes from "./AuTHRoutes";
 import OrganizationProtection from "./OrganizationProtection";
-import EditUserAdmin from "../pages/admin/EditUser";
-import ComplaintDetails from "../pages/admin/ComplaintDetails";
-import EditComplaint from "../pages/admin/EditComplaints";
-import Analytics from "../pages/admin/Analytics";
 export default function RouteSetup() {
     return (
         <Routes>
@@ -72,7 +72,7 @@ export default function RouteSetup() {
             />
             <Route element={<OrganizationProtection />}>
                 <Route
-                    path="/organization/dashboard"
+                    path="/org/dashboard"
                     element={<OrganizationDashboard />}
                 />
             </Route>
