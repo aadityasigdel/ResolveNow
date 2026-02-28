@@ -2,15 +2,13 @@ const express = require("express");
 const router = express.Router();
 const authenticateToken = require("../../middleware/AuthMiddleware");
 const requireOrganization = require("../../middleware/OrgMiddleware");
+const { MarkAsNoticed } = require("../../controllers/Organization/ComplaintNoticed");
 const {
     GetAllOrgComplaints,
 } = require("../../controllers/Organization/OrgDashboard");
 const {
     DeclineReport,
 } = require("../../controllers/Organization/DeclineComplaint");
-const {
-    ResolveComplaint,
-} = require("../../controllers/Organization/ResolveComplaint");
 
 router.get(
     "/complaints/all",
@@ -36,39 +34,6 @@ router.get(
     },
 );
 
-// RESOLVE
-router.post("/report/resolve", authenticateToken, async (req, res) => {
-    try {
-        const { complaintId } = req.body;
-
-        if (!Number.isInteger(Number(complaintId))) {
-            return res.status(400).json({
-                success: false,
-                error: "Invalid complaint ID",
-            });
-        }
-
-        const data = await ResolveComplaint(complaintId);
-
-        if (!data) {
-            return res.status(404).json({
-                success: false,
-                error: "Complaint not found",
-            });
-        }
-
-        res.status(200).json({
-            success: true,
-            data,
-        });
-    } catch (err) {
-        console.error("ResolveComplaint error:", err);
-        res.status(500).json({
-            success: false,
-            error: "Failed to resolve complaint",
-        });
-    }
-});
 
 // DECLINE REPORT
 router.post("/report/decline", authenticateToken, async (req, res) => {
@@ -85,29 +50,57 @@ router.post("/report/decline", authenticateToken, async (req, res) => {
         if (!reason || reason.trim().length < 3) {
             return res.status(400).json({
                 success: false,
-                error: "Decline reason is required",
+                error: "Decline reason must be at least 3 characters",
             });
         }
 
-        const data = await DeclineReport(reportId, reason);
-
-        if (!data) {
-            return res.status(404).json({
-                success: false,
-                error: "Report not found",
-            });
-        }
+        const data = await DeclineReport(Number(reportId), reason.trim());
 
         res.status(200).json({
             success: true,
             data,
         });
+
     } catch (err) {
-        console.error("DeclineReport error:", err);
-        res.status(500).json({
+        console.error("DeclineReport error:", err.message);
+
+        res.status(400).json({
             success: false,
-            error: "Failed to decline report",
+            error: err.message,
         });
     }
 });
+
+router.post("/report/mark", authenticateToken, async (req, res) => {
+    try {
+        const { reportId, userId } = req.body;
+
+        if (!Number.isInteger(Number(reportId))) {
+            return res.status(400).json({
+                success: false,
+                message: "Valid reportId is required"
+            });
+        }
+
+        if (!Number.isInteger(Number(userId))) {
+            return res.status(400).json({
+                success: false,
+                message: "Valid userId is required"
+            });
+        }
+
+        const result = await MarkAsNoticed(Number(reportId), Number(userId));
+
+        return res.status(200).json(result);
+
+    } catch (err) {
+        console.error("Mark Report Error:", err);
+
+        return res.status(500).json({
+            success: false,
+            message: err.message || "Internal server error"
+        });
+    }
+});
+
 module.exports = router;

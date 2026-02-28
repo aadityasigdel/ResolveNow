@@ -1,7 +1,6 @@
 const express = require("express");
 const router = express.Router();
 const authenticateToken = require("../middleware/AuthMiddleware");
-
 const {
     GetAllComplaints,
 } = require("../controllers/ComplaintManagement/Complaint");
@@ -12,6 +11,10 @@ const {
 const {
     ReportComplaint,
 } = require("../controllers/ComplaintManagement/ReportComplaint");
+
+const {
+    ResolveComplaint,
+} = require("../controllers/ComplaintManagement/ResolveComplaint");
 
 // GET ALL
 router.get("/all", authenticateToken, async (req, res) => {
@@ -63,6 +66,7 @@ router.post("/create", authenticateToken, async (req, res) => {
 router.post("/report", authenticateToken, async (req, res) => {
     try {
         const { complaintId, organizationId } = req.body;
+        const userId = req.user.user_id;
 
         if (
             !Number.isInteger(Number(complaintId)) ||
@@ -75,20 +79,51 @@ router.post("/report", authenticateToken, async (req, res) => {
         }
 
         const data = await ReportComplaint(
-            complaintId,
-            organizationId,
-            req.user.user_id,
+            Number(complaintId),
+            Number(organizationId),
+            userId
         );
 
         res.status(201).json({
             success: true,
             data,
         });
+
     } catch (err) {
-        console.error("ReportComplaint error:", err);
-        res.status(500).json({
+        console.error("ReportComplaint error:", err.message);
+
+        res.status(400).json({
             success: false,
-            error: "Failed to report complaint",
+            error: err.message,
+        });
+    }
+});
+
+
+router.post("/report/resolve", authenticateToken, async (req, res) => {
+    try {
+        const { complaintId } = req.body;
+
+        if (!Number.isInteger(Number(complaintId))) {
+            return res.status(400).json({
+                success: false,
+                error: "Invalid complaint ID",
+            });
+        }
+
+        const data = await ResolveComplaint(Number(complaintId));
+
+        res.status(200).json({
+            success: true,
+            data,
+        });
+
+    } catch (err) {
+        console.error("ResolveComplaint error:", err.message);
+
+        res.status(400).json({
+            success: false,
+            error: err.message, 
         });
     }
 });
