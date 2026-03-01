@@ -53,8 +53,11 @@ router.get("/pending", authenticateToken, async (req, res) => {
 
 // SEARCH
 router.get("/search", authenticateToken, async (req, res) => {
-    const data = await SearchUsers(req.query.q, req.user.user_id);
-    res.json(data);
+    try {
+        const data = await SearchUsers(req.query.q);
+        res.json({ success: true, data });
+    } catch (err) {
+        res.status(500).json({ success: false, message: "Search failed" });
+    }
 });
-
 module.exports = router;

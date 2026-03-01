@@ -8,6 +8,7 @@ router.use("/post", require("./post.routes"));
 router.use("/vote", require("./vote.routes"));
 router.use("/notification", require("./notification.routes"));
 router.use("/trending", require("./Trending.routes"));
+router.use("/review", require("./review.routes"));
 
 
 router.get("/", (req, res) => {

@@ -1,7 +1,9 @@
 const pool = require('../../db.js');
 
-const GetAllOrgComplaints = async (organizationId) => {
+const GetAllOrgComplaints = async (organizationId, page = 1, limit = 10) => {
     try {
+        const offset = (page - 1) * limit;
+
         const { rows } = await pool.query(
             `
             SELECT 
@@ -13,11 +15,29 @@ const GetAllOrgComplaints = async (organizationId) => {
                 ON c.complaint_id = cr.complaint_id
             WHERE cr.organization_id = $1
             ORDER BY c.submission_date DESC
+            LIMIT $2 OFFSET $3
+            `,
+            [organizationId, limit, offset]
+        );
+
+        const { rows: countRows } = await pool.query(
+            `
+            SELECT COUNT(*) AS total
+            FROM complaint c
+            INNER JOIN complaint_report cr
+            ON c.complaint_id = cr.complaint_id
+            WHERE cr.organization_id = $1
             `,
             [organizationId]
         );
 
-        return rows;
+        return {
+            complaints: rows,
+            total: parseInt(countRows[0].total, 10),
+            page,
+            limit,
+            totalPages: Math.ceil(countRows[0].total / limit),
+        };
 
     } catch (error) {
         console.error("Error fetching organization complaints:", error);
@@ -25,4 +45,49 @@ const GetAllOrgComplaints = async (organizationId) => {
     }
 };
 
-module.exports = { GetAllOrgComplaints };
+const GetOrganizationStats = async (organizationId) => {
+    try {
+        const { rows } = await pool.query(
+            `
+            SELECT 
+                COUNT(*) AS total,
+                
+                COUNT(*) FILTER (
+                    WHERE cr.report_status = 'Pending'
+                ) AS pending,
+                
+                COUNT(*) FILTER (
+                    WHERE c.status = 'Resolved'
+                ) AS completed,
+                
+                COUNT(*) FILTER (
+                    WHERE cr.report_status = 'Declined'
+                ) AS rejected,
+                
+                COUNT(*) FILTER (
+                    WHERE cr.report_status = 'Noticed'
+                ) AS noticed
+
+            FROM complaint c
+            INNER JOIN complaint_report cr
+                ON c.complaint_id = cr.complaint_id
+            WHERE cr.organization_id = $1
+            `,
+            [organizationId]
+        );
+
+        return {
+            total: parseInt(rows[0].total, 10),
+            pending: parseInt(rows[0].pending, 10),
+            completed: parseInt(rows[0].completed, 10),
+            rejected: parseInt(rows[0].rejected, 10),
+            noticed: parseInt(rows[0].noticed, 10),
+        };
+
+    } catch (error) {
+        console.error("Error fetching organization stats:", error);
+        throw error;
+    }
+};
+
+module.exports = { GetAllOrgComplaints, GetOrganizationStats };

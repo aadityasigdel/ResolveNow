@@ -1,0 +1,111 @@
+const pool = require("../db");
+
+const getComplaintReviewsByComplaintId = async (req, res) => {
+    const { complaintId } = req.params;
+
+    const page = parseInt(req.query.page) || 1;
+    const limit = parseInt(req.query.limit) || 5;
+    const offset = (page - 1) * limit;
+
+    if (!complaintId || isNaN(complaintId)) {
+        return res.status(400).json({
+            success: false,
+            message: "Invalid complaint ID",
+        });
+    }
+
+    try {
+        const result = await pool.query(
+            `
+            SELECT 
+                f.feedback_id,
+                f.rating,
+                f.comment,
+                f.created_at,
+                u.user_id,
+                u.name,
+                u.avatar
+            FROM feedback f
+            JOIN users u ON f.user_id = u.user_id
+            WHERE f.complaint_id = $1
+            ORDER BY f.created_at DESC
+            LIMIT $2 OFFSET $3
+            `,
+            [complaintId, limit, offset]
+        );
+
+        return res.status(200).json({
+            success: true,
+            count: result.rowCount,
+            data: result.rows,
+        });
+
+    } catch (error) {
+        console.error("Error fetching complaint reviews:", error);
+        return res.status(500).json({
+            success: false,
+            message: "Server error",
+        });
+    }
+};
+
+const createReview = async (req, res) => {
+    const { complaintId } = req.params;
+    const { rating, comment } = req.body;
+    const userId = req.user.user_id;
+
+    if (!complaintId || isNaN(complaintId)) {
+        return res.status(400).json({
+            success: false,
+            message: "Invalid complaint ID",
+        });
+    }
+
+    if (!rating || rating < 1 || rating > 5) {
+        return res.status(400).json({
+            success: false,
+            message: "Rating must be between 1 and 5",
+        });
+    }
+
+    try {
+        const existing = await pool.query(
+            `SELECT 1 FROM feedback 
+             WHERE complaint_id = $1 AND user_id = $2`,
+            [complaintId, userId]
+        );
+
+        if (existing.rowCount > 0) {
+            return res.status(400).json({
+                success: false,
+                message: "You have already reviewed this complaint",
+            });
+        }
+
+        const result = await pool.query(
+            `
+            INSERT INTO feedback (complaint_id, user_id, rating, comment)
+            VALUES ($1, $2, $3, $4)
+            RETURNING *
+            `,
+            [complaintId, userId, rating, comment]
+        );
+
+        return res.status(201).json({
+            success: true,
+            data: result.rows[0],
+        });
+
+    } catch (error) {
+        console.error("Create review error:", error);
+        return res.status(500).json({
+            success: false,
+            message: "Server error",
+        });
+    }
+};
+
+module.exports = {
+    getComplaintReviewsByComplaintId,
+    createReview,
+};

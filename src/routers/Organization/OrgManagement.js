@@ -4,37 +4,67 @@ const authenticateToken = require("../../middleware/AuthMiddleware");
 const requireOrganization = require("../../middleware/OrgMiddleware");
 const { MarkAsNoticed } = require("../../controllers/Organization/ComplaintNoticed");
 const {
-    GetAllOrgComplaints,
+    GetAllOrgComplaints, GetOrganizationStats
 } = require("../../controllers/Organization/OrgDashboard");
 const {
     DeclineReport,
 } = require("../../controllers/Organization/DeclineComplaint");
 
-router.get(
-    "/complaints/all",
-    authenticateToken,
-    requireOrganization,
-    async (req, res) => {
-        try {
-            const organizationId = req.body.organization_id;
+const { getOrgById, updateOrgProfile } = require("../../controllers/Organization/OrgProfile")
 
-            const complaints = await GetAllOrgComplaints(organizationId);
 
-            res.json({
-                success: true,
-                complaints: complaints,
-            });
-        } catch (err) {
-            console.error("Organization complaints error:", err);
-            res.status(500).json({
+router.post("/complaints/all", authenticateToken, requireOrganization, async (req, res) => {
+    try {
+        const organizationId = req.body.organization_id;
+        const page = parseInt(req.body.page) || 1;
+        const limit = parseInt(req.body.limit) || 10;
+
+        if (!organizationId) {
+            return res.status(400).json({
                 success: false,
-                message: "Server error",
+                message: "organization_id is required"
             });
         }
-    },
-);
 
+        const data = await GetAllOrgComplaints(organizationId, page, limit);
 
+        return res.json({
+            success: true,
+            ...data,
+        });
+
+    } catch (err) {
+        console.error("Organization complaints error:", err);
+        return res.status(500).json({
+            success: false,
+            message: "Server error",
+        });
+    }
+});
+
+// Get single user
+router.get("/user/:id", authenticateToken, async (req, res) => {
+    try {
+        const id = parseInt(req.params.id, 10);
+
+        if (isNaN(id))
+            return res
+                .status(400)
+                .json({ success: false, message: "Invalid user ID" });
+
+        const user = await getOrgById(id);
+
+        if (!user)
+            return res
+                .status(404)
+                .json({ success: false, message: "User not found" });
+
+        res.json({ success: true, user });
+    } catch (err) {
+        console.error(err);
+        res.status(500).json({ success: false, message: "Server error" });
+    }
+});
 // DECLINE REPORT
 router.post("/report/decline", authenticateToken, async (req, res) => {
     try {
@@ -103,4 +133,31 @@ router.post("/report/mark", authenticateToken, async (req, res) => {
     }
 });
 
+router.get("/dashboard/stats", authenticateToken, async (req, res) => {
+    try {
+        const organizationId = req.user.user_id;
+
+        if (!organizationId) {
+            return res.status(400).json({
+                success: false,
+                message: "Organization ID not found"
+            });
+        }
+
+        const stats = await GetOrganizationStats(organizationId);
+
+        return res.status(200).json({
+            success: true,
+            data: stats
+        });
+
+    } catch (err) {
+        console.error("Organization Stats Error:", err);
+
+        return res.status(500).json({
+            success: false,
+            message: err.message || "Internal server error"
+        });
+    }
+});
 module.exports = router;

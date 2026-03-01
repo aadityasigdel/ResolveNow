@@ -145,7 +145,7 @@ const admindata = async () => {
             },
             dailyComplaints: {
                 value: parseInt(result.daily_complaints),
-                trend: extractTrendValues(result.complaints_trend).slice(-1), // Last day's trend
+                trend: extractTrendValues(result.complaints_trend).slice(-1),
             },
             resolvedIssues: {
                 value: parseInt(result.resolved_issues),
