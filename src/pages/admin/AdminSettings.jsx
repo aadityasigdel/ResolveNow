@@ -1,9 +1,9 @@
 import { useEffect, useState } from "react";
 import { useSelector } from "react-redux";
 import { useNavigate } from "react-router-dom";
-import Sidebar from "../../components/UI/Sidebar";
-import useFetchData from "../../hooks/FetchData";
 import SIDEBAR_MENU from "../../components/Data/AdminMenu";
+import Sidebar from "../../components/ReusableComponents/Sidebar";
+import useFetchData from "../../hooks/FetchData";
 
 export default function AdminSettings() {
     const token = useSelector((state) => state.auth.token);

@@ -1,10 +1,10 @@
-import { useCallback, useEffect, useState, useMemo } from "react";
+import { useCallback, useEffect, useMemo, useState } from "react";
 import { useSelector } from "react-redux";
-import Sidebar from "../../components/UI/Sidebar";
-import usePutData from "../../hooks/PutData.js";
-import SIDEBAR_MENU from "../../components/Data/AdminMenu";
-import ComplaintTable from "../../components/AdminLayout/Complaint/ComplaintTable.jsx";
 import { useNavigate } from "react-router-dom";
+import ComplaintTable from "../../components/AdminLayout/Complaint/ComplaintTable.jsx";
+import SIDEBAR_MENU from "../../components/Data/AdminMenu";
+import Sidebar from "../../components/ReusableComponents/Sidebar.jsx";
+import usePutData from "../../hooks/PutData.js";
 
 export default function ComplaintManagement() {
     const token = useSelector((state) => state.auth.token);

@@ -1,5 +1,5 @@
 import { FcGoogle } from "react-icons/fc";
-import Button from "../../UI/Button";
+import Button from "../../ReusableComponents/Button";
 
 const SocialLogin = () => {
     return (

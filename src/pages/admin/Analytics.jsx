@@ -1,16 +1,16 @@
+import {
+    CheckCircle,
+    Clock,
+    FileText,
+    ThumbsDown,
+    TrendingUp,
+} from "lucide-react";
 import { useEffect, useState } from "react";
 import { useSelector } from "react-redux";
-import {
-    FileText,
-    TrendingUp,
-    Clock,
-    ThumbsDown,
-    CheckCircle,
-} from "lucide-react";
-import Sidebar from "../../components/UI/Sidebar";
 import SIDEBAR_MENU from "../../components/Data/AdminMenu";
-import usePostData from "../../hooks/PostData";
+import Sidebar from "../../components/ReusableComponents/Sidebar";
 import useFetchData from "../../hooks/FetchData";
+import usePostData from "../../hooks/PostData";
 
 import ReportGeneratorCard from "../../components/AdminLayout/Analytics/ReportGeneratorCard";
 import SnapshotGrid from "../../components/AdminLayout/Analytics/SnapshotGrid";

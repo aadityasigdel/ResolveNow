@@ -46,7 +46,7 @@ export default function Friends() {
 
         const timeout = setTimeout(() => {
             searchUsersApi.fetchData(
-                `http://localhost:3000/api/users/search?q=${searchQuery}`,
+                `http://localhost:3000/api/friend/search?q=${searchQuery}`,
                 token,
             );
         }, 400);

@@ -25,6 +25,8 @@ import ResetPasswordPage from "../pages/Public/ResetPassword/ResetPasswordPage";
 import AdminProtection from "./AdminProtection";
 import AuthRoutes from "./AuTHRoutes";
 import OrganizationProtection from "./OrganizationProtection";
+import OrgComplaintManagement from "../pages/Organization/OrgComplaintManagement";
+import OrgProfile from "../pages/Organization/OrgProfile";
 export default function RouteSetup() {
     return (
         <Routes>
@@ -50,7 +52,7 @@ export default function RouteSetup() {
                 <Route path="/admin/setting" element={<AdminSettings />} />
                 <Route path="/admin/user" element={<UserManagement />} />
                 <Route path="/admin/user/:userId" element={<UserDetails />} />
-                 <Route path="/admin/analytics" element={<Analytics />} />
+                <Route path="/admin/analytics" element={<Analytics />} />
                 <Route
                     path="/admin/:role/user/edit/:userId"
                     element={<EditUserAdmin />}
@@ -74,6 +76,18 @@ export default function RouteSetup() {
                 <Route
                     path="/org/dashboard"
                     element={<OrganizationDashboard />}
+                />
+            </Route>
+            <Route element={<OrganizationProtection />}>
+                <Route
+                    path="/org/complaint"
+                    element={<OrgComplaintManagement />}
+                />
+            </Route>
+            <Route element={<OrganizationProtection />}>
+                <Route
+                    path="/org/profile"
+                    element={<OrgProfile />}
                 />
             </Route>
         </Routes>

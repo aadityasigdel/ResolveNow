@@ -1,6 +1,5 @@
-import { useEffect, useState } from "react";
-import { FaCamera, FaMapMarkerAlt, FaPlus, FaShareAlt } from "react-icons/fa";
-import { MdPriorityHigh } from "react-icons/md";
+import { useEffect, useState, useCallback } from "react";
+import { FaPlus, FaShareAlt } from "react-icons/fa";
 import { useSelector } from "react-redux";
 import { useNavigate } from "react-router-dom";
 import Sidebar from "../../components/Layout/Homepage/FriendsSidebar";
@@ -13,56 +12,74 @@ export default function HomePage() {
     const navigate = useNavigate();
     const token = useSelector((state) => state.auth.token);
 
-    const {
-        fetchData,
-        result: response,
-        loading,
-        responseError,
-    } = useFetchData();
+    const { fetchData, result, loading, responseError } = useFetchData();
 
     const [page, setPage] = useState(1);
     const [allPosts, setAllPosts] = useState([]);
     const [hasMore, setHasMore] = useState(true);
 
-    // Fetch feed
+    // Reset feed when token changes
     useEffect(() => {
-        if (token && hasMore) {
-            fetchData(
-                `http://localhost:3000/api/post/feed?page=${page}`,
-                token,
+        if (!token) return;
+        setAllPosts([]);
+        setPage(1);
+        setHasMore(true);
+    }, [token]);
+
+    // Fetch feed data
+    useEffect(() => {
+        if (!token || !hasMore) return;
+
+        fetchData(`http://localhost:3000/api/post/feed?page=${page}`, token);
+    }, [token, page]);
+
+    // Handle API response
+    useEffect(() => {
+        if (!result?.data) return;
+
+        const incomingPosts = result.data;
+
+        setAllPosts((prev) => {
+            if (page === 1) return incomingPosts;
+
+            const existingIds = new Set(prev.map((p) => p.complaint_id));
+            const uniquePosts = incomingPosts.filter(
+                (post) => !existingIds.has(post.complaint_id),
             );
-        }
-    }, [token, page, hasMore]);
 
-    useEffect(() => {
-        if (!response?.data) return;
+            return [...prev, ...uniquePosts];
+        });
 
-        if (page === 1) {
-            setAllPosts(response.data);
-        } else {
-            setAllPosts((prev) => {
-                const ids = new Set(prev.map((p) => p.complaint_id));
-                const unique = response.data.filter(
-                    (f) => !ids.has(f.complaint_id),
-                );
-                return [...prev, ...unique];
-            });
-        }
-
-        if (response.data.length === 0) {
+        if (incomingPosts.length === 0) {
             setHasMore(false);
         }
-    }, [response, page]);
+    }, [result]);
 
-    const handleShareIssue = () => {
+    // Navigate to create complaint page
+    const handleShareIssue = useCallback(() => {
         navigate("/create-complaint");
-    };
+    }, [navigate]);
 
-    const handleSharePost = (complaint) => {
-        const url = `${window.location.origin}/complaint/${complaint.complaint_id}`;
-        navigator.clipboard.writeText(url);
-        alert("Link copied!");
-    };
+    // Copy complaint link to clipboard safely
+    const handleSharePost = useCallback(async (complaintId) => {
+        const url = `${window.location.origin}/complaint/${complaintId}`;
+        try {
+            await navigator.clipboard.writeText(url);
+        } catch (error) {
+            console.error("Failed to copy link:", error);
+        }
+    }, []);
+
+    // Update vote count after successful vote
+    const handleVoteSuccess = useCallback((updatedData) => {
+        setAllPosts((prev) =>
+            prev.map((post) =>
+                post.complaint_id === updatedData.complaint_id
+                    ? { ...post, vote_count: updatedData.vote_count }
+                    : post,
+            ),
+        );
+    }, []);
 
     return (
         <div className="flex flex-col min-h-screen bg-gradient-to-b from-[#0B1026] via-[#0f142e] to-[#070a1a] text-white">
@@ -78,9 +95,16 @@ export default function HomePage() {
                         </div>
                     )}
 
+                    {!loading && allPosts.length === 0 && (
+                        <div className="text-center py-12 text-gray-400">
+                            No issues found near you.
+                        </div>
+                    )}
+
                     {allPosts.map((complaint) => (
                         <PostCard
                             key={complaint.complaint_id}
+                            complaintId={complaint.complaint_id} // ← ADD THIS LINE
                             user={complaint.user_name || "Anonymous"}
                             avatar={complaint.user_avatar}
                             timeAgo={new Date(
@@ -104,8 +128,11 @@ export default function HomePage() {
                             location={complaint.address || "Unknown"}
                             additionalActions={
                                 <button
-                                    onClick={() => handleSharePost(complaint)}
+                                    onClick={() =>
+                                        handleSharePost(complaint.complaint_id)
+                                    }
                                     className="flex items-center gap-2 px-4 py-2 bg-[#1B1C4A] hover:bg-[#25267a] rounded-lg"
+                                    disabled={loading}
                                 >
                                     <FaShareAlt />
                                     Share
@@ -114,20 +141,7 @@ export default function HomePage() {
                             VoteComponent={() => (
                                 <Vote
                                     complaintId={complaint.complaint_id}
-                                    onVoteSuccess={(updatedData) => {
-                                        setAllPosts((prev) =>
-                                            prev.map((p) =>
-                                                p.complaint_id ===
-                                                updatedData.complaint_id
-                                                    ? {
-                                                          ...p,
-                                                          vote_count:
-                                                              updatedData.vote_count,
-                                                      }
-                                                    : p,
-                                            ),
-                                        );
-                                    }}
+                                    onVoteSuccess={handleVoteSuccess}
                                 />
                             )}
                         />
@@ -135,15 +149,16 @@ export default function HomePage() {
 
                     {loading && (
                         <p className="text-center text-gray-400 py-6">
-                            Loading more issues...
+                            Loading issues...
                         </p>
                     )}
 
-                    {hasMore && !loading && (
+                    {hasMore && !loading && allPosts.length > 0 && (
                         <div className="text-center mt-6">
                             <button
-                                onClick={() => setPage((p) => p + 1)}
+                                onClick={() => setPage((prev) => prev + 1)}
                                 className="px-6 py-3 bg-[#1B1C4A] hover:bg-[#25267a] rounded-full"
+                                disabled={loading}
                             >
                                 Load More
                             </button>

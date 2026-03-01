@@ -8,10 +8,10 @@ import {
     loginStart,
     loginSuccess,
 } from "../../../Store/AuthSlice";
-import Button from "../../UI/Button";
-import Checkbox from "../../UI/Checkbox";
-import Divider from "../../UI/Divider";
-import InputField from "../../UI/InputField";
+import Button from "../../ReusableComponents/Button.jsx";
+import Checkbox from "../../ReusableComponents/Checkbox.jsx";
+import Divider from "../../ReusableComponents/Divider.jsx";
+import InputField from "../../ReusableComponents/InputField.jsx";
 import AuthHeader from "./AuthHeader";
 import SocialLogin from "./SocialLogin";
 

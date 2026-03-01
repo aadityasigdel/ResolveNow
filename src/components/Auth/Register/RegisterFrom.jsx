@@ -1,8 +1,8 @@
-import { useState, useEffect } from "react";
+import { useEffect, useState } from "react";
 import { FaEnvelope, FaEye, FaLock, FaUser } from "react-icons/fa";
-import InputField from "../../UI/InputField";
-import usePostData from "../../../hooks/PostData.js";
 import { useNavigate } from "react-router-dom";
+import usePostData from "../../../hooks/PostData.js";
+import InputField from "../../ReusableComponents/InputField.jsx";
 
 export default function RegisterForm() {
     const [formData, setFormData] = useState({

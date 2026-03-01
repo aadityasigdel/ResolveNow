@@ -1,27 +1,37 @@
-import React, { useState } from "react";
+import { useMemo, useState } from "react";
+import { FiBell, FiTrendingUp } from "react-icons/fi";
 import { useDispatch } from "react-redux";
 import { useNavigate } from "react-router-dom";
+import {
+    FiLayers,
+    FiClock,
+    FiCheckCircle,
+    FiXCircle,
+    FiEye,
+} from "react-icons/fi";
+
 import { logout } from "../../Store/AuthSlice";
 import SIDEBAR_MENU from "../../components/Data/OrganizationMenu";
-import Sidebar from "../../components/UI/Sidebar";
+import Sidebar from "../../components/ReusableComponents/Sidebar";
+import useFetchData from "../../hooks/FetchData";
+import { useSelector } from "react-redux";
+import { useEffect } from "react";
 
-const NOTIFICATIONS = [
+const initialComplaints = [
     {
         id: 1,
         title: "Complaint Noticed!",
         description: "Water Pump Problem has been noticed.",
-        date: "2025/12/12",
+        date: "2025-12-12",
         read: false,
-        type: "complaint",
         priority: "high",
     },
     {
         id: 2,
         title: "Complaint Noticed!",
         description: "Electricity Issue in Sector 5.",
-        date: "2025/12/13",
+        date: "2025-12-13",
         read: false,
-        type: "complaint",
         priority: "medium",
     },
 ];
@@ -36,112 +46,194 @@ const FILTER_OPTIONS = [
 export default function OrganizationDashboard() {
     const dispatch = useDispatch();
     const navigate = useNavigate();
-    const [notifications, setNotifications] = useState(NOTIFICATIONS);
+    const token = useSelector((state) => state.auth.token);
+    const { fetchData, result, responseError, loading } = useFetchData();
+
+    useEffect(() => {
+        if (token) {
+            fetchData("http://localhost:3000/org/dashboard/stats", token);
+        }
+    }, [token]);
+
+    const [notifications, setNotifications] = useState(initialComplaints);
     const [activeMenu, setActiveMenu] = useState("Dashboard");
     const [activeFilter, setActiveFilter] = useState("all");
     const [searchQuery, setSearchQuery] = useState("");
 
-    const stats = { total: 156, pending: 42, completed: 89, rejected: 25 };
+    const unreadCount = notifications.filter((n) => !n.read).length;
 
-    const filteredNotifications = notifications.filter((notification) => {
-        const matchesSearch =
-            searchQuery === "" ||
-            notification.title
-                .toLowerCase()
-                .includes(searchQuery.toLowerCase()) ||
-            notification.description
-                .toLowerCase()
-                .includes(searchQuery.toLowerCase());
+    const filteredNotifications = useMemo(() => {
+        return notifications.filter((notification) => {
+            const matchesSearch =
+                searchQuery === "" ||
+                notification.title
+                    .toLowerCase()
+                    .includes(searchQuery.toLowerCase()) ||
+                notification.description
+                    .toLowerCase()
+                    .includes(searchQuery.toLowerCase());
 
-        if (activeFilter === "unread")
-            return matchesSearch && !notification.read;
-        if (activeFilter === "urgent")
-            return matchesSearch && notification.priority === "high";
-        if (activeFilter === "recent") {
-            const notificationDate = new Date(notification.date);
-            const sevenDaysAgo = new Date();
-            sevenDaysAgo.setDate(sevenDaysAgo.getDate() - 7);
-            return matchesSearch && notificationDate > sevenDaysAgo;
-        }
-        return matchesSearch;
-    });
+            if (activeFilter === "unread")
+                return matchesSearch && !notification.read;
+
+            if (activeFilter === "urgent")
+                return matchesSearch && notification.priority === "high";
+
+            if (activeFilter === "recent") {
+                const notificationDate = new Date(notification.date);
+                const sevenDaysAgo = new Date();
+                sevenDaysAgo.setDate(sevenDaysAgo.getDate() - 7);
+                return matchesSearch && notificationDate > sevenDaysAgo;
+            }
+
+            return matchesSearch;
+        });
+    }, [notifications, activeFilter, searchQuery]);
+
+    const markAsRead = (id) => {
+        setNotifications((prev) =>
+            prev.map((n) => (n.id === id ? { ...n, read: true } : n)),
+        );
+    };
+
+    const markAllRead = () => {
+        setNotifications((prev) => prev.map((n) => ({ ...n, read: true })));
+    };
+
+    const deleteNotification = (id) => {
+        setNotifications((prev) => prev.filter((n) => n.id !== id));
+    };
 
     const handleLogout = () => {
         dispatch(logout());
         navigate("/login");
     };
 
-    const markAllRead = () => {
-        setNotifications(notifications.map((n) => ({ ...n, read: true })));
-    };
-
-    const markAsRead = (id) => {
-        setNotifications(
-            notifications.map((n) => (n.id === id ? { ...n, read: true } : n)),
-        );
-    };
-
-    const deleteNotification = (id) => {
-        setNotifications(notifications.filter((n) => n.id !== id));
-    };
-
-    const unreadCount = notifications.filter((n) => !n.read).length;
-
-    const statsColors = {
-        total: "from-[#6D28D9] to-[#0EA5E9]",
-        pending: "from-[#F59E0B] to-[#FBBF24]",
-        completed: "from-[#10B981] to-[#34D399]",
-        rejected: "from-[#EF4444] to-[#F87171]",
-    };
-
     return (
-        <div className="flex min-h-screen bg-[#0F172A] text-white">
+        <div className="flex min-h-screen bg-gradient-to-b from-[#0B1026] via-[#0f142e] to-[#070a1a] text-gray-100">
             <Sidebar
                 menuItems={SIDEBAR_MENU}
                 activeMenu={activeMenu}
                 onMenuClick={setActiveMenu}
-                headerText="Organization Panel"
+                headerText="Organization"
             />
 
-            <main className="flex-1 p-6 overflow-y-auto">
+            <main className="flex-1 p-6 lg:p-8 overflow-y-auto">
                 <div className="max-w-7xl mx-auto">
-                    <header className="mb-8">
-                        <h1 className="text-3xl font-bold mb-2">
-                            Complaint Dashboard
-                        </h1>
-                        <p className="text-[#9CA3AF]">
-                            Manage and monitor complaints in your organization
-                        </p>
+                    {/* HEADER */}
+                    <header className="flex flex-col sm:flex-row justify-between items-start sm:items-center gap-4 mb-8">
+                        <div>
+                            <h1 className="text-3xl lg:text-4xl font-bold">
+                                Complaint Dashboard
+                            </h1>
+                            <p className="text-sm text-gray-400 mt-2 flex items-center gap-2">
+                                <span className="w-1 h-1 bg-indigo-500 rounded-full"></span>
+                                Manage and monitor complaints in real-time
+                            </p>
+                        </div>
                     </header>
 
-                    {/* Stats Cards */}
-                    <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-4 mb-8">
-                        {Object.entries(stats).map(([key, value]) => {
-                            const labels = {
-                                total: "Total Complaints",
-                                pending: "Pending Complaints",
-                                completed: "Completed Complaints",
-                                rejected: "Rejected Complaints",
-                            };
+                    {/* STATS SECTION */}
+                    <section className="mb-8">
+                        <div className="flex items-center gap-3 mb-6">
+                            <div className="p-2 bg-indigo-500/10 rounded-lg">
+                                <FiTrendingUp className="text-indigo-400 text-xl" />
+                            </div>
+                            <h2 className="text-xl font-semibold">
+                                Organization Metrics
+                            </h2>
+                            <div className="flex-1 h-px bg-gradient-to-r from-gray-700 to-transparent ml-4"></div>
+                        </div>
 
-                            return (
-                                <div
-                                    key={key}
-                                    className={`bg-gradient-to-r ${statsColors[key]} p-6 rounded-xl shadow-lg hover:shadow-xl transition-all`}
-                                >
-                                    <h3 className="text-lg font-semibold">
-                                        {labels[key]}
-                                    </h3>
-                                    <p className="text-4xl font-bold">
-                                        {value}
-                                    </p>
-                                </div>
-                            );
-                        })}
-                    </div>
+                        {loading ? (
+                            <div className="flex items-center gap-2 text-gray-400">
+                                <div className="w-4 h-4 border-2 border-indigo-400 border-t-transparent rounded-full animate-spin"></div>
+                                Loading organization metrics...
+                            </div>
+                        ) : responseError ? (
+                            <p className="text-red-400">{responseError}</p>
+                        ) : result?.success && result?.data ? (
+                            <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-5 gap-6">
+                                {[
+                                    {
+                                        key: "total",
+                                        label: "Total Complaints",
+                                        icon: (
+                                            <FiLayers className="text-indigo-400 text-xl" />
+                                        ),
+                                        value: result.data.total,
+                                        accent: "from-indigo-500/20 to-indigo-500/5",
+                                    },
+                                    {
+                                        key: "pending",
+                                        label: "Pending",
+                                        icon: (
+                                            <FiClock className="text-yellow-400 text-xl" />
+                                        ),
+                                        value: result.data.pending,
+                                        accent: "from-yellow-500/20 to-yellow-500/5",
+                                    },
+                                    {
+                                        key: "completed",
+                                        label: "Completed",
+                                        icon: (
+                                            <FiCheckCircle className="text-green-400 text-xl" />
+                                        ),
+                                        value: result.data.completed,
+                                        accent: "from-green-500/20 to-green-500/5",
+                                    },
+                                    {
+                                        key: "rejected",
+                                        label: "Rejected",
+                                        icon: (
+                                            <FiXCircle className="text-red-400 text-xl" />
+                                        ),
+                                        value: result.data.rejected,
+                                        accent: "from-red-500/20 to-red-500/5",
+                                    },
+                                    {
+                                        key: "noticed",
+                                        label: "Noticed",
+                                        icon: (
+                                            <FiEye className="text-cyan-400 text-xl" />
+                                        ),
+                                        value: result.data.noticed,
+                                        accent: "from-cyan-500/20 to-cyan-500/5",
+                                    },
+                                ].map((stat) => (
+                                    <div
+                                        key={stat.key}
+                                        className={`relative p-6 rounded-2xl bg-[#1B1C4A]/40 backdrop-blur-sm border border-gray-700/50 hover:border-indigo-500/40 transition-all overflow-hidden`}
+                                    >
+                                        {/* Gradient Accent */}
+                                        <div
+                                            className={`absolute inset-0 bg-gradient-to-br ${stat.accent} opacity-20`}
+                                        ></div>
 
-                    {/* Filters & Search */}
-                    <div className="bg-[#1E1B4B]/50 backdrop-blur-sm p-4 rounded-xl mb-6">
+                                        <div className="relative flex justify-between items-start">
+                                            <div>
+                                                <p className="text-sm text-gray-400 mb-2">
+                                                    {stat.label}
+                                                </p>
+                                                <p className="text-3xl font-bold text-white">
+                                                    {stat.value}
+                                                </p>
+                                            </div>
+
+                                            <div className="p-3 rounded-xl bg-gray-800/40 border border-gray-700/50">
+                                                {stat.icon}
+                                            </div>
+                                        </div>
+                                    </div>
+                                ))}
+                            </div>
+                        ) : (
+                            <p className="text-gray-400">No stats available</p>
+                        )}
+                    </section>
+
+                    {/* FILTERS */}
+                    <section className="mb-8 p-6 rounded-2xl bg-[#1B1C4A]/40 backdrop-blur-sm border border-gray-700/50">
                         <div className="flex flex-col md:flex-row md:items-center gap-4">
                             <div className="flex flex-wrap gap-2">
                                 {FILTER_OPTIONS.map((filter) => (
@@ -150,10 +242,10 @@ export default function OrganizationDashboard() {
                                         onClick={() =>
                                             setActiveFilter(filter.id)
                                         }
-                                        className={`px-4 py-2 rounded-lg transition ${
+                                        className={`px-4 py-2 rounded-lg text-sm transition ${
                                             activeFilter === filter.id
-                                                ? "bg-gradient-to-r from-[#6D28D9] to-[#0EA5E9]"
-                                                : "bg-[#334155] hover:bg-[#0EA5E9]/20"
+                                                ? "bg-indigo-500/20 border border-indigo-500/40"
+                                                : "bg-gray-800/40 border border-gray-700/50 hover:border-indigo-400/40"
                                         }`}
                                     >
                                         {filter.label}
@@ -161,57 +253,48 @@ export default function OrganizationDashboard() {
                                 ))}
                             </div>
 
-                            <div className="flex-1 flex gap-2">
-                                <div className="relative flex-1">
-                                    <input
-                                        type="text"
-                                        placeholder="Search notifications..."
-                                        value={searchQuery}
-                                        onChange={(e) =>
-                                            setSearchQuery(e.target.value)
-                                        }
-                                        className="w-full px-4 py-2 pl-10 bg-[#1E1B4B] border border-[#334155] rounded-lg text-white focus:ring-2 focus:ring-[#6D28D9]"
-                                    />
-                                    <span className="absolute left-3 top-2.5 text-[#9CA3AF]">
-                                        🔍
-                                    </span>
-                                </div>
-
-                                <button
-                                    onClick={markAllRead}
-                                    disabled={unreadCount === 0}
-                                    className={`px-4 py-2 rounded-lg ${
-                                        unreadCount === 0
-                                            ? "bg-[#334155] cursor-not-allowed"
-                                            : "bg-gradient-to-r from-[#10B981] to-[#34D399]"
-                                    }`}
-                                >
-                                    Mark all read
-                                </button>
+                            <div className="flex-1">
+                                <input
+                                    type="text"
+                                    placeholder="Search notifications..."
+                                    value={searchQuery}
+                                    onChange={(e) =>
+                                        setSearchQuery(e.target.value)
+                                    }
+                                    className="w-full px-4 py-2 bg-gray-800/40 border border-gray-700/50 rounded-lg focus:outline-none focus:ring-2 focus:ring-indigo-500"
+                                />
                             </div>
-                        </div>
-                    </div>
 
-                    {/* Notifications Section */}
-                    <section className="bg-[#1E1B4B]/30 backdrop-blur-sm p-6 rounded-xl">
-                        <div className="flex justify-between items-center mb-6">
-                            <h2 className="text-2xl font-bold">
-                                Notifications
-                            </h2>
-                            <span className="text-[#9CA3AF]">
-                                {filteredNotifications.length} notification
-                                {filteredNotifications.length !== 1 ? "s" : ""}
+                            <button
+                                onClick={markAllRead}
+                                disabled={unreadCount === 0}
+                                className={`px-4 py-2 rounded-lg ${
+                                    unreadCount === 0
+                                        ? "bg-gray-700/40 cursor-not-allowed"
+                                        : "bg-indigo-600 hover:bg-indigo-700"
+                                }`}
+                            >
+                                Mark all read
+                            </button>
+                        </div>
+                    </section>
+
+                    {/* RECENT ACTIVITY */}
+                    <section className="p-6 rounded-2xl bg-[#1B1C4A]/40 backdrop-blur-sm border border-gray-700/50">
+                        <div className="flex items-center justify-between mb-6">
+                            <h3 className="text-lg font-semibold">
+                                Recent Notifications
+                            </h3>
+                            <span className="text-sm text-gray-400">
+                                {filteredNotifications.length} results
                             </span>
                         </div>
 
                         {filteredNotifications.length === 0 ? (
-                            <div className="text-center py-12">
-                                <div className="text-6xl mb-4">📭</div>
-                                <h3 className="text-xl font-semibold">
+                            <div className="py-12 text-center">
+                                <FiBell className="text-gray-600 text-4xl mx-auto mb-3" />
+                                <p className="text-gray-500">
                                     No notifications found
-                                </h3>
-                                <p className="text-[#9CA3AF]">
-                                    Try changing filters or search query
                                 </p>
                             </div>
                         ) : (
@@ -219,41 +302,27 @@ export default function OrganizationDashboard() {
                                 {filteredNotifications.map((notification) => (
                                     <div
                                         key={notification.id}
-                                        className={`p-5 rounded-xl ${
+                                        className={`p-5 rounded-xl border ${
                                             notification.read
-                                                ? "bg-[#1E1B4B]/50"
-                                                : "bg-gradient-to-r from-[#6D28D9]/20 to-[#0EA5E9]/20 border-l-4 border-[#6D28D9]"
+                                                ? "bg-gray-800/30 border-gray-700/40"
+                                                : "bg-indigo-500/10 border-indigo-500/40"
                                         }`}
                                     >
-                                        <div className="flex flex-col md:flex-row justify-between gap-4">
+                                        <div className="flex justify-between gap-4">
                                             <div>
-                                                <div className="flex items-center gap-3">
-                                                    <span
-                                                        className={`px-2 py-1 rounded text-xs font-semibold ${
-                                                            notification.priority ===
-                                                            "high"
-                                                                ? "bg-[#F59E0B]/20 text-[#F59E0B]"
-                                                                : "bg-[#0EA5E9]/20 text-[#0EA5E9]"
-                                                        }`}
-                                                    >
-                                                        {notification.priority.toUpperCase()}
-                                                    </span>
-                                                    {!notification.read && (
-                                                        <span className="bg-[#6D28D9] w-2 h-2 rounded-full"></span>
-                                                    )}
-                                                </div>
-                                                <h4 className="text-lg font-semibold mt-2">
+                                                <h4 className="font-semibold">
                                                     {notification.title}
                                                 </h4>
-                                                <p className="text-[#9CA3AF]">
+                                                <p className="text-gray-400 text-sm">
                                                     {notification.description}
                                                 </p>
                                             </div>
 
-                                            <div className="flex flex-col items-end gap-3">
-                                                <span className="text-sm text-[#9CA3AF]">
+                                            <div className="flex flex-col items-end gap-2">
+                                                <span className="text-xs text-gray-500">
                                                     {notification.date}
                                                 </span>
+
                                                 <div className="flex gap-2">
                                                     {!notification.read && (
                                                         <button
@@ -262,7 +331,7 @@ export default function OrganizationDashboard() {
                                                                     notification.id,
                                                                 )
                                                             }
-                                                            className="px-3 py-1 bg-[#6D28D9] hover:bg-[#0EA5E9] rounded text-sm"
+                                                            className="px-3 py-1 bg-indigo-600 hover:bg-indigo-700 rounded text-xs"
                                                         >
                                                             Mark read
                                                         </button>
@@ -273,7 +342,7 @@ export default function OrganizationDashboard() {
                                                                 notification.id,
                                                             )
                                                         }
-                                                        className="px-3 py-1 bg-[#334155] hover:bg-[#EF4444] rounded text-sm"
+                                                        className="px-3 py-1 bg-gray-700 hover:bg-red-600 rounded text-xs"
                                                     >
                                                         Delete
                                                     </button>

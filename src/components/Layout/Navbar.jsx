@@ -13,7 +13,7 @@ import {
 import { useDispatch, useSelector } from "react-redux";
 import { useLocation, useNavigate } from "react-router-dom";
 import { logout } from "../../Store/AuthSlice";
-import Button from "../UI/Button";
+import Button from "../ReusableComponents/Button";
 import LogoImg from "/Image/Logo.png";
 
 export default function Navbar() {

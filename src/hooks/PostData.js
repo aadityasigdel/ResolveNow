@@ -12,6 +12,7 @@ export default function usePostData() {
         setResponseError(null);
         setErrorCode(null);
         setStatusCode(null);
+        setResult(null);
 
         try {
             const headers = {
@@ -35,7 +36,6 @@ export default function usePostData() {
             if (!response.ok) {
                 setErrorCode(response.status);
                 setResponseError(data?.error || data?.message || "Something went wrong");
-
                 return;
             }
 
@@ -54,5 +54,6 @@ export default function usePostData() {
         loading,
         errorCode,
         statusCode,
+        setResult,
     };
 }

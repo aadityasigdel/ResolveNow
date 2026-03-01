@@ -7,7 +7,7 @@ export default function ReportGeneratorCard({
     generateReport,
     generating,
     error,
-    reportTypes, // 👈 add this
+    reportTypes, 
 }) {
     const [startDate, setStartDate] = useState("");
     const [endDate, setEndDate] = useState("");

@@ -19,7 +19,7 @@ const Sidebar = ({
     return (
         <aside className="w-full md:w-64 p-4 md:p-6 flex flex-col gap-4 bg-[#1E1B4B] min-h-screen">
             {/* Header */}
-            <h2 className="text-xl md:text-2xl font-bold mb-4 md:mb-6">
+            <h2 className="text-xl md:text-2xl text-white font-bold mb-4 md:mb-6">
                 {headerText}
             </h2>
 

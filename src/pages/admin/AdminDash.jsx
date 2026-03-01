@@ -1,20 +1,18 @@
-import React, { useState, useEffect, useMemo } from "react";
-import { useSelector } from "react-redux";
+import { useEffect, useMemo, useState } from "react";
 import {
-    FiBell,
-    FiTrendingUp,
-    FiArrowUp,
-    FiArrowDown,
     FiAlertCircle,
-    FiUsers,
+    FiBell,
     FiCheckCircle,
     FiClock,
+    FiTrendingUp,
+    FiUsers
 } from "react-icons/fi";
+import { useSelector } from "react-redux";
 
-import Sidebar from "../../components/UI/Sidebar";
 import StatsCard from "../../components/AdminLayout/AdminDasbhoard/StatsCard";
 import NotificationsList from "../../components/AdminLayout/NotificationsList";
 import SIDEBAR_MENU from "../../components/Data/AdminMenu";
+import Sidebar from "../../components/ReusableComponents/Sidebar";
 import useFetchData from "../../hooks/FetchData";
 
 export default function AdminDashboard() {

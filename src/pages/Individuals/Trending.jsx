@@ -1,19 +1,12 @@
-import { useEffect, useState, useCallback, useMemo } from "react";
+import { useCallback, useEffect, useMemo, useState } from "react";
+import { FaFilter, FaSearch, FaSpinner, FaSync } from "react-icons/fa";
+import { FiAlertCircle } from "react-icons/fi";
 import { useSelector } from "react-redux";
 import Navbar from "../../components/Layout/Navbar";
 import PostCard from "../../components/Layout/PostCard";
+import InputField from "../../components/ReusableComponents/InputField.jsx";
 import Vote from "../../features/complaints/FeedFeatures/Vote";
 import useFetchData from "../../hooks/FetchData.js";
-import InputField from "../../components/UI/InputField";
-import {
-    FaSearch,
-    FaFilter,
-    FaSortAmountDown,
-    FaExclamationTriangle,
-    FaSync,
-    FaSpinner,
-} from "react-icons/fa";
-import { FiAlertCircle } from "react-icons/fi";
 
 export default function Trending() {
     const token = useSelector((state) => state.auth.token);
@@ -250,7 +243,7 @@ export default function Trending() {
                     {filteredPosts.map((c) => (
                         <PostCard
                             key={c.complaint_id}
-                            user={c.user_name || "Anonymous"}
+                            user={c.name || "Anonymous"}
                             avatar={c.user_avatar}
                             timeAgo={formatDate(c.submission_date)}
                             title={c.title}

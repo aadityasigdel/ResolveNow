@@ -1,11 +1,11 @@
-import { Save, UserCircle, Camera, X } from "lucide-react";
+import { Camera, Save, UserCircle, X } from "lucide-react";
 import { useEffect, useState } from "react";
 import { useSelector } from "react-redux";
 import { useNavigate } from "react-router-dom";
-import Button from "../../components/UI/Button";
-import InputField from "../../components/UI/InputField";
-import usePutData from "../../hooks/PutData.js";
+import Button from "../../components/ReusableComponents/Button.jsx";
+import InputField from "../../components/ReusableComponents/InputField.jsx";
 import useFetchData from "../../hooks/FetchData.js";
+import usePutData from "../../hooks/PutData.js";
 
 export default function EditUser() {
     const token = useSelector((state) => state.auth.token);
