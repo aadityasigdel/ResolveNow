@@ -1,0 +1,23 @@
+import { useEffect, useState } from "react";
+import useFetchData from "../../../hooks/FetchData";
+
+const API_URL = "http://localhost:3000";
+
+export function useChatConversations(token) {
+    const { fetchData, result, loading } = useFetchData();
+    const [conversations, setConversations] = useState([]);
+
+    useEffect(() => {
+        if (token) {
+            fetchData(`${API_URL}/api/conversations`, token);
+        }
+    }, [token]);
+
+    useEffect(() => {
+        if (result?.data) {
+            setConversations(result.data);
+        }
+    }, [result]);
+
+    return { conversations, setConversations, loading };
+}

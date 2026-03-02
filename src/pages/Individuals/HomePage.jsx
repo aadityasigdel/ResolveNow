@@ -36,7 +36,6 @@ export default function HomePage() {
                 });
             },
             () => {
-                // fallback if denied
                 setLocation({ lat: 0, lng: 0 });
             }
         );
