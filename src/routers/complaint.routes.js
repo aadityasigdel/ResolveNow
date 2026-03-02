@@ -1,9 +1,12 @@
 const express = require("express");
 const router = express.Router();
+const multer = require("multer");
 const authenticateToken = require("../middleware/AuthMiddleware");
+
 const {
     GetAllComplaints,
 } = require("../controllers/ComplaintManagement/Complaint");
+
 const {
     createComplaint,
 } = require("../controllers/ComplaintManagement/createComplaint");
@@ -16,7 +19,21 @@ const {
     ResolveComplaint,
 } = require("../controllers/ComplaintManagement/ResolveComplaint");
 
+
+
+// MULTER CONFIG (MEMORY)
+
+const upload = multer({
+    storage: multer.memoryStorage(),
+    limits: {
+        fileSize: 5 * 1024 * 1024, 
+    },
+});
+
+
+
 // GET ALL
+
 router.get("/all", authenticateToken, async (req, res) => {
     try {
         const data = await GetAllComplaints();
@@ -25,6 +42,7 @@ router.get("/all", authenticateToken, async (req, res) => {
             success: true,
             data: data || [],
         });
+
     } catch (err) {
         console.error("GetAllComplaints error:", err);
         res.status(500).json({
@@ -34,35 +52,66 @@ router.get("/all", authenticateToken, async (req, res) => {
     }
 });
 
-// CREATE
-router.post("/create", authenticateToken, async (req, res) => {
-    try {
-        if (!req.body.title || !req.body.description) {
-            return res.status(400).json({
+
+
+// CREATE (WITH IMAGE)
+
+router.post(
+    "/create",
+    authenticateToken,
+    upload.single("img_proof"), 
+    async (req, res) => {
+        try {
+            const {
+                title,
+                description,
+                category,
+                priority,
+                address,
+                latitude,
+                longitude,
+            } = req.body;
+
+            if (!title || !description) {
+                return res.status(400).json({
+                    success: false,
+                    error: "Title and description are required",
+                });
+            }
+
+            const imgBuffer = req.file ? req.file.buffer : null;
+
+            const data = await createComplaint({
+                title,
+                description,
+                category,
+                priority,
+                address,
+                latitude: latitude ? Number(latitude) : null,
+                longitude: longitude ? Number(longitude) : null,
+                img_proof: imgBuffer, // BYTEA
+                user_id: req.user.user_id,
+            });
+
+            res.status(201).json({
+                success: true,
+                data,
+            });
+
+        } catch (err) {
+            console.error("CreateComplaint error:", err);
+            res.status(500).json({
                 success: false,
-                error: "Title and description are required",
+                error: "Failed to create complaint",
             });
         }
-
-        const data = await createComplaint({
-            ...req.body,
-            user_id: req.user.user_id,
-        });
-
-        res.status(201).json({
-            success: true,
-            data,
-        });
-    } catch (err) {
-        console.error("CreateComplaint error:", err);
-        res.status(500).json({
-            success: false,
-            error: "Failed to create complaint",
-        });
     }
-});
+);
+
+
 
 // REPORT
+
 router.post("/report", authenticateToken, async (req, res) => {
     try {
         const { complaintId, organizationId } = req.body;
@@ -91,7 +140,6 @@ router.post("/report", authenticateToken, async (req, res) => {
 
     } catch (err) {
         console.error("ReportComplaint error:", err.message);
-
         res.status(400).json({
             success: false,
             error: err.message,
@@ -99,6 +147,9 @@ router.post("/report", authenticateToken, async (req, res) => {
     }
 });
 
+
+
+// RESOLVE
 
 router.post("/report/resolve", authenticateToken, async (req, res) => {
     try {
@@ -120,10 +171,9 @@ router.post("/report/resolve", authenticateToken, async (req, res) => {
 
     } catch (err) {
         console.error("ResolveComplaint error:", err.message);
-
         res.status(400).json({
             success: false,
-            error: err.message, 
+            error: err.message,
         });
     }
 });

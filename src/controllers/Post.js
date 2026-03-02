@@ -1,10 +1,10 @@
 const pool = require("../db.js");
 
 const GetPostByFeed = async (userLat, userLng, page = 1) => {
-    const limit = 10;
-    const offset = (page - 1) * limit;
+  const limit = 10;
+  const offset = (page - 1) * limit;
 
-    const query = `
+  const query = `
     WITH complaint_stats AS (
       SELECT
         c.complaint_id,
@@ -12,7 +12,13 @@ const GetPostByFeed = async (userLat, userLng, page = 1) => {
 
         -- USER DATA
         u.name   AS user_name,
-        u.avatar AS user_avatar,
+        u.name AS user_name,
+
+        CASE
+          WHEN u.avatar IS NOT NULL
+          THEN encode(u.avatar, 'base64')
+          ELSE NULL
+        END AS user_avatar,
 
         c.title,
         c.description,
@@ -77,14 +83,24 @@ const GetPostByFeed = async (userLat, userLng, page = 1) => {
     LIMIT $3 OFFSET $4;
   `;
 
-    const { rows } = await pool.query(query, [
-        userLat,
-        userLng,
-        limit,
-        offset,
-    ]);
+  const { rows } = await pool.query(query, [
+    userLat,
+    userLng,
+    limit,
+    offset,
+  ]);
 
-    return rows;
+  return rows;
 };
 
-module.exports = { GetPostByFeed };
+
+const GetPostImageById = async (id) => {
+  const result = await pool.query(
+    "SELECT img_proof FROM complaint WHERE complaint_id = $1",
+    [id]
+  );
+
+  return result.rows[0];
+};
+
+module.exports = { GetPostByFeed, GetPostImageById };

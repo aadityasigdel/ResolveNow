@@ -9,7 +9,6 @@ const {
 
 
 // GET Reviews by Complaint ID
-
 router.get(
     "/:complaintId",
     authenticateToken,
@@ -17,4 +16,6 @@ router.get(
 );
 
 router.post("/:complaintId", authenticateToken, createReview);
+
+
 module.exports = router;

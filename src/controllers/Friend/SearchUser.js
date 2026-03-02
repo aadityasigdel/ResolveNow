@@ -1,18 +1,24 @@
-const pool = require('../../db');
+const pool = require("../../db");
 
 const SearchUsers = async (query) => {
     try {
         const result = await pool.query(
-            `SELECT 
+            `
+            SELECT
                 user_id,
                 name,
                 email,
-                avatar
-             FROM users 
-             WHERE name ILIKE $1 
+                CASE
+                WHEN avatar IS NOT NULL
+                THEN encode(avatar, 'base64')
+                ELSE NULL
+                END AS user_avatar
+            FROM users
+            WHERE name ILIKE $1
                 OR email ILIKE $1
-             LIMIT 10`,
-            [`%${query}%`]
+            LIMIT 10
+            `,
+            [`%${query}%`],
         );
         return result.rows;
     } catch (err) {
@@ -22,4 +28,3 @@ const SearchUsers = async (query) => {
 };
 
 module.exports = { SearchUsers };
-

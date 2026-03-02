@@ -1,20 +1,21 @@
-const pool = require('../../db');
+const pool = require("../../db");
 
-const MarkAsRead = async (userId) => {
-    try {
-        const query = `
-      SELECT *
-      FROM notification
-      WHERE user_id = $1
-      ORDER BY created_at DESC
+const MarkAsReadById = async (notificationId, userId) => {
+    const query = `
+        UPDATE notification
+        SET is_read = true
+        WHERE notification_id = $1
+          AND user_id = $2
+          AND is_read = false
+        RETURNING *;
     `;
 
-        const { rows } = await pool.query(query, [userId]);
-        return rows;
-    } catch (error) {
-        throw error;
-    }
+    const { rows } = await pool.query(query, [
+        notificationId,
+        userId,
+    ]);
+
+    return rows[0]; 
 };
 
-module.exports = { MarkAsRead };
-  
+module.exports = { MarkAsReadById };

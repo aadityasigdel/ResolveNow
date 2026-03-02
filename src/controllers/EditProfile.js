@@ -1,12 +1,15 @@
 const pool = require('../db.js');
 
-const EditProfile = async (userId, {
-    name,
-    contactNumber,
-    address,
-    avatar,
-    bio
-}) => {
+const EditProfile = async (
+    userId,
+    {
+        name,
+        contactNumber,
+        address,
+        avatar, 
+        bio
+    }
+) => {
     try {
         const updateQuery = `
             UPDATE users
@@ -14,20 +17,22 @@ const EditProfile = async (userId, {
                 name = COALESCE($1, name),
                 contact_number = COALESCE($2, contact_number),
                 address = COALESCE($3, address),
-                avatar = COALESCE($4, avatar),
+                avatar = COALESCE($4::bytea, avatar),
                 bio = COALESCE($5, bio)
             WHERE user_id = $6
             RETURNING user_id
         `;
 
-        const { rows } = await pool.query(updateQuery, [
-            name,
-            contactNumber,
-            address,
-            avatar,
-            bio,
+        const values = [
+            name ?? null,
+            contactNumber ?? null,
+            address ?? null,
+            avatar ?? null, 
+            bio ?? null,
             userId
-        ]);
+        ];
+
+        const { rows } = await pool.query(updateQuery, values);
 
         if (rows.length === 0) {
             return { success: false, message: 'User not found' };
