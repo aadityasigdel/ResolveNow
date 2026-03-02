@@ -1,61 +1,137 @@
-import { useEffect, useState } from "react";
-import { FaBell, FaCircle, FaCheckCircle } from "react-icons/fa";
+import { useEffect, useState, useMemo, useCallback } from "react";
+import { FaBell, FaCircle } from "react-icons/fa";
 import { IoMdCheckmarkCircle } from "react-icons/io";
 import { useSelector } from "react-redux";
 import { io } from "socket.io-client";
 import Navbar from "../../components/Layout/Navbar";
-import useFetchData from "../../hooks/FetchData.js";
+import useFetchData from "../../hooks/FetchData";
+import usePatchData from "../../hooks/PatchData";
+
+const API_URL = "http://localhost:3000";
 
 export default function Notification() {
     const { fetchData, result, loading, responseError } = useFetchData();
+    const { patchData } = usePatchData();
     const token = useSelector((state) => state.auth.token);
 
     const [filter, setFilter] = useState("all");
-    const [socket, setSocket] = useState(null);
+    const [items, setItems] = useState([]);
+    const [markingAsRead, setMarkingAsRead] = useState(new Set());
 
+    // Socket connection
     useEffect(() => {
         if (!token) return;
 
-        const s = io("http://localhost:3000", {
+        const socket = io(API_URL, {
             auth: { token },
         });
 
-        setSocket(s);
-
-        s.on("new-notification", (data) => {
-            console.log("New notification:", data);
-            fetchData("http://localhost:3000/api/notification/list", token);
+        socket.on("new-notification", (data) => {
+            setItems((prev) => [data, ...prev]);
         });
 
-        return () => {
-            s.disconnect();
-        };
+        return () => socket.disconnect();
     }, [token]);
 
+    // Initial fetch
     useEffect(() => {
         if (token) {
-            fetchData("http://localhost:3000/api/notification/list", token);
+            fetchData(`${API_URL}/api/notification/list`, token);
         }
     }, [token]);
 
-    const items = result?.data || [];
+    // Sync API data
+    useEffect(() => {
+        if (result?.data) {
+            setItems(result.data);
+        }
+    }, [result]);
 
-    const unreadCount = items.filter((n) => !n.is_read).length;
-    const readCount = items.filter((n) => n.is_read).length;
+    // Memoized counts and filtered items
+    const { unreadCount, readCount, filteredItems } = useMemo(() => {
+        const unread = items.filter((n) => !n.is_read).length;
+        const read = items.filter((n) => n.is_read).length;
 
-    const filteredItems = items.filter((n) => {
-        if (filter === "unread") return !n.is_read;
-        if (filter === "read") return n.is_read;
-        return true;
-    });
+        const filtered = items.filter((n) => {
+            if (filter === "unread") return !n.is_read;
+            if (filter === "read") return n.is_read;
+            return true;
+        });
+
+        return {
+            unreadCount: unread,
+            readCount: read,
+            filteredItems: filtered,
+        };
+    }, [items, filter]);
+
+    // Mark as read handler
+    const handleMarkAsRead = useCallback(
+        async (id) => {
+            const target = items.find((i) => i.notification_id === id);
+            if (!target || target.is_read || markingAsRead.has(id)) return;
+
+            setMarkingAsRead((prev) => new Set(prev).add(id));
+
+         
+            setItems((prev) =>
+                prev.map((item) =>
+                    item.notification_id === id
+                        ? { ...item, is_read: true }
+                        : item,
+                ),
+            );
+
+            try {
+                await patchData(
+                    `${API_URL}/api/notification/${id}/read`,
+                    {},
+                    token,
+                );
+            } catch (error) {
+                // Rollback on failure
+                setItems((prev) =>
+                    prev.map((item) =>
+                        item.notification_id === id
+                            ? { ...item, is_read: false }
+                            : item,
+                    ),
+                );
+            } finally {
+                setMarkingAsRead((prev) => {
+                    const next = new Set(prev);
+                    next.delete(id);
+                    return next;
+                });
+            }
+        },
+        [items, markingAsRead, patchData, token],
+    );
+
+    // Format date helper
+    const formatDate = (dateString) => {
+        const date = new Date(dateString);
+        const now = new Date();
+        const diffMs = now - date;
+        const diffMins = Math.floor(diffMs / 60000);
+        const diffHours = Math.floor(diffMins / 60);
+        const diffDays = Math.floor(diffHours / 24);
+
+        if (diffMins < 1) return "Just now";
+        if (diffMins < 60) return `${diffMins}m ago`;
+        if (diffHours < 24) return `${diffHours}h ago`;
+        if (diffDays < 7) return `${diffDays}d ago`;
+
+        return date.toLocaleString();
+    };
 
     return (
         <div className="min-h-screen flex flex-col bg-gradient-to-b from-[#0F172A] to-[#0B1120]">
             <Navbar />
 
             <div className="max-w-4xl mx-auto w-full p-4 md:p-6">
-                {/* Header Section */}
-                <div className="bg-[#14184B]/50  backdrop-blur-sm rounded-2xl p-6 mb-8 border border-white/10">
+                {/* Header */}
+                <div className="bg-[#14184B]/50 backdrop-blur-sm rounded-2xl p-6 mb-8 border border-white/10">
                     <div className="flex flex-col md:flex-row md:items-center justify-between gap-4">
                         <div className="flex items-center gap-3">
                             <div className="p-3 bg-blue-600/20 rounded-xl">
@@ -71,7 +147,7 @@ export default function Notification() {
                             </div>
                         </div>
 
-                        {/* Filter Tabs */}
+                        {/* Filters */}
                         <div className="flex gap-1 p-1 bg-white/5 rounded-xl w-fit">
                             {[
                                 {
@@ -109,22 +185,9 @@ export default function Notification() {
                     </div>
                 </div>
 
-                {/* Loading & Error States */}
-                {loading && (
-                    <div className="space-y-3">
-                        {[...Array(3)].map((_, i) => (
-                            <div
-                                key={i}
-                                className="p-4 rounded-xl bg-white/5 animate-pulse"
-                            >
-                                <div className="h-4 bg-white/10 rounded w-1/4 mb-3"></div>
-                                <div className="h-3 bg-white/10 rounded w-3/4 mb-2"></div>
-                                <div className="h-2 bg-white/10 rounded w-1/4"></div>
-                            </div>
-                        ))}
-                    </div>
-                )}
 
+
+                {/* Error */}
                 {responseError && (
                     <div className="bg-red-500/10 border border-red-500/30 rounded-xl p-4 mb-6">
                         <p className="text-red-400 text-center">
@@ -133,7 +196,7 @@ export default function Notification() {
                     </div>
                 )}
 
-                {/* Notifications List */}
+                {/* List */}
                 <div className="space-y-3">
                     {filteredItems.map((item) => (
                         <div
@@ -145,7 +208,6 @@ export default function Notification() {
                             }`}
                         >
                             <div className="flex items-start gap-3">
-                                {/* Status Indicator */}
                                 <div className="pt-1">
                                     {item.is_read ? (
                                         <IoMdCheckmarkCircle className="text-blue-400/60 text-lg" />
@@ -154,7 +216,6 @@ export default function Notification() {
                                     )}
                                 </div>
 
-                                {/* Content */}
                                 <div className="flex-1 min-w-0">
                                     <div className="flex flex-wrap items-center gap-2 mb-2">
                                         <span
@@ -168,6 +229,7 @@ export default function Notification() {
                                                 .replace(/_/g, " ")
                                                 .toUpperCase()}
                                         </span>
+
                                         {!item.is_read && (
                                             <span className="px-2 py-0.5 rounded-full text-xs font-semibold bg-blue-500/20 text-blue-300">
                                                 NEW
@@ -181,20 +243,32 @@ export default function Notification() {
 
                                     <div className="flex items-center justify-between">
                                         <span className="text-xs text-white/50">
-                                            {new Date(
-                                                item.created_at,
-                                            ).toLocaleString("en-US", {
-                                                weekday: "short",
-                                                month: "short",
-                                                day: "numeric",
-                                                hour: "2-digit",
-                                                minute: "2-digit",
-                                            })}
+                                            {formatDate(item.created_at)}
                                         </span>
 
                                         {!item.is_read && (
-                                            <button className="text-xs text-blue-400 hover:text-blue-300 opacity-0 group-hover:opacity-100 transition-opacity">
-                                                Mark as read
+                                            <button
+                                                onClick={() =>
+                                                    handleMarkAsRead(
+                                                        item.notification_id,
+                                                    )
+                                                }
+                                                disabled={markingAsRead.has(
+                                                    item.notification_id,
+                                                )}
+                                                className={`text-xs transition-opacity ${
+                                                    markingAsRead.has(
+                                                        item.notification_id,
+                                                    )
+                                                        ? "text-blue-400/50 cursor-not-allowed"
+                                                        : "text-blue-400 hover:text-blue-300 opacity-0 group-hover:opacity-100"
+                                                }`}
+                                            >
+                                                {markingAsRead.has(
+                                                    item.notification_id,
+                                                )
+                                                    ? "Marking..."
+                                                    : "Mark as read"}
                                             </button>
                                         )}
                                     </div>
@@ -207,16 +281,14 @@ export default function Notification() {
                 {/* Empty State */}
                 {!loading && filteredItems.length === 0 && (
                     <div className="text-center py-16">
-                        <div className="inline-flex p-4 rounded-2xl bg-white/5 mb-4">
-                            <FaBell className="text-white/30 text-3xl" />
-                        </div>
+                        <FaBell className="text-white/30 text-3xl mx-auto mb-4" />
                         <h3 className="text-white text-xl font-semibold mb-2">
                             No notifications
                         </h3>
-                        <p className="text-white/60 max-w-sm mx-auto">
+                        <p className="text-white/60">
                             {filter === "all"
-                                ? "You're all caught up! No notifications to display."
-                                : `No ${filter} notifications at the moment.`}
+                                ? "You're all caught up!"
+                                : `No ${filter} notifications.`}
                         </p>
                     </div>
                 )}

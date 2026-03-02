@@ -27,6 +27,7 @@ import AuthRoutes from "./AuTHRoutes";
 import OrganizationProtection from "./OrganizationProtection";
 import OrgComplaintManagement from "../pages/Organization/OrgComplaintManagement";
 import OrgProfile from "../pages/Organization/OrgProfile";
+import Chat from "../pages/Individuals/Chat";
 export default function RouteSetup() {
     return (
         <Routes>
@@ -45,6 +46,7 @@ export default function RouteSetup() {
                 <Route path="/Submit" element={<ComplaintSubmit />} />
                 <Route path="/friend" element={<Friends />} />
                 <Route path="/EditUser" element={<EditUser />} />
+                <Route path="/chat/:id" element={<Chat />} />
             </Route>
 
             <Route element={<AdminProtection />}>

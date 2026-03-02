@@ -26,10 +26,11 @@ export default function SearchResults({
                             <div className="flex items-center gap-3">
                                 <img
                                     src={
-                                        user.avatar ||
-                                        `https://api.dicebear.com/7.x/avataaars/svg?seed=${user.name}`
+                                        user.user_avatar
+                                            ? `data:image/png;base64,${user.user_avatar}`
+                                            : "/default-avatar.png"
                                     }
-                                    className="w-12 h-12 rounded-full"
+                                    className="w-14 h-14 rounded-full object-cover"
                                 />
                                 <div>
                                     <p className="text-white font-medium">

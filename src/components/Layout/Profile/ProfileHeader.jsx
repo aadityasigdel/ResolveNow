@@ -2,9 +2,8 @@ import { FaMapMarkerAlt, FaEdit, FaEnvelope, FaPhone } from "react-icons/fa";
 import { useNavigate } from "react-router-dom";
 
 export default function ProfileHeader({ user }) {
-    if (!user) return null;
-
     const navigate = useNavigate();
+    if (!user) return null;
 
     const initials = user.name
         ? user.name
@@ -16,14 +15,19 @@ export default function ProfileHeader({ user }) {
 
     const handleNav = () => navigate("/EditUser");
 
+    // ✅ Convert base64 avatar properly
+    const avatarSrc = user.avatar
+        ? `data:image/jpeg;base64,${user.avatar}`
+        : null;
+
     return (
         <div className="bg-[#14184B] rounded-2xl p-6 shadow-xl">
             <div className="flex flex-col md:flex-row items-center md:items-start gap-6">
                 {/* Avatar */}
                 <div className="relative">
-                    {user.avatar ? (
+                    {avatarSrc ? (
                         <img
-                            src={user.avatar}
+                            src={avatarSrc}
                             alt={`${user.name || "User"} avatar`}
                             className="w-24 h-24 rounded-full border-4 border-blue-500 object-cover"
                         />
@@ -39,11 +43,13 @@ export default function ProfileHeader({ user }) {
                     <h2 className="text-2xl font-semibold text-white">
                         {user.name || "Unknown User"}
                     </h2>
+
                     {user.role && (
                         <p className="text-gray-300 text-sm capitalize mt-1">
                             {user.role}
                         </p>
                     )}
+
                     {user.address && (
                         <div className="flex items-center gap-2 mt-2 text-sm text-gray-400 justify-center md:justify-start">
                             <FaMapMarkerAlt /> {user.address}
@@ -67,6 +73,7 @@ export default function ProfileHeader({ user }) {
                         <FaEnvelope /> {user.email}
                     </div>
                 )}
+
                 <div className="flex items-center gap-2">
                     <FaPhone /> {user.contact_number || "N/A"}
                 </div>

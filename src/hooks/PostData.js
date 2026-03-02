@@ -7,7 +7,7 @@ export default function usePostData() {
     const [errorCode, setErrorCode] = useState(null);
     const [statusCode, setStatusCode] = useState(null);
 
-    const postData = async (url, newFormData, token) => {
+    const postData = async (url, dataToSend, token) => {
         setLoading(true);
         setResponseError(null);
         setErrorCode(null);
@@ -15,31 +15,47 @@ export default function usePostData() {
         setResult(null);
 
         try {
-            const headers = {
-                "Content-Type": "application/json",
-            };
+            const isFormData = dataToSend instanceof FormData;
+
+            const headers = {};
+
+            if (!isFormData) {
+                headers["Content-Type"] = "application/json";
+            }
 
             if (token) {
-                headers.Authorization = `Bearer ${token}`;
+                headers["Authorization"] = `Bearer ${token}`;
             }
 
             const response = await fetch(url, {
                 method: "POST",
                 headers,
-                body: JSON.stringify(newFormData),
+                body: isFormData
+                    ? dataToSend
+                    : JSON.stringify(dataToSend),
             });
 
             setStatusCode(response.status);
 
-            const data = await response.json();
+            const contentType = response.headers.get("content-type");
+
+            const responseData =
+                contentType && contentType.includes("application/json")
+                    ? await response.json()
+                    : null;
 
             if (!response.ok) {
                 setErrorCode(response.status);
-                setResponseError(data?.error || data?.message || "Something went wrong");
+                setResponseError(
+                    responseData?.error ||
+                    responseData?.message ||
+                    "Something went wrong"
+                );
                 return;
             }
 
-            setResult(data);
+            setResult(responseData);
+
         } catch (error) {
             setResponseError(error.message || "Network error");
         } finally {

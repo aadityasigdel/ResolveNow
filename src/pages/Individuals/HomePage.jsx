@@ -1,4 +1,4 @@
-import { useEffect, useState, useCallback } from "react";
+import { useEffect, useState, useCallback, useRef } from "react";
 import { FaPlus, FaShareAlt } from "react-icons/fa";
 import { useSelector } from "react-redux";
 import { useNavigate } from "react-router-dom";
@@ -6,7 +6,7 @@ import Sidebar from "../../components/Layout/Homepage/FriendsSidebar";
 import Navbar from "../../components/Layout/Navbar";
 import PostCard from "../../components/Layout/PostCard";
 import Vote from "../../features/complaints/FeedFeatures/Vote";
-import useFetchData from "../../hooks/FetchData.js";
+import useFetchData from "../../hooks/DynamicFetchData.js";
 
 export default function HomePage() {
     const navigate = useNavigate();
@@ -17,8 +17,32 @@ export default function HomePage() {
     const [page, setPage] = useState(1);
     const [allPosts, setAllPosts] = useState([]);
     const [hasMore, setHasMore] = useState(true);
+    const [location, setLocation] = useState(null);
 
-    // Reset feed when token changes
+    const observerRef = useRef();
+
+    // ================= GET USER LOCATION =================
+    useEffect(() => {
+        if (!navigator.geolocation) {
+            setLocation({ lat: 0, lng: 0 });
+            return;
+        }
+
+        navigator.geolocation.getCurrentPosition(
+            (pos) => {
+                setLocation({
+                    lat: pos.coords.latitude,
+                    lng: pos.coords.longitude,
+                });
+            },
+            () => {
+                // fallback if denied
+                setLocation({ lat: 0, lng: 0 });
+            }
+        );
+    }, []);
+
+    // ================= RESET WHEN TOKEN CHANGES =================
     useEffect(() => {
         if (!token) return;
         setAllPosts([]);
@@ -26,14 +50,17 @@ export default function HomePage() {
         setHasMore(true);
     }, [token]);
 
-    // Fetch feed data
+    // ================= FETCH FEED =================
     useEffect(() => {
-        if (!token || !hasMore) return;
+        if (!token || !location || !hasMore) return;
 
-        fetchData(`http://localhost:3000/api/post/feed?page=${page}`, token);
-    }, [token, page]);
+        fetchData({
+            url: `http://localhost:3000/api/post/feed?lat=${location.lat}&lng=${location.lng}&page=${page}`,
+            token,
+        });
+    }, [token, location, page, hasMore, fetchData]);
 
-    // Handle API response
+    // ================= HANDLE API RESPONSE =================
     useEffect(() => {
         if (!result?.data) return;
 
@@ -43,8 +70,9 @@ export default function HomePage() {
             if (page === 1) return incomingPosts;
 
             const existingIds = new Set(prev.map((p) => p.complaint_id));
+
             const uniquePosts = incomingPosts.filter(
-                (post) => !existingIds.has(post.complaint_id),
+                (post) => !existingIds.has(post.complaint_id)
             );
 
             return [...prev, ...uniquePosts];
@@ -53,14 +81,30 @@ export default function HomePage() {
         if (incomingPosts.length === 0) {
             setHasMore(false);
         }
-    }, [result]);
+    }, [result, page]);
 
-    // Navigate to create complaint page
+    // ================= INFINITE SCROLL =================
+    const lastPostRef = useCallback(
+        (node) => {
+            if (loading) return;
+            if (observerRef.current) observerRef.current.disconnect();
+
+            observerRef.current = new IntersectionObserver((entries) => {
+                if (entries[0].isIntersecting && hasMore) {
+                    setPage((prev) => prev + 1);
+                }
+            });
+
+            if (node) observerRef.current.observe(node);
+        },
+        [loading, hasMore]
+    );
+
+    // ================= NAVIGATION =================
     const handleShareIssue = useCallback(() => {
         navigate("/create-complaint");
     }, [navigate]);
 
-    // Copy complaint link to clipboard safely
     const handleSharePost = useCallback(async (complaintId) => {
         const url = `${window.location.origin}/complaint/${complaintId}`;
         try {
@@ -70,14 +114,13 @@ export default function HomePage() {
         }
     }, []);
 
-    // Update vote count after successful vote
     const handleVoteSuccess = useCallback((updatedData) => {
         setAllPosts((prev) =>
             prev.map((post) =>
                 post.complaint_id === updatedData.complaint_id
                     ? { ...post, vote_count: updatedData.vote_count }
-                    : post,
-            ),
+                    : post
+            )
         );
     }, []);
 
@@ -89,6 +132,7 @@ export default function HomePage() {
                 <Sidebar className="hidden md:block w-64 flex-shrink-0" />
 
                 <main className="flex-1 max-w-4xl mx-auto w-full p-4 md:p-6 lg:p-8">
+
                     {responseError && (
                         <div className="bg-red-900/20 border border-red-700 rounded-xl p-4 mb-6 text-center">
                             <p className="text-red-400">{responseError}</p>
@@ -101,68 +145,65 @@ export default function HomePage() {
                         </div>
                     )}
 
-                    {allPosts.map((complaint) => (
-                        <PostCard
-                            key={complaint.complaint_id}
-                            complaintId={complaint.complaint_id} // ← ADD THIS LINE
-                            user={complaint.user_name || "Anonymous"}
-                            avatar={complaint.user_avatar}
-                            timeAgo={new Date(
-                                complaint.submission_date,
-                            ).toLocaleString()}
-                            distance={
-                                complaint.distance_km
-                                    ? `${complaint.distance_km.toFixed(1)} km`
-                                    : "Nearby"
-                            }
-                            title={complaint.title}
-                            description={complaint.description}
-                            imageUrl={complaint.img_proof}
-                            critical={complaint.priority === "High"}
-                            votes={
-                                Number.isFinite(complaint.vote_count)
-                                    ? complaint.vote_count
-                                    : 0
-                            }
-                            reviews={complaint.feedback_count || 0}
-                            location={complaint.address || "Unknown"}
-                            additionalActions={
-                                <button
-                                    onClick={() =>
-                                        handleSharePost(complaint.complaint_id)
-                                    }
-                                    className="flex items-center gap-2 px-4 py-2 bg-[#1B1C4A] hover:bg-[#25267a] rounded-lg"
-                                    disabled={loading}
-                                >
-                                    <FaShareAlt />
-                                    Share
-                                </button>
-                            }
-                            VoteComponent={() => (
-                                <Vote
+                    {allPosts.map((complaint, index) => {
+                        const isLast = index === allPosts.length - 1;
+
+                        return (
+                            <div
+                                key={complaint.complaint_id}
+                                ref={isLast ? lastPostRef : null}
+                            >
+                                <PostCard
                                     complaintId={complaint.complaint_id}
-                                    onVoteSuccess={handleVoteSuccess}
+                                    user={complaint.user_name || "Anonymous"}
+                                    avatar={complaint.user_avatar}
+                                    timeAgo={new Date(
+                                        complaint.submission_date
+                                    ).toLocaleString()}
+                                    distance={
+                                        complaint.distance_km
+                                            ? `${complaint.distance_km.toFixed(
+                                                  1
+                                              )} km`
+                                            : "Nearby"
+                                    }
+                                    title={complaint.title}
+                                    description={complaint.description}
+                                    critical={
+                                        complaint.priority === "High"
+                                    }
+                                    votes={
+                                        Number.isFinite(
+                                            complaint.vote_count
+                                        )
+                                            ? complaint.vote_count
+                                            : 0
+                                    }
+                                    reviews={
+                                        complaint.feedback_count || 0
+                                    }
+                                    location={
+                                        complaint.address || "Unknown"
+                                    }
+                                    VoteComponent={() => (
+                                        <Vote
+                                            complaintId={
+                                                complaint.complaint_id
+                                            }
+                                            onVoteSuccess={
+                                                handleVoteSuccess
+                                            }
+                                        />
+                                    )}
                                 />
-                            )}
-                        />
-                    ))}
+                            </div>
+                        );
+                    })}
 
                     {loading && (
                         <p className="text-center text-gray-400 py-6">
                             Loading issues...
                         </p>
-                    )}
-
-                    {hasMore && !loading && allPosts.length > 0 && (
-                        <div className="text-center mt-6">
-                            <button
-                                onClick={() => setPage((prev) => prev + 1)}
-                                className="px-6 py-3 bg-[#1B1C4A] hover:bg-[#25267a] rounded-full"
-                                disabled={loading}
-                            >
-                                Load More
-                            </button>
-                        </div>
                     )}
 
                     {!hasMore && allPosts.length > 0 && (
@@ -179,12 +220,14 @@ export default function HomePage() {
                         </div>
                     )}
 
+                    {/* Floating Button (Mobile) */}
                     <button
                         onClick={handleShareIssue}
-                        className="md:hidden fixed bottom-6 right-6 w-14 h-14 bg-purple-600 rounded-full flex items-center justify-center"
+                        className="md:hidden fixed bottom-6 right-6 w-14 h-14 bg-purple-600 rounded-full flex items-center justify-center shadow-lg"
                     >
                         <FaPlus className="text-2xl" />
                     </button>
+
                 </main>
             </div>
         </div>

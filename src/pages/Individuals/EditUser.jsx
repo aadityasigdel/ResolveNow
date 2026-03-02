@@ -5,7 +5,6 @@ import { useNavigate } from "react-router-dom";
 import Button from "../../components/ReusableComponents/Button.jsx";
 import InputField from "../../components/ReusableComponents/InputField.jsx";
 import useFetchData from "../../hooks/FetchData.js";
-import usePutData from "../../hooks/PutData.js";
 
 export default function EditUser() {
     const token = useSelector((state) => state.auth.token);
@@ -17,17 +16,17 @@ export default function EditUser() {
         name: "",
         contactNumber: "",
         address: "",
-        avatar: "",
+        avatar: null, // File object
         bio: "",
     });
 
     const [avatarPreview, setAvatarPreview] = useState("");
-    const [avatarError, setAvatarError] = useState(false);
+    const [loading, setLoading] = useState(false);
+    const [responseError, setResponseError] = useState("");
 
-    const { putData, result, responseError, loading } = usePutData();
     const { fetchData, result: userData } = useFetchData();
 
-    // Fetch user data from backend
+    // Fetch user data
     useEffect(() => {
         if (!token || !userId) return;
         fetchData(`http://localhost:3000/api/user/${userId}`, token);
@@ -42,57 +41,88 @@ export default function EditUser() {
                 name: data.name || "",
                 contactNumber: data.contact_number || "",
                 address: data.address || "",
-                avatar: data.avatar || "",
+                avatar: null,
                 bio: data.bio || "",
             });
 
-            setAvatarPreview(data.avatar || "");
+            
+            if (data.avatar) {
+                setAvatarPreview(`data:image/jpeg;base64,${data.avatar}`);
+            }
         }
     }, [userData]);
 
     const handleChange = (e) => {
         const { name, value } = e.target;
         setFormData((prev) => ({ ...prev, [name]: value }));
-
-        if (name === "avatar") {
-            setAvatarError(false);
-        }
     };
 
-    const handleAvatarUrlChange = (e) => {
-        const url = e.target.value;
-        setFormData((prev) => ({ ...prev, avatar: url }));
-        setAvatarPreview(url);
-        setAvatarError(false);
-    };
+    // Handle file selection
+    const handleFileChange = (e) => {
+        const file = e.target.files[0];
+        if (!file) return;
 
-    const handleAvatarError = () => {
-        setAvatarError(true);
+        setFormData((prev) => ({
+            ...prev,
+            avatar: file,
+        }));
+
+        const reader = new FileReader();
+        reader.onloadend = () => {
+            setAvatarPreview(reader.result);
+        };
+        reader.readAsDataURL(file);
     };
 
     const clearAvatar = () => {
-        setFormData((prev) => ({ ...prev, avatar: "" }));
+        setFormData((prev) => ({
+            ...prev,
+            avatar: null,
+        }));
         setAvatarPreview("");
-        setAvatarError(false);
     };
 
     const handleSubmit = async (e) => {
         e.preventDefault();
-        if (!userId) {
-            console.error("User ID not found");
-            return;
+        if (!userId) return;
+
+        try {
+            setLoading(true);
+            setResponseError("");
+
+            const form = new FormData();
+            form.append("name", formData.name);
+            form.append("contactNumber", formData.contactNumber);
+            form.append("address", formData.address);
+            form.append("bio", formData.bio);
+
+            if (formData.avatar instanceof File) {
+                form.append("avatar", formData.avatar);
+            }
+
+            const response = await fetch(
+                "http://localhost:3000/api/user/edit",
+                {
+                    method: "PUT",
+                    headers: {
+                        Authorization: `Bearer ${token}`,
+                    },
+                    body: form,
+                },
+            );
+
+            const data = await response.json();
+
+            if (!response.ok) {
+                throw new Error(data?.error || "Update failed");
+            }
+
+            navigate("/profile");
+        } catch (error) {
+            setResponseError(error.message);
+        } finally {
+            setLoading(false);
         }
-
-        const payload = {
-            userId,
-            name: formData.name || users.name,
-            contactNumber: formData.contactNumber || users.contact_number,
-            address: formData.address || users.address,
-            avatar: formData.avatar || users.avatar,
-            bio: formData.bio || users.bio,
-        };
-
-        await putData("http://localhost:3000/api/user/edit", payload, token);
     };
 
     return (
@@ -116,37 +146,9 @@ export default function EditUser() {
                         </div>
                     </div>
 
-                    {/* Success Popup */}
-                    {result && (
-                        <div className="fixed inset-0 flex items-center justify-center bg-black/50 backdrop-blur-sm z-50">
-                            <div className="bg-[#1B1C4A] border border-white/10 rounded-xl p-6 w-80 text-center shadow-xl">
-                                <p className="text-white mb-4">
-                                    {typeof result === "object"
-                                        ? result.message
-                                        : result}
-                                </p>
-
-                                <button
-                                    onClick={() => navigate("/profile")}
-                                    className="bg-red-500 hover:bg-red-600 text-white px-4 py-2 rounded-lg text-sm transition w-full"
-                                >
-                                    Close
-                                </button>
-                            </div>
-                        </div>
-                    )}
-
-                    {/* Error Message */}
                     {responseError && (
-                        <div className="px-8 pt-6">
-                            <div className="p-4 bg-red-500/10 border border-red-500/20 rounded-xl">
-                                <p className="text-red-400 text-sm flex items-center gap-2">
-                                    <span className="h-5 w-5 rounded-full bg-red-500/20 flex items-center justify-center">
-                                        ⚠
-                                    </span>
-                                    {responseError}
-                                </p>
-                            </div>
+                        <div className="px-8 pt-6 text-red-400">
+                            {responseError}
                         </div>
                     )}
 
@@ -156,12 +158,11 @@ export default function EditUser() {
                             <div className="relative group">
                                 <div className="w-24 h-24 rounded-full bg-gradient-to-br from-blue-500 to-purple-600 p-1">
                                     <div className="w-full h-full rounded-full bg-[#1B1C4A] overflow-hidden">
-                                        {avatarPreview && !avatarError ? (
+                                        {avatarPreview ? (
                                             <img
                                                 src={avatarPreview}
                                                 alt="Avatar Preview"
                                                 className="w-full h-full object-cover"
-                                                onError={handleAvatarError}
                                             />
                                         ) : (
                                             <div className="w-full h-full flex items-center justify-center">
@@ -171,84 +172,56 @@ export default function EditUser() {
                                     </div>
                                 </div>
 
-                                {/* Avatar actions */}
                                 <div className="absolute -bottom-2 -right-2 flex gap-1">
-                                    <label className="p-2 bg-blue-600 hover:bg-blue-700 rounded-full cursor-pointer transition-colors shadow-lg">
+                                    <label className="p-2 bg-blue-600 hover:bg-blue-700 rounded-full cursor-pointer shadow-lg">
                                         <Camera className="h-4 w-4 text-white" />
                                         <input
                                             type="file"
                                             accept="image/*"
                                             className="hidden"
+                                            onChange={handleFileChange}
                                         />
                                     </label>
+
                                     {avatarPreview && (
                                         <button
                                             type="button"
                                             onClick={clearAvatar}
-                                            className="p-2 bg-red-600 hover:bg-red-700 rounded-full transition-colors shadow-lg"
+                                            className="p-2 bg-red-600 hover:bg-red-700 rounded-full shadow-lg"
                                         >
                                             <X className="h-4 w-4 text-white" />
                                         </button>
                                     )}
                                 </div>
                             </div>
-
-                            <div className="flex-1">
-                                <p className="text-sm text-gray-400 mb-1">
-                                    Profile Picture
-                                </p>
-                                <p className="text-xs text-gray-500">
-                                    Square image recommended. JPG or PNG.
-                                </p>
-                            </div>
                         </div>
 
-                        {/* Form Fields */}
+                        {/* Fields */}
                         <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
-                            <div className="space-y-5">
-                                <InputField
-                                    label="Full Name"
-                                    name="name"
-                                    value={formData.name}
-                                    onChange={handleChange}
-                                    placeholder="Enter your full name"
-                                    className="bg-white/5 border-white/10 text-white placeholder:text-gray-600 focus:border-blue-500/50"
-                                />
+                            <InputField
+                                label="Full Name"
+                                name="name"
+                                value={formData.name}
+                                onChange={handleChange}
+                            />
 
-                                <InputField
-                                    label="Contact Number"
-                                    name="contactNumber"
-                                    value={formData.contactNumber}
-                                    onChange={handleChange}
-                                    placeholder="Enter your phone number"
-                                    className="bg-white/5 border-white/10 text-white placeholder:text-gray-600 focus:border-blue-500/50"
-                                />
-                            </div>
+                            <InputField
+                                label="Contact Number"
+                                name="contactNumber"
+                                value={formData.contactNumber}
+                                onChange={handleChange}
+                            />
 
-                            <div className="space-y-5">
-                                <InputField
-                                    label="Address"
-                                    name="address"
-                                    value={formData.address}
-                                    onChange={handleChange}
-                                    placeholder="Enter your address"
-                                    className="bg-white/5 border-white/10 text-white placeholder:text-gray-600 focus:border-blue-500/50"
-                                />
-
-                                <InputField
-                                    label="Avatar URL"
-                                    name="avatar"
-                                    value={formData.avatar}
-                                    onChange={handleAvatarUrlChange}
-                                    placeholder="https://example.com/avatar.jpg"
-                                    className="bg-white/5 border-white/10 text-white placeholder:text-gray-600 focus:border-blue-500/50"
-                                />
-                            </div>
+                            <InputField
+                                label="Address"
+                                name="address"
+                                value={formData.address}
+                                onChange={handleChange}
+                            />
                         </div>
 
-                        {/* Bio */}
-                        <div className="mt-6 space-y-2">
-                            <label className="block text-gray-300 text-sm font-medium">
+                        <div className="mt-6">
+                            <label className="block text-gray-300 text-sm mb-2">
                                 Bio
                             </label>
                             <textarea
@@ -256,28 +229,18 @@ export default function EditUser() {
                                 value={formData.bio}
                                 onChange={handleChange}
                                 rows={4}
-                                placeholder="Tell us a little about yourself..."
-                                className="w-full py-3 px-4 bg-white/5 border border-white/10 rounded-xl 
-                                    focus:outline-none focus:ring-2 focus:ring-blue-500/50 focus:border-transparent
-                                    placeholder:text-gray-600 resize-none transition duration-200 text-white"
+                                className="w-full p-3 rounded-xl bg-white/5 border border-white/10 text-white"
                             />
-                            <p className="text-xs text-gray-500">
-                                Brief description for your profile
-                            </p>
                         </div>
 
-                        {/* Form Actions */}
-                        <div className="flex gap-3 pt-8 mt-8 border-t border-white/10">
+                        <div className="pt-8 mt-8 border-t border-white/10">
                             <Button
                                 type="submit"
                                 disabled={loading}
-                                className="flex-1 md:flex-none md:min-w-[200px] flex items-center justify-center gap-2 py-3 bg-gradient-to-r from-blue-600 to-purple-600 hover:from-blue-700 hover:to-purple-700"
+                                className="w-full flex items-center justify-center gap-2"
                             >
                                 {loading ? (
-                                    <div className="flex items-center gap-2">
-                                        <div className="h-4 w-4 border-2 border-white border-t-transparent rounded-full animate-spin"></div>
-                                        Updating...
-                                    </div>
+                                    "Updating..."
                                 ) : (
                                     <>
                                         <Save className="h-4 w-4" />
@@ -285,14 +248,6 @@ export default function EditUser() {
                                     </>
                                 )}
                             </Button>
-
-                            <button
-                                type="button"
-                                onClick={() => navigate(-1)}
-                                className="px-6 py-3 bg-white/5 hover:bg-white/10 border border-white/10 rounded-xl transition-colors text-gray-300"
-                            >
-                                Cancel
-                            </button>
                         </div>
                     </form>
                 </div>

@@ -243,12 +243,13 @@ export default function Trending() {
                     {filteredPosts.map((c) => (
                         <PostCard
                             key={c.complaint_id}
+                            complaintId={c.complaint_id}
                             user={c.name || "Anonymous"}
                             avatar={c.user_avatar}
                             timeAgo={formatDate(c.submission_date)}
                             title={c.title}
                             description={c.description}
-                            imageUrl={c.img_proof}
+                            imageUrl={`http://localhost:3000/${c.img_proof}`}
                             critical={c.priority === "High"}
                             votes={c.vote_count || 0}
                             reviews={c.feedback_count || 0}

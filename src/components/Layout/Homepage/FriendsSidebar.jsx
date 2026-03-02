@@ -1,7 +1,7 @@
 import { useEffect } from "react";
 import { useSelector } from "react-redux";
 import useFetchData from "../../../hooks/FetchData.js";
-
+import { useNavigate } from "react-router-dom";
 export default function FriendsSidebar() {
     const token = useSelector((state) => state.auth.token);
     const {
@@ -10,6 +10,8 @@ export default function FriendsSidebar() {
         loading,
         responseError,
     } = useFetchData();
+
+    const navigate = useNavigate();
 
     useEffect(() => {
         if (token) {
@@ -41,11 +43,18 @@ export default function FriendsSidebar() {
                 {friends.map((friend) => (
                     <div
                         key={friend.user_id}
+                        onClick={() => navigate(`/chat/${friend.user_id}`)}
                         className="flex items-center gap-3 p-2 rounded-lg hover:bg-[#1f246b] cursor-pointer transition"
                     >
-                        <div className="w-10 h-10 bg-gradient-to-br from-blue-500 to-indigo-600 rounded-full flex items-center justify-center text-white font-semibold">
-                            {friend.name?.charAt(0)}
-                        </div>
+                        <img
+                            src={
+                                friend.user_avatar
+                                    ? `data:image/png;base64,${friend.user_avatar}`
+                                    : "/default-avatar.png"
+                            }
+                            alt={`${friend.name} avatar`}
+                            className="w-14 h-14 rounded-full object-cover"
+                        />
 
                         <div className="flex flex-col">
                             <p className="text-white text-sm font-medium">

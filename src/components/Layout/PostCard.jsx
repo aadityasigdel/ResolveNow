@@ -9,7 +9,6 @@ const PostCard = React.memo(function PostCard({
     distance,
     title,
     description,
-    imageUrl,
     critical,
     votes,
     reviews,
@@ -26,18 +25,75 @@ const PostCard = React.memo(function PostCard({
     const safeTime = timeAgo || "Just now";
     const safeDistance = distance || "";
 
-    const [avatarSrc, setAvatarSrc] = useState(safeAvatar);
     const [showComments, setShowComments] = useState(false);
+    const [imageSrc, setImageSrc] = useState(null);
+    const [imageLoading, setImageLoading] = useState(false);
+    const [avatarSrc, setAvatarSrc] = useState(null);
 
-    // Close on ESC
+    useEffect(() => {
+        if (!avatar) {
+            setAvatarSrc("/default-avatar.png");
+            return;
+        }
+
+        if (typeof avatar === "string") {
+            setAvatarSrc(`data:image/png;base64,${avatar}`);
+        } else {
+            setAvatarSrc("/default-avatar.png");
+        }
+    }, [avatar]);
+
+    // ================= FETCH PROTECTED IMAGE =================
+    useEffect(() => {
+        if (!complaintId) return;
+
+        let objectUrl;
+
+        const fetchImage = async () => {
+            try {
+                setImageLoading(true);
+                const token = localStorage.getItem("token");
+
+                const response = await fetch(
+                    `http://localhost:3000/api/post/${complaintId}/image`,
+                    {
+                        headers: {
+                            Authorization: `Bearer ${token}`,
+                        },
+                    },
+                );
+
+                if (!response.ok) throw new Error("No image");
+
+                const blob = await response.blob();
+                objectUrl = URL.createObjectURL(blob);
+
+                setImageSrc(objectUrl);
+            } catch {
+                setImageSrc(null);
+            } finally {
+                setImageLoading(false);
+            }
+        };
+
+        fetchImage();
+
+        return () => {
+            if (objectUrl) URL.revokeObjectURL(objectUrl);
+        };
+    }, [complaintId]);
+
+    // ================= ESC CLOSE MODAL =================
     useEffect(() => {
         const handleEsc = (e) => {
             if (e.key === "Escape") setShowComments(false);
         };
+
         if (showComments) {
             document.addEventListener("keydown", handleEsc);
             document.body.style.overflow = "hidden";
         }
+
         return () => {
             document.removeEventListener("keydown", handleEsc);
             document.body.style.overflow = "auto";
@@ -46,7 +102,6 @@ const PostCard = React.memo(function PostCard({
 
     return (
         <>
-            {/* ================= POST CARD ================= */}
             <div className="bg-[#1B1C4A] rounded-2xl overflow-hidden shadow-lg mb-8">
                 {/* HEADER */}
                 <div className="p-5 border-b border-[#2A2B6B]">
@@ -80,25 +135,32 @@ const PostCard = React.memo(function PostCard({
                     </p>
                 </div>
 
-                {/* IMAGE */}
-                {imageUrl ? (
+                {/* IMAGE SECTION */}
+                {complaintId ? (
                     <div className="relative">
-                        <img
-                            src={imageUrl}
-                            alt={safeTitle}
-                            className="w-full h-56 object-cover"
-                        />
+                        {imageLoading ? (
+                            <div className="w-full h-56 flex items-center justify-center bg-[#15184A] text-gray-400">
+                                Loading image...
+                            </div>
+                        ) : imageSrc ? (
+                            <img
+                                src={imageSrc}
+                                alt={safeTitle}
+                                className="w-full h-56 object-cover"
+                            />
+                        ) : (
+                            <div className="w-full h-56 flex items-center justify-center bg-[#15184A] text-gray-400">
+                                No image provided
+                            </div>
+                        )}
+
                         {critical && (
                             <div className="absolute top-3 right-3 bg-black/80 px-3 py-1 rounded-full text-sm text-red-400 border border-red-500">
                                 🔴 Critical
                             </div>
                         )}
                     </div>
-                ) : (
-                    <div className="w-full h-40 flex items-center justify-center text-gray-400 text-sm bg-[#15184A]">
-                        No image provided
-                    </div>
-                )}
+                ) : null}
 
                 {/* FOOTER */}
                 <div className="p-4 border-t border-[#2A2B6B] flex justify-between items-center">
@@ -122,76 +184,33 @@ const PostCard = React.memo(function PostCard({
                 </div>
             </div>
 
-            {/* ================= FACEBOOK STYLE MODAL ================= */}
+            {/* MODAL */}
             {showComments && (
-                <div
-                    className="fixed inset-0 z-50 flex items-center justify-center"
-                    role="dialog"
-                    aria-modal="true"
-                    aria-labelledby="modal-title"
-                >
-                    {/* Overlay */}
+                <div className="fixed inset-0 z-50 flex items-center justify-center">
                     <div
-                        className="absolute inset-0 bg-black/60 backdrop-blur-sm transition-opacity"
+                        className="absolute inset-0 bg-black/60 backdrop-blur-sm"
                         onClick={() => setShowComments(false)}
-                        aria-label="Close modal"
                     />
 
-                    {/* Modal */}
                     <div className="relative bg-[#1B1C4A] w-[95%] max-w-2xl max-h-[85vh] rounded-2xl shadow-2xl flex flex-col animate-scaleIn">
-                        {/* Modal Header */}
                         <div className="flex justify-between items-center px-6 py-4 border-b border-[#2A2B6B]">
-                            <h3
-                                id="modal-title"
-                                className="text-white font-semibold text-lg"
-                            >
+                            <h3 className="text-white font-semibold text-lg">
                                 💬 Comments & Reviews
                             </h3>
                             <button
                                 onClick={() => setShowComments(false)}
-                                className="text-gray-400 hover:text-white text-xl focus:outline-none focus:ring-2 focus:ring-blue-500 rounded p-1"
-                                aria-label="Close comments"
+                                className="text-gray-400 hover:text-white text-xl"
                             >
                                 ✕
                             </button>
                         </div>
 
-                        {/* Scrollable Review Section */}
                         <div className="flex-1 overflow-y-auto px-6 py-4 custom-scrollbar">
                             <Review complaintId={complaintId} />
                         </div>
                     </div>
                 </div>
             )}
-
-            {/* Animation + Scrollbar */}
-            <style jsx>{`
-                .animate-scaleIn {
-                    animation: scaleIn 0.2s ease-out;
-                }
-
-                @keyframes scaleIn {
-                    from {
-                        opacity: 0;
-                        transform: scale(0.95);
-                    }
-                    to {
-                        opacity: 1;
-                        transform: scale(1);
-                    }
-                }
-
-                .custom-scrollbar::-webkit-scrollbar {
-                    width: 6px;
-                }
-                .custom-scrollbar::-webkit-scrollbar-track {
-                    background: #1e1f4a;
-                }
-                .custom-scrollbar::-webkit-scrollbar-thumb {
-                    background: #2a2b6b;
-                    border-radius: 3px;
-                }
-            `}</style>
         </>
     );
 });

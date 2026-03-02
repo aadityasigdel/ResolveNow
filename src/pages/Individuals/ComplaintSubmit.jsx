@@ -117,18 +117,21 @@ export default function ComplaintSubmit() {
             return;
         }
 
-        const payload = {
-            title: form.title.trim(),
-            description: form.description.trim(),
-            category: form.category,
-            priority: form.priority,
-            address: form.address.trim(),
-            img_proof: form.img_proof,
-            latitude: form.latitude || null,
-            longitude: form.longitude || null,
-        };
+        const formData = new FormData();
 
-        postData("http://localhost:3000/api/complaint/create", payload, token);
+        formData.append("title", form.title.trim());
+        formData.append("description", form.description.trim());
+        formData.append("category", form.category);
+        formData.append("priority", form.priority);
+        formData.append("address", form.address.trim());
+
+        if (form.latitude) formData.append("latitude", form.latitude);
+
+        if (form.longitude) formData.append("longitude", form.longitude);
+
+        if (form.img_proof) formData.append("img_proof", form.img_proof);
+
+        postData("http://localhost:3000/api/complaint/create", formData, token);
     };
 
     return (
@@ -312,11 +315,25 @@ export default function ComplaintSubmit() {
                                     </h2>
 
                                     <input
-                                        name="img_proof"
-                                        value={form.img_proof}
-                                        onChange={handleChange}
-                                        placeholder="https://example.com/image.jpg"
-                                        className="w-full bg-[#0c1322] border border-[#2a3349] rounded-lg px-4 py-3 text-sm placeholder-gray-600 focus:outline-none focus:border-blue-500 transition"
+                                        type="file"
+                                        accept="image/*"
+                                        onChange={(e) => {
+                                            const file = e.target.files[0];
+
+                                            if (!file) return;
+
+                                            // Preview
+                                            const previewUrl =
+                                                URL.createObjectURL(file);
+                                            setImagePreview(previewUrl);
+
+                                            // Store file
+                                            setForm((prev) => ({
+                                                ...prev,
+                                                img_proof: file,
+                                            }));
+                                        }}
+                                        className="w-full bg-[#0c1322] border border-[#2a3349] rounded-lg px-4 py-3 text-sm text-gray-400"
                                     />
 
                                     {imagePreview && (
