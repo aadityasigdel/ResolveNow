@@ -4,21 +4,21 @@ const bcrypt = require("bcrypt");
 // GET ALL USERS with pagination
 const getAllUsers = async (page = 1, limit = 10) => {
   const offset = (page - 1) * limit;
-  
+
   // Get paginated users
   const usersRes = await pool.query(
     `SELECT 
-      user_id, name, email, role, contact_number, address, org_type, org_description, bio, avatar, created_at 
+      user_id, name, email, role, contact_number, address, org_type, org_description, bio, created_at 
       FROM users
       ORDER BY created_at DESC
       LIMIT $1 OFFSET $2`,
     [limit, offset]
   );
-  
+
   // Get total count for pagination metadata
   const countRes = await pool.query('SELECT COUNT(*) FROM users');
   const total = parseInt(countRes.rows[0].count);
-  
+
   return {
     users: usersRes.rows,
     total
@@ -29,7 +29,8 @@ const getAllUsers = async (page = 1, limit = 10) => {
 const getUserById = async (user_id) => {
   const res = await pool.query(
     `SELECT 
-      user_id, name, email, role, contact_number, address, org_type, org_description, bio, avatar, created_at
+      user_id, name, email, role, contact_number, address, org_type, org_description, bio, 
+      CASE WHEN avatar IS NOT NULL THEN encode(avatar, 'base64') ELSE NULL END AS avatar, created_at
       FROM users
       WHERE user_id = $1`,
     [user_id]
@@ -63,7 +64,9 @@ const updateUser = async (user_id, data) => {
          org_type=$6,
          org_description=$7
      WHERE user_id=$8
-     RETURNING user_id, name, email, role, contact_number, address, bio, avatar, org_type, org_description`,
+     RETURNING user_id, name, email, role, contact_number, address, bio, 
+               CASE WHEN avatar IS NOT NULL THEN encode(avatar, 'base64') ELSE NULL END AS avatar, 
+               org_type, org_description`,
     [name, contact_number, address, bio, avatar, org_type, org_description, user_id]
   );
 

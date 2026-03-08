@@ -4,6 +4,7 @@ const authenticateToken = require("../middleware/AuthMiddleware");
 
 const { GetAllUsers, GetUserByID } = require("../controllers/User");
 const { EditProfile } = require("../controllers/EditProfile");
+const { getAllReports } = require("../controllers/Admin/ReportGeneration");
 const multer = require("multer");
 
 const upload = multer({
@@ -18,6 +19,16 @@ router.get("/all", authenticateToken, async (req, res) => {
         res.json({ success: true, data: users });
     } catch (err) {
         res.status(500).json({ error: "Database error" });
+    }
+});
+// GET ALL REPORTS 
+router.get("/reports", authenticateToken, async (req, res) => {
+    try {
+        const reports = await getAllReports();
+        res.json({ success: true, snapshots: reports });
+    } catch (err) {
+        console.error(err);
+        res.status(500).json({ error: "Failed to fetch reports" });
     }
 });
 

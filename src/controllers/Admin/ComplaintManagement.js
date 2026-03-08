@@ -6,7 +6,10 @@ const getAllComplaints = async (page = 1, limit = 10) => {
 
     const complaintsResult = await pool.query(
         `
-        SELECT *
+        SELECT 
+            complaint_id, user_id, title, description, category, 
+            priority, status, submission_date, latitude, longitude, address,
+            (img_proof IS NOT NULL) AS has_image
         FROM complaint
         ORDER BY submission_date DESC
         LIMIT $1 OFFSET $2

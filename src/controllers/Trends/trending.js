@@ -22,7 +22,7 @@ const trending = async () => {
     c.latitude,
     c.longitude,
     c.address,
-    c.img_proof,
+    (c.img_proof IS NOT NULL) AS has_image,
 
     v.vote_count
 

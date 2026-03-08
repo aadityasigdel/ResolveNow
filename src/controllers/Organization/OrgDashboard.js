@@ -7,14 +7,22 @@ const GetAllOrgComplaints = async (organizationId, page = 1, limit = 10) => {
         const { rows } = await pool.query(
             `
             SELECT 
-                c.*,
-                cr.report_status,
-                cr.reported_at
+                c.complaint_id,
+                MAX(c.title) as title,
+                MAX(c.description) as description,
+                MAX(c.submission_date) as submission_date,
+                MAX(c.status) as status,
+                MAX(c.priority) as priority,
+                MAX(c.category) as category,
+                MAX(c.user_id) as user_id,
+                MAX(cr.report_status) as report_status,
+                MAX(cr.reported_at) as reported_at
             FROM complaint c
             INNER JOIN complaint_report cr 
                 ON c.complaint_id = cr.complaint_id
             WHERE cr.organization_id = $1
-            ORDER BY c.submission_date DESC
+            GROUP BY c.complaint_id
+            ORDER BY submission_date DESC
             LIMIT $2 OFFSET $3
             `,
             [organizationId, limit, offset]
@@ -22,7 +30,7 @@ const GetAllOrgComplaints = async (organizationId, page = 1, limit = 10) => {
 
         const { rows: countRows } = await pool.query(
             `
-            SELECT COUNT(*) AS total
+            SELECT COUNT(DISTINCT c.complaint_id) AS total
             FROM complaint c
             INNER JOIN complaint_report cr
             ON c.complaint_id = cr.complaint_id

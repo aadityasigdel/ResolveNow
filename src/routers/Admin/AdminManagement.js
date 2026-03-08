@@ -61,7 +61,6 @@ router.get("/complaints", authenticateToken, requireAdmin, async (req, res) => {
 router.get(
     "/complaints/:id",
     authenticateToken,
-    requireAdmin,
     async (req, res) => {
         try {
             const id = parseInt(req.params.id, 10);

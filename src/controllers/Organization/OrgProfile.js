@@ -2,7 +2,8 @@ const pool = require('../../db.js');
 const getOrgById = async (user_id) => {
     const res = await pool.query(
         `SELECT 
-      user_id, name, email, role, contact_number, address, org_type, org_description, bio, avatar, created_at
+      user_id, name, email, role, contact_number, address, org_type, org_description, bio, 
+      CASE WHEN avatar IS NOT NULL THEN encode(avatar, 'base64') ELSE NULL END AS avatar, created_at
       FROM users
       WHERE user_id = $1`,
         [user_id]
@@ -40,7 +41,7 @@ const updateOrgProfile = async (user_id, data) => {
              contact_number,
              address,
              bio,
-             avatar,
+             CASE WHEN avatar IS NOT NULL THEN encode(avatar, 'base64') ELSE NULL END AS avatar,
              org_type,
              org_description`,
         [

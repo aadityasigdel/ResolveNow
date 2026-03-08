@@ -9,8 +9,13 @@ const authRoutes = require('./routers/Authentication/Auth.js');
 const adminRoutes = require('./routers/Admin/AdminManagement.js')
 const orgRoutes = require("./routers/Organization/OrgManagement.js")
 
+
+
 const app = express();
 const server = http.createServer(app);
+
+
+
 
 
 const io = new Server(server, {
@@ -25,7 +30,7 @@ app.set("io", io);
 io.on("connection", (socket) => {
   console.log("User connected:", socket.id);
 
-  // Join user room (for private messaging)
+  // Join user room 
   socket.on("join", (userId) => {
     socket.join(userId);
     console.log("User joined room:", userId);
@@ -43,27 +48,13 @@ io.on("connection", (socket) => {
     // Broadcast to room
     io.to(room).emit("new-message", message);
 
-    // Also notify receiver (optional)
+    // Also notify receiver 
     if (message.receiverId) {
       io.to(message.receiverId).emit("new-message", message);
     }
   });
 
-  // Typing indicator
-  socket.on("typing", ({ conversationId, isTyping }) => {
-    socket.to(`conversation_${conversationId}`).emit("typing", {
-      conversationId,
-      userId: socket.id,
-      isTyping,
-    });
-  });
 
-  // Mark message read
-  socket.on("mark-read", ({ conversationId }) => {
-    socket.to(`conversation_${conversationId}`).emit("message-read", {
-      conversationId,
-    });
-  });
 
   socket.on("disconnect", () => {
     console.log("User disconnected:", socket.id);
@@ -71,15 +62,45 @@ io.on("connection", (socket) => {
 });
 
 app.use(cors());
-app.use(express.json());
-console.log(__dirname);
+app.use(express.json({ limit: '100mb' }));
+app.use(express.urlencoded({ limit: '100mb', extended: true }));
 
+const { ApiError } = require("./utils/ApiError");
 
 // Routes
 app.use('/api', apiRoutes);
 app.use('/auth', authRoutes);
 app.use('/admin', adminRoutes);
 app.use('/org', orgRoutes)
+
+
+/**
+ *  Error Handler Middleware
+ */
+app.use((err, req, res, next) => {
+  if (res.headersSent) {
+    return next(err);
+  }
+
+  // Check  ApiError
+  if (err instanceof ApiError) {
+    return res.status(err.statusCode).json({
+      success: false,
+      message: err.message,
+      errors: err.errors,
+      statusCode: err.statusCode
+    });
+  }
+
+  // Fallback internal errors
+  console.error("Internal Server Error:", err);
+  return res.status(500).json({
+    success: false,
+    message: "An internal server error occurred",
+    statusCode: 500
+  });
+});
+
 
 // Start server
 const PORT = process.env.PORT || 3000;

@@ -24,7 +24,7 @@ const getComplaintReviewsByComplaintId = async (req, res) => {
                 f.created_at,
                 u.user_id,
                 u.name,
-                u.avatar
+                CASE WHEN u.avatar IS NOT NULL THEN encode(u.avatar, 'base64') ELSE NULL END AS avatar
             FROM feedback f
             JOIN users u ON f.user_id = u.user_id
             WHERE f.complaint_id = $1

@@ -19,7 +19,7 @@ route.post('/login', async (req, res) => {
     }
 
     const result = await pool.query(
-      'SELECT * FROM users WHERE email = $1',
+      'SELECT user_id, name, email, role, password FROM users WHERE email = $1',
       [email]
     );
 
@@ -73,11 +73,11 @@ route.post('/register', async (req, res) => {
       });
     }
 
-  
+
     name = name.trim();
     email = email.trim().toLowerCase();
 
-  
+
     const emailRegex = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
     if (!emailRegex.test(email)) {
       return res.status(400).json({

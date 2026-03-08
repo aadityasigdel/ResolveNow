@@ -4,7 +4,7 @@ const bcrypt = require('bcrypt');
 // Get all users
 const GetAllUsers = async () => {
     try {
-        const result = await pool.query('SELECT * FROM users');
+        const result = await pool.query('SELECT user_id, name, email, role, contact_number, address, bio, created_at FROM users');
         return result.rows;
     } catch (err) {
         console.error('Database query error:', err.stack);

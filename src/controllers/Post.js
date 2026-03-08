@@ -11,7 +11,6 @@ const GetPostByFeed = async (userLat, userLng, page = 1) => {
         c.user_id,
 
         -- USER DATA
-        u.name   AS user_name,
         u.name AS user_name,
 
         CASE
@@ -30,10 +29,10 @@ const GetPostByFeed = async (userLat, userLng, page = 1) => {
         c.latitude,
         c.longitude,
         c.address,
-        c.img_proof,
+        (c.img_proof IS NOT NULL) AS has_image,
 
-        COUNT(DISTINCT v.vote_id)::int     AS vote_count,
-        COUNT(DISTINCT f.feedback_id)::int AS feedback_count,
+        (SELECT COUNT(*)::int FROM vote v WHERE v.complaint_id = c.complaint_id) AS vote_count,
+        (SELECT COUNT(*)::int FROM feedback f WHERE f.complaint_id = c.complaint_id) AS feedback_count,
 
         -- Distance in KM
         6371 * acos(
@@ -44,25 +43,21 @@ const GetPostByFeed = async (userLat, userLng, page = 1) => {
 
         -- Feedback as JSON
         COALESCE(
-          jsonb_agg(
-            DISTINCT jsonb_build_object(
+          (SELECT jsonb_agg(
+            jsonb_build_object(
               'feedback_id', f.feedback_id,
               'user_id', f.user_id,
               'rating', f.rating,
               'comment', f.comment,
               'created_at', f.created_at
             )
-          ) FILTER (WHERE f.feedback_id IS NOT NULL),
+          ) FROM feedback f WHERE f.complaint_id = c.complaint_id),
           '[]'::jsonb
         ) AS feedback
 
       FROM complaint c
-      LEFT JOIN users u    ON u.user_id = c.user_id 
-      LEFT JOIN vote v     ON v.complaint_id = c.complaint_id
-      LEFT JOIN feedback f ON f.complaint_id = c.complaint_id
-
+      LEFT JOIN users u ON u.user_id = c.user_id 
       WHERE c.status = 'Posted'
-      GROUP BY c.complaint_id, u.name, u.avatar
     )
 
     SELECT *,
