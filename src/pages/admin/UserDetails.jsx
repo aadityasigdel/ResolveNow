@@ -1,10 +1,10 @@
 import { useEffect, useMemo } from "react";
 import { useSelector } from "react-redux";
 import { useParams, useNavigate } from "react-router-dom";
-import Navbar from "../../components/Layout/Navbar";
+import Navbar from "../../components/layout/Navbar";
 import useFetchData from "../../hooks/FetchData.js";
 
-import UserCard from "../../components/AdminLayout/User/Userdetails/UserCard.jsx";
+import UserCard from "../../features/admin/components/AdminLayout/User/Userdetails/UserCard.jsx";
 
 export default function UserDetails() {
     const { userId } = useParams();

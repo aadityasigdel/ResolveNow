@@ -2,9 +2,9 @@ import { useCallback, useEffect, useMemo, useState } from "react";
 import { FaFilter, FaSearch, FaSpinner, FaSync } from "react-icons/fa";
 import { FiAlertCircle } from "react-icons/fi";
 import { useSelector } from "react-redux";
-import Navbar from "../../components/Layout/Navbar";
-import PostCard from "../../components/Layout/PostCard";
-import InputField from "../../components/ReusableComponents/InputField.jsx";
+import Navbar from "../../components/layout/Navbar";
+import PostCard from "../../features/complaints/components/PostCard";
+import InputField from "../../components/ui/InputField";
 import Vote from "../../features/complaints/FeedFeatures/Vote";
 import useFetchData from "../../hooks/FetchData.js";
 
@@ -249,7 +249,7 @@ export default function Trending() {
                             timeAgo={formatDate(c.submission_date)}
                             title={c.title}
                             description={c.description}
-                            imageUrl={`http://localhost:3000/${c.img_proof}`}
+                            hasImage={c.has_image}
                             critical={c.priority === "High"}
                             votes={c.vote_count || 0}
                             reviews={c.feedback_count || 0}

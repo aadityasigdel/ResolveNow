@@ -1,10 +1,10 @@
 import { lazy, memo, Suspense } from "react";
 import { FaCheckCircle, FaShieldAlt } from "react-icons/fa";
 import LogImg from "../../../assets/Login/LoginImg.png";
-import Navbar from "../../../components/Landing/Navbar";
+import Navbar from "../../../features/landing/components/Landing/Navbar";
 
 const LoginForm = lazy(
-    () => import("../../../components/Auth/Login/LoginForm"),
+    () => import("../../../features/auth/components/Login/LoginForm"),
 );
 
 const FeatureTag = memo(function FeatureTag({ icon: Icon, text, colorClass }) {

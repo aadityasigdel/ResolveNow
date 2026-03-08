@@ -1,9 +1,9 @@
 import { useCallback, useEffect, useMemo, useState } from "react";
 import { useSelector } from "react-redux";
 import { useNavigate } from "react-router-dom";
-import ComplaintTable from "../../components/AdminLayout/Complaint/ComplaintTable.jsx";
-import SIDEBAR_MENU from "../../components/Data/AdminMenu";
-import Sidebar from "../../components/ReusableComponents/Sidebar.jsx";
+import ComplaintTable from "../../features/admin/components/AdminLayout/Complaint/ComplaintTable.jsx";
+import SIDEBAR_MENU from "../../constants/AdminMenu";
+import Sidebar from "../../components/ui/Sidebar.jsx";
 import usePutData from "../../hooks/PutData.js";
 
 export default function ComplaintManagement() {

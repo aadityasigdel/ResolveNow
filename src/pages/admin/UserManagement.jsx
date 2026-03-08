@@ -1,8 +1,8 @@
 import { useEffect, useMemo, useState } from "react";
 import { useSelector } from "react-redux";
-import UserTable from "../../components/AdminLayout/User/UserTable";
-import SIDEBAR_MENU from "../../components/Data/AdminMenu";
-import Sidebar from "../../components/ReusableComponents/Sidebar.jsx";
+import UserTable from "../../features/admin/components/AdminLayout/User/UserTable";
+import SIDEBAR_MENU from "../../constants/AdminMenu";
+import Sidebar from "../../components/ui/Sidebar.jsx";
 import usePutData from "../../hooks/PutData.js";
 
 export default function UserManagement() {

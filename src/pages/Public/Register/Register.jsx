@@ -1,6 +1,6 @@
-import SignUpForm from "../../../components/Auth/Register/RegisterFrom";
-import WelcomePanel from "../../../components/Auth/Register/Welcome";
-import Navbar from "../../../components/Landing/Navbar";
+import SignUpForm from "../../../features/auth/components/Register/RegisterFrom";
+import WelcomePanel from "../../../features/auth/components/Register/Welcome";
+import Navbar from "../../../features/landing/components/Landing/Navbar";
 
 export default function Register() {
     return (

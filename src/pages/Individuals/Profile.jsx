@@ -1,10 +1,10 @@
 import { useEffect } from "react";
 import { useSelector } from "react-redux";
-import Navbar from "../../components/Layout/Navbar";
+import Navbar from "../../components/layout/Navbar";
 import useFetchData from "../../hooks/FetchData.js";
 
-import ProfileHeader from "../../components/Layout/Profile/ProfileHeader";
-import StatsSection from "../../components/Layout/Profile/StatsSection";
+import ProfileHeader from "../../features/user/components/Profile/ProfileHeader";
+import StatsSection from "../../features/user/components/Profile/StatsSection";
 
 export default function Profile() {
     const token = useSelector((state) => state.auth.token);

@@ -1,11 +1,11 @@
 import { lazy, memo, Suspense } from "react";
 import { FaEnvelope, FaShieldAlt } from "react-icons/fa";
 import LogImg from "../../../assets/Login/LoginImg.png";
-import Navbar from "../../../components/Landing/Navbar";
+import Navbar from "../../../features/landing/components/Landing/Navbar";
 
 // Lazy load the form component
 const ForgotPasswordForm = lazy(
-    () => import("../../../components/Auth/Forogtopassword/ForgotpasswordForm"),
+    () => import("../../../features/auth/components/Forogtopassword/ForgotpasswordForm"),
 );
 
 const ForgotPasswordPage = () => {

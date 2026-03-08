@@ -2,7 +2,7 @@ import { useEffect, useState } from "react";
 import { useSelector } from "react-redux";
 import { useNavigate } from "react-router-dom";
 import usePostData from "../../hooks/PostData.js";
-import Navbar from "../../components/Layout/Navbar";
+import Navbar from "../../components/layout/Navbar";
 
 import {
     FaCheckCircle,
@@ -292,15 +292,14 @@ export default function ComplaintSubmit() {
                                                         priority: p,
                                                     }))
                                                 }
-                                                className={`w-full px-4 py-3 rounded-lg text-sm font-medium transition ${
-                                                    form.priority === p
+                                                className={`w-full px-4 py-3 rounded-lg text-sm font-medium transition ${form.priority === p
                                                         ? p === "Low"
                                                             ? "bg-green-500/20 border border-green-500 text-green-400"
                                                             : p === "Medium"
-                                                              ? "bg-yellow-500/20 border border-yellow-500 text-yellow-400"
-                                                              : "bg-red-500/20 border border-red-500 text-red-400"
+                                                                ? "bg-yellow-500/20 border border-yellow-500 text-yellow-400"
+                                                                : "bg-red-500/20 border border-red-500 text-red-400"
                                                         : "bg-[#0c1322] border border-[#2a3349] text-gray-400 hover:text-white"
-                                                }`}
+                                                    }`}
                                             >
                                                 {p} Priority
                                             </button>
@@ -383,11 +382,10 @@ export default function ComplaintSubmit() {
                                                 category: cat.value,
                                             }))
                                         }
-                                        className={`flex items-center gap-3 px-4 py-3 rounded-lg text-sm transition ${
-                                            form.category === cat.value
+                                        className={`flex items-center gap-3 px-4 py-3 rounded-lg text-sm transition ${form.category === cat.value
                                                 ? "bg-blue-500/20 border border-blue-500 text-blue-400"
                                                 : "bg-[#0c1322] border border-[#2a3349] text-gray-400 hover:text-white hover:border-gray-500"
-                                        }`}
+                                            }`}
                                     >
                                         <span className="text-lg">
                                             {cat.icon}

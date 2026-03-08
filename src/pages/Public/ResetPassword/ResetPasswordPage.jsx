@@ -1,10 +1,10 @@
 import { useState } from "react";
 import { useNavigate, useSearchParams } from "react-router-dom";
 import ResetImg from "../../../assets/Login/LoginImg.png";
-import PasswordStrengthMeter from "../../../components/Auth/Resetpassword/PasswordStrengthMeter";
-import PasswordInput from "../../../components/Auth/Resetpassword/ResetpasswordInput";
-import { usePasswordStrength } from "../../../components/Auth/Resetpassword/UsePasswordStrength";
-import Navbar from "../../../components/Landing/Navbar";
+import PasswordStrengthMeter from "../../../features/auth/components/Resetpassword/PasswordStrengthMeter";
+import PasswordInput from "../../../features/auth/components/Resetpassword/ResetpasswordInput";
+import { usePasswordStrength } from "../../../features/auth/components/Resetpassword/UsePasswordStrength";
+import Navbar from "../../../features/landing/components/Landing/Navbar";
 import usePostData from "../../../hooks/PostData.js";
 
 const ResetPasswordPage = () => {
@@ -143,11 +143,10 @@ const ResetPasswordPage = () => {
                             </button>
                             {message.text && (
                                 <div
-                                    className={`text-center p-3 rounded ${
-                                        message.type === "success"
+                                    className={`text-center p-3 rounded ${message.type === "success"
                                             ? "bg-green-500/10 text-green-400 border border-green-500/20"
                                             : "bg-red-500/10 text-red-400 border border-red-500/20"
-                                    }`}
+                                        }`}
                                 >
                                     {message.text}
                                 </div>

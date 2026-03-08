@@ -7,14 +7,14 @@ import {
 } from "lucide-react";
 import { useEffect, useState } from "react";
 import { useSelector } from "react-redux";
-import SIDEBAR_MENU from "../../components/Data/AdminMenu";
-import Sidebar from "../../components/ReusableComponents/Sidebar";
+import SIDEBAR_MENU from "../../constants/AdminMenu";
+import Sidebar from "../../components/ui/Sidebar";
 import useFetchData from "../../hooks/FetchData";
 import usePostData from "../../hooks/PostData";
 
-import ReportGeneratorCard from "../../components/AdminLayout/Analytics/ReportGeneratorCard";
-import SnapshotGrid from "../../components/AdminLayout/Analytics/SnapshotGrid";
-import SuccessToast from "../../components/AdminLayout/Analytics/SuccessToast";
+import ReportGeneratorCard from "../../features/admin/components/AdminLayout/Analytics/ReportGeneratorCard";
+import SnapshotGrid from "../../features/admin/components/AdminLayout/Analytics/SnapshotGrid";
+import SuccessToast from "../../features/admin/components/AdminLayout/Analytics/SuccessToast";
 
 export default function Analytics() {
     const token = useSelector((state) => state.auth.token);

@@ -2,8 +2,8 @@ import { Camera, Save, UserCircle, X } from "lucide-react";
 import { useEffect, useState } from "react";
 import { useSelector } from "react-redux";
 import { useNavigate } from "react-router-dom";
-import Button from "../../components/ReusableComponents/Button.jsx";
-import InputField from "../../components/ReusableComponents/InputField.jsx";
+import Button from "../../components/ui/Button";
+import InputField from "../../components/ui/InputField";
 import useFetchData from "../../hooks/FetchData.js";
 
 export default function EditUser() {
@@ -45,9 +45,9 @@ export default function EditUser() {
                 bio: data.bio || "",
             });
 
-            
+
             if (data.avatar) {
-                setAvatarPreview(`data:image/jpeg;base64,${data.avatar}`);
+                setAvatarPreview(data.avatar.startsWith('data:') ? data.avatar : `data:image/jpeg;base64,${data.avatar}`);
             }
         }
     }, [userData]);
@@ -165,9 +165,11 @@ export default function EditUser() {
                                                 className="w-full h-full object-cover"
                                             />
                                         ) : (
-                                            <div className="w-full h-full flex items-center justify-center">
-                                                <UserCircle className="h-12 w-12 text-gray-500" />
-                                            </div>
+                                            <img
+                                                src="/default-avatar.png"
+                                                alt="Default Avatar"
+                                                className="w-full h-full object-cover"
+                                            />
                                         )}
                                     </div>
                                 </div>

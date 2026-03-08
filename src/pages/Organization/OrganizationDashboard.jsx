@@ -11,8 +11,8 @@ import {
 } from "react-icons/fi";
 
 import { logout } from "../../Store/AuthSlice";
-import SIDEBAR_MENU from "../../components/Data/OrganizationMenu";
-import Sidebar from "../../components/ReusableComponents/Sidebar";
+import SIDEBAR_MENU from "../../constants/OrganizationMenu";
+import Sidebar from "../../components/ui/Sidebar";
 import useFetchData from "../../hooks/FetchData";
 import { useSelector } from "react-redux";
 import { useEffect } from "react";
@@ -48,6 +48,13 @@ export default function OrganizationDashboard() {
     const navigate = useNavigate();
     const token = useSelector((state) => state.auth.token);
     const { fetchData, result, responseError, loading } = useFetchData();
+
+       useEffect(() => {
+        //for notification
+            if (token) {
+                fetchData(`${API_URL}/api/notification/list`, token);
+            }
+        }, [token]);
 
     useEffect(() => {
         if (token) {
@@ -242,11 +249,10 @@ export default function OrganizationDashboard() {
                                         onClick={() =>
                                             setActiveFilter(filter.id)
                                         }
-                                        className={`px-4 py-2 rounded-lg text-sm transition ${
-                                            activeFilter === filter.id
-                                                ? "bg-indigo-500/20 border border-indigo-500/40"
-                                                : "bg-gray-800/40 border border-gray-700/50 hover:border-indigo-400/40"
-                                        }`}
+                                        className={`px-4 py-2 rounded-lg text-sm transition ${activeFilter === filter.id
+                                            ? "bg-indigo-500/20 border border-indigo-500/40"
+                                            : "bg-gray-800/40 border border-gray-700/50 hover:border-indigo-400/40"
+                                            }`}
                                     >
                                         {filter.label}
                                     </button>
@@ -268,11 +274,10 @@ export default function OrganizationDashboard() {
                             <button
                                 onClick={markAllRead}
                                 disabled={unreadCount === 0}
-                                className={`px-4 py-2 rounded-lg ${
-                                    unreadCount === 0
-                                        ? "bg-gray-700/40 cursor-not-allowed"
-                                        : "bg-indigo-600 hover:bg-indigo-700"
-                                }`}
+                                className={`px-4 py-2 rounded-lg ${unreadCount === 0
+                                    ? "bg-gray-700/40 cursor-not-allowed"
+                                    : "bg-indigo-600 hover:bg-indigo-700"
+                                    }`}
                             >
                                 Mark all read
                             </button>
@@ -301,12 +306,11 @@ export default function OrganizationDashboard() {
                             <div className="space-y-4">
                                 {filteredNotifications.map((notification) => (
                                     <div
-                                        key={notification.id}
-                                        className={`p-5 rounded-xl border ${
-                                            notification.read
-                                                ? "bg-gray-800/30 border-gray-700/40"
-                                                : "bg-indigo-500/10 border-indigo-500/40"
-                                        }`}
+                                        key={`notif-${notification.id}`}
+                                        className={`p-5 rounded-xl border ${notification.read
+                                            ? "bg-gray-800/30 border-gray-700/40"
+                                            : "bg-indigo-500/10 border-indigo-500/40"
+                                            }`}
                                     >
                                         <div className="flex justify-between gap-4">
                                             <div>

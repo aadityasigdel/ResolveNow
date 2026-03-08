@@ -1,7 +1,7 @@
 import { useEffect, useState, useMemo, useRef, useCallback } from "react";
 import { useSelector } from "react-redux";
-import Navbar from "../../components/Layout/Navbar";
-import MapContainer from "../../components/Map/MapContainer";
+import Navbar from "../../components/layout/Navbar";
+import MapContainer from "../../features/complaints/components/Map/MapContainer";
 import useFetchData from "../../hooks/FetchData.js";
 import {
     FiSearch,
@@ -422,20 +422,18 @@ export default function MapPage() {
                                                         complaint.id,
                                                     )
                                                 }
-                                                className={`w-full text-left p-3 border-b border-white/5 hover:bg-white/5 transition-colors ${
-                                                    focusedId === complaint.id
+                                                className={`w-full text-left p-3 border-b border-white/5 hover:bg-white/5 transition-colors ${focusedId === complaint.id
                                                         ? "bg-blue-600/20"
                                                         : ""
-                                                }`}
+                                                    }`}
                                             >
                                                 <div className="flex items-start gap-3">
                                                     <div
-                                                        className={`mt-1 ${
-                                                            focusedId ===
-                                                            complaint.id
+                                                        className={`mt-1 ${focusedId ===
+                                                                complaint.id
                                                                 ? "text-blue-400"
                                                                 : "text-gray-400"
-                                                        }`}
+                                                            }`}
                                                     >
                                                         {index === 0
                                                             ? "⭐"
@@ -443,12 +441,11 @@ export default function MapPage() {
                                                     </div>
                                                     <div className="flex-1">
                                                         <p
-                                                            className={`text-sm font-medium ${
-                                                                focusedId ===
-                                                                complaint.id
+                                                            className={`text-sm font-medium ${focusedId ===
+                                                                    complaint.id
                                                                     ? "text-blue-400"
                                                                     : "text-white"
-                                                            }`}
+                                                                }`}
                                                         >
                                                             {complaint.title}
                                                         </p>

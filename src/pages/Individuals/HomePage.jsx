@@ -2,9 +2,9 @@ import { useEffect, useState, useCallback, useRef } from "react";
 import { FaPlus, FaShareAlt } from "react-icons/fa";
 import { useSelector } from "react-redux";
 import { useNavigate } from "react-router-dom";
-import Sidebar from "../../components/Layout/Homepage/FriendsSidebar";
-import Navbar from "../../components/Layout/Navbar";
-import PostCard from "../../components/Layout/PostCard";
+import Sidebar from "../../features/complaints/components/Homepage/FriendsSidebar";
+import Navbar from "../../components/layout/Navbar";
+import PostCard from "../../features/complaints/components/PostCard";
 import Vote from "../../features/complaints/FeedFeatures/Vote";
 import useFetchData from "../../hooks/DynamicFetchData.js";
 
@@ -37,7 +37,7 @@ export default function HomePage() {
             },
             () => {
                 setLocation({ lat: 0, lng: 0 });
-            }
+            },
         );
     }, []);
 
@@ -71,7 +71,7 @@ export default function HomePage() {
             const existingIds = new Set(prev.map((p) => p.complaint_id));
 
             const uniquePosts = incomingPosts.filter(
-                (post) => !existingIds.has(post.complaint_id)
+                (post) => !existingIds.has(post.complaint_id),
             );
 
             return [...prev, ...uniquePosts];
@@ -96,12 +96,12 @@ export default function HomePage() {
 
             if (node) observerRef.current.observe(node);
         },
-        [loading, hasMore]
+        [loading, hasMore],
     );
 
     // ================= NAVIGATION =================
     const handleShareIssue = useCallback(() => {
-        navigate("/create-complaint");
+        navigate("/Submit");
     }, [navigate]);
 
     const handleSharePost = useCallback(async (complaintId) => {
@@ -118,8 +118,8 @@ export default function HomePage() {
             prev.map((post) =>
                 post.complaint_id === updatedData.complaint_id
                     ? { ...post, vote_count: updatedData.vote_count }
-                    : post
-            )
+                    : post,
+            ),
         );
     }, []);
 
@@ -131,7 +131,6 @@ export default function HomePage() {
                 <Sidebar className="hidden md:block w-64 flex-shrink-0" />
 
                 <main className="flex-1 max-w-4xl mx-auto w-full p-4 md:p-6 lg:p-8">
-
                     {responseError && (
                         <div className="bg-red-900/20 border border-red-700 rounded-xl p-4 mb-6 text-center">
                             <p className="text-red-400">{responseError}</p>
@@ -157,41 +156,30 @@ export default function HomePage() {
                                     user={complaint.user_name || "Anonymous"}
                                     avatar={complaint.user_avatar}
                                     timeAgo={new Date(
-                                        complaint.submission_date
+                                        complaint.submission_date,
                                     ).toLocaleString()}
                                     distance={
                                         complaint.distance_km
                                             ? `${complaint.distance_km.toFixed(
-                                                  1
-                                              )} km`
+                                                1,
+                                            )} km`
                                             : "Nearby"
                                     }
                                     title={complaint.title}
                                     description={complaint.description}
-                                    critical={
-                                        complaint.priority === "High"
-                                    }
+                                    critical={complaint.priority === "High"}
                                     votes={
-                                        Number.isFinite(
-                                            complaint.vote_count
-                                        )
+                                        Number.isFinite(complaint.vote_count)
                                             ? complaint.vote_count
                                             : 0
                                     }
-                                    reviews={
-                                        complaint.feedback_count || 0
-                                    }
-                                    location={
-                                        complaint.address || "Unknown"
-                                    }
+                                    reviews={complaint.feedback_count || 0}
+                                    location={complaint.address || "Unknown"}
+                                    hasImage={complaint.has_image}
                                     VoteComponent={() => (
                                         <Vote
-                                            complaintId={
-                                                complaint.complaint_id
-                                            }
-                                            onVoteSuccess={
-                                                handleVoteSuccess
-                                            }
+                                            complaintId={complaint.complaint_id}
+                                            onVoteSuccess={handleVoteSuccess}
                                         />
                                     )}
                                 />
@@ -226,7 +214,6 @@ export default function HomePage() {
                     >
                         <FaPlus className="text-2xl" />
                     </button>
-
                 </main>
             </div>
         </div>

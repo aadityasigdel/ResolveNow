@@ -1,7 +1,7 @@
 import { useEffect, useState } from "react";
 import { useSelector } from "react-redux";
 import { useNavigate, useParams } from "react-router-dom";
-import Navbar from "../../components/Layout/Navbar";
+import Navbar from "../../components/layout/Navbar";
 import useFetchData from "../../hooks/FetchData";
 import usePutData from "../../hooks/PutData";
 

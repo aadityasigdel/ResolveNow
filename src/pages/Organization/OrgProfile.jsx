@@ -1,8 +1,8 @@
 import { useEffect, useState } from "react";
 import { useSelector } from "react-redux";
 import { useNavigate } from "react-router-dom";
-import SIDEBAR_MENU from "../../components/Data/OrganizationMenu";
-import Sidebar from "../../components/ReusableComponents/Sidebar";
+import SIDEBAR_MENU from "../../constants/OrganizationMenu";
+import Sidebar from "../../components/ui/Sidebar";
 import useFetchData from "../../hooks/FetchData";
 
 export default function OrgProfile() {
@@ -63,8 +63,9 @@ export default function OrgProfile() {
                                     {/* Avatar */}
                                     <img
                                         src={
-                                            user.avatar ||
-                                            "https://via.placeholder.com/150"
+                                            user.avatar
+                                                ? (user.avatar.startsWith('data:') ? user.avatar : `data:image/png;base64,${user.avatar}`)
+                                                : "/default-avatar.png"
                                         }
                                         alt="Avatar"
                                         className="w-28 h-28 rounded-full object-cover border-4 border-blue-500/40"
@@ -145,8 +146,8 @@ export default function OrgProfile() {
                                             <span>
                                                 {user.created_at
                                                     ? new Date(
-                                                          user.created_at,
-                                                      ).toLocaleDateString()
+                                                        user.created_at,
+                                                    ).toLocaleDateString()
                                                     : "N/A"}
                                             </span>
                                         </div>

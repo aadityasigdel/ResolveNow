@@ -1,7 +1,7 @@
 import { useEffect } from "react";
 import { useParams, useNavigate } from "react-router-dom";
 import { useSelector } from "react-redux";
-import Navbar from "../../components/Layout/Navbar";
+import Navbar from "../../components/layout/Navbar";
 import useFetchData from "../../hooks/FetchData";
 
 export default function ComplaintDetails() {
@@ -24,8 +24,6 @@ export default function ComplaintDetails() {
 
     return (
         <div className="min-h-screen bg-gradient-to-b from-[#0B1026] via-[#0f142e] to-[#070a1a] text-white">
-            <Navbar />
-
             <div className="max-w-4xl mx-auto p-6">
                 <div className="flex items-center gap-4 mb-6">
                     <button
@@ -116,7 +114,9 @@ export default function ComplaintDetails() {
                         </div>
                         <button
                             onClick={() =>
-                                navigate(`/admin/complaints/edit/${complaintId}`)
+                                navigate(
+                                    `/admin/complaints/edit/${complaintId}`,
+                                )
                             }
                             className="px-4 py-2 bg-blue-600 hover:bg-blue-700 rounded-lg text-sm font-medium transition"
                         >

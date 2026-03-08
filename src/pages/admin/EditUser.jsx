@@ -1,11 +1,11 @@
 import { useEffect, useState } from "react";
 import { useSelector } from "react-redux";
 import { useNavigate, useParams } from "react-router-dom";
-import Navbar from "../../components/Layout/Navbar";
+import Navbar from "../../components/layout/Navbar";
 import useFetchData from "../../hooks/FetchData";
 import usePutData from "../../hooks/PutData";
 
-import EditUserForm from "../../components/AdminLayout/User/EditUser/EditUserForm";
+import EditUserForm from "../../features/admin/components/AdminLayout/User/EditUser/EditUserForm";
 
 export default function EditUser() {
     const { userId, role } = useParams();

@@ -9,10 +9,10 @@ import {
 } from "react-icons/fi";
 import { useSelector } from "react-redux";
 
-import StatsCard from "../../components/AdminLayout/AdminDasbhoard/StatsCard";
-import NotificationsList from "../../components/AdminLayout/NotificationsList";
-import SIDEBAR_MENU from "../../components/Data/AdminMenu";
-import Sidebar from "../../components/ReusableComponents/Sidebar";
+import StatsCard from "../../features/admin/components/AdminLayout/AdminDasbhoard/StatsCard";
+import NotificationsList from "../../features/admin/components/AdminLayout/NotificationsList";
+import SIDEBAR_MENU from "../../constants/AdminMenu";
+import Sidebar from "../../components/ui/Sidebar";
 import useFetchData from "../../hooks/FetchData";
 
 export default function AdminDashboard() {

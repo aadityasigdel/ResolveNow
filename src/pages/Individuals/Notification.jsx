@@ -3,7 +3,7 @@ import { FaBell, FaCircle } from "react-icons/fa";
 import { IoMdCheckmarkCircle } from "react-icons/io";
 import { useSelector } from "react-redux";
 import { io } from "socket.io-client";
-import Navbar from "../../components/Layout/Navbar";
+import Navbar from "../../components/layout/Navbar";
 import useFetchData from "../../hooks/FetchData";
 import usePatchData from "../../hooks/PatchData";
 
@@ -73,7 +73,7 @@ export default function Notification() {
 
             setMarkingAsRead((prev) => new Set(prev).add(id));
 
-         
+
             setItems((prev) =>
                 prev.map((item) =>
                     item.notification_id === id
@@ -169,11 +169,10 @@ export default function Notification() {
                                 <button
                                     key={key}
                                     onClick={() => setFilter(key)}
-                                    className={`px-4 py-2 rounded-lg text-sm font-medium transition-all ${
-                                        filter === key
-                                            ? "bg-blue-600/40 text-white shadow-lg"
-                                            : "text-white/70 hover:text-white hover:bg-white/5"
-                                    }`}
+                                    className={`px-4 py-2 rounded-lg text-sm font-medium transition-all ${filter === key
+                                        ? "bg-blue-600/40 text-white shadow-lg"
+                                        : "text-white/70 hover:text-white hover:bg-white/5"
+                                        }`}
                                 >
                                     {label}{" "}
                                     <span className="ml-1 opacity-80">
@@ -201,11 +200,10 @@ export default function Notification() {
                     {filteredItems.map((item) => (
                         <div
                             key={item.notification_id}
-                            className={`group p-5 rounded-xl transition-all duration-300 hover:scale-[1.01] ${
-                                item.is_read
-                                    ? "bg-white/5 hover:bg-white/10"
-                                    : "bg-blue-600/20 border border-blue-500/30 shadow-lg shadow-blue-500/10"
-                            }`}
+                            className={`group p-5 rounded-xl transition-all duration-300 hover:scale-[1.01] ${item.is_read
+                                ? "bg-white/5 hover:bg-white/10"
+                                : "bg-blue-600/20 border border-blue-500/30 shadow-lg shadow-blue-500/10"
+                                }`}
                         >
                             <div className="flex items-start gap-3">
                                 <div className="pt-1">
@@ -219,11 +217,10 @@ export default function Notification() {
                                 <div className="flex-1 min-w-0">
                                     <div className="flex flex-wrap items-center gap-2 mb-2">
                                         <span
-                                            className={`px-2.5 py-1 rounded-full text-xs font-semibold ${
-                                                item.is_read
-                                                    ? "bg-white/10 text-white/80"
-                                                    : "bg-blue-500/30 text-blue-300"
-                                            }`}
+                                            className={`px-2.5 py-1 rounded-full text-xs font-semibold ${item.is_read
+                                                ? "bg-white/10 text-white/80"
+                                                : "bg-blue-500/30 text-blue-300"
+                                                }`}
                                         >
                                             {item.type
                                                 .replace(/_/g, " ")
@@ -256,13 +253,12 @@ export default function Notification() {
                                                 disabled={markingAsRead.has(
                                                     item.notification_id,
                                                 )}
-                                                className={`text-xs transition-opacity ${
-                                                    markingAsRead.has(
-                                                        item.notification_id,
-                                                    )
-                                                        ? "text-blue-400/50 cursor-not-allowed"
-                                                        : "text-blue-400 hover:text-blue-300 opacity-0 group-hover:opacity-100"
-                                                }`}
+                                                className={`text-xs transition-opacity ${markingAsRead.has(
+                                                    item.notification_id,
+                                                )
+                                                    ? "text-blue-400/50 cursor-not-allowed"
+                                                    : "text-blue-400 hover:text-blue-300 opacity-0 group-hover:opacity-100"
+                                                    }`}
                                             >
                                                 {markingAsRead.has(
                                                     item.notification_id,

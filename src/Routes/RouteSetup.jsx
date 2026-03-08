@@ -8,6 +8,7 @@ import EditComplaint from "../pages/admin/EditComplaints";
 import EditUserAdmin from "../pages/admin/EditUser";
 import UserDetails from "../pages/admin/UserDetails";
 import UserManagement from "../pages/admin/UserManagement";
+import Chat from "../pages/Individuals/Chat";
 import ComplaintSubmit from "../pages/Individuals/ComplaintSubmit";
 import EditUser from "../pages/Individuals/EditUser";
 import Friends from "../pages/Individuals/Friend";
@@ -17,6 +18,9 @@ import Notification from "../pages/Individuals/Notification";
 import Profile from "../pages/Individuals/Profile";
 import Trending from "../pages/Individuals/Trending";
 import OrganizationDashboard from "../pages/Organization/OrganizationDashboard";
+import OrgChat from "../pages/Organization/OrgChat";
+import OrgComplaintManagement from "../pages/Organization/OrgComplaintManagement";
+import OrgProfile from "../pages/Organization/OrgProfile";
 import Forgotpassword from "../pages/Public/ForogotPassword/Forgotpassword";
 import LandingPage from "../pages/Public/Landingpage/LandingPage";
 import LoginPage from "../pages/Public/Login/Login";
@@ -25,9 +29,8 @@ import ResetPasswordPage from "../pages/Public/ResetPassword/ResetPasswordPage";
 import AdminProtection from "./AdminProtection";
 import AuthRoutes from "./AuTHRoutes";
 import OrganizationProtection from "./OrganizationProtection";
-import OrgComplaintManagement from "../pages/Organization/OrgComplaintManagement";
-import OrgProfile from "../pages/Organization/OrgProfile";
-import Chat from "../pages/Individuals/Chat";
+import Announcement from "../pages/Individuals/Announcement";
+import OrgComplaintDetails from "../pages/Organization/OrgComplaintDetails";
 export default function RouteSetup() {
     return (
         <Routes>
@@ -38,15 +41,16 @@ export default function RouteSetup() {
             <Route path="/resetpassword" element={<ResetPasswordPage />} />
 
             <Route element={<AuthRoutes />}>
-                <Route path="/notify" element={<Notification />} />
-                <Route path="/home" element={<HomePage />} />
-                <Route path="/trending" element={<Trending />} />
+                <Route path="/notification" element={<Notification />} />
+                <Route path="/Home" element={<HomePage />} />
+                <Route path="/Trending" element={<Trending />} />
                 <Route path="/map" element={<Map />} />
-                <Route path="/profile" element={<Profile />} />
+                <Route path="/Profile" element={<Profile />} />
                 <Route path="/Submit" element={<ComplaintSubmit />} />
-                <Route path="/friend" element={<Friends />} />
+                <Route path="/Friend" element={<Friends />} />
                 <Route path="/EditUser" element={<EditUser />} />
-                <Route path="/chat/:id" element={<Chat />} />
+                <Route path="/chat" element={<Chat />} />
+                <Route path="/Announcement" element={<Announcement />} />
             </Route>
 
             <Route element={<AdminProtection />}>
@@ -85,12 +89,17 @@ export default function RouteSetup() {
                     path="/org/complaint"
                     element={<OrgComplaintManagement />}
                 />
+                <Route
+                    path="/org/complaint/:complaintId"
+                    element={<OrgComplaintDetails />}
+                />
+            </Route>
+
+            <Route element={<OrganizationProtection />}>
+                <Route path="/org/profile" element={<OrgProfile />} />
             </Route>
             <Route element={<OrganizationProtection />}>
-                <Route
-                    path="/org/profile"
-                    element={<OrgProfile />}
-                />
+                <Route path="/org/chat/" element={<OrgChat />} />
             </Route>
         </Routes>
     );

@@ -1,16 +1,17 @@
-import { useState } from "react";
+import { useState, useCallback } from "react";
 
+/**
+ * Custom Hook for standard API GET requests
+ */
 export default function useFetchData() {
-    const [result, setResult] = useState([]);
+    const [result, setResult] = useState(null);
     const [responseError, setResponseError] = useState(null);
     const [loading, setLoading] = useState(false);
-    const [errorCode, setErrorCode] = useState(null);
     const [statusCode, setStatusCode] = useState(null);
 
-    const fetchData = async (url, token = null) => {
+    const fetchData = useCallback(async (url, token = null) => {
         setLoading(true);
         setResponseError(null);
-        setErrorCode(null);
         setStatusCode(null);
 
         try {
@@ -25,28 +26,37 @@ export default function useFetchData() {
             const response = await fetch(url, { headers });
             setStatusCode(response.status);
 
-            const data = await response.json();
+            const text = await response.text();
+            let data;
+            try {
+                data = text ? JSON.parse(text) : {};
+            } catch (e) {
+                data = { message: text };
+            }
 
             if (!response.ok) {
-                setErrorCode(response.status);
-                setResponseError(data.message || "Failed to fetch data");
+                // Specialized handling for unauthorized
+                if (response.status === 401) {
+                    setResponseError("Session expired. Please login again.");
+                } else {
+                    setResponseError(data.message || data.error || "An error occurred");
+                }
                 return;
             }
 
             setResult(data);
         } catch (error) {
-            setResponseError(error.message || "Network error");
+            setResponseError(error.message || "Network connection failed");
         } finally {
             setLoading(false);
         }
-    };
+    }, []);
 
     return {
         fetchData,
         result,
         responseError,
         loading,
-        errorCode,
         statusCode,
     };
 }

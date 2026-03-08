@@ -89,10 +89,10 @@ export default function Review({ complaintId }) {
                         prev.map((r) =>
                             r.feedback_id === tempId
                                 ? {
-                                      ...data,
-                                      name: "You",
-                                      avatar: "/default-avatar.png",
-                                  }
+                                    ...data,
+                                    name: "You",
+                                    avatar: "/default-avatar.png",
+                                }
                                 : r,
                         ),
                     );
@@ -148,11 +148,10 @@ export default function Review({ complaintId }) {
                             type="button"
                             onClick={() => setRating(star)}
                             disabled={posting}
-                            className={`p-2 rounded-lg transition-all ${
-                                rating >= star
+                            className={`p-2 rounded-lg transition-all ${rating >= star
                                     ? "text-yellow-400 scale-110"
                                     : "text-gray-500 hover:text-gray-400"
-                            }`}
+                                }`}
                         >
                             ★
                         </button>
@@ -202,9 +201,8 @@ export default function Review({ complaintId }) {
                 {reviews.map((r, index) => (
                     <div
                         key={r.feedback_id}
-                        className={`bg-[#1B1C4A] p-5 rounded-xl border border-[#2A2B6B] transition-all ${
-                            r.isTemp ? "opacity-60" : ""
-                        }`}
+                        className={`bg-[#1B1C4A] p-5 rounded-xl border border-[#2A2B6B] transition-all ${r.isTemp ? "opacity-60" : ""
+                            }`}
                         style={{
                             animationDelay: `${index * 100}ms`,
                             animation: "fadeIn 0.5s ease-out forwards",
@@ -212,7 +210,7 @@ export default function Review({ complaintId }) {
                     >
                         <div className="flex gap-4">
                             <img
-                                src={r.avatar || "/default-avatar.png"}
+                                src={r.avatar ? (r.avatar.startsWith('data:') ? r.avatar : `data:image/png;base64,${r.avatar}`) : "/default-avatar.png"}
                                 alt={r.name}
                                 className="w-10 h-10 rounded-full border-2 border-[#2A2B6B]"
                             />

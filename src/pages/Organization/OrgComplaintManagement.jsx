@@ -1,10 +1,11 @@
 import { useEffect, useMemo, useState } from "react";
 import { useSelector } from "react-redux";
 
-import SIDEBAR_MENU from "../../components/Data/OrganizationMenu";
-import OrgComplaintTable from "../../components/Org/OrgComplaintTable";
-import Sidebar from "../../components/ReusableComponents/Sidebar";
+import SIDEBAR_MENU from "../../constants/OrganizationMenu";
+import OrgComplaintTable from "../../features/organization/components/OrgComplaintTable";
+import Sidebar from "../../components/ui/Sidebar";
 import usePostData from "../../hooks/PostData";
+import { useNavigate } from "react-router-dom";
 
 export default function OrgComplaintManagement() {
     const token = useSelector((state) => state.auth.token);
@@ -22,6 +23,7 @@ export default function OrgComplaintManagement() {
     const [showDeclineModal, setShowDeclineModal] = useState(false);
     const [selectedComplaint, setSelectedComplaint] = useState(null);
     const [declineReason, setDeclineReason] = useState("");
+    const nav = useNavigate();
 
     const limit = 5;
 
@@ -278,6 +280,7 @@ export default function OrgComplaintManagement() {
                                 onMark={handleMarkClick}
                                 onDecline={handleDeclineClick}
                                 disabled={actionLoading}
+                                onRowClick={(id) => nav(`/org/complaint/${id}`)}
                             />
                         </div>
                     ) : (

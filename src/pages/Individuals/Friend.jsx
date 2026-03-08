@@ -1,10 +1,10 @@
 import { useEffect, useState } from "react";
 import { useSelector } from "react-redux";
-import Navbar from "../../components/Layout/Navbar";
-import FriendsHeader from "../../components/Friends/FriendsHeader";
-import FriendsList from "../../components/Friends/FriendsList";
-import FriendRequests from "../../components/Friends/FriendRequests";
-import SearchResults from "../../components/Friends/SearchResults";
+import Navbar from "../../components/layout/Navbar";
+import FriendsHeader from "../../features/chat/components/Friends/FriendsHeader";
+import FriendsList from "../../features/chat/components/Friends/FriendsList";
+import FriendRequests from "../../features/chat/components/Friends/FriendRequests";
+import SearchResults from "../../features/chat/components/Friends/SearchResults";
 import useFetchData from "../../hooks/FetchData.js";
 import usePostData from "../../hooks/PostData.js";
 
@@ -66,18 +66,18 @@ export default function Friends() {
 
     const friendsList = Array.isArray(friendsApi.result)
         ? friendsApi.result
-        : friendsApi.result.data || [];
+        : friendsApi.result?.data || [];
 
     const pendingList = Array.isArray(pendingApi.result)
         ? pendingApi.result
-        : pendingApi.result.data || [];
+        : pendingApi.result?.data || [];
 
     const pendingIds = pendingList.map((p) => p.sender_id);
 
     const searchResults = (
         Array.isArray(searchUsersApi.result)
             ? searchUsersApi.result
-            : searchUsersApi.result.data || []
+            : searchUsersApi.result?.data || []
     ).filter((u) => u.user_id !== myId && !pendingIds.includes(u.user_id));
 
     const sendFriendRequest = (receiverId) => {

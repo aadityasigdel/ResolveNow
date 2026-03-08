@@ -1,19 +1,19 @@
 import { FaBullhorn, FaChartLine, FaShieldAlt } from "react-icons/fa";
 
 // Import modular components
-import Card from "../../../components/Landing/Card";
-import Footer from "../../../components/Landing/Footer";
-import Hero from "../../../components/Landing/HeroSection";
-import Navbar from "../../../components/Landing/Navbar";
-import Section from "../../../components/Landing/Section";
-import StepCard from "../../../components/Landing/StepCard";
+import Card from "../../../features/landing/components/Landing/Card";
+import Footer from "../../../features/landing/components/Landing/Footer";
+import Hero from "../../../features/landing/components/Landing/HeroSection";
+import Navbar from "../../../features/landing/components/Landing/Navbar";
+import Section from "../../../features/landing/components/Landing/Section";
+import StepCard from "../../../features/landing/components/Landing/StepCard";
 
 const LandingPage = () => {
     return (
         <div className="min-h-screen bg-[#0F172A] text-white">
             <Navbar />
             <Hero />
-         
+
             <Section
                 id="LearnMore"
                 title="Why Us?"
@@ -35,7 +35,7 @@ const LandingPage = () => {
                     text="Monitor progress and responses in real-time. Stay updated on your complaint's status."
                 />
             </Section>
-         
+
             <Section
                 title="How it Works"
                 subtitle="Simple steps to make your voice heard"
