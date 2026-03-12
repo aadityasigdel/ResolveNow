@@ -1,6 +1,7 @@
 const express = require("express");
 const router = express.Router();
 const authenticateToken = require("../middleware/AuthMiddleware");
+const pool = require("../db");
 
 const { GetAllUsers, GetUserByID } = require("../controllers/User");
 const { EditProfile } = require("../controllers/EditProfile");
@@ -47,9 +48,10 @@ router.get("/:id", authenticateToken, async (req, res) => {
             return res.status(404).json({ error: "User not found" });
         }
 
-
+        // Remove avatar from this response to keep it light
         if (user.avatar) {
-            user.avatar = user.avatar.toString("base64");
+             delete user.avatar;
+             user.has_avatar = true;
         }
 
         res.json({
@@ -60,6 +62,30 @@ router.get("/:id", authenticateToken, async (req, res) => {
     } catch (err) {
         console.error(err);
         res.status(500).json({ error: "Failed to fetch user" });
+    }
+});
+
+// IMAGE STREAM FOR AVATARS
+router.get("/:id/avatar", async (req, res) => {
+    try {
+        const userId = Number(req.params.id);
+        const result = await pool.query(
+            "SELECT avatar FROM users WHERE user_id = $1",
+            [userId]
+        );
+
+        if (result.rows.length === 0 || !result.rows[0].avatar) {
+            return res.status(404).send("Not found");
+        }
+
+        const avatar = result.rows[0].avatar;
+        
+        // Check if it's already a URL (e.g. from Google) or raw bytes
+        // If stored as bytes in the table, result.rows[0].avatar is a Buffer
+        res.set("Content-Type", "image/jpeg"); // Default to jpeg
+        res.send(avatar);
+    } catch (err) {
+        res.status(500).send("Error");
     }
 });
 

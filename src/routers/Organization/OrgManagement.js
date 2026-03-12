@@ -6,12 +6,21 @@ const { MarkAsNoticed } = require("../../controllers/Organization/ComplaintNotic
 const {
     GetAllOrgComplaints, GetOrganizationStats
 } = require("../../controllers/Organization/OrgDashboard");
+const { GetAllOrganizations } = require("../../controllers/User");
 const {
     DeclineReport,
 } = require("../../controllers/Organization/DeclineComplaint");
 
 const { getOrgById, updateOrgProfile } = require("../../controllers/Organization/OrgProfile")
 
+router.get("/all-orgs", authenticateToken, async (req, res) => {
+    try {
+        const orgs = await GetAllOrganizations();
+        res.json({ success: true, data: orgs });
+    } catch (err) {
+        res.status(500).json({ success: false, message: "Failed to fetch organizations" });
+    }
+});
 
 router.post("/complaints/all", authenticateToken, requireOrganization, async (req, res) => {
     try {

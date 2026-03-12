@@ -5,6 +5,7 @@ const authenticateToken = require("../middleware/AuthMiddleware");
 
 const {
     GetAllComplaints,
+    GetComplaintsByUserId,
 } = require("../controllers/ComplaintManagement/Complaint");
 
 const {
@@ -33,7 +34,6 @@ const upload = multer({
 
 
 // GET ALL
-
 router.get("/all", authenticateToken, async (req, res) => {
     try {
         const data = await GetAllComplaints();
@@ -48,6 +48,25 @@ router.get("/all", authenticateToken, async (req, res) => {
         res.status(500).json({
             success: false,
             error: "Failed to fetch complaints",
+        });
+    }
+});
+
+// GET BY USER ID
+router.get("/user/:id", authenticateToken, async (req, res) => {
+    try {
+        const userId = Number(req.params.id);
+        const data = await GetComplaintsByUserId(userId);
+
+        res.status(200).json({
+            success: true,
+            data: data || [],
+        });
+    } catch (err) {
+        console.error("GetComplaintsByUserId error:", err);
+        res.status(500).json({
+            success: false,
+            error: "Failed to fetch user complaints",
         });
     }
 });

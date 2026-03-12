@@ -6,15 +6,24 @@ const { GetNotificationByUserID } = require("../controllers/Notification/Notify"
 const { MarkAsReadById } = require("../controllers/Notification/MarkAsRead");
 
 
-// GET Notifications
-
+// GET Notifications (paginated)
 router.get("/list", authenticateToken, async (req, res) => {
     try {
-        const data = await GetNotificationByUserID(req.user.user_id);
+        const page = parseInt(req.query.page) || 1;
+        const limit = parseInt(req.query.limit) || 8;
+
+        if (page < 1 || limit < 1 || limit > 50) {
+            return res.status(400).json({
+                success: false,
+                message: "Invalid pagination parameters",
+            });
+        }
+
+        const result = await GetNotificationByUserID(req.user.user_id, page, limit);
 
         res.json({
             success: true,
-            data,
+            ...result,          // data, total, page, limit, totalPages
         });
     } catch (error) {
         console.error(error);
@@ -24,6 +33,7 @@ router.get("/list", authenticateToken, async (req, res) => {
         });
     }
 });
+
 
 
 

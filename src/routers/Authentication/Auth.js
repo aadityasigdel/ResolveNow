@@ -146,4 +146,82 @@ route.post("/resetpassword", async (req, res) => {
 });
 
 
+const { OAuth2Client } = require('google-auth-library');
+const googleClient = new OAuth2Client(process.env.GOOGLE_CLIENT_ID);
+
+// Google Login
+route.post('/google', async (req, res) => {
+  try {
+    const { token: googleToken } = req.body;
+
+    if (!googleToken) {
+      return res.status(400).json({ message: 'Google token is required' });
+    }
+
+    // Verify Google Token
+    const ticket = await googleClient.verifyIdToken({
+      idToken: googleToken,
+      audience: process.env.GOOGLE_CLIENT_ID,
+    });
+
+    const payload = ticket.getPayload();
+    const { sub: google_id, email, name, picture: avatar } = payload;
+
+    // 1. Check if user exists by google_id
+    let result = await pool.query(
+      'SELECT user_id, name, email, role FROM users WHERE google_id = $1',
+      [google_id]
+    );
+
+    let user = result.rows[0];
+
+    // 2. If not found by google_id, check by email
+    if (!user) {
+      result = await pool.query(
+        'SELECT user_id, name, email, role, google_id FROM users WHERE email = $1',
+        [email]
+      );
+      user = result.rows[0];
+
+      if (user) {
+        // Link google_id to existing account
+        await pool.query(
+          'UPDATE users SET google_id = $1, auth_provider = $2 WHERE user_id = $3',
+          [google_id, 'google', user.user_id]
+        );
+      } else {
+        // 3. Create new user
+        const newUserResult = await pool.query(
+          `INSERT INTO users (name, email, google_id, avatar, role, auth_provider) 
+           VALUES ($1, $2, $3, $4, $5, $6) 
+           RETURNING user_id, name, email, role`,
+          [name, email, google_id, avatar, 'user', 'google']
+        );
+        user = newUserResult.rows[0];
+      }
+    }
+
+    // Generate JWT
+    const token = jwt.sign(
+      {
+        user_id: user.user_id,
+        email: user.email,
+        role: user.role
+      },
+      process.env.JWT_SECRET,
+      { expiresIn: '3d' }
+    );
+
+    res.status(200).json({
+      success: true,
+      token,
+      user
+    });
+
+  } catch (err) {
+    console.error('Google Login error:', err);
+    res.status(500).json({ message: 'Google authentication failed' });
+  }
+});
+
 module.exports = route;

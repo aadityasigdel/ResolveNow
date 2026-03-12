@@ -17,19 +17,22 @@ const GetUserByID = async (userid) => {
     try {
         const result = await pool.query(
             `SELECT 
-        user_id,
-        name,
-        email,
-        role,
-        contact_number,
-        address,
-        org_type,
-        org_description,
-        avatar,
-        bio,
-        created_at
-       FROM users 
-       WHERE user_id = $1`,
+        u.user_id,
+        u.name,
+        u.email,
+        u.role,
+        u.contact_number,
+        u.address,
+        u.org_type,
+        u.org_description,
+        u.avatar,
+        u.bio,
+        u.created_at,
+        (SELECT COUNT(*)::int FROM complaint c WHERE c.user_id = u.user_id) AS complaints_count,
+        (SELECT COUNT(*)::int FROM vote v WHERE v.user_id = u.user_id) AS votes_count,
+        (SELECT COUNT(*)::int FROM complaint c WHERE c.user_id = u.user_id AND c.status = 'Resolved') AS resolved_count
+       FROM users u
+       WHERE u.user_id = $1`,
             [userid]
         );
         return result.rows[0];
@@ -52,8 +55,22 @@ const CreateUser = async (email, password, name) => {
 };
 
 
+// Get all organizations
+const GetAllOrganizations = async () => {
+    try {
+        const result = await pool.query(
+            "SELECT user_id, name, email FROM users WHERE role = 'org'"
+        );
+        return result.rows;
+    } catch (err) {
+        console.error('Database query error:', err.stack);
+        throw err;
+    }
+};
+
 module.exports = {
     GetAllUsers,
     GetUserByID,
-    CreateUser
+    CreateUser,
+    GetAllOrganizations
 };

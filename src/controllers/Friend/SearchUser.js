@@ -8,11 +8,7 @@ const SearchUsers = async (query) => {
                 user_id,
                 name,
                 email,
-                CASE
-                WHEN avatar IS NOT NULL
-                THEN encode(avatar, 'base64')
-                ELSE NULL
-                END AS user_avatar
+                (avatar IS NOT NULL) AS has_avatar
             FROM users
             WHERE name ILIKE $1
                 OR email ILIKE $1

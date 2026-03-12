@@ -108,6 +108,42 @@ const admindata = async () => {
     const { rows } = await pool.query(query);
     const result = rows[0];
 
+    // Fetch recent notifications
+    const notificationsQuery = `
+        SELECT 
+            notification_id as id,
+            type,
+            message as description,
+            created_at as time
+        FROM notification
+        ORDER BY created_at DESC
+        LIMIT 5
+    `;
+    const notificationsResult = await pool.query(notificationsQuery);
+
+    const recentNotifications = notificationsResult.rows.map(n => {
+        // Simple human readable time difference
+        const diffMs = new Date() - new Date(n.time);
+        const diffMins = Math.floor(diffMs / 60000);
+        const diffHours = Math.floor(diffMins / 60);
+        const diffDays = Math.floor(diffHours / 24);
+
+        let formattedTime = "Just now";
+        if (diffMins >= 1 && diffMins < 60) formattedTime = `${diffMins}m ago`;
+        else if (diffHours >= 1 && diffHours < 24) formattedTime = `${diffHours}h ago`;
+        else if (diffDays >= 1) formattedTime = `${diffDays}d ago`;
+
+        return {
+            id: n.id,
+            title: n.type.replace(/_/g, " ").toUpperCase(),
+            description: n.description,
+            time: formattedTime,
+            type: "info",
+            gradientFrom: "#4f46e5",
+            gradientTo: "#3b82f6"
+        };
+    });
+
     const calculateChange = (current, previous) => {
         const curr = Number(current);
         const prev = Number(previous);
@@ -154,6 +190,7 @@ const admindata = async () => {
             pendingReports: parseInt(result.pending_reports),
             totalVotes: parseInt(result.total_votes),
         },
+        recentNotifications
     };
 };
 
