@@ -4,6 +4,19 @@ export default function FriendRequestCard({ request, onAccept, onDecline }) {
     return (
         <div className="bg-white/5 rounded-xl p-4 border border-white/10">
             <div className="flex items-center gap-3 mb-4">
+                <img
+                    src={
+                        request.has_avatar
+                            ? `http://localhost:3000/api/user/${request.user_id}/avatar`
+                            : "/default-avatar.png"
+                    }
+                    alt={`${request.name} avatar`}
+                    className="w-12 h-12 rounded-full object-cover border border-white/10"
+                    onError={(e) => {
+                        e.target.onerror = null;
+                        e.target.src = "/default-avatar.png";
+                    }}
+                />
                 <div>
                     <h3 className="text-white font-medium">{request.name}</h3>
                     <p className="text-white/60 text-sm">{request.email}</p>

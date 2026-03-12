@@ -1,11 +1,11 @@
 import React from "react";
+import { useNavigate } from "react-router-dom";
 
 export default function OrgComplaintTable({
     complaints = [],
     onMark,
     onDecline,
     disabled,
-    onRowClick,
 }) {
     const validComplaints = Array.isArray(complaints)
         ? complaints.filter((c) => c && typeof c === "object")
@@ -18,6 +18,8 @@ export default function OrgComplaintTable({
             </div>
         );
     }
+
+    const nav = useNavigate();
 
     return (
         <div className="overflow-x-auto rounded-lg border border-gray-700 bg-[#1B1C4A]/80">
@@ -42,7 +44,9 @@ export default function OrgComplaintTable({
                                     ? `complaint-${c.complaint_id}-${idx}`
                                     : `complaint-idx-${idx}`
                             }
-                            onClick={() => onRowClick(c.complaint_id)}
+                            onClick={() =>
+                                nav(`/org/complaint/${c.complaint_id}`)
+                            }
                             className="hover:bg-gray-800 transition"
                         >
                             <td className="p-6">{c.complaint_id}</td>

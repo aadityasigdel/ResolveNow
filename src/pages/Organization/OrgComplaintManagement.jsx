@@ -112,7 +112,7 @@ export default function OrgComplaintManagement() {
                 "http://localhost:3000/org/report/decline",
                 {
                     reportId: selectedComplaint.complaintId,
-                    message: declineReason,
+                    reason: declineReason,
                 },
                 token,
             );
@@ -280,7 +280,7 @@ export default function OrgComplaintManagement() {
                                 onMark={handleMarkClick}
                                 onDecline={handleDeclineClick}
                                 disabled={actionLoading}
-                                onRowClick={(id) => nav(`/org/complaint/${id}`)}
+                                
                             />
                         </div>
                     ) : (

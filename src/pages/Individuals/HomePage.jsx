@@ -176,12 +176,7 @@ export default function HomePage() {
                                     reviews={complaint.feedback_count || 0}
                                     location={complaint.address || "Unknown"}
                                     hasImage={complaint.has_image}
-                                    VoteComponent={() => (
-                                        <Vote
-                                            complaintId={complaint.complaint_id}
-                                            onVoteSuccess={handleVoteSuccess}
-                                        />
-                                    )}
+                                    onVoteSuccess={handleVoteSuccess}
                                 />
                             </div>
                         );

@@ -46,6 +46,7 @@ export default function RouteSetup() {
                 <Route path="/Trending" element={<Trending />} />
                 <Route path="/map" element={<Map />} />
                 <Route path="/Profile" element={<Profile />} />
+                <Route path="/Profile/:Id" element={<Profile />} />
                 <Route path="/Submit" element={<ComplaintSubmit />} />
                 <Route path="/Friend" element={<Friends />} />
                 <Route path="/EditUser" element={<EditUser />} />

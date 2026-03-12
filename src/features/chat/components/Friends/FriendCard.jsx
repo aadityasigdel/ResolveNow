@@ -8,12 +8,16 @@ export default function FriendCard({ friend }) {
                 <div className="flex items-center gap-3">
                     <img
                         src={
-                            friend.user_avatar
-                                ? ( `data:image/png;base64,${friend.user_avatar}`)
+                            friend.has_avatar
+                                ? `http://localhost:3000/api/user/${friend.user_id}/avatar`
                                 : "/default-avatar.png"
                         }
                         alt={`${friend.name} avatar`}
-                        className="w-14 h-14 rounded-full object-cover"
+                        className="w-14 h-14 rounded-full object-cover border border-white/10"
+                        onError={(e) => {
+                            e.target.onerror = null;
+                            e.target.src = "/default-avatar.png";
+                        }}
                     />
 
                     <div>
@@ -21,7 +25,7 @@ export default function FriendCard({ friend }) {
                             {friend.name}
                         </h3>
                         <p className="text-white/60 text-sm">
-                            {friend.mutualFriends} mutual friends
+                            {friend.mutualFriends || 0} mutual friends
                         </p>
                     </div>
                 </div>

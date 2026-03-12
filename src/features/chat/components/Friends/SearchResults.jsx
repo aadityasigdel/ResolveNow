@@ -26,11 +26,15 @@ export default function SearchResults({
                             <div className="flex items-center gap-3">
                                 <img
                                     src={
-                                        user.user_avatar
-                                            ? (user.user_avatar.startsWith('data:') ? user.user_avatar : `data:image/png;base64,${user.user_avatar}`)
+                                        user.has_avatar
+                                            ? `http://localhost:3000/api/user/${user.user_id}/avatar`
                                             : "/default-avatar.png"
                                     }
-                                    className="w-14 h-14 rounded-full object-cover"
+                                    className="w-14 h-14 rounded-full object-cover border border-white/10"
+                                    onError={(e) => {
+                                        e.target.onerror = null;
+                                        e.target.src = "/default-avatar.png";
+                                    }}
                                 />
                                 <div>
                                     <p className="text-white font-medium">
