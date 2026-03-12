@@ -31,6 +31,7 @@ import AuthRoutes from "./AuTHRoutes";
 import OrganizationProtection from "./OrganizationProtection";
 import Announcement from "../pages/Individuals/Announcement";
 import OrgComplaintDetails from "../pages/Organization/OrgComplaintDetails";
+import ViewProfile from "../pages/Individuals/ViewProfile";
 export default function RouteSetup() {
     return (
         <Routes>
@@ -46,12 +47,12 @@ export default function RouteSetup() {
                 <Route path="/Trending" element={<Trending />} />
                 <Route path="/map" element={<Map />} />
                 <Route path="/Profile" element={<Profile />} />
-                <Route path="/Profile/:Id" element={<Profile />} />
                 <Route path="/Submit" element={<ComplaintSubmit />} />
                 <Route path="/Friend" element={<Friends />} />
                 <Route path="/EditUser" element={<EditUser />} />
                 <Route path="/chat" element={<Chat />} />
                 <Route path="/Announcement" element={<Announcement />} />
+                <Route path="/user/:userId" element={<ViewProfile />} />
             </Route>
 
             <Route element={<AdminProtection />}>

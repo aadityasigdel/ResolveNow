@@ -1,6 +1,5 @@
 import { useEffect } from "react";
 import { useSelector } from "react-redux";
-import { useParams } from "react-router-dom";
 import Navbar from "../../components/layout/Navbar";
 import useFetchData from "../../hooks/FetchData.js";
 
@@ -8,20 +7,17 @@ import ProfileHeader from "../../features/user/components/Profile/ProfileHeader"
 import UserComplaints from "../../features/user/components/Profile/UserComplaints";
 
 export default function Profile() {
-    const { Id } = useParams();
     const token = useSelector((state) => state.auth.token);
-    const currentUser = useSelector((state) => state.auth.user);
-    
-    // If Id is present in URL, use it; otherwise use logged-in user's ID
-    const displayedUserId = Id || currentUser?.user_id;
+    const users = useSelector((state) => state.auth.user);
+    const userId = users?.user_id;
 
     const { fetchData, result, loading, responseError } = useFetchData();
 
     useEffect(() => {
-        if (!token || !displayedUserId) return;
+        if (!token || !userId) return;
 
-        fetchData(`http://localhost:3000/api/user/${displayedUserId}`, token);
-    }, [displayedUserId, token, fetchData]);
+        fetchData(`http://localhost:3000/api/user/${userId}`, token);
+    }, [userId, token]);
 
     if (loading) return <p className="text-white p-10">Loading profile...</p>;
     if (responseError)
@@ -88,7 +84,7 @@ export default function Profile() {
                 </div>
 
                 {/* My Complaints Section */}
-                <UserComplaints userId={displayedUserId} />
+                <UserComplaints userId={userId} />
 
                 {/* Footer note */}
                 <div className="text-center pt-8 border-t border-white/5">

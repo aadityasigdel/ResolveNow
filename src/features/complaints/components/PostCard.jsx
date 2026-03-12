@@ -1,13 +1,12 @@
 import React, { useState, useEffect, useRef } from "react";
-import { FaEllipsisV } from "react-icons/fa";
 import { useNavigate } from "react-router-dom";
+import { FaEllipsisV } from "react-icons/fa";
 import Review from "../FeedFeatures/Review";
 import Vote from "../FeedFeatures/Vote";
 import ReportModal from "../FeedFeatures/ReportModal";
 
 const PostCard = React.memo(function PostCard({
     complaintId,
-    postUserId,
     user,
     avatar,
     timeAgo,
@@ -21,6 +20,7 @@ const PostCard = React.memo(function PostCard({
     onVoteSuccess,
     hasImage,
     showMenuOption = false,
+    userId,
 }) {
     const navigate = useNavigate();
     const [showComments, setShowComments] = useState(false);
@@ -33,12 +33,6 @@ const PostCard = React.memo(function PostCard({
     
     const cardRef = useRef(null);
     const menuRef = useRef(null);
-
-    const handleUserClick = () => {
-        if (postUserId) {
-            navigate(`/Profile/${postUserId}`);
-        }
-    };
 
     // ================= CLOSE MENU ON CLICK OUTSIDE =================
     useEffect(() => {
@@ -139,21 +133,21 @@ const PostCard = React.memo(function PostCard({
             <div ref={cardRef} className="bg-[#1B1C4A] rounded-2xl overflow-hidden shadow-lg mb-8 border border-white/5">
                 {/* HEADER */}
                 <div className="p-5 border-b border-[#2A2B6B] flex justify-between items-start">
-                    <div 
-                        className="flex items-center gap-3 mb-3 cursor-pointer group"
-                        onClick={handleUserClick}
+                    <button
+                        onClick={() => userId && navigate(`/user/${userId}`)}
+                        className={`flex items-center gap-3 mb-3 text-left ${userId ? "hover:opacity-80 cursor-pointer" : "cursor-default"} transition-opacity`}
                     >
                         <img
                             src={avatarSrc}
                             alt={user || "User"}
-                            className="w-10 h-10 rounded-full object-cover border border-white/10 group-hover:border-blue-400 transition-colors"
+                            className="w-10 h-10 rounded-full object-cover border border-white/10 flex-shrink-0"
                             onError={(e) => {
                                 e.target.onerror = null;
                                 setAvatarSrc("/default-avatar.png");
                             }}
                         />
                         <div>
-                            <p className="font-semibold text-white group-hover:text-blue-400 transition-colors">
+                            <p className="font-semibold text-white hover:underline">
                                 {user || "Anonymous"}
                             </p>
                             <p className="text-sm text-gray-400">
@@ -161,16 +155,13 @@ const PostCard = React.memo(function PostCard({
                                 {distance && ` • ${distance}`}
                             </p>
                         </div>
-                    </div>
+                    </button>
 
                     {/* Menu Button */}
                     {showMenuOption && (
                         <div className="relative" ref={menuRef}>
                             <button 
-                                onClick={(e) => {
-                                    e.stopPropagation();
-                                    setShowMenu(!showMenu);
-                                }}
+                                onClick={() => setShowMenu(!showMenu)}
                                 className="text-gray-400 hover:text-white p-2 rounded-full hover:bg-white/5 transition-colors"
                             >
                                 <FaEllipsisV />

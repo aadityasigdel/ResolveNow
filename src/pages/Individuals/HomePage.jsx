@@ -153,6 +153,7 @@ export default function HomePage() {
                             >
                                 <PostCard
                                     complaintId={complaint.complaint_id}
+                                    userId={complaint.user_id}
                                     user={complaint.user_name || "Anonymous"}
                                     avatar={complaint.user_avatar}
                                     timeAgo={new Date(
