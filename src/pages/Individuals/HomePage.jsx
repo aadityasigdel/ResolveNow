@@ -21,7 +21,7 @@ export default function HomePage() {
 
     const observerRef = useRef();
 
-    // ================= GET USER LOCATION =================
+    //  GET USER LOCATION
     useEffect(() => {
         if (!navigator.geolocation) {
             setLocation({ lat: 0, lng: 0 });
@@ -41,7 +41,6 @@ export default function HomePage() {
         );
     }, []);
 
-    // ================= RESET WHEN TOKEN CHANGES =================
     useEffect(() => {
         if (!token) return;
         setAllPosts([]);
@@ -49,7 +48,7 @@ export default function HomePage() {
         setHasMore(true);
     }, [token]);
 
-    // ================= FETCH FEED =================
+    //  FETCH FEED
     useEffect(() => {
         if (!token || !location || !hasMore) return;
 
@@ -59,7 +58,7 @@ export default function HomePage() {
         });
     }, [token, location, page, hasMore, fetchData]);
 
-    // ================= HANDLE API RESPONSE =================
+    //  HANDLE API RESPONSE
     useEffect(() => {
         if (!result?.data) return;
 
@@ -82,7 +81,7 @@ export default function HomePage() {
         }
     }, [result, page]);
 
-    // ================= INFINITE SCROLL =================
+    //feed scrolL
     const lastPostRef = useCallback(
         (node) => {
             if (loading) return;
@@ -99,7 +98,7 @@ export default function HomePage() {
         [loading, hasMore],
     );
 
-    // ================= NAVIGATION =================
+    //  NAVIGATION
     const handleShareIssue = useCallback(() => {
         navigate("/Submit");
     }, [navigate]);
@@ -126,11 +125,18 @@ export default function HomePage() {
     return (
         <div className="flex flex-col min-h-screen bg-gradient-to-b from-[#0B1026] via-[#0f142e] to-[#070a1a] text-white">
             <Navbar />
-
             <div className="flex flex-1">
                 <Sidebar className="hidden md:block w-64 flex-shrink-0" />
 
                 <main className="flex-1 max-w-4xl mx-auto w-full p-4 md:p-6 lg:p-8">
+                    <div className="text-center py-8 ">
+                        <button
+                            onClick={handleShareIssue}
+                            className="px-6 py-2 w-xl text-md font-bold bg-gradient-to-r cursor-pointer from-[#0EA5E9] to-[#6D28D9] rounded-md"
+                        >
+                            Share New Issue
+                        </button>
+                    </div>
                     {responseError && (
                         <div className="bg-red-900/20 border border-red-700 rounded-xl p-4 mb-6 text-center">
                             <p className="text-red-400">{responseError}</p>
@@ -139,7 +145,7 @@ export default function HomePage() {
 
                     {!loading && allPosts.length === 0 && (
                         <div className="text-center py-12 text-gray-400">
-                            No issues found near you.
+                            No issues found.
                         </div>
                     )}
 
@@ -162,8 +168,8 @@ export default function HomePage() {
                                     distance={
                                         complaint.distance_km
                                             ? `${complaint.distance_km.toFixed(
-                                                1,
-                                            )} km`
+                                                  1,
+                                              )} km`
                                             : "Nearby"
                                     }
                                     title={complaint.title}
@@ -185,14 +191,14 @@ export default function HomePage() {
 
                     {loading && (
                         <p className="text-center text-gray-400 py-6">
-                            Loading issues...
+                            Loading
                         </p>
                     )}
 
                     {!hasMore && allPosts.length > 0 && (
                         <div className="text-center py-8 mt-8">
                             <h3 className="text-xl font-bold mb-2">
-                                You've seen all issues 🚀
+                                Load More
                             </h3>
                             <button
                                 onClick={handleShareIssue}
@@ -203,7 +209,7 @@ export default function HomePage() {
                         </div>
                     )}
 
-                    {/* Floating Button (Mobile) */}
+                    {/* Floating Button */}
                     <button
                         onClick={handleShareIssue}
                         className="md:hidden fixed bottom-6 right-6 w-14 h-14 bg-purple-600 rounded-full flex items-center justify-center shadow-lg"

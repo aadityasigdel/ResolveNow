@@ -1,16 +1,16 @@
-import React, { useState } from "react";
-import { useSelector, useDispatch } from "react-redux";
-import { Link, useNavigate, useLocation } from "react-router-dom";
+import { useState } from "react";
 import {
-    FaUserCircle,
-    FaBell,
-    FaSignOutAlt,
-    FaHome,
-    FaUsers,
-    FaChartLine,
     FaBars,
+    FaBell,
+    FaChartLine,
+    FaHome,
+    FaSignOutAlt,
     FaTimes,
+    FaUserCircle,
+    FaUsers,
 } from "react-icons/fa";
+import { useDispatch, useSelector } from "react-redux";
+import { Link, useLocation, useNavigate } from "react-router-dom";
 import LogoImg from "/Image/Logo.png";
 
 const Navbar = () => {
@@ -30,6 +30,7 @@ const Navbar = () => {
         { name: "Home", path: "/Home", icon: <FaHome /> },
         { name: "Feed", path: "/Trending", icon: <FaChartLine /> },
         { name: "Friends", path: "/Friend", icon: <FaUsers /> },
+        { name: "Map", path: "/map", icon: <FaBell /> },
         { name: "Notifications", path: "/notification", icon: <FaBell /> },
         { name: "Announcements", path: "/Announcement", icon: <FaBell /> },
     ];

@@ -20,11 +20,9 @@ export default function MapContainer({
     const markersRef = useRef({});
     const [mapError, setMapError] = useState(null);
 
-    // Get API key from environment variables (Vite uses import.meta.env)
-    const googleMapsApiKey = import.meta.env.VITE_GOOGLE_MAPS_API_KEY || 
-                             import.meta.env.VITE_GOOGLE_MAPS_KEY;
+    const googleMapsApiKey = import.meta.env.VITE_GOOGLE_MAPS_KEY;
 
-    // Load Google Maps API
+    // Load Google Maps
     const { isLoaded, loadError } = useJsApiLoader({
         id: "google-map-script",
         googleMapsApiKey: googleMapsApiKey,
@@ -44,7 +42,6 @@ export default function MapContainer({
         setMap(null);
     }, []);
 
-    // Handle focus changes
     useEffect(() => {
         if (focusId && map) {
             console.log(
@@ -52,11 +49,9 @@ export default function MapContainer({
                 focusId,
             );
 
-            // Find the complaint to focus on
             const complaintToFocus = complaints.find((c) => c.id === focusId);
 
             if (complaintToFocus) {
-                // Pan to the complaint location
                 const position = {
                     lat: complaintToFocus.lat,
                     lng: complaintToFocus.lng,
@@ -70,25 +65,25 @@ export default function MapContainer({
                 console.log("MapContainer: Panned to position:", position);
             }
         } else if (!focusId && map) {
-            // Reset view when focus is cleared
             map.setZoom(12);
             map.panTo(center);
         }
     }, [focusId, map, complaints]);
 
-    // Update activeId
     useEffect(() => {
         setActiveId(focusId || null);
     }, [focusId]);
 
-    const handleMarkerClick = (useCallback)((complaintId) => {
-        setActiveId(complaintId);
-        if (onComplaintClick) {
-            onComplaintClick(complaintId);
-        }
-    }, [onComplaintClick]);
+    const handleMarkerClick = useCallback(
+        (complaintId) => {
+            setActiveId(complaintId);
+            if (onComplaintClick) {
+                onComplaintClick(complaintId);
+            }
+        },
+        [onComplaintClick],
+    );
 
-    // Handle loading errors
     if (loadError) {
         return (
             <div
@@ -97,7 +92,9 @@ export default function MapContainer({
             >
                 <div className="text-red-400 text-center bg-red-400/10 p-6 rounded-lg">
                     <p className="text-lg mb-2">Error loading Google Maps</p>
-                    <p className="text-sm">Please check your API key configuration</p>
+                    <p className="text-sm">
+                        Please check your API key configuration
+                    </p>
                 </div>
             </div>
         );

@@ -1,34 +1,22 @@
-import { useState, useEffect } from "react";
 import axios from "axios";
+import { useEffect, useState } from "react";
+import useFetchData from "../../../hooks/FetchData";
 
 export default function ReportModal({ isOpen, onClose, complaintId }) {
-    const [organizations, setOrganizations] = useState([]);
     const [selectedOrg, setSelectedOrg] = useState("");
-    const [loading, setLoading] = useState(false);
     const [submitting, setSubmitting] = useState(false);
     const [error, setError] = useState("");
     const [success, setSuccess] = useState(false);
+    const { fetchData, result, responseError, loading: resloading } = useFetchData();
+    const organizations = result?.data || result || [];
+
 
     useEffect(() => {
         if (isOpen) {
-            fetchOrganizations();
-        }
-    }, [isOpen]);
-
-    const fetchOrganizations = async () => {
-        try {
-            setLoading(true);
             const token = localStorage.getItem("token");
-            const response = await axios.get("http://localhost:3000/org/all-orgs", {
-                headers: { Authorization: `Bearer ${token}` }
-            });
-            setOrganizations(response.data.data || []);
-        } catch (err) {
-            setError("Failed to load organizations");
-        } finally {
-            setLoading(false);
+            fetchData("http://localhost:3000/api/organizations", token);
         }
-    };
+    }, [isOpen, fetchData]);
 
     const handleSubmit = async (e) => {
         e.preventDefault();
@@ -45,9 +33,9 @@ export default function ReportModal({ isOpen, onClose, complaintId }) {
                 "http://localhost:3000/api/complaint/report",
                 {
                     complaintId,
-                    organizationId: selectedOrg
+                    organizationId: selectedOrg,
                 },
-                { headers: { Authorization: `Bearer ${token}` } }
+                { headers: { Authorization: `Bearer ${token}` } },
             );
             setSuccess(true);
             setTimeout(() => {
@@ -65,20 +53,24 @@ export default function ReportModal({ isOpen, onClose, complaintId }) {
 
     return (
         <div className="fixed inset-0 z-[100] flex items-center justify-center p-4">
-            <div 
-                className="absolute inset-0 bg-black/70 backdrop-blur-sm" 
+            <div
+                className="absolute inset-0 bg-black/70 backdrop-blur-sm"
                 onClick={onClose}
             />
-            
+
             <div className="relative bg-[#1B1C4A] w-full max-w-md rounded-2xl shadow-2xl border border-white/10 p-6 animate-in zoom-in duration-200">
-                <h3 className="text-xl font-bold text-white mb-4">Report Complaint</h3>
-                
+                <h3 className="text-xl font-bold text-white mb-4">
+                    Report Complaint
+                </h3>
+
                 {success ? (
                     <div className="text-center py-6">
                         <div className="w-16 h-16 bg-green-500/20 rounded-full flex items-center justify-center mx-auto mb-4">
                             <span className="text-green-500 text-3xl">✓</span>
                         </div>
-                        <p className="text-green-400 font-semibold">Reported successfully!</p>
+                        <p className="text-green-400 font-semibold">
+                            Reported successfully!
+                        </p>
                     </div>
                 ) : (
                     <form onSubmit={handleSubmit} className="space-y-4">
@@ -86,17 +78,25 @@ export default function ReportModal({ isOpen, onClose, complaintId }) {
                             <label className="block text-sm text-gray-400 mb-2">
                                 Select Organization responsible for this area
                             </label>
-                            {loading ? (
+                            {resloading ? (
                                 <div className="h-10 bg-white/5 animate-pulse rounded-lg" />
                             ) : (
                                 <select
                                     value={selectedOrg}
-                                    onChange={(e) => setSelectedOrg(e.target.value)}
+                                    onChange={(e) =>
+                                        setSelectedOrg(e.target.value)
+                                    }
                                     className="w-full bg-white/5 border border-white/10 rounded-lg px-4 py-2.5 text-white focus:outline-none focus:ring-2 focus:ring-blue-500 appearance-none"
                                 >
-                                    <option value="" className="bg-[#1B1C4A]">Select Organization</option>
+                                    <option value="" className="bg-[#1B1C4A]">
+                                        Select Organization
+                                    </option>
                                     {organizations.map((org) => (
-                                        <option key={org.user_id} value={org.user_id} className="bg-[#1B1C4A]">
+                                        <option
+                                            key={org.user_id || org.id}
+                                            value={org.user_id || org.id}
+                                            className="bg-[#1B1C4A]"
+                                        >
                                             {org.name}
                                         </option>
                                     ))}
@@ -104,7 +104,9 @@ export default function ReportModal({ isOpen, onClose, complaintId }) {
                             )}
                         </div>
 
-                        {error && <p className="text-red-400 text-sm">{error}</p>}
+                        {error && (
+                            <p className="text-red-400 text-sm">{error}</p>
+                        )}
 
                         <div className="flex gap-3 pt-2">
                             <button
@@ -116,7 +118,7 @@ export default function ReportModal({ isOpen, onClose, complaintId }) {
                             </button>
                             <button
                                 type="submit"
-                                disabled={submitting || loading}
+                                disabled={submitting}
                                 className="flex-1 px-4 py-2.5 rounded-lg bg-blue-600 text-white font-semibold hover:bg-blue-500 disabled:opacity-50 transition-colors"
                             >
                                 {submitting ? "Reporting..." : "Submit Report"}
@@ -127,4 +129,5 @@ export default function ReportModal({ isOpen, onClose, complaintId }) {
             </div>
         </div>
     );
+
 }

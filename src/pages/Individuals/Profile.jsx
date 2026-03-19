@@ -86,12 +86,6 @@ export default function Profile() {
                 {/* My Complaints Section */}
                 <UserComplaints userId={userId} />
 
-                {/* Footer note */}
-                <div className="text-center pt-8 border-t border-white/5">
-                    <p className="text-gray-500 text-xs text-center">
-                        ResolveNow Platform • Helping communities improve together
-                    </p>
-                </div>
             </div>
         </div>
     );

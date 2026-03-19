@@ -231,7 +231,7 @@ export default function ComplaintSubmit() {
                                     </div>
                                 </div>
 
-                                {/* LOCATION */}
+                         
                                 <div className="bg-[#14184B]/30 backdrop-blur-sm rounded-xl border border-[#2a3349] p-6">
                                     <h2 className="text-xs font-semibold text-gray-400 uppercase tracking-wider mb-4">
                                         Location Details

@@ -34,7 +34,7 @@ const PostCard = React.memo(function PostCard({
     const cardRef = useRef(null);
     const menuRef = useRef(null);
 
-    // ================= CLOSE MENU ON CLICK OUTSIDE =================
+   
     useEffect(() => {
         const handleClickOutside = (event) => {
             if (menuRef.current && !menuRef.current.contains(event.target)) {
@@ -45,7 +45,7 @@ const PostCard = React.memo(function PostCard({
         return () => document.removeEventListener("mousedown", handleClickOutside);
     }, []);
 
-    // ================= AVATAR SETUP =================
+ 
     useEffect(() => {
         if (!avatar) {
             setAvatarSrc("/default-avatar.png");
@@ -58,7 +58,7 @@ const PostCard = React.memo(function PostCard({
         }
     }, [avatar]);
 
-    // ================= LAZY LOADING OBSERVER =================
+    
     useEffect(() => {
         if (!hasImage) return;
 
@@ -69,7 +69,7 @@ const PostCard = React.memo(function PostCard({
                     observer.disconnect();
                 }
             },
-            { threshold: 0.1, rootMargin: "200px" } // Build 200px buffer
+            { threshold: 0.1, rootMargin: "200px" } 
         );
 
         if (cardRef.current) observer.observe(cardRef.current);
@@ -77,7 +77,7 @@ const PostCard = React.memo(function PostCard({
         return () => observer.disconnect();
     }, [hasImage]);
 
-    // ================= FETCH PROTECTED IMAGE (LAZY) =================
+    
     useEffect(() => {
         if (!complaintId || !isVisible || !hasImage) return;
 
@@ -113,7 +113,7 @@ const PostCard = React.memo(function PostCard({
         };
     }, [complaintId, isVisible, hasImage]);
 
-    // ================= ESC CLOSE MODAL =================
+    
     useEffect(() => {
         const handleEsc = (e) => {
             if (e.key === "Escape") setShowComments(false);

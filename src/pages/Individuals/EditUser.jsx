@@ -16,7 +16,7 @@ export default function EditUser() {
         name: "",
         contactNumber: "",
         address: "",
-        avatar: null, // File object
+        avatar: null, 
         bio: "",
     });
 

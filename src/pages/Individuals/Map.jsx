@@ -1,15 +1,15 @@
-import { useEffect, useState, useMemo, useRef, useCallback } from "react";
+import { useCallback, useEffect, useMemo, useRef, useState } from "react";
+import {
+    FiAlertCircle,
+    FiFilter,
+    FiMapPin,
+    FiSearch,
+    FiX,
+} from "react-icons/fi";
 import { useSelector } from "react-redux";
 import Navbar from "../../components/layout/Navbar";
 import MapContainer from "../../features/complaints/components/Map/MapContainer";
 import useFetchData from "../../hooks/FetchData.js";
-import {
-    FiSearch,
-    FiFilter,
-    FiX,
-    FiMapPin,
-    FiAlertCircle,
-} from "react-icons/fi";
 
 export default function MapPage() {
     const token = useSelector((state) => state.auth.token);
@@ -84,7 +84,7 @@ export default function MapPage() {
         }
     }, [search, category, filteredComplaints]);
 
-    // Separate effect for initial data load with filters
+
     useEffect(() => {
         if (
             (search || category) &&
@@ -128,7 +128,6 @@ export default function MapPage() {
 
     const handleRetryMap = useCallback(() => {
         mapKeyRef.current = Date.now();
-        // Force a re-render by updating a state that triggers map remount
         setShowResultsList((prev) => prev);
     }, []);
 
@@ -159,7 +158,7 @@ export default function MapPage() {
         setShowResultsList((prev) => !prev);
     }, []);
 
-    // Check if filters are active
+
     const hasActiveFilters = search || category;
 
     return (
@@ -167,11 +166,8 @@ export default function MapPage() {
             <div className="sticky top-0 z-50">
                 <Navbar />
             </div>
-
-            {/* Enhanced Search & Filter Bar */}
             <div className="bg-[#0f142e] border-b border-white/10 sticky top-[64px] z-40">
                 <div className="max-w-7xl mx-auto px-4 py-3">
-                    {/* Main Search Row */}
                     <div className="flex items-center gap-2">
                         <div className="flex-1 relative">
                             <FiSearch className="absolute left-3 top-1/2 transform -translate-y-1/2 text-gray-400" />
@@ -193,7 +189,6 @@ export default function MapPage() {
                             )}
                         </div>
 
-                        {/* Category Filter Button  */}
                         <button
                             onClick={() => setShowFilters(!showFilters)}
                             className="md:hidden px-4 py-2.5 rounded-lg bg-white/5 border border-white/10 text-white hover:bg-white/10 transition-colors"
@@ -201,7 +196,6 @@ export default function MapPage() {
                             <FiFilter size={20} />
                         </button>
 
-                        {/* Category Filter */}
                         <div className="hidden md:block relative min-w-[200px]">
                             <select
                                 value={category}
@@ -234,7 +228,6 @@ export default function MapPage() {
                             </div>
                         </div>
 
-                        {/* Clear Filters Button */}
                         {hasActiveFilters && (
                             <button
                                 onClick={handleClearFilters}
@@ -244,7 +237,6 @@ export default function MapPage() {
                             </button>
                         )}
 
-                        {/* Results Toggle Button */}
                         {!loading &&
                             !responseError &&
                             filteredComplaints.length > 0 && (
@@ -260,8 +252,6 @@ export default function MapPage() {
                                 </button>
                             )}
                     </div>
-
-                    {/* Mobile Category Filter Dropdown */}
                     {showFilters && (
                         <div className="mt-3 md:hidden">
                             <select
@@ -281,7 +271,7 @@ export default function MapPage() {
                         </div>
                     )}
 
-                    {/* Active Filters & Results Info */}
+
                     {hasActiveFilters && !loading && (
                         <div className="flex flex-wrap items-center gap-2 mt-3">
                             {search && (
@@ -303,9 +293,8 @@ export default function MapPage() {
                 </div>
             </div>
 
-            {/* Main Content Area */}
             <div className="relative">
-                {/* Loading State */}
+
                 {loading && (
                     <div className="absolute inset-0 bg-[#0B1026]/80 backdrop-blur-sm z-30 flex items-center justify-center">
                         <div className="text-white text-center">
@@ -422,18 +411,20 @@ export default function MapPage() {
                                                         complaint.id,
                                                     )
                                                 }
-                                                className={`w-full text-left p-3 border-b border-white/5 hover:bg-white/5 transition-colors ${focusedId === complaint.id
+                                                className={`w-full text-left p-3 border-b border-white/5 hover:bg-white/5 transition-colors ${
+                                                    focusedId === complaint.id
                                                         ? "bg-blue-600/20"
                                                         : ""
-                                                    }`}
+                                                }`}
                                             >
                                                 <div className="flex items-start gap-3">
                                                     <div
-                                                        className={`mt-1 ${focusedId ===
-                                                                complaint.id
+                                                        className={`mt-1 ${
+                                                            focusedId ===
+                                                            complaint.id
                                                                 ? "text-blue-400"
                                                                 : "text-gray-400"
-                                                            }`}
+                                                        }`}
                                                     >
                                                         {index === 0
                                                             ? "⭐"
@@ -441,11 +432,12 @@ export default function MapPage() {
                                                     </div>
                                                     <div className="flex-1">
                                                         <p
-                                                            className={`text-sm font-medium ${focusedId ===
-                                                                    complaint.id
+                                                            className={`text-sm font-medium ${
+                                                                focusedId ===
+                                                                complaint.id
                                                                     ? "text-blue-400"
                                                                     : "text-white"
-                                                                }`}
+                                                            }`}
                                                         >
                                                             {complaint.title}
                                                         </p>
