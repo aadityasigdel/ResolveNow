@@ -5,6 +5,7 @@ const ReportComplaint = async (complaintId, organizationId, reportedBy) => {
 
     try {
         await client.query("BEGIN");
+        
 
         // ✅ Check complaint exists
         const complaintExists = await client.query(

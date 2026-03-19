@@ -114,7 +114,8 @@ const SendMessage = async ({ conversationId, senderId, content, type }, req) => 
 const GetOrganizations = async () => {
     const result = await pool.query(
         `
-        SELECT user_id AS id,
+        SELECT user_id, 
+               user_id AS id,
                name,
                encode(avatar, 'base64') AS avatar
         FROM users

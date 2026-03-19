@@ -22,7 +22,7 @@ const {
 
 
 
-// MULTER CONFIG (MEMORY)
+
 
 const upload = multer({
     storage: multer.memoryStorage(),

@@ -59,7 +59,7 @@ const CreateUser = async (email, password, name) => {
 const GetAllOrganizations = async () => {
     try {
         const result = await pool.query(
-            "SELECT user_id, name, email FROM users WHERE role = 'org'"
+            "SELECT user_id, name, email FROM users WHERE role = 'organization'"
         );
         return result.rows;
     } catch (err) {
