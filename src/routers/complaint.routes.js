@@ -2,6 +2,7 @@ const express = require("express");
 const router = express.Router();
 const multer = require("multer");
 const authenticateToken = require("../middleware/AuthMiddleware");
+const pool = require("../db");
 
 const {
     GetAllComplaints,
@@ -94,6 +95,19 @@ router.post(
                 latitude,
                 longitude,
             } = req.body;
+
+            // Security check: Only verified users can post complaints
+            const userCheck = await pool.query(
+                "SELECT isTrackerVerified FROM users WHERE user_id = $1",
+                [req.user.user_id]
+            );
+
+            if (userCheck.rows.length > 0 && userCheck.rows[0].istrackerverified === false) {
+                return res.status(403).json({
+                    success: false,
+                    error: "You must verify your email address before posting a complaint.",
+                });
+            }
 
             if (!title || !description) {
                 return res.status(400).json({

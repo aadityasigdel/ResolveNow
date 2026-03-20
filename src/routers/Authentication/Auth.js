@@ -7,6 +7,7 @@ const pool = require('../../db');
 const { CreateUser } = require('../../controllers/User');
 const { resetPassword } = require('../../controllers/Auth/ResetPassword');
 const { forgotPassword } = require('../../controllers/Auth/ForgotPassword');
+const transporter = require("../../utils/mailer");
 const rateLimit = require('express-rate-limit');
 
 // Brute-force protection for Auth paths
@@ -101,12 +102,28 @@ route.post('/register', authLimiter, async (req, res) => {
       });
     }
 
+    const verificationToken = crypto.randomBytes(32).toString("hex");
+    const user = await CreateUser(email, password, name, verificationToken);
 
-    const user = await CreateUser(email, password, name);
+    const baseUrl = process.env.FRONTEND_URL || "http://localhost:5173";
+    const verificationLink = `${baseUrl}/login?verified=true&token=${verificationToken}`;
+
+    await transporter.sendMail({
+        from: `"ResolveNow" <${process.env.EMAIL_USER}>`,
+        to: email,
+        subject: "Welcome to ResolveNow - Verify your Email",
+        html: `
+            <h2>Welcome to ResolveNow, ${name}!</h2>
+            <p>Please click the link below to verify your email address and activate your account:</p>
+            <a href="${verificationLink}" style="display: inline-block; padding: 10px 20px; background-color: #0EA5E9; color: white; text-decoration: none; border-radius: 5px;">Verify Email</a>
+            <br/><br/>
+            <p>Or copy this link: ${verificationLink}</p>
+        `
+    }).catch(err => console.error("Failed to send welcome email:", err));
 
     return res.status(201).json({
       success: true,
-      message: "User registered successfully",
+      message: "User registered successfully. Please check your email to verify your account.",
       user
     });
 
@@ -138,6 +155,32 @@ route.post('/register', authLimiter, async (req, res) => {
 route.post("/forgotpassword", authLimiter, async (req, res) => {
   const token = await forgotPassword(req.body.email);
   res.json({ success: true, token });
+});
+
+// Verify Email
+route.get("/verify-email/:token", async (req, res) => {
+    try {
+        const { token } = req.params;
+        
+        const result = await pool.query(
+            "SELECT user_id FROM users WHERE email_verification_token = $1", 
+            [token]
+        );
+
+        if (result.rows.length === 0) {
+            return res.status(400).json({ success: false, message: "Invalid or expired verification token." });
+        }
+
+        await pool.query(
+            "UPDATE users SET isTrackerVerified = TRUE, email_verification_token = NULL WHERE user_id = $1",
+            [result.rows[0].user_id]
+        );
+
+        res.status(200).json({ success: true, message: "Email verified successfully! You can now log in." });
+    } catch (error) {
+        console.error("Email verification error:", error);
+        res.status(500).json({ success: false, message: "Internal server error" });
+    }
 });
 
 
