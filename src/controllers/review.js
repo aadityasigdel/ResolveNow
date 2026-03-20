@@ -1,5 +1,7 @@
 const pool = require("../db");
 
+
+// get complaints Review
 const getComplaintReviewsByComplaintId = async (req, res) => {
     const { complaintId } = req.params;
 
@@ -49,6 +51,7 @@ const getComplaintReviewsByComplaintId = async (req, res) => {
     }
 };
 
+//create new review
 const createReview = async (req, res) => {
     const { complaintId } = req.params;
     const { rating, comment } = req.body;

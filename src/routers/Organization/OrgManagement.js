@@ -13,6 +13,7 @@ const {
 
 const { getOrgById, updateOrgProfile } = require("../../controllers/Organization/OrgProfile")
 
+//Get all organization list
 router.get("/all-orgs", authenticateToken, async (req, res) => {
     try {
         const orgs = await GetAllOrganizations();
@@ -22,6 +23,7 @@ router.get("/all-orgs", authenticateToken, async (req, res) => {
     }
 });
 
+//get all complaints
 router.post("/complaints/all", authenticateToken, requireOrganization, async (req, res) => {
     try {
         const organizationId = req.body.organization_id;
@@ -51,7 +53,7 @@ router.post("/complaints/all", authenticateToken, requireOrganization, async (re
     }
 });
 
-// Get single user
+// Get  user by ID
 router.get("/user/:id", authenticateToken, async (req, res) => {
     try {
         const id = parseInt(req.params.id, 10);
@@ -74,7 +76,9 @@ router.get("/user/:id", authenticateToken, async (req, res) => {
         res.status(500).json({ success: false, message: "Server error" });
     }
 });
-// DECLINE REPORT
+
+
+// Decline complaint
 router.post("/report/decline", authenticateToken, async (req, res) => {
     try {
         const { reportId, reason } = req.body;
@@ -110,6 +114,7 @@ router.post("/report/decline", authenticateToken, async (req, res) => {
     }
 });
 
+//Mark Complaints as Noticed
 router.post("/report/mark", authenticateToken, async (req, res) => {
     try {
         const { reportId, userId } = req.body;
@@ -142,6 +147,7 @@ router.post("/report/mark", authenticateToken, async (req, res) => {
     }
 });
 
+//get organization dashboard data
 router.get("/dashboard/stats", authenticateToken, async (req, res) => {
     try {
         const organizationId = req.user.user_id;

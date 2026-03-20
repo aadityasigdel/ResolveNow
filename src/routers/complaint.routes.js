@@ -28,7 +28,7 @@ const {
 
 
 
-
+// multer for imgs
 const upload = multer({
     storage: multer.memoryStorage(),
     limits: {
@@ -38,7 +38,7 @@ const upload = multer({
 
 
 
-// GET ALL
+// Get all complaints
 router.get("/all", authenticateToken, async (req, res) => {
     try {
         const data = await GetAllComplaints();
@@ -57,7 +57,7 @@ router.get("/all", authenticateToken, async (req, res) => {
     }
 });
 
-// GET BY USER ID
+// Get user by ID
 router.get("/user/:id", authenticateToken, async (req, res) => {
     try {
         const userId = Number(req.params.id);
@@ -78,7 +78,7 @@ router.get("/user/:id", authenticateToken, async (req, res) => {
 
 
 
-// CREATE (WITH IMAGE)
+// Create compaint
 
 router.post(
     "/create",
@@ -96,9 +96,9 @@ router.post(
                 longitude,
             } = req.body;
 
-            // Security check: Only verified users can post complaints
+          
             const userCheck = await pool.query(
-                "SELECT isTrackerVerified FROM users WHERE user_id = $1",
+                "SELECT istrackerverified FROM users WHERE user_id = $1",
                 [req.user.user_id]
             );
 
@@ -147,7 +147,7 @@ router.post(
 
 
 
-// REPORT
+// Report complaint to organization
 
 router.post("/report", authenticateToken, async (req, res) => {
     try {
@@ -186,7 +186,7 @@ router.post("/report", authenticateToken, async (req, res) => {
 
 
 
-// RESOLVE
+// Mark complaint as resolved
 
 router.post("/report/resolve", authenticateToken, async (req, res) => {
     try {
@@ -216,7 +216,7 @@ router.post("/report/resolve", authenticateToken, async (req, res) => {
 });
 
 
-// DELETE COMPLAINT (owner only)
+// Delete complaints
 
 router.delete("/:complaintId", authenticateToken, async (req, res) => {
     try {

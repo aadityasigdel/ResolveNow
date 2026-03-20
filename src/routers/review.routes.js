@@ -8,7 +8,7 @@ const {
 
 
 
-// GET Reviews by Complaint ID
+// Get Reviews by ComplaintID
 router.get(
     "/:complaintId",
     authenticateToken,

@@ -6,7 +6,7 @@ const DeclineReport = async (reportId, reason) => {
     try {
         await client.query("BEGIN");
 
-        // ✅ Fetch report first
+       
         const reportCheck = await client.query(
             `SELECT report_status, complaint_id, reported_by
              FROM complaint_report
@@ -28,7 +28,7 @@ const DeclineReport = async (reportId, reason) => {
             throw new Error("Approved reports cannot be declined");
         }
 
-        // ✅ Check complaint status
+     
         const complaintCheck = await client.query(
             `SELECT status
              FROM complaint
@@ -40,7 +40,7 @@ const DeclineReport = async (reportId, reason) => {
             throw new Error("Cannot decline report of a resolved complaint");
         }
 
-        // ✅ Update report
+       t
         const updated = await client.query(
             `UPDATE complaint_report
              SET report_status = 'Declined',
@@ -50,7 +50,7 @@ const DeclineReport = async (reportId, reason) => {
             [reportId, reason]
         );
 
-        // ✅ Optional: Update complaint only if needed
+        
         await client.query(
             `UPDATE complaint
              SET status = 'Declined'
@@ -58,7 +58,7 @@ const DeclineReport = async (reportId, reason) => {
             [report.complaint_id]
         );
 
-        // ✅ Notify original reporter
+       
         await client.query(
             `INSERT INTO notification (user_id, complaint_id, type, message)
              VALUES ($1, $2, 'report_declined',

@@ -1,11 +1,10 @@
 const pool = require("../../db");
 const bcrypt = require("bcrypt");
 
-// GET ALL USERS with pagination
+// Get all users
 const getAllUsers = async (page = 1, limit = 10) => {
   const offset = (page - 1) * limit;
 
-  // Get paginated users
   const usersRes = await pool.query(
     `SELECT 
       user_id, name, email, role, contact_number, address, org_type, org_description, bio, created_at 
@@ -15,7 +14,7 @@ const getAllUsers = async (page = 1, limit = 10) => {
     [limit, offset]
   );
 
-  // Get total count for pagination metadata
+  
   const countRes = await pool.query('SELECT COUNT(*) FROM users');
   const total = parseInt(countRes.rows[0].count);
 
@@ -25,7 +24,7 @@ const getAllUsers = async (page = 1, limit = 10) => {
   };
 };
 
-// GET SINGLE USER
+// Get user by ID
 const getUserById = async (user_id) => {
   const res = await pool.query(
     `SELECT 
@@ -38,7 +37,7 @@ const getUserById = async (user_id) => {
   return res.rows[0];
 };
 
-// CREATE USER
+// Create New user
 const createUser = async (name, email, password, role = "user") => {
   const hash = await bcrypt.hash(password, 10);
   const res = await pool.query(
@@ -50,7 +49,7 @@ const createUser = async (name, email, password, role = "user") => {
   return res.rows[0];
 };
 
-// UPDATE USER PROFILE
+// Update user Profile
 const updateUser = async (user_id, data) => {
   const { name, contact_number, address, bio, avatar, org_type, org_description } = data;
 
@@ -73,7 +72,7 @@ const updateUser = async (user_id, data) => {
   return res.rows[0];
 };
 
-// SWITCH ROLE
+// Change Role
 const switchRole = async (user_id, role) => {
   const res = await pool.query(
     `UPDATE users SET role=$1 WHERE user_id=$2 RETURNING user_id, name, email, role`,
@@ -82,7 +81,7 @@ const switchRole = async (user_id, role) => {
   return res.rows[0];
 };
 
-// CHANGE PASSWORD
+// Change password
 const changePassword = async (user_id, newPassword) => {
   const hash = await bcrypt.hash(newPassword, 10);
   await pool.query(`UPDATE users SET password=$1 WHERE user_id=$2`, [hash, user_id]);

@@ -212,7 +212,7 @@ router.get("/user/:id", authenticateToken, requireAdmin, async (req, res) => {
     }
 });
 
-// Switch role
+// Switch user role
 router.put("/:id/role", authenticateToken, requireAdmin, async (req, res) => {
     try {
         const id = parseInt(req.params.id, 10);
@@ -255,8 +255,7 @@ router.put("/:id/password", authenticateToken, async (req, res) => {
     }
 });
 
-// REPORT GENERATION
-// REPORT GENERATION
+// Report generation 
 router.post(
     "/reports/generate/:reportTypeId",
     authenticateToken,
@@ -274,7 +273,6 @@ router.post(
 
             const { startDate, endDate, timeframe } = req.body;
 
-            // Optional validation
             if (startDate && endDate) {
                 if (new Date(endDate) < new Date(startDate)) {
                     return res.status(400).json({
@@ -308,6 +306,8 @@ router.post(
     }
 );
 
+
+//get reports data
 router.get(
     "/reports/snapshots",
     authenticateToken,
@@ -323,7 +323,7 @@ router.get(
     }
 );
 
-
+//get dashboard data fro admin
 router.get(
     "/dashboard",
     authenticateToken,

@@ -1,6 +1,6 @@
 const pool = require('../../db');
 
-// DECLINE FRIEND REQUEST
+//Decline friends request
 const DeclineFriendRequest = async (senderId, receiverId) => {
     const result = await pool.query(
         `UPDATE user_friend

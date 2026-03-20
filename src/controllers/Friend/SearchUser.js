@@ -1,5 +1,6 @@
 const pool = require("../../db");
 
+//Search user to add friends
 const SearchUsers = async (query) => {
     try {
         const result = await pool.query(

@@ -1,6 +1,7 @@
 require('dotenv').config();
 const { Pool } = require('pg');
 
+//Database setup
 const pool = new Pool({
     user: process.env.DB_USER,
     host: process.env.DB_HOST,
@@ -12,6 +13,7 @@ const pool = new Pool({
 });
 
 
+//connection setup
 pool.connect()
     .then(client => {
         console.log("Connected to PostgreSQL successfully");

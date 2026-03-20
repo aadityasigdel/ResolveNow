@@ -1,8 +1,7 @@
 const pool = require("../db");
 
-// CREATE OR GET CONVERSATION
+//create or get previous convrsation
 const CreateConversation = async (user1Id, user2Id) => {
-    // Check if a conversation already exists
     const checkQuery = `
         SELECT conversation_id AS id FROM conversations 
         WHERE (user1_id = $1 AND user2_id = $2) OR (user1_id = $2 AND user2_id = $1)
@@ -14,7 +13,6 @@ const CreateConversation = async (user1Id, user2Id) => {
     }
 
     try {
-        // Create new one
         const newConv = await pool.query(
             `INSERT INTO conversations (user1_id, user2_id) 
              VALUES ($1, $2) RETURNING conversation_id AS id`,
@@ -22,16 +20,14 @@ const CreateConversation = async (user1Id, user2Id) => {
         );
         return newConv.rows[0];
     } catch (err) {
-        // Handle concurrent insert race condition (if unique constraint exists)
         const retryConv = await pool.query(checkQuery, [user1Id, user2Id]);
         if (retryConv.rows.length > 0) return retryConv.rows[0];
         throw err;
     }
 };
 
-// GET CONVERSATIONS
+// Get conversations
 const GetConversations = async (userId) => {
-    // Use CTE to fetch last messages heavily optimizing the join
     const result = await pool.query(
         `
         WITH LastMessages AS (
@@ -64,9 +60,8 @@ const GetConversations = async (userId) => {
     return result.rows;
 };
 
-// GET MESSAGES
+// Get Messages
 const GetMessages = async (conversationId) => {
-    // Limits payload size by only returning the 200 most recent messages, preventing huge un-paginated DB hits.
     const result = await pool.query(
         `
         SELECT * FROM (
@@ -87,7 +82,7 @@ const GetMessages = async (conversationId) => {
     return result.rows;
 };
 
-// SEND MESSAGE
+// Send message
 const SendMessage = async ({ conversationId, senderId, content, type }, req) => {
     const result = await pool.query(
         `
@@ -100,7 +95,6 @@ const SendMessage = async ({ conversationId, senderId, content, type }, req) => 
 
     const message = result.rows[0];
 
-    // SOCKET EMIT
     const io = req.app.get("io");
     if (io) {
         io.to(`conversation_${conversationId}`).emit("new-message", message);
@@ -109,7 +103,7 @@ const SendMessage = async ({ conversationId, senderId, content, type }, req) => 
     return message;
 };
 
-// ORGANIZATIONS 
+//Get organization list
 const GetOrganizations = async () => {
     const result = await pool.query(
         `

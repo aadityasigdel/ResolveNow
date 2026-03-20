@@ -1,5 +1,6 @@
 const pool = require('../db.js');
 
+//Edit user Profile
 const EditProfile = async (
     userId,
     {

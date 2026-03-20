@@ -1,6 +1,6 @@
 const pool = require('../../db');
 
-// SEND FRIEND REQUEST
+// Send friends request
 const SendFriendRequest = async (senderId, receiverId) => {
     if (!senderId || !receiverId) {
         throw new Error("Sender and receiver required");

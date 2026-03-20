@@ -10,10 +10,10 @@ const { forgotPassword } = require('../../controllers/Auth/ForgotPassword');
 const transporter = require("../../utils/mailer");
 const rateLimit = require('express-rate-limit');
 
-// Brute-force protection for Auth paths
+//stop attacks 
 const authLimiter = rateLimit({
-    windowMs: 15 * 60 * 1000, // 15 minutes
-    max: 20, // Limit each IP to 20 requests per window
+    windowMs: 15 * 60 * 1000, 
+    max: 20, 
     message: { success: false, message: "Too many login attempts, please try again later." }
 });
 
@@ -27,7 +27,7 @@ route.post('/login', authLimiter, async (req, res) => {
     }
 
     const result = await pool.query(
-      'SELECT user_id, name, email, role, password FROM users WHERE email = $1',
+      'SELECT user_id, name, email, role, password, istrackerverified FROM users WHERE email = $1',
       [email]
     );
 
@@ -39,6 +39,14 @@ route.post('/login', authLimiter, async (req, res) => {
     const isMatch = await bcrypt.compare(password, user.password);
     if (!isMatch) {
       return res.status(401).json({ message: 'Invalid email or password' });
+    }
+
+    // Block unverified users from login 
+    if (user.istrackerverified === false) {
+      return res.status(403).json({
+        success: false,
+        message: 'Please verify your email address before logging in. Check your inbox for the verification link.'
+      });
     }
 
     const token = jwt.sign(
@@ -68,12 +76,11 @@ route.post('/login', authLimiter, async (req, res) => {
 
 
 
-// Register
+// Register new user
 route.post('/register', authLimiter, async (req, res) => {
   try {
     let { name, email, password } = req.body;
 
-    // Basic validation
     if (!name || !email || !password) {
       return res.status(400).json({
         success: false,
@@ -157,7 +164,7 @@ route.post("/forgotpassword", authLimiter, async (req, res) => {
   res.json({ success: true, token });
 });
 
-// Verify Email
+// Verify Email for login
 route.get("/verify-email/:token", async (req, res) => {
     try {
         const { token } = req.params;
@@ -172,7 +179,7 @@ route.get("/verify-email/:token", async (req, res) => {
         }
 
         await pool.query(
-            "UPDATE users SET isTrackerVerified = TRUE, email_verification_token = NULL WHERE user_id = $1",
+            "UPDATE users SET istrackerverified = TRUE, email_verification_token = NULL WHERE user_id = $1",
             [result.rows[0].user_id]
         );
 
@@ -182,6 +189,66 @@ route.get("/verify-email/:token", async (req, res) => {
         res.status(500).json({ success: false, message: "Internal server error" });
     }
 });
+
+// Resend Verification email
+route.post("/resend-verification", authLimiter, async (req, res) => {
+    try {
+        const { email } = req.body;
+        if (!email) {
+            return res.status(400).json({ success: false, message: "Email is required." });
+        }
+
+        const result = await pool.query(
+            "SELECT user_id, istrackerverified FROM users WHERE email = $1",
+            [email.trim().toLowerCase()]
+        );
+
+     
+        if (result.rows.length === 0 || result.rows[0].istrackerverified === true) {
+            return res.status(200).json({
+                success: true,
+                message: "If your email is registered and unverified, a new verification link has been sent."
+            });
+        }
+
+
+        const newToken = crypto.randomBytes(32).toString("hex");
+        await pool.query(
+            "UPDATE users SET email_verification_token = $1 WHERE user_id = $2",
+            [newToken, result.rows[0].user_id]
+        );
+
+        const baseUrl = process.env.FRONTEND_URL || "http://localhost:5173";
+        const verifyUrl = `${baseUrl}/login?verified=true&token=${newToken}`;
+        await transporter.sendMail({
+            from: `"ResolveNow" <${process.env.EMAIL_USER}>`,
+            to: email,
+            subject: "Verify your ResolveNow account",
+            html: `
+                <div style="font-family: Arial, sans-serif; max-width: 600px; margin: 0 auto;">
+                    <h2 style="color: #4F46E5;">Verify Your Email</h2>
+                    <p>You requested a new verification link. Click the button below to verify your account:</p>
+                    <a href="${verifyUrl}"
+                        style="display:inline-block; background:#4F46E5; color:#fff; padding:12px 24px;
+                               border-radius:8px; text-decoration:none; font-weight:bold; margin: 16px 0;">
+                        Verify Email
+                    </a>
+                    <p style="color: #666; font-size: 13px;">This link expires in 24 hours. If you did not request this, ignore this email.</p>
+                </div>
+            `,
+        });
+
+        res.status(200).json({
+            success: true,
+            message: "If your email is registered and unverified, a new verification link has been sent."
+        });
+    } catch (error) {
+        console.error("Resend verification error:", error);
+        res.status(500).json({ success: false, message: "Internal server error." });
+    }
+});
+
+
 
 
 //resetpassword
@@ -199,6 +266,7 @@ route.post("/resetpassword", async (req, res) => {
 const { OAuth2Client } = require('google-auth-library');
 const googleClient = new OAuth2Client(process.env.GOOGLE_CLIENT_ID);
 
+
 // Google Login
 route.post('/google', async (req, res) => {
   try {
@@ -208,7 +276,6 @@ route.post('/google', async (req, res) => {
       return res.status(400).json({ message: 'Google token is required' });
     }
 
-    // Verify Google Token
     const ticket = await googleClient.verifyIdToken({
       idToken: googleToken,
       audience: process.env.GOOGLE_CLIENT_ID,
@@ -217,7 +284,7 @@ route.post('/google', async (req, res) => {
     const payload = ticket.getPayload();
     const { sub: google_id, email, name, picture: avatar } = payload;
 
-    // 1. Check if user exists by google_id
+   
     let result = await pool.query(
       'SELECT user_id, name, email, role FROM users WHERE google_id = $1',
       [google_id]
@@ -225,7 +292,7 @@ route.post('/google', async (req, res) => {
 
     let user = result.rows[0];
 
-    // 2. If not found by google_id, check by email
+  
     if (!user) {
       result = await pool.query(
         'SELECT user_id, name, email, role, google_id FROM users WHERE email = $1',
@@ -234,13 +301,13 @@ route.post('/google', async (req, res) => {
       user = result.rows[0];
 
       if (user) {
-        // Link google_id to existing account
+
         await pool.query(
           'UPDATE users SET google_id = $1, auth_provider = $2 WHERE user_id = $3',
           [google_id, 'google', user.user_id]
         );
       } else {
-        // 3. Create new user
+
         const newUserResult = await pool.query(
           `INSERT INTO users (name, email, google_id, avatar, role, auth_provider) 
            VALUES ($1, $2, $3, $4, $5, $6) 
@@ -251,7 +318,7 @@ route.post('/google', async (req, res) => {
       }
     }
 
-    // Generate JWT
+  
     const token = jwt.sign(
       {
         user_id: user.user_id,

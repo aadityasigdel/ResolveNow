@@ -16,7 +16,6 @@ const generateReportSnapshot = async (
 
     const { startDate, endDate, timeframe } = options;
 
-    // ✅ Custom Date Range (highest priority)
     if (startDate && endDate) {
         dateFilter = `AND c.submission_date BETWEEN $${valueIndex} AND $${valueIndex + 1}`;
         values.push(startDate, endDate);
@@ -25,9 +24,9 @@ const generateReportSnapshot = async (
         periodStart = startDate;
         periodEnd = endDate;
     }
-    // ✅ Timeframe fallback
+ 
     else if (timeframe && timeframe !== "all") {
-        periodEnd = new Date(); // now
+        periodEnd = new Date(); 
 
         switch (timeframe) {
             case "weekly":
@@ -107,7 +106,7 @@ const generateReportSnapshot = async (
             }
             break;
 
-        case 4: // Users who resolved most complaints
+        case 4: // Organization who resolved most complaints
             {
                 const { rows } = await pool.query(
                     `
@@ -129,7 +128,7 @@ const generateReportSnapshot = async (
             throw new Error("Invalid report type");
     }
 
-    // ✅ INSERT WITH period_start and period_end
+
     const { rows } = await pool.query(
         `
         INSERT INTO report_snapshot(

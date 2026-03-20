@@ -6,7 +6,7 @@ const DeleteComplaint = async (complaintId, userId) => {
     try {
         await client.query("BEGIN");
 
-        // Verify the complaint exists and the caller is the owner
+
         const complaintCheck = await client.query(
             `SELECT complaint_id, user_id FROM complaint WHERE complaint_id = $1`,
             [complaintId]
@@ -20,7 +20,7 @@ const DeleteComplaint = async (complaintId, userId) => {
             throw new Error("You are not authorized to delete this complaint");
         }
 
-        // Delete the complaint (cascades to related records if FK constraints are set)
+
         const result = await client.query(
             `DELETE FROM complaint WHERE complaint_id = $1 RETURNING *`,
             [complaintId]

@@ -20,7 +20,7 @@ const ChangePassword = async (req, res) => {
             });
         }
 
-        // Fetch current user's password hash
+
         const result = await pool.query(
             'SELECT password FROM users WHERE user_id = $1',
             [userId]
@@ -35,7 +35,7 @@ const ChangePassword = async (req, res) => {
 
         const user = result.rows[0];
 
-        // If the user registered via Google, they might not have a password
+
         if (!user.password) {
             return res.status(400).json({
                 success: false,
@@ -43,7 +43,7 @@ const ChangePassword = async (req, res) => {
             });
         }
 
-        // Verify old password
+
         const isMatch = await bcrypt.compare(oldPassword, user.password);
         if (!isMatch) {
             return res.status(401).json({
@@ -52,10 +52,10 @@ const ChangePassword = async (req, res) => {
             });
         }
 
-        // Hash new password
+
         const passwordHash = await bcrypt.hash(newPassword, 10);
 
-        // Update database
+
         await pool.query(
             'UPDATE users SET password = $1 WHERE user_id = $2',
             [passwordHash, userId]

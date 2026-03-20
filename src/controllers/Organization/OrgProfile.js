@@ -1,4 +1,6 @@
 const pool = require('../../db.js');
+
+//Get organization by ID
 const getOrgById = async (user_id) => {
     const res = await pool.query(
         `SELECT 
@@ -11,6 +13,7 @@ const getOrgById = async (user_id) => {
     return res.rows[0];
 };
 
+//Update  organization profile
 const updateOrgProfile = async (user_id, data) => {
     const {
         name,

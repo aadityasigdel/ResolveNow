@@ -1,6 +1,6 @@
 const pool = require("../../db");
 
-// Get all complaints with pagination 
+// Get all complaints  
 const getAllComplaints = async (page = 1, limit = 10) => {
     const offset = (page - 1) * limit;
 

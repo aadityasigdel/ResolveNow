@@ -12,13 +12,13 @@ const { GetFriends } = require("../controllers/Friend/AllFriend");
 const { GetPendingRequests } = require("../controllers/Friend/PendingRequest");
 const { SearchUsers } = require("../controllers/Friend/SearchUser");
 
-// LIST FRIENDS
+// List all friends
 router.get("/list", authenticateToken, async (req, res) => {
     const data = await GetFriends(req.user.user_id);
     res.json({ success: true, data });
 });
 
-// SEND REQUEST
+// Send friend request
 router.post("/request", authenticateToken, async (req, res) => {
     const result = await SendFriendRequest(
         req.user.user_id,
@@ -27,7 +27,7 @@ router.post("/request", authenticateToken, async (req, res) => {
     res.json(result);
 });
 
-// ACCEPT
+// Accept friend request
 router.post("/accept", authenticateToken, async (req, res) => {
     const result = await AcceptFriendRequest(
         req.body.senderId,

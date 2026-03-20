@@ -6,7 +6,7 @@ const { GetNotificationByUserID } = require("../controllers/Notification/Notify"
 const { MarkAsReadById } = require("../controllers/Notification/MarkAsRead");
 
 
-// GET Notifications (paginated)
+// Get Notifications
 router.get("/list", authenticateToken, async (req, res) => {
     try {
         const page = parseInt(req.query.page) || 1;
@@ -23,7 +23,7 @@ router.get("/list", authenticateToken, async (req, res) => {
 
         res.json({
             success: true,
-            ...result,          // data, total, page, limit, totalPages
+            ...result,          
         });
     } catch (error) {
         console.error(error);
@@ -36,7 +36,7 @@ router.get("/list", authenticateToken, async (req, res) => {
 
 
 
-
+// mark notifiaction as read
 router.patch("/:id/read", authenticateToken, async (req, res) => {
     try {
         const notificationId = req.params.id;

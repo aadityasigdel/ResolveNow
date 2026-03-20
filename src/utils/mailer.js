@@ -1,5 +1,6 @@
 const nodemailer = require("nodemailer");
 
+//Nodemailer Account 
 const transporter = nodemailer.createTransport({
   service: "gmail",
   auth: {

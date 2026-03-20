@@ -1,5 +1,6 @@
 const pool = require('../../db');
 
+//Get notifaction
 const GetNotificationByUserID = async (userId, page = 1, limit = 8) => {
     const offset = (page - 1) * limit;
 

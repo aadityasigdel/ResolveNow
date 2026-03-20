@@ -4,8 +4,7 @@ const authenticateToken = require("../middleware/AuthMiddleware");
 const { GetPostByFeed, GetPostImageById } = require("../controllers/Post");
 
 
-// FEED
-
+// Get user feed
 router.get("/feed", authenticateToken, async (req, res) => {
   try {
     const { lat, lng, page } = req.query;
@@ -39,7 +38,7 @@ router.get("/feed", authenticateToken, async (req, res) => {
 
 
 
-// IMAGE STREAM
+// Get feed image
 
 router.get("/:id/image", authenticateToken, async (req, res) => {
   try {

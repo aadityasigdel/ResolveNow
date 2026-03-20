@@ -1,5 +1,6 @@
 const pool = require("../../db");
 
+//Mark Notification as read
 const MarkAsReadById = async (notificationId, userId) => {
     const query = `
         UPDATE notification

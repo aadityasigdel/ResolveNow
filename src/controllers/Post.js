@@ -1,5 +1,6 @@
 const pool = require("../db.js");
 
+//Get Home feed 
 const GetPostByFeed = async (userLat, userLng, page = 1) => {
   const limit = 10;
   const offset = (page - 1) * limit;

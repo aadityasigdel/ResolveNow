@@ -1,5 +1,7 @@
 const pool = require('../../db.js');
 
+
+//get complaints details
 const GetAllOrgComplaints = async (organizationId, page = 1, limit = 10) => {
     try {
         const offset = (page - 1) * limit;
@@ -53,6 +55,7 @@ const GetAllOrgComplaints = async (organizationId, page = 1, limit = 10) => {
     }
 };
 
+//Get Organization dashboard details
 const GetOrganizationStats = async (organizationId) => {
     try {
         const { rows } = await pool.query(

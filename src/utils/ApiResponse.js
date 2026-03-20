@@ -1,6 +1,4 @@
-/**
- * Standard API Response Structure
- */
+//Handle API respone 
 class ApiResponse {
     constructor(statusCode, data, message = "Success") {
         this.statusCode = statusCode;

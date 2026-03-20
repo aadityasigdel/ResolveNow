@@ -16,10 +16,7 @@ const orgRoutes = require("./routers/Organization/OrgManagement.js")
 const app = express();
 const server = http.createServer(app);
 
-
-
-
-
+//Socket.IO connecion 
 const io = new Server(server, {
   cors: {
     origin: process.env.FRONTEND_URL || "*",
@@ -33,25 +30,24 @@ app.set("io", io);
 io.on("connection", (socket) => {
   console.log("User connected:", socket.id);
 
-  // Join user room 
+
   socket.on("join", (userId) => {
     socket.join(userId);
     console.log("User joined room:", userId);
   });
 
-  // Join conversation room
   socket.on("join-conversation", (conversationId) => {
     socket.join(`conversation_${conversationId}`);
   });
 
-  // Send message
+ 
   socket.on("send-message", (message) => {
     const room = `conversation_${message.conversationId}`;
 
-    // Broadcast to room
+    
     io.to(room).emit("new-message", message);
 
-    // Also notify receiver 
+    
     if (message.receiverId) {
       io.to(message.receiverId).emit("new-message", message);
     }
@@ -81,15 +77,13 @@ app.use('/admin', adminRoutes);
 app.use('/org', orgRoutes)
 
 
-/**
- *  Error Handler Middleware
- */
+
 app.use((err, req, res, next) => {
   if (res.headersSent) {
     return next(err);
   }
 
-  // Check  ApiError
+  
   if (err instanceof ApiError) {
     return res.status(err.statusCode).json({
       success: false,
@@ -99,7 +93,7 @@ app.use((err, req, res, next) => {
     });
   }
 
-  // Fallback internal errors
+ 
   console.error("Internal Server Error:", err);
   return res.status(500).json({
     success: false,
@@ -109,7 +103,6 @@ app.use((err, req, res, next) => {
 });
 
 
-// Start server
 const PORT = process.env.PORT || 3000;
 server.listen(PORT, () => {
   console.log(`Server running on port ${PORT}`);

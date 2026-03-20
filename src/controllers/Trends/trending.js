@@ -1,5 +1,6 @@
 const pool = require("../../db");
 
+//Trending logic
 const trending = async () => {
   const query = `
   SELECT

@@ -42,11 +42,11 @@ const GetUserByID = async (userid) => {
     }
 };
 
-// Create user
+// Create new user
 const CreateUser = async (email, password, name, verificationToken) => {
     const passwordHash = await bcrypt.hash(password, 10);
     const result = await pool.query(
-        `INSERT INTO users (email, password, name, role, isTrackerVerified, email_verification_token)
+        `INSERT INTO users (email, password, name, role, istrackerverified, email_verification_token)
      VALUES ($1, $2, $3, $4, FALSE, $5)
      RETURNING user_id, email, name, role`,
         [email, passwordHash, name, 'user', verificationToken]

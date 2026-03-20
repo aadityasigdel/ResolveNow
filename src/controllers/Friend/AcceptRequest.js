@@ -2,7 +2,7 @@ const pool = require('../../db');
 
 
 
-// ACCEPT FRIEND REQUEST
+// Accept friends request
 const AcceptFriendRequest = async (senderId, receiverId) => {
     const result = await pool.query(
         `UPDATE user_friend

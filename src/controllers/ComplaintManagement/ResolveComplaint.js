@@ -6,7 +6,6 @@ const ResolveComplaint = async (complaintId) => {
     try {
         await client.query("BEGIN");
 
-        // ✅ 1️⃣ Fetch complaint first
         const complaintCheck = await client.query(
             `SELECT complaint_id, status, user_id
              FROM complaint
@@ -40,7 +39,7 @@ const ResolveComplaint = async (complaintId) => {
             throw new Error("Complaint hasnot been noticed by the organzation.");
         }
 
-        // ✅ 3️⃣ Update complaint
+        
         const result = await client.query(
             `UPDATE complaint 
              SET status = 'Resolved',
@@ -50,7 +49,7 @@ const ResolveComplaint = async (complaintId) => {
             [complaintId]
         );
 
-        // ✅ 4️⃣ Notify user
+    
         await client.query(
             `INSERT INTO notification 
              (user_id, complaint_id, type, message)

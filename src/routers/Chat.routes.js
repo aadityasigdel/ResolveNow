@@ -13,7 +13,7 @@ const { asyncHandler } = require("../utils/asyncHandler");
 const { ApiResponse } = require("../utils/ApiResponse");
 const { ApiError } = require("../utils/ApiError");
 
-// GET CONVERSATIONS
+// Get conversation
 router.get("/conversations", authenticateToken, asyncHandler(async (req, res) => {
     const userId = req.user.user_id || req.user.id;
     const conversations = await GetConversations(userId);
@@ -23,7 +23,7 @@ router.get("/conversations", authenticateToken, asyncHandler(async (req, res) =>
     );
 }));
 
-// CREATE CONVERSATION
+// Create a conversation
 router.post("/conversations", authenticateToken, asyncHandler(async (req, res) => {
     const { receiverId } = req.body;
     if (!receiverId) {
@@ -38,7 +38,7 @@ router.post("/conversations", authenticateToken, asyncHandler(async (req, res) =
     );
 }));
 
-// GET MESSAGES
+// Get messages
 router.get("/messages/:conversationId", authenticateToken, asyncHandler(async (req, res) => {
     const { conversationId } = req.params;
     if (!conversationId) {
@@ -52,7 +52,7 @@ router.get("/messages/:conversationId", authenticateToken, asyncHandler(async (r
     );
 }));
 
-// SEND MESSAGE
+// Send message
 router.post("/messages", authenticateToken, asyncHandler(async (req, res) => {
     const { conversationId, content, type } = req.body;
 
@@ -77,7 +77,7 @@ router.post("/messages", authenticateToken, asyncHandler(async (req, res) => {
     );
 }));
 
-// GET ORGANIZATIONS
+// Get all organizations
 router.get("/organizations", authenticateToken, asyncHandler(async (req, res) => {
     const organizations = await GetOrganizations();
 

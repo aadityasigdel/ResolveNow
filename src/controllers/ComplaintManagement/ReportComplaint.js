@@ -7,7 +7,6 @@ const ReportComplaint = async (complaintId, organizationId, reportedBy) => {
         await client.query("BEGIN");
         
 
-        // ✅ Check complaint exists
         const complaintExists = await client.query(
             `SELECT complaint_id, status 
              FROM complaint 
@@ -23,7 +22,7 @@ const ReportComplaint = async (complaintId, organizationId, reportedBy) => {
             throw new Error("Resolved complaints cannot be reported");
         }
 
-        // ✅ Check duplicate report
+      
         const exists = await client.query(
             `SELECT report_id 
              FROM complaint_report
@@ -36,7 +35,7 @@ const ReportComplaint = async (complaintId, organizationId, reportedBy) => {
             throw new Error("You have already reported this complaint");
         }
 
-        // ✅ Insert report
+      
         const result = await client.query(
             `INSERT INTO complaint_report
              (complaint_id, organization_id, reported_by)
@@ -47,7 +46,7 @@ const ReportComplaint = async (complaintId, organizationId, reportedBy) => {
 
         const report = result.rows[0];
 
-        // ✅ Update complaint status safely
+  
         await client.query(
             `UPDATE complaint
              SET status = 'Reported'
@@ -56,7 +55,7 @@ const ReportComplaint = async (complaintId, organizationId, reportedBy) => {
             [complaintId]
         );
 
-        // ✅ Create notification
+    
         await client.query(
             `INSERT INTO notification 
              (user_id, complaint_id, type, message)

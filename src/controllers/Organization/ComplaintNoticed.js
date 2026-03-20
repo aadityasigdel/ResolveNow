@@ -1,12 +1,13 @@
 const pool = require('../../db');
 
+// Mark Compaints as noticed
 const MarkAsNoticed = async (complaintId, userId) => {
     const client = await pool.connect();
 
     try {
         await client.query("BEGIN");
 
-        // Update complaint status
+    
         const complaintResult = await client.query(
             `UPDATE complaint
              SET status = 'Noticed'
@@ -21,7 +22,7 @@ const MarkAsNoticed = async (complaintId, userId) => {
 
         const complaint = complaintResult.rows[0];
 
-        // Update report status
+       
         const reportResult = await client.query(
             `UPDATE complaint_report
              SET report_status = 'Noticed'
@@ -31,7 +32,7 @@ const MarkAsNoticed = async (complaintId, userId) => {
 
         console.log(`Report rows updated: ${reportResult.rowCount}`);
 
-        // Insert notification (no ON CONFLICT)
+       
         await client.query(
             `INSERT INTO notification (user_id, complaint_id, type, message, is_read)
              VALUES ($1, $2, 'complaint_noticed',

@@ -1,6 +1,5 @@
-/**
- * Standard API Error Structure
- */
+
+//Handel API errors
 class ApiError extends Error {
     constructor(
         statusCode,

@@ -1,6 +1,6 @@
 const pool = require("../../db");
 
-// GET FRIEND LIST
+// Get all friends
 const GetFriends = async (userId) => {
   const result = await pool.query(
     `

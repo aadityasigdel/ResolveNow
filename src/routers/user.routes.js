@@ -9,6 +9,8 @@ const { ChangePassword } = require("../controllers/Auth/ChangePassword");
 const { getAllReports } = require("../controllers/Admin/ReportGeneration");
 const multer = require("multer");
 
+
+//multer for img 
 const upload = multer({
     storage: multer.memoryStorage(),
     limits: {
@@ -17,7 +19,7 @@ const upload = multer({
 });
 
 
-// GET ALL USERS
+// Get all users
 router.get("/all", authenticateToken, async (req, res) => {
     try {
         const users = await GetAllUsers();
@@ -26,7 +28,7 @@ router.get("/all", authenticateToken, async (req, res) => {
         res.status(500).json({ error: "Database error" });
     }
 });
-// GET ALL REPORTS 
+// Get all reports
 router.get("/reports", authenticateToken, async (req, res) => {
     try {
         const reports = await getAllReports();
@@ -37,7 +39,7 @@ router.get("/reports", authenticateToken, async (req, res) => {
     }
 });
 
-// GET USER BY ID
+// Get  user by ID
 router.get("/:id", authenticateToken, async (req, res) => {
     try {
         const userId = Number(req.params.id);
@@ -52,7 +54,6 @@ router.get("/:id", authenticateToken, async (req, res) => {
             return res.status(404).json({ error: "User not found" });
         }
 
-        // Remove avatar from this response to keep it light
         if (user.avatar) {
              delete user.avatar;
              user.has_avatar = true;
@@ -69,7 +70,7 @@ router.get("/:id", authenticateToken, async (req, res) => {
     }
 });
 
-// IMAGE STREAM FOR AVATARS
+// Get  img for user
 router.get("/:id/avatar", async (req, res) => {
     try {
         const userId = Number(req.params.id);
@@ -83,10 +84,8 @@ router.get("/:id/avatar", async (req, res) => {
         }
 
         const avatar = result.rows[0].avatar;
-        
-        // Check if it's already a URL (e.g. from Google) or raw bytes
-        // If stored as bytes in the table, result.rows[0].avatar is a Buffer
-        res.set("Content-Type", "image/jpeg"); // Default to jpeg
+
+        res.set("Content-Type", "image/jpeg"); 
         res.send(avatar);
     } catch (err) {
         res.status(500).send("Error");
@@ -94,7 +93,7 @@ router.get("/:id/avatar", async (req, res) => {
 });
 
 
-// EDIT PROFILE
+// Edit user profile
 router.put(
     "/edit",
     authenticateToken,
@@ -123,7 +122,7 @@ router.put(
     }
 );
 
-// CHANGE PASSWORD
+// Change user Password
 router.put(
     "/change-password",
     authenticateToken,
