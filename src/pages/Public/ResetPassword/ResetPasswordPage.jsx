@@ -6,6 +6,7 @@ import PasswordInput from "../../../features/auth/components/Resetpassword/Reset
 import { usePasswordStrength } from "../../../features/auth/components/Resetpassword/UsePasswordStrength";
 import Navbar from "../../../features/landing/components/Landing/Navbar";
 import usePostData from "../../../hooks/PostData.js";
+import { toast } from "react-hot-toast";
 
 const ResetPasswordPage = () => {
     const [params] = useSearchParams();
@@ -37,16 +38,14 @@ const ResetPasswordPage = () => {
 
     const validatePassword = () => {
         const { password, confirmPassword } = formData;
-        if (password !== confirmPassword)
-            return (
-                setMessage({ type: "error", text: "Passwords do not match" }),
-                false
-            );
-        if (!password)
-            return (
-                setMessage({ type: "error", text: "Password is required" }),
-                false
-            );
+        if (!password) {
+            toast.error("Password is required");
+            return false;
+        }
+        if (password !== confirmPassword) {
+            toast.error("Passwords do not match");
+            return false;
+        }
         return true;
     };
 
@@ -60,17 +59,10 @@ const ResetPasswordPage = () => {
                 token,
                 newPassword: formData.password,
             });
-            setMessage({
-                type: "success",
-                text: "Password reset successful! Redirecting...",
-            });
+            toast.success("Password reset successful! Redirecting...");
             setTimeout(() => navigate("/login"), 2000);
         } catch (error) {
-            setMessage({
-                type: "error",
-                text:
-                    error?.response?.data?.message || "Invalid or expired link",
-            });
+            toast.error(error?.response?.data?.message || "Invalid or expired link");
         } finally {
             setLoading(false);
         }
@@ -141,16 +133,7 @@ const ResetPasswordPage = () => {
                             >
                                 {loading ? "Resetting..." : "Reset Password"}
                             </button>
-                            {message.text && (
-                                <div
-                                    className={`text-center p-3 rounded ${message.type === "success"
-                                            ? "bg-green-500/10 text-green-400 border border-green-500/20"
-                                            : "bg-red-500/10 text-red-400 border border-red-500/20"
-                                        }`}
-                                >
-                                    {message.text}
-                                </div>
-                            )}
+                            {/* Message handled by React Hot Toast */}
                         </form>
                     </div>
                 </div>

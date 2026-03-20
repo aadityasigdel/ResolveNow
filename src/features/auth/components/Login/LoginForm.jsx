@@ -14,6 +14,7 @@ import Divider from "../../../../components/ui/Divider";
 import InputField from "../../../../components/ui/InputField";
 import AuthHeader from "./AuthHeader";
 import SocialLogin from "./SocialLogin";
+import { toast } from "react-hot-toast";
 
 const LoginForm = () => {
     const [formData, setFormData] = useState({
@@ -29,7 +30,7 @@ const LoginForm = () => {
 
     useEffect(() => {
         if (error) {
-            setShowErrorPopup(true);
+            toast.error(error);
         }
     }, [error]);
 
@@ -125,26 +126,7 @@ const LoginForm = () => {
                     {loading ? "Signing in..." : "Sign In"}
                 </Button>
 
-                {error && (
-                    <div className="fixed inset-0 flex items-center justify-center bg-black/50 backdrop-blur-sm z-50">
-                        <div className="bg-[#1B1C4A] border border-red-500/30 rounded-xl p-6 w-80 text-center shadow-xl">
-                            <h2 className="text-xl font-semibold text-red-400 mb-3">
-                                ❌Login Failed
-                            </h2>
-
-                            <p className="text-gray-300 text-sm mb-5">
-                                {error}
-                            </p>
-
-                            <button
-                                onClick={() => window.location.reload()}
-                                className="bg-red-500 hover:bg-red-600 text-white px-4 py-2 rounded-lg text-sm transition w-full"
-                            >
-                                Close
-                            </button>
-                        </div>
-                    </div>
-                )}
+                {/* Error handled by React Hot Toast */}
 
                 <Divider />
                 <SocialLogin />

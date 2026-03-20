@@ -40,6 +40,7 @@ const LandingPage = lazy(() => import("../pages/Public/Landingpage/LandingPage")
 const LoginPage = lazy(() => import("../pages/Public/Login/Login"));
 const RegisterPage = lazy(() => import("../pages/Public/Register/Register"));
 const ResetPasswordPage = lazy(() => import("../pages/Public/ResetPassword/ResetPasswordPage"));
+const NotFound = lazy(() => import("../pages/Public/NotFound"));
 
 // Loading Fallback Component
 const PageSuspenseFallback = () => (
@@ -92,6 +93,9 @@ export default function RouteSetup() {
                     <Route path="/org/profile" element={<OrgProfile />} />
                     <Route path="/org/chat/" element={<OrgChat />} />
                 </Route>
+
+                {/* Catch-all 404 Route */}
+                <Route path="*" element={<NotFound />} />
             </Routes>
         </Suspense>
     );

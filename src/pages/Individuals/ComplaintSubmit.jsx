@@ -3,6 +3,7 @@ import { useSelector } from "react-redux";
 import { useNavigate } from "react-router-dom";
 import usePostData from "../../hooks/PostData.js";
 import Navbar from "../../components/layout/Navbar";
+import { toast } from "react-hot-toast";
 
 import {
     FaCheckCircle,
@@ -39,9 +40,6 @@ export default function ComplaintSubmit() {
     });
 
     const [imagePreview, setImagePreview] = useState("");
-    const [showSuccess, setShowSuccess] = useState(false);
-    const [showError, setShowError] = useState(false);
-    const [errorMessage, setErrorMessage] = useState("");
     const [isGettingLocation, setIsGettingLocation] = useState(false);
 
     const categories = [
@@ -58,15 +56,14 @@ export default function ComplaintSubmit() {
 
     useEffect(() => {
         if (result?.success) {
-            setShowSuccess(true);
+            toast.success("Complaint submitted successfully!");
             setTimeout(() => navigate("/home"), 2000);
         }
     }, [result, navigate]);
 
     useEffect(() => {
         if (responseError) {
-            setErrorMessage(responseError);
-            setShowError(true);
+            toast.error(responseError);
         }
     }, [responseError]);
 
@@ -95,8 +92,7 @@ export default function ComplaintSubmit() {
                 setIsGettingLocation(false);
             },
             () => {
-                setErrorMessage("Could not get location");
-                setShowError(true);
+                toast.error("Could not get location. Please enter it manually.");
                 setIsGettingLocation(false);
             },
         );
@@ -106,15 +102,11 @@ export default function ComplaintSubmit() {
         e.preventDefault();
 
         if (!form.category) {
-            setErrorMessage("Please select a category");
-            setShowError(true);
-            return;
+            return toast.error("Please select a category!");
         }
 
         if (!form.address) {
-            setErrorMessage("Please enter an address");
-            setShowError(true);
-            return;
+            return toast.error("Please enter an address!");
         }
 
         const formData = new FormData();
@@ -138,45 +130,7 @@ export default function ComplaintSubmit() {
         <div className="min-h-screen bg-[#0a0f1f] text-white">
             <Navbar />
 
-            {/* SUCCESS MODAL */}
-            {showSuccess && (
-                <div className="fixed inset-0 flex items-center justify-center z-50 bg-black/70 backdrop-blur-sm">
-                    <div className="bg-[#1a1f35] rounded-2xl p-6 w-80 text-center border border-green-500/20 shadow-xl">
-                        <div className="w-14 h-14 mx-auto rounded-xl bg-green-500/10 flex items-center justify-center">
-                            <FaCheckCircle className="text-3xl text-green-400" />
-                        </div>
-                        <h3 className="mt-3 text-lg font-semibold text-green-400">
-                            Complaint Submitted
-                        </h3>
-                        <p className="text-sm text-gray-400 mt-2">
-                            Your issue has been successfully registered.
-                        </p>
-                    </div>
-                </div>
-            )}
-
-            {/* ERROR MODAL */}
-            {showError && (
-                <div className="fixed inset-0 flex items-center justify-center z-50 bg-black/70 backdrop-blur-sm">
-                    <div className="bg-[#1a1f35] rounded-2xl p-6 w-80 text-center border border-red-500/20 shadow-xl">
-                        <div className="w-14 h-14 mx-auto rounded-xl bg-red-500/10 flex items-center justify-center">
-                            <FaTimes className="text-3xl text-red-400" />
-                        </div>
-                        <h3 className="mt-3 text-lg font-semibold text-red-400">
-                            Error
-                        </h3>
-                        <p className="text-sm text-gray-400 mt-2">
-                            {errorMessage}
-                        </p>
-                        <button
-                            onClick={() => setShowError(false)}
-                            className="mt-4 px-4 py-2 bg-red-500/10 hover:bg-red-500/20 text-red-400 rounded-lg text-sm transition"
-                        >
-                            Close
-                        </button>
-                    </div>
-                </div>
-            )}
+            {/* Notifications handled by React Hot Toast */}
 
             <div className="max-w-5xl mx-auto px-4 py-8">
                 {/* HEADER */}

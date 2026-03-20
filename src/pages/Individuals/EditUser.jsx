@@ -5,6 +5,7 @@ import { useNavigate } from "react-router-dom";
 import Button from "../../components/ui/Button";
 import InputField from "../../components/ui/InputField";
 import useFetchData from "../../hooks/FetchData.js";
+import { toast } from "react-hot-toast";
 
 export default function EditUser() {
     const token = useSelector((state) => state.auth.token);
@@ -31,8 +32,6 @@ export default function EditUser() {
         confirmPassword: ""
     });
     const [passwordLoading, setPasswordLoading] = useState(false);
-    const [passwordMessage, setPasswordMessage] = useState("");
-    const [passwordError, setPasswordError] = useState("");
 
     const { fetchData, result: userData } = useFetchData();
 
@@ -142,12 +141,13 @@ export default function EditUser() {
 
     const handlePasswordSubmit = async (e) => {
         e.preventDefault();
-        setPasswordMessage("");
-        setPasswordError("");
 
         if (passwordData.newPassword !== passwordData.confirmPassword) {
-            setPasswordError("New passwords do not match.");
-            return;
+            return toast.error("New passwords do not match.");
+        }
+
+        if (passwordData.newPassword.length < 6) {
+            return toast.error("New password must be at least 6 characters.");
         }
 
         try {
@@ -174,11 +174,11 @@ export default function EditUser() {
                 throw new Error(data?.message || "Password update failed");
             }
 
-            setPasswordMessage("Password changed successfully!");
+            toast.success("Security Settings updated successfully!");
             setPasswordData({ oldPassword: "", newPassword: "", confirmPassword: "" });
 
         } catch (error) {
-            setPasswordError(error.message);
+            toast.error(error.message);
         } finally {
             setPasswordLoading(false);
         }
@@ -205,11 +205,6 @@ export default function EditUser() {
                         </div>
                     </div>
 
-                    {responseError && (
-                        <div className="px-8 pt-6 text-red-400">
-                            {responseError}
-                        </div>
-                    )}
 
                     <form onSubmit={handleSubmit} className="p-8">
                         {/* Avatar Section */}

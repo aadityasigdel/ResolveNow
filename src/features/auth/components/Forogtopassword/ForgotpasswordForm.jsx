@@ -2,6 +2,7 @@ import { useState } from "react";
 import { FaArrowLeft } from "react-icons/fa";
 import { Link } from "react-router-dom";
 import usePostData from "../../../../hooks/PostData.js";
+import { toast } from "react-hot-toast";
 
 const ForgotPasswordForm = () => {
     const [email, setEmail] = useState("");
@@ -16,7 +17,6 @@ const ForgotPasswordForm = () => {
         if (isLoading) return;
 
         setIsLoading(true);
-        setError("");
 
         try {
             const res = await postData(
@@ -27,11 +27,12 @@ const ForgotPasswordForm = () => {
             // Always show success for security
             if (res?.success !== false) {
                 setIsSubmitted(true);
+                toast.success(`Reset link sent to ${email}`);
             } else {
-                setError(res?.message || "Something went wrong");
+                toast.error(res?.message || "Something went wrong");
             }
         } catch (err) {
-            setError("Server error. Try again later.");
+            toast.error("Server error. Try again later.");
         } finally {
             setIsLoading(false);
         }
@@ -72,9 +73,7 @@ const ForgotPasswordForm = () => {
                 />
             </div>
 
-            {error && (
-                <p className="text-red-400 text-sm text-center">{error}</p>
-            )}
+            {/* Error handled via react-hot-toast */}
 
             <button
                 type="submit"

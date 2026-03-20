@@ -8,6 +8,7 @@ import PostCard from "../../features/complaints/components/PostCard";
 import SkeletonLoader from "../../components/ui/SkeletonLoader";
 import Vote from "../../features/complaints/FeedFeatures/Vote";
 import useFetchData from "../../hooks/DynamicFetchData.js";
+import { timeAgo } from "../../utils/timeAgo";
 
 export default function HomePage() {
     const navigate = useNavigate();
@@ -169,9 +170,7 @@ export default function HomePage() {
                                     userId={complaint.user_id}
                                     user={complaint.user_name || "Anonymous"}
                                     avatar={complaint.user_avatar}
-                                    timeAgo={new Date(
-                                        complaint.submission_date,
-                                    ).toLocaleString()}
+                                    timeAgo={timeAgo(complaint.submission_date)}
                                     distance={
                                         complaint.distance_km
                                             ? `${complaint.distance_km.toFixed(

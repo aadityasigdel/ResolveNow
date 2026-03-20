@@ -1,3 +1,4 @@
+import { Toaster } from "react-hot-toast";
 import { BrowserRouter } from "react-router-dom";
 import "./App.css";
 import RouteSetup from "./Routes/RouteSetup";
@@ -5,6 +6,7 @@ import RouteSetup from "./Routes/RouteSetup";
 function App() {
     return (
         <>
+            <Toaster position="top-center" reverseOrder={false} />
             <BrowserRouter>
                 <RouteSetup />
             </BrowserRouter>
