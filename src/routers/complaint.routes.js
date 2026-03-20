@@ -20,6 +20,10 @@ const {
     ResolveComplaint,
 } = require("../controllers/ComplaintManagement/ResolveComplaint");
 
+const {
+    DeleteComplaint,
+} = require("../controllers/ComplaintManagement/DeleteComplaint");
+
 
 
 
@@ -191,6 +195,40 @@ router.post("/report/resolve", authenticateToken, async (req, res) => {
     } catch (err) {
         console.error("ResolveComplaint error:", err.message);
         res.status(400).json({
+            success: false,
+            error: err.message,
+        });
+    }
+});
+
+
+// DELETE COMPLAINT (owner only)
+
+router.delete("/:complaintId", authenticateToken, async (req, res) => {
+    try {
+        const complaintId = Number(req.params.complaintId);
+        const userId = req.user.user_id;
+
+        if (!Number.isInteger(complaintId)) {
+            return res.status(400).json({
+                success: false,
+                error: "Invalid complaint ID",
+            });
+        }
+
+        const data = await DeleteComplaint(complaintId, userId);
+
+        res.status(200).json({
+            success: true,
+            data,
+        });
+
+    } catch (err) {
+        console.error("DeleteComplaint error:", err.message);
+        const status = err.message.includes("not authorized") ? 403
+                     : err.message.includes("not found") ? 404
+                     : 400;
+        res.status(status).json({
             success: false,
             error: err.message,
         });

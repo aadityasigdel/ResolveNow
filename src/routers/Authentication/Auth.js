@@ -7,10 +7,17 @@ const pool = require('../../db');
 const { CreateUser } = require('../../controllers/User');
 const { resetPassword } = require('../../controllers/Auth/ResetPassword');
 const { forgotPassword } = require('../../controllers/Auth/ForgotPassword');
+const rateLimit = require('express-rate-limit');
 
+// Brute-force protection for Auth paths
+const authLimiter = rateLimit({
+    windowMs: 15 * 60 * 1000, // 15 minutes
+    max: 20, // Limit each IP to 20 requests per window
+    message: { success: false, message: "Too many login attempts, please try again later." }
+});
 
 // Login
-route.post('/login', async (req, res) => {
+route.post('/login', authLimiter, async (req, res) => {
   try {
     const { email, password } = req.body;
 
@@ -61,7 +68,7 @@ route.post('/login', async (req, res) => {
 
 
 // Register
-route.post('/register', async (req, res) => {
+route.post('/register', authLimiter, async (req, res) => {
   try {
     let { name, email, password } = req.body;
 
@@ -128,7 +135,7 @@ route.post('/register', async (req, res) => {
 });
 
 //forgot passord
-route.post("/forgotpassword", async (req, res) => {
+route.post("/forgotpassword", authLimiter, async (req, res) => {
   const token = await forgotPassword(req.body.email);
   res.json({ success: true, token });
 });

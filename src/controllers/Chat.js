@@ -49,8 +49,7 @@ const GetConversations = async (userId) => {
                json_agg(
                    json_build_object(
                        'id', u.user_id,
-                       'name', u.name,
-                       'avatar', CASE WHEN u.user_id != $1 THEN encode(u.avatar, 'base64') ELSE NULL END
+                       'name', u.name
                    )
                ) AS participants
         FROM conversations c
@@ -117,7 +116,7 @@ const GetOrganizations = async () => {
         SELECT user_id, 
                user_id AS id,
                name,
-               encode(avatar, 'base64') AS avatar
+               (avatar IS NOT NULL) AS has_avatar
         FROM users
         WHERE role = 'organization'
         ORDER BY name ASC

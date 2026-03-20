@@ -5,11 +5,15 @@ const pool = require("../db");
 
 const { GetAllUsers, GetUserByID } = require("../controllers/User");
 const { EditProfile } = require("../controllers/EditProfile");
+const { ChangePassword } = require("../controllers/Auth/ChangePassword");
 const { getAllReports } = require("../controllers/Admin/ReportGeneration");
 const multer = require("multer");
 
 const upload = multer({
     storage: multer.memoryStorage(),
+    limits: {
+        fileSize: 5 * 1024 * 1024, 
+    },
 });
 
 
@@ -117,6 +121,13 @@ router.put(
             });
         }
     }
+);
+
+// CHANGE PASSWORD
+router.put(
+    "/change-password",
+    authenticateToken,
+    ChangePassword
 );
 
 module.exports = router;

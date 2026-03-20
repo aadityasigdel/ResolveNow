@@ -28,7 +28,8 @@ const forgotPassword = async (email) => {
     );
 
   
-    const resetLink = `http://localhost:5173/resetpassword?token=${token}`;
+    const baseUrl = process.env.FRONTEND_URL || "http://localhost:5173";
+    const resetLink = `${baseUrl}/resetpassword?token=${token}`;
 
 
     await transporter.sendMail({

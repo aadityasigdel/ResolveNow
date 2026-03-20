@@ -37,7 +37,7 @@ const ResolveComplaint = async (complaintId) => {
         );
 
         if (approvedReport.rowCount === 0) {
-            throw new Error("Complaint cannot be resolved without an Noticed report");
+            throw new Error("Complaint hasnot been noticed by the organzation.");
         }
 
         // ✅ 3️⃣ Update complaint
