@@ -20,7 +20,7 @@ const ForgotPasswordForm = () => {
 
         try {
             const res = await postData(
-                "http://localhost:3000/auth/forgotpassword",
+                import.meta.env.VITE_API_BASE_URL + "/auth/forgotpassword",
                 { email },
             );
 

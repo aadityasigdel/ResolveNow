@@ -27,7 +27,7 @@ export default function SearchResults({
                                 <img
                                     src={
                                         user.has_avatar
-                                            ? `http://localhost:3000/api/user/${user.user_id}/avatar`
+                                            ? `${import.meta.env.VITE_API_BASE_URL}/api/user/${user.user_id}/avatar`
                                             : "/default-avatar.png"
                                     }
                                     className="w-14 h-14 rounded-full object-cover border border-white/10"

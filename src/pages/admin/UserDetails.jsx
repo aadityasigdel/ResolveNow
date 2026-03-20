@@ -15,7 +15,7 @@ export default function UserDetails() {
 
     useEffect(() => {
         if (token) {
-            fetchData(`http://localhost:3000/admin/user/${userId}`, token);
+            fetchData(`${import.meta.env.VITE_API_BASE_URL}/admin/user/${userId}`, token);
         }
     }, [userId, token]);
 

@@ -11,6 +11,7 @@ import {
 } from "react-icons/fa";
 import { useDispatch, useSelector } from "react-redux";
 import { Link, useLocation, useNavigate } from "react-router-dom";
+import { logout } from "../../Store/AuthSlice";
 import LogoImg from "/Image/Logo.png";
 
 const Navbar = () => {
@@ -22,7 +23,7 @@ const Navbar = () => {
     const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
 
     const handleLogout = () => {
-        localStorage.removeItem("token");
+        dispatch(logout());
         navigate("/login");
     };
 

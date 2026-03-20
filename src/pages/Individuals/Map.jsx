@@ -29,15 +29,15 @@ export default function MapPage() {
 
     useEffect(() => {
         if (token) {
-            fetchData("http://localhost:3000/api/complaint/all", token);
+            fetchData(import.meta.env.VITE_API_BASE_URL + "/api/complaint/all", token);
         }
     }, [token]);
 
     // Memoize transformed complaints
     const complaints = useMemo(() => {
-        if (!result?.data?.rows) return [];
+        if (!Array.isArray(result?.data)) return [];
 
-        return result.data.rows
+        return result.data
             .filter((c) => c.latitude && c.longitude)
             .map((c) => ({
                 id: c.complaint_id,
@@ -323,7 +323,7 @@ export default function MapPage() {
                             <button
                                 onClick={() =>
                                     fetchData(
-                                        "http://localhost:3000/api/complaint/all",
+                                        import.meta.env.VITE_API_BASE_URL + "/api/complaint/all",
                                         token,
                                     )
                                 }

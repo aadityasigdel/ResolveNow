@@ -7,7 +7,7 @@ export const complaintService = {
 
     getComplaintImage: async (id) => {
         const token = localStorage.getItem("token");
-        const response = await fetch(`http://localhost:3000/api/post/${id}/image`, {
+        const response = await fetch(`${import.meta.env.VITE_API_BASE_URL}/api/post/${id}/image`, {
             headers: { Authorization: `Bearer ${token}` }
         });
         if (!response.ok) return null;

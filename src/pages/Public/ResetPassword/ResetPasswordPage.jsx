@@ -56,7 +56,7 @@ const ResetPasswordPage = () => {
         setLoading(true);
 
         try {
-            await postData("http://localhost:3000/auth/resetpassword", {
+            await postData(import.meta.env.VITE_API_BASE_URL + "/auth/resetpassword", {
                 token,
                 newPassword: formData.password,
             });

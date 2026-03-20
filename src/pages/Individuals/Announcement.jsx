@@ -13,7 +13,7 @@ export default function Announcement() {
     useEffect(() => {
         const fetchReports = async () => {
             try {
-                const response = await axios.get("http://localhost:3000/api/user/reports", {
+                const response = await axios.get(import.meta.env.VITE_API_BASE_URL + "/api/user/reports", {
                     headers: { Authorization: `Bearer ${token}` }
                 });
                 if (response.data.success) {

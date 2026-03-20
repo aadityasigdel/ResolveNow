@@ -122,21 +122,16 @@ const ChatSidebar = memo(function ChatSidebar({
                                         className="w-full flex items-center gap-3 p-4 hover:bg-white/5 transition-colors border-b border-white/5"
                                     >
                                         <div className="flex-shrink-0">
-                                            {other?.avatar ? (
-                                                <img
-                                                    loading="lazy"
-                                                    src={other.avatar?.startsWith('data:') ? other.avatar : `data:image/png;base64,${other.avatar}`}
-                                                    alt={other.name}
-                                                    className="w-10 h-10 rounded-full object-cover"
-                                                />
-                                            ) : (
-                                                <img
-                                                    loading="lazy"
-                                                    src="/default-avatar.png"
-                                                    alt="Default Avatar"
-                                                    className="w-10 h-10 rounded-full object-cover"
-                                                />
-                                            )}
+                                            <img
+                                                loading="lazy"
+                                                src={`${import.meta.env.VITE_API_BASE_URL}/api/user/${other?.id}/avatar`}
+                                                alt={other?.name || "User"}
+                                                className="w-10 h-10 rounded-full object-cover"
+                                                onError={(e) => {
+                                                    e.target.onerror = null;
+                                                    e.target.src = "/default-avatar.png";
+                                                }}
+                                            />
                                         </div>
 
                                         <div className="flex-1 min-w-0 text-left">
@@ -172,21 +167,16 @@ const ChatSidebar = memo(function ChatSidebar({
                                     className="w-full flex items-center gap-3 p-4 hover:bg-white/5 transition-colors border-b border-white/5"
                                 >
                                     <div className="flex-shrink-0">
-                                        {friend.user_avatar ? (
-                                            <img
-                                                loading="lazy"
-                                                src={friend.user_avatar?.startsWith('data:') ? friend.user_avatar : `data:image/png;base64,${friend.user_avatar}`}
-                                                alt={friend.name}
-                                                className="w-10 h-10 rounded-full object-cover"
-                                            />
-                                        ) : (
-                                            <img
-                                                loading="lazy"
-                                                src="/default-avatar.png"
-                                                alt="Default Avatar"
-                                                className="w-10 h-10 rounded-full object-cover"
-                                            />
-                                        )}
+                                        <img
+                                            loading="lazy"
+                                            src={`${import.meta.env.VITE_API_BASE_URL}/api/user/${friend.user_id}/avatar`}
+                                            alt={friend.name}
+                                            className="w-10 h-10 rounded-full object-cover"
+                                            onError={(e) => {
+                                                e.target.onerror = null;
+                                                e.target.src = "/default-avatar.png";
+                                            }}
+                                        />
                                     </div>
 
                                     <div className="flex-1 min-w-0 text-left">
@@ -208,28 +198,23 @@ const ChatSidebar = memo(function ChatSidebar({
                 ) : filteredOrganizations.length > 0 ? (
                     filteredOrganizations.map((org, idx) => (
                         <button
-                            key={`org-${org.id}-${idx}`}
+                            key={`org-${org.user_id || org.id}-${idx}`}
                             onClick={() =>
                                 onOrganizationClick && onOrganizationClick(org)
                             }
                             className="w-full flex items-center gap-3 p-4 hover:bg-white/5 transition-colors border-b border-white/5 last:border-b-0"
                         >
                             <div className="flex-shrink-0">
-                                {org.avatar ? (
-                                    <img
-                                        loading="lazy"
-                                        src={org.avatar?.startsWith('data:') ? org.avatar : `data:image/png;base64,${org.avatar}`}
-                                        alt={org.name}
-                                        className="w-10 h-10 rounded-lg object-cover"
-                                    />
-                                ) : (
-                                    <img
-                                        loading="lazy"
-                                        src="/default-avatar.png"
-                                        alt="Default Avatar"
-                                        className="w-10 h-10 rounded-lg object-cover"
-                                    />
-                                )}
+                                <img
+                                    loading="lazy"
+                                    src={`${import.meta.env.VITE_API_BASE_URL}/api/user/${org.user_id || org.id}/avatar`}
+                                    alt={org.name}
+                                    className="w-10 h-10 rounded-lg object-cover"
+                                    onError={(e) => {
+                                        e.target.onerror = null;
+                                        e.target.src = "/default-avatar.png";
+                                    }}
+                                />
                             </div>
 
                             <div className="flex-1 min-w-0 text-left">

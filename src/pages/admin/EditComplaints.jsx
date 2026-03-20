@@ -24,7 +24,7 @@ export default function EditComplaint() {
     useEffect(() => {
         if (token && complaintId) {
             fetchData(
-                `http://localhost:3000/admin/complaints/${complaintId}`,
+                `${import.meta.env.VITE_API_BASE_URL}/admin/complaints/${complaintId}`,
                 token,
             );
         }
@@ -51,7 +51,7 @@ export default function EditComplaint() {
         e.preventDefault();
 
         await putData(
-            `http://localhost:3000/admin/complaints/${complaintId}`,
+            `${import.meta.env.VITE_API_BASE_URL}/admin/complaints/${complaintId}`,
             form,
             token,
         );

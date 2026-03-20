@@ -9,7 +9,7 @@ function ViewProfileHeader({ user, userId }) {
     if (!user) return null;
 
     const avatarSrc = user.has_avatar
-        ? `http://localhost:3000/api/user/${userId}/avatar`
+        ? `${import.meta.env.VITE_API_BASE_URL}/api/user/${userId}/avatar`
         : "/default-avatar.png";
 
     return (
@@ -85,7 +85,7 @@ function ViewProfileComplaints({ userId, token }) {
 
     useEffect(() => {
         if (token && userId) {
-            fetchData(`http://localhost:3000/api/complaint/user/${userId}`, token);
+            fetchData(`${import.meta.env.VITE_API_BASE_URL}/api/complaint/user/${userId}`, token);
         }
     }, [token, userId]);
 
@@ -116,7 +116,7 @@ function ViewProfileComplaints({ userId, token }) {
                         critical={complaint.priority === "High"}
                         votes={complaint.vote_count || 0}
                         reviews={complaint.feedback_count || 0}
-                        location={complaint.address || "Unknown"}
+                        status={complaint.status}
                         hasImage={complaint.img_proof !== null}
                         onVoteSuccess={() => {}}
                     />
@@ -139,7 +139,7 @@ export default function ViewProfile() {
 
     useEffect(() => {
         if (token && userId) {
-            fetchUser(`http://localhost:3000/api/user/${userId}`, token);
+            fetchUser(`${import.meta.env.VITE_API_BASE_URL}/api/user/${userId}`, token);
         }
     }, [userId, token]);
 

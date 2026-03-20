@@ -53,7 +53,7 @@ export default function HomePage() {
         if (!token || !location || !hasMore) return;
 
         fetchData({
-            url: `http://localhost:3000/api/post/feed?lat=${location.lat}&lng=${location.lng}&page=${page}`,
+            url: `${import.meta.env.VITE_API_BASE_URL}/api/post/feed?lat=${location.lat}&lng=${location.lng}&page=${page}`,
             token,
         });
     }, [token, location, page, hasMore, fetchData]);
@@ -122,6 +122,12 @@ export default function HomePage() {
         );
     }, []);
 
+    const handleDeleteSuccess = useCallback((deletedId) => {
+        setAllPosts((prev) =>
+            prev.filter((post) => post.complaint_id !== deletedId)
+        );
+    }, []);
+
     return (
         <div className="flex flex-col min-h-screen bg-gradient-to-b from-[#0B1026] via-[#0f142e] to-[#070a1a] text-white">
             <Navbar />
@@ -181,9 +187,11 @@ export default function HomePage() {
                                             : 0
                                     }
                                     reviews={complaint.feedback_count || 0}
-                                    location={complaint.address || "Unknown"}
+                                    status={complaint.status}
                                     hasImage={complaint.has_image}
                                     onVoteSuccess={handleVoteSuccess}
+                                    showMenuOption={true}
+                                    onDeleteSuccess={handleDeleteSuccess}
                                 />
                             </div>
                         );

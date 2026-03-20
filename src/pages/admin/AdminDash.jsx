@@ -23,7 +23,7 @@ export default function AdminDashboard() {
 
     useEffect(() => {
         if (token) {
-            fetchData("http://localhost:3000/admin/dashboard", token);
+            fetchData(import.meta.env.VITE_API_BASE_URL + "/admin/dashboard", token);
         }
     }, [token]);
 
@@ -186,7 +186,7 @@ export default function AdminDashboard() {
                                 <button
                                     onClick={() =>
                                         fetchData(
-                                            "http://localhost:3000/admin/dashboard",
+                                            import.meta.env.VITE_API_BASE_URL + "/admin/dashboard",
                                             token,
                                         )
                                     }

@@ -15,7 +15,7 @@ export default function FriendsSidebar() {
 
     useEffect(() => {
         if (token) {
-            fetchData("http://localhost:3000/api/friend/list", token);
+            fetchData(import.meta.env.VITE_API_BASE_URL + "/api/friend/list", token);
         }
     }, [token]);
 
@@ -48,14 +48,17 @@ export default function FriendsSidebar() {
                     >
                         <img
                             src={
-                                friend.user_avatar
-                                    ? (friend.user_avatar.startsWith('data:') ? friend.user_avatar : `data:image/png;base64,${friend.user_avatar}`)
+                                friend.has_avatar
+                                    ? `${import.meta.env.VITE_API_BASE_URL}/api/user/${friend.user_id}/avatar`
                                     : "/default-avatar.png"
                             }
                             alt={`${friend.name} avatar`}
                             className="w-14 h-14 rounded-full object-cover"
+                            onError={(e) => {
+                                e.target.onerror = null;
+                                e.target.src = "/default-avatar.png";
+                            }}
                         />
-
                         <div className="flex flex-col">
                             <p className="text-white text-sm font-medium">
                                 {friend.name}

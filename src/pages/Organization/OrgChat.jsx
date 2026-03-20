@@ -35,7 +35,7 @@ export default function Chat() {
 
     useEffect(() => {
         if (!token) return;
-        friendsApi.fetchData(`http://localhost:3000/api/friend/list`, token);
+        friendsApi.fetchData(`${import.meta.env.VITE_API_BASE_URL}/api/friend/list`, token);
     }, [token]);
 
     const friendsList = Array.isArray(friendsApi.result?.data)
@@ -49,7 +49,7 @@ export default function Chat() {
     ) => {
         try {
             const response = await fetch(
-                "http://localhost:3000/api/conversations",
+                import.meta.env.VITE_API_BASE_URL + "/api/conversations",
                 {
                     method: "POST",
                     headers: {
@@ -100,7 +100,7 @@ export default function Chat() {
 
         setIsSending(true);
         try {
-            const response = await fetch("http://localhost:3000/api/messages", {
+            const response = await fetch(import.meta.env.VITE_API_BASE_URL + "/api/messages", {
                 method: "POST",
                 headers: {
                     "Content-Type": "application/json",

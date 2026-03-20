@@ -42,7 +42,7 @@ const LoginForm = () => {
     const handleSubmit = async (e) => {
         e.preventDefault();
         dispatch(loginStart());
-        await postData("http://localhost:3000/auth/login", formData);
+        await postData(import.meta.env.VITE_API_BASE_URL + "/auth/login", formData);
     };
 
     // Handle login result

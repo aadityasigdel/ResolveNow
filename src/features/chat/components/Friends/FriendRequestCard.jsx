@@ -7,7 +7,7 @@ export default function FriendRequestCard({ request, onAccept, onDecline }) {
                 <img
                     src={
                         request.has_avatar
-                            ? `http://localhost:3000/api/user/${request.user_id}/avatar`
+                            ? `${import.meta.env.VITE_API_BASE_URL}/api/user/${request.user_id}/avatar`
                             : "/default-avatar.png"
                     }
                     alt={`${request.name} avatar`}

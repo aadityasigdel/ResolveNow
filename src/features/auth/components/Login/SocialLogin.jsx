@@ -13,7 +13,7 @@ const SocialLogin = () => {
             const { credential } = credentialResponse;
             
             // Send the ID token to our backend
-            const response = await axios.post("http://localhost:3000/auth/google", {
+            const response = await axios.post(import.meta.env.VITE_API_BASE_URL + "/auth/google", {
                 token: credential
             });
 

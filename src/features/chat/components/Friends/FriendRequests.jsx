@@ -11,7 +11,7 @@ export default function FriendRequests({ requests, onRespond }) {
 
     const acceptRequest = (senderId) => {
         acceptApi.postData(
-            "http://localhost:3000/api/friend/accept",
+            import.meta.env.VITE_API_BASE_URL + "/api/friend/accept",
             { senderId },
             token,
         );
@@ -19,7 +19,7 @@ export default function FriendRequests({ requests, onRespond }) {
 
     const declineRequest = (senderId) => {
         declineApi.postData(
-            "http://localhost:3000/api/friend/decline",
+            import.meta.env.VITE_API_BASE_URL + "/api/friend/decline",
             { senderId },
             token,
         );

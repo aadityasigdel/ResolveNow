@@ -24,12 +24,22 @@ export default function EditUser() {
     const [loading, setLoading] = useState(false);
     const [responseError, setResponseError] = useState("");
 
+    // Password states
+    const [passwordData, setPasswordData] = useState({
+        oldPassword: "",
+        newPassword: "",
+        confirmPassword: ""
+    });
+    const [passwordLoading, setPasswordLoading] = useState(false);
+    const [passwordMessage, setPasswordMessage] = useState("");
+    const [passwordError, setPasswordError] = useState("");
+
     const { fetchData, result: userData } = useFetchData();
 
     // Fetch user data
     useEffect(() => {
         if (!token || !userId) return;
-        fetchData(`http://localhost:3000/api/user/${userId}`, token);
+        fetchData(`${import.meta.env.VITE_API_BASE_URL}/api/user/${userId}`, token);
     }, [userId, token]);
 
     // Fill form when data arrives
@@ -55,6 +65,11 @@ export default function EditUser() {
     const handleChange = (e) => {
         const { name, value } = e.target;
         setFormData((prev) => ({ ...prev, [name]: value }));
+    };
+
+    const handlePasswordChange = (e) => {
+        const { name, value } = e.target;
+        setPasswordData((prev) => ({ ...prev, [name]: value }));
     };
 
     // Handle file selection
@@ -101,7 +116,7 @@ export default function EditUser() {
             }
 
             const response = await fetch(
-                "http://localhost:3000/api/user/edit",
+                import.meta.env.VITE_API_BASE_URL + "/api/user/edit",
                 {
                     method: "PUT",
                     headers: {
@@ -122,6 +137,50 @@ export default function EditUser() {
             setResponseError(error.message);
         } finally {
             setLoading(false);
+        }
+    };
+
+    const handlePasswordSubmit = async (e) => {
+        e.preventDefault();
+        setPasswordMessage("");
+        setPasswordError("");
+
+        if (passwordData.newPassword !== passwordData.confirmPassword) {
+            setPasswordError("New passwords do not match.");
+            return;
+        }
+
+        try {
+            setPasswordLoading(true);
+
+            const response = await fetch(
+                import.meta.env.VITE_API_BASE_URL + "/api/user/change-password",
+                {
+                    method: "PUT",
+                    headers: {
+                        "Content-Type": "application/json",
+                        Authorization: `Bearer ${token}`,
+                    },
+                    body: JSON.stringify({
+                        oldPassword: passwordData.oldPassword,
+                        newPassword: passwordData.newPassword
+                    }),
+                }
+            );
+
+            const data = await response.json();
+
+            if (!response.ok) {
+                throw new Error(data?.message || "Password update failed");
+            }
+
+            setPasswordMessage("Password changed successfully!");
+            setPasswordData({ oldPassword: "", newPassword: "", confirmPassword: "" });
+
+        } catch (error) {
+            setPasswordError(error.message);
+        } finally {
+            setPasswordLoading(false);
         }
     };
 
@@ -247,6 +306,73 @@ export default function EditUser() {
                                     <>
                                         <Save className="h-4 w-4" />
                                         Update Profile
+                                    </>
+                                )}
+                            </Button>
+                        </div>
+                    </form>
+                </div>
+
+                {/* Change Password Section */}
+                <div className="bg-[#1B1C4A]/40 backdrop-blur-sm rounded-2xl border border-white/10 shadow-xl overflow-hidden mt-8">
+                    <div className="relative px-8 pt-8 pb-6 border-b border-white/10">
+                        <h2 className="text-xl font-bold text-white">Security Settings</h2>
+                        <p className="text-gray-400 text-sm mt-1">Update your account password</p>
+                    </div>
+
+                    {passwordError && (
+                        <div className="px-8 pt-6 text-red-400">
+                            {passwordError}
+                        </div>
+                    )}
+                    {passwordMessage && (
+                        <div className="px-8 pt-6 text-green-400">
+                            {passwordMessage}
+                        </div>
+                    )}
+
+                    <form onSubmit={handlePasswordSubmit} className="p-8">
+                        <div className="grid grid-cols-1 gap-6 md:grid-cols-2">
+                            <div className="md:col-span-2">
+                                <InputField
+                                    label="Current Password"
+                                    name="oldPassword"
+                                    type="password"
+                                    value={passwordData.oldPassword}
+                                    onChange={handlePasswordChange}
+                                    placeholder="Enter current password"
+                                />
+                            </div>
+                            <InputField
+                                label="New Password"
+                                name="newPassword"
+                                type="password"
+                                value={passwordData.newPassword}
+                                onChange={handlePasswordChange}
+                                placeholder="Enter new password"
+                            />
+                            <InputField
+                                label="Confirm New Password"
+                                name="confirmPassword"
+                                type="password"
+                                value={passwordData.confirmPassword}
+                                onChange={handlePasswordChange}
+                                placeholder="Confirm new password"
+                            />
+                        </div>
+                        
+                        <div className="pt-8 mt-8 border-t border-white/10">
+                            <Button
+                                type="submit"
+                                disabled={passwordLoading || !passwordData.oldPassword || !passwordData.newPassword}
+                                className="w-full flex items-center justify-center gap-2"
+                            >
+                                {passwordLoading ? (
+                                    "Updating Password..."
+                                ) : (
+                                    <>
+                                        <Save className="h-4 w-4" />
+                                        Update Password
                                     </>
                                 )}
                             </Button>

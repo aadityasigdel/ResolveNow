@@ -23,21 +23,21 @@ export default function Friends() {
     useEffect(() => {
         if (token) {
             friendsApi.fetchData(
-                "http://localhost:3000/api/friend/list",
+                import.meta.env.VITE_API_BASE_URL + "/api/friend/list",
                 token,
             );
             pendingApi.fetchData(
-                "http://localhost:3000/api/friend/pending",
+                import.meta.env.VITE_API_BASE_URL + "/api/friend/pending",
                 token,
             );
         }
     }, [token]);
     const refreshFriends = () => {
-        friendsApi.fetchData("http://localhost:3000/api/friend/list", token);
+        friendsApi.fetchData(import.meta.env.VITE_API_BASE_URL + "/api/friend/list", token);
     };
 
     const refreshPending = () => {
-        pendingApi.fetchData("http://localhost:3000/api/friend/pending", token);
+        pendingApi.fetchData(import.meta.env.VITE_API_BASE_URL + "/api/friend/pending", token);
     };
 
     // Search users (debounced)
@@ -46,7 +46,7 @@ export default function Friends() {
 
         const timeout = setTimeout(() => {
             searchUsersApi.fetchData(
-                `http://localhost:3000/api/friend/search?q=${searchQuery}`,
+                `${import.meta.env.VITE_API_BASE_URL}/api/friend/search?q=${searchQuery}`,
                 token,
             );
         }, 400);
@@ -58,7 +58,7 @@ export default function Friends() {
     useEffect(() => {
         if (requestApi.result?.success) {
             pendingApi.fetchData(
-                "http://localhost:3000/api/friend/pending",
+                import.meta.env.VITE_API_BASE_URL + "/api/friend/pending",
                 token,
             );
         }
@@ -82,7 +82,7 @@ export default function Friends() {
 
     const sendFriendRequest = (receiverId) => {
         requestApi.postData(
-            "http://localhost:3000/api/friend/request",
+            import.meta.env.VITE_API_BASE_URL + "/api/friend/request",
             { receiverId },
             token,
         );

@@ -1,7 +1,7 @@
 import { useEffect, useState } from "react";
 import useFetchData from "../../../hooks/FetchData";
 
-const API_URL = "http://localhost:3000";
+const API_URL = import.meta.env.VITE_API_BASE_URL + "";
 
 export function useChatMessages(token, activeConversation) {
     const { fetchData, result, loading } = useFetchData();

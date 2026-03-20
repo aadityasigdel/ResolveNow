@@ -30,7 +30,7 @@ export default function OrgComplaintManagement() {
     useEffect(() => {
         if (token && organizationId) {
             postData(
-                "http://localhost:3000/org/complaints/all",
+                import.meta.env.VITE_API_BASE_URL + "/org/complaints/all",
                 {
                     organization_id: organizationId,
                     page,
@@ -71,7 +71,7 @@ export default function OrgComplaintManagement() {
 
         try {
             await postData(
-                "http://localhost:3000/org/report/mark",
+                import.meta.env.VITE_API_BASE_URL + "/org/report/mark",
                 {
                     reportId: selectedComplaint.complaintId,
                     userId: selectedComplaint.userId,
@@ -80,7 +80,7 @@ export default function OrgComplaintManagement() {
             );
 
             postData(
-                "http://localhost:3000/org/complaints/all",
+                import.meta.env.VITE_API_BASE_URL + "/org/complaints/all",
                 {
                     organization_id: organizationId,
                     page,
@@ -109,7 +109,7 @@ export default function OrgComplaintManagement() {
 
         try {
             await postData(
-                "http://localhost:3000/org/report/decline",
+                import.meta.env.VITE_API_BASE_URL + "/org/report/decline",
                 {
                     reportId: selectedComplaint.complaintId,
                     reason: declineReason,
@@ -118,7 +118,7 @@ export default function OrgComplaintManagement() {
             );
 
             postData(
-                "http://localhost:3000/org/complaints/all",
+                import.meta.env.VITE_API_BASE_URL + "/org/complaints/all",
                 {
                     organization_id: organizationId,
                     page,

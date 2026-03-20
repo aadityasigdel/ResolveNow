@@ -32,7 +32,7 @@ export default function RegisterForm() {
 
         setPasswordError(""); // clear previous error
 
-        postData("http://localhost:3000/auth/register", {
+        postData(import.meta.env.VITE_API_BASE_URL + "/auth/register", {
             name: formData.name,
             email: formData.email,
             password: formData.password,

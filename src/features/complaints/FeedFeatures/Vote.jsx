@@ -14,7 +14,7 @@ export default function Vote({ complaintId, onVoteSuccess }) {
 
     const handleVote = async () => {
         await postData(
-            "http://localhost:3000/api/vote",
+            import.meta.env.VITE_API_BASE_URL + "/api/vote",
             { complaintId },
             token,
         );

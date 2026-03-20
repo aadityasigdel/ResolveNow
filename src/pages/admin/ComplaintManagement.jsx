@@ -36,7 +36,7 @@ export default function ComplaintManagement() {
 
             try {
                 const res = await fetch(
-                    `http://localhost:3000/admin/complaints?page=${page}&limit=8`,
+                    `${import.meta.env.VITE_API_BASE_URL}/admin/complaints?page=${page}&limit=8`,
                     {
                         headers: {
                             Authorization: `Bearer ${token}`,
@@ -125,7 +125,7 @@ export default function ComplaintManagement() {
     const handleStatusChange = async (complaintId, status) => {
         try {
             await putData(
-                `http://localhost:3000/admin/complaints/${complaintId}/status`,
+                `${import.meta.env.VITE_API_BASE_URL}/admin/complaints/${complaintId}/status`,
                 { status },
                 token,
             );

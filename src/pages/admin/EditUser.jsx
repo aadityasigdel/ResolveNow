@@ -27,7 +27,7 @@ export default function EditUser() {
 
     useEffect(() => {
         if (token) {
-            fetchData(`http://localhost:3000/admin/user/${userId}`, token);
+            fetchData(`${import.meta.env.VITE_API_BASE_URL}/admin/user/${userId}`, token);
         }
     }, [userId, token]);
 
@@ -52,7 +52,7 @@ export default function EditUser() {
 
     const handleSubmit = async (e) => {
         e.preventDefault();
-        await putData(`http://localhost:3000/admin/user/${userId}`, form, token);
+        await putData(`${import.meta.env.VITE_API_BASE_URL}/admin/user/${userId}`, form, token);
         navigate(-1);
     };
 

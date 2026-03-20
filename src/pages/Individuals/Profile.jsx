@@ -16,7 +16,7 @@ export default function Profile() {
     useEffect(() => {
         if (!token || !userId) return;
 
-        fetchData(`http://localhost:3000/api/user/${userId}`, token);
+        fetchData(`${import.meta.env.VITE_API_BASE_URL}/api/user/${userId}`, token);
     }, [userId, token]);
 
     if (loading) return <p className="text-white p-10">Loading profile...</p>;

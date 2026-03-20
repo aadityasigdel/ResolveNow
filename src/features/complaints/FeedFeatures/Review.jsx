@@ -5,7 +5,7 @@ import usePostData from "../../../hooks/PostData";
 
 export default function Review({ complaintId }) {
     const token = useSelector((state) => state.auth.token);
-    const API = "http://localhost:3000";
+    const API = import.meta.env.VITE_API_BASE_URL + "";
     const formRef = useRef(null);
 
     const { fetchData, result, loading, responseError } = useFetchData();

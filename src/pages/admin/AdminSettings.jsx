@@ -16,7 +16,7 @@ export default function AdminSettings() {
 
     useEffect(() => {
         if (token && userId) {
-            fetchData(`http://localhost:3000/admin/user/${userId}`, token);
+            fetchData(`${import.meta.env.VITE_API_BASE_URL}/admin/user/${userId}`, token);
         }
     }, [token, userId]);
 

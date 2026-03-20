@@ -33,7 +33,7 @@ export default function Trending() {
     // Fetch trending
     useEffect(() => {
         if (token && hasMore) {
-            fetchData(`http://localhost:3000/api/trending?page=${page}`, token);
+            fetchData(`${import.meta.env.VITE_API_BASE_URL}/api/trending?page=${page}`, token);
         }
     }, [token, page, hasMore]);
 
@@ -63,7 +63,7 @@ export default function Trending() {
         setPage(1);
         setHasMore(true);
         if (token) {
-            fetchData(`http://localhost:3000/api/trending?page=1`, token);
+            fetchData(`${import.meta.env.VITE_API_BASE_URL}/api/trending?page=1`, token);
         }
     }, [token]);
 
@@ -253,7 +253,7 @@ export default function Trending() {
                             critical={c.priority === "High"}
                             votes={c.vote_count || 0}
                             reviews={c.feedback_count || 0}
-                            location={c.address || "Unknown"}
+                            status={c.status}
                             additionalInfo={
                                 <div
                                     className={`text-sm ${getPriorityColor(

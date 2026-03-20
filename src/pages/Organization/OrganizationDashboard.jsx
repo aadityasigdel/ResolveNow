@@ -19,7 +19,7 @@ import useFetchData from "../../hooks/FetchData";
 import usePatchData from "../../hooks/PatchData";
 
 // ─── Constants ────────────────────────────────────────────────────────────────
-const API_URL = "http://localhost:3000";
+const API_URL = import.meta.env.VITE_API_BASE_URL + "";
 const NOTIF_PER_PAGE = 3;
 
 const FILTER_OPTIONS = [

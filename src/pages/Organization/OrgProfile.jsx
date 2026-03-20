@@ -16,7 +16,7 @@ export default function OrgProfile() {
 
     useEffect(() => {
         if (token && userId) {
-            fetchData(`http://localhost:3000/org/user/${userId}`, token);
+            fetchData(`${import.meta.env.VITE_API_BASE_URL}/org/user/${userId}`, token);
         }
     }, [token, userId]);
 

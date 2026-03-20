@@ -40,12 +40,12 @@ export default function Chat() {
         if (!token) return;
 
         if (activeTab === "organizations" && !fetchedTargets.orgs) {
-            fetchData(`http://localhost:3000/api/organizations`, token);
+            fetchData(`${import.meta.env.VITE_API_BASE_URL}/api/organizations`, token);
             setFetchedTargets((prev) => ({ ...prev, orgs: true }));
         }
 
         if (activeTab === "friends" && !fetchedTargets.friends) {
-            friendsApi.fetchData(`http://localhost:3000/api/friend/list`, token);
+            friendsApi.fetchData(`${import.meta.env.VITE_API_BASE_URL}/api/friend/list`, token);
             setFetchedTargets((prev) => ({ ...prev, friends: true }));
         }
     }, [token, activeTab, fetchedTargets.orgs, fetchedTargets.friends, fetchData, friendsApi]);
@@ -64,7 +64,7 @@ export default function Chat() {
 
     const handleStartConversation = useCallback(async (participantId, participantName, participantAvatar) => {
         try {
-            const response = await fetch("http://localhost:3000/api/conversations", {
+            const response = await fetch(import.meta.env.VITE_API_BASE_URL + "/api/conversations", {
                 method: "POST",
                 headers: {
                     "Content-Type": "application/json",
@@ -105,7 +105,7 @@ export default function Chat() {
 
         setIsSending(true);
         try {
-            const response = await fetch("http://localhost:3000/api/messages", {
+            const response = await fetch(import.meta.env.VITE_API_BASE_URL + "/api/messages", {
                 method: "POST",
                 headers: {
                     "Content-Type": "application/json",

@@ -49,7 +49,7 @@ export default function Analytics() {
 
     // fetch snapshots on mount
     useEffect(() => {
-        fetchData("http://localhost:3000/admin/reports/snapshots", token);
+        fetchData(import.meta.env.VITE_API_BASE_URL + "/admin/reports/snapshots", token);
     }, [token]);
 
     useEffect(() => {
@@ -62,13 +62,13 @@ export default function Analytics() {
     const generateReport = async ({ startDate, endDate }) => {
         try {
             await postData(
-                `http://localhost:3000/admin/reports/generate/${reportType}`,
+                `${import.meta.env.VITE_API_BASE_URL}/admin/reports/generate/${reportType}`,
                 { startDate, endDate },
                 token,
             );
 
             await fetchData(
-                "http://localhost:3000/admin/reports/snapshots",
+                import.meta.env.VITE_API_BASE_URL + "/admin/reports/snapshots",
                 token,
             );
 

@@ -4,6 +4,7 @@ import useFetchData from "../../../hooks/FetchData";
 
 export default function ReportModal({ isOpen, onClose, complaintId }) {
     const [selectedOrg, setSelectedOrg] = useState("");
+    const [loading, setLoading] = useState(false);
     const [submitting, setSubmitting] = useState(false);
     const [error, setError] = useState("");
     const [success, setSuccess] = useState(false);
@@ -118,7 +119,7 @@ export default function ReportModal({ isOpen, onClose, complaintId }) {
                             </button>
                             <button
                                 type="submit"
-                                disabled={submitting}
+                                disabled={submitting || loading}
                                 className="flex-1 px-4 py-2.5 rounded-lg bg-blue-600 text-white font-semibold hover:bg-blue-500 disabled:opacity-50 transition-colors"
                             >
                                 {submitting ? "Reporting..." : "Submit Report"}
@@ -129,5 +130,4 @@ export default function ReportModal({ isOpen, onClose, complaintId }) {
             </div>
         </div>
     );
-
 }

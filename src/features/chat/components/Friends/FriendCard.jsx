@@ -9,7 +9,7 @@ export default function FriendCard({ friend }) {
                     <img
                         src={
                             friend.has_avatar
-                                ? `http://localhost:3000/api/user/${friend.user_id}/avatar`
+                                ? `${import.meta.env.VITE_API_BASE_URL}/api/user/${friend.user_id}/avatar`
                                 : "/default-avatar.png"
                         }
                         alt={`${friend.name} avatar`}

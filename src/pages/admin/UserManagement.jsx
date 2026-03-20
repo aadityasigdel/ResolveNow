@@ -22,7 +22,7 @@ export default function UserManagement() {
         setError(null);
 
         try {
-            const res = await fetch("http://localhost:3000/admin/user", {
+            const res = await fetch(import.meta.env.VITE_API_BASE_URL + "/admin/user", {
                 headers: { Authorization: `Bearer ${token}` },
             });
 
@@ -60,7 +60,7 @@ export default function UserManagement() {
 
     const handleRoleChange = async (id, newRole) => {
         await putData(
-            `http://localhost:3000/admin/${id}/role`,
+            `${import.meta.env.VITE_API_BASE_URL}/admin/${id}/role`,
             { role: newRole },
             token,
         );

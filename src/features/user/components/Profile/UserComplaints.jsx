@@ -1,4 +1,4 @@
-import { useEffect } from "react";
+import { useEffect, useState, useCallback } from "react";
 import { useSelector } from "react-redux";
 import PostCard from "../../../complaints/components/PostCard";
 import useFetchData from "../../../../hooks/FetchData";
@@ -6,18 +6,39 @@ import useFetchData from "../../../../hooks/FetchData";
 export default function UserComplaints({ userId }) {
     const token = useSelector((state) => state.auth.token);
     const { fetchData, result, loading, responseError } = useFetchData();
+    const [complaints, setComplaints] = useState([]);
 
     useEffect(() => {
         if (token && userId) {
-            fetchData(`http://localhost:3000/api/complaint/user/${userId}`, token);
+            fetchData(`${import.meta.env.VITE_API_BASE_URL}/api/complaint/user/${userId}`, token);
         }
     }, [token, userId]);
 
-    const complaints = result?.data || [];
+    useEffect(() => {
+        if (result?.data) {
+            setComplaints(result.data);
+        }
+    }, [result]);
+
+    const handleVoteSuccess = useCallback((updatedData) => {
+        setComplaints((prev) =>
+            prev.map((post) =>
+                post.complaint_id === updatedData.complaint_id
+                    ? { ...post, vote_count: updatedData.vote_count }
+                    : post,
+            ),
+        );
+    }, []);
+
+    const handleDeleteSuccess = useCallback((deletedId) => {
+        setComplaints((prev) =>
+            prev.filter((post) => post.complaint_id !== deletedId)
+        );
+    }, []);
 
     if (loading) return <p className="text-gray-400">Loading your complaints...</p>;
     if (responseError) return <p className="text-red-400">{responseError}</p>;
-    if (complaints.length === 0) return (
+    if (!loading && complaints.length === 0) return (
         <div className="bg-[#14184B]/40 backdrop-blur-md rounded-2xl p-8 text-center border border-white/10">
             <p className="text-gray-400">You haven't posted any complaints yet.</p>
         </div>
@@ -31,6 +52,7 @@ export default function UserComplaints({ userId }) {
                     <PostCard
                         key={complaint.complaint_id}
                         complaintId={complaint.complaint_id}
+                        userId={complaint.user_id}
                         user={complaint.user_name || "You"}
                         avatar={complaint.user_avatar}
                         timeAgo={new Date(complaint.submission_date).toLocaleString()}
@@ -39,10 +61,11 @@ export default function UserComplaints({ userId }) {
                         critical={complaint.priority === "High"}
                         votes={complaint.vote_count || 0}
                         reviews={complaint.feedback_count || 0}
-                        location={complaint.address || "Unknown"}
+                        status={complaint.status}
                         hasImage={complaint.img_proof !== null}
-                        onVoteSuccess={() => {}} 
+                        onVoteSuccess={handleVoteSuccess} 
                         showMenuOption={true}
+                        onDeleteSuccess={handleDeleteSuccess}
                     />
                 ))}
             </div>

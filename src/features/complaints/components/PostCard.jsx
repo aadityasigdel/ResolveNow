@@ -1,9 +1,11 @@
-import React, { useState, useEffect, useRef } from "react";
-import { useNavigate } from "react-router-dom";
+import React, { useEffect, useRef, useState } from "react";
 import { FaEllipsisV } from "react-icons/fa";
+import { useNavigate } from "react-router-dom";
+import { useSelector } from "react-redux";
+import axios from "axios";
+import ReportModal from "../FeedFeatures/ReportModal";
 import Review from "../FeedFeatures/Review";
 import Vote from "../FeedFeatures/Vote";
-import ReportModal from "../FeedFeatures/ReportModal";
 
 const PostCard = React.memo(function PostCard({
     complaintId,
@@ -16,13 +18,17 @@ const PostCard = React.memo(function PostCard({
     critical,
     votes,
     reviews,
-    location,
+    status,
     onVoteSuccess,
     hasImage,
     showMenuOption = false,
     userId,
+    onDeleteSuccess,
 }) {
     const navigate = useNavigate();
+    const currentUser = useSelector((state) => state.auth.user);
+    const isOwner = currentUser && currentUser.user_id === userId;
+
     const [showComments, setShowComments] = useState(false);
     const [showReportModal, setShowReportModal] = useState(false);
     const [showMenu, setShowMenu] = useState(false);
@@ -30,11 +36,54 @@ const PostCard = React.memo(function PostCard({
     const [imageLoading, setImageLoading] = useState(false);
     const [avatarSrc, setAvatarSrc] = useState(null);
     const [isVisible, setIsVisible] = useState(false);
-    
+    const [actionLoading, setActionLoading] = useState(null);
+    const [toast, setToast] = useState(null);
+
+    const showToast = (message, type = "error") => {
+        setToast({ message, type });
+        setTimeout(() => setToast(null), 4000);
+    };
+
     const cardRef = useRef(null);
     const menuRef = useRef(null);
 
-   
+    const handleDelete = async () => {
+        if (!window.confirm("Are you sure you want to delete this post?")) return;
+        try {
+            setActionLoading("delete");
+            const token = localStorage.getItem("token");
+            await axios.delete(
+                `${import.meta.env.VITE_API_BASE_URL}/api/complaint/${complaintId}`,
+                { headers: { Authorization: `Bearer ${token}` } }
+            );
+            setShowMenu(false);
+            if (onDeleteSuccess) onDeleteSuccess(complaintId);
+        } catch (err) {
+            showToast(err.response?.data?.error || "Failed to delete post");
+        } finally {
+            setActionLoading(null);
+        }
+    };
+
+    const handleResolve = async () => {
+        try {
+            setActionLoading("resolve");
+            const token = localStorage.getItem("token");
+            await axios.post(
+                `${import.meta.env.VITE_API_BASE_URL}/api/complaint/report/resolve`,
+                { complaintId },
+                { headers: { Authorization: `Bearer ${token}` } }
+            );
+            setShowMenu(false);
+            showToast("Complaint marked as resolved!", "success");
+        } catch (err) {
+            showToast(err.response?.data?.error || "Failed to resolve complaint");
+        } finally {
+            setActionLoading(null);
+        }
+    };
+
+
     useEffect(() => {
         const handleClickOutside = (event) => {
             if (menuRef.current && !menuRef.current.contains(event.target)) {
@@ -45,7 +94,7 @@ const PostCard = React.memo(function PostCard({
         return () => document.removeEventListener("mousedown", handleClickOutside);
     }, []);
 
- 
+
     useEffect(() => {
         if (!avatar) {
             setAvatarSrc("/default-avatar.png");
@@ -58,7 +107,7 @@ const PostCard = React.memo(function PostCard({
         }
     }, [avatar]);
 
-    
+
     useEffect(() => {
         if (!hasImage) return;
 
@@ -69,7 +118,7 @@ const PostCard = React.memo(function PostCard({
                     observer.disconnect();
                 }
             },
-            { threshold: 0.1, rootMargin: "200px" } 
+            { threshold: 0.1, rootMargin: "200px" }
         );
 
         if (cardRef.current) observer.observe(cardRef.current);
@@ -77,7 +126,7 @@ const PostCard = React.memo(function PostCard({
         return () => observer.disconnect();
     }, [hasImage]);
 
-    
+
     useEffect(() => {
         if (!complaintId || !isVisible || !hasImage) return;
 
@@ -88,7 +137,7 @@ const PostCard = React.memo(function PostCard({
                 const token = localStorage.getItem("token");
 
                 const response = await fetch(
-                    `http://localhost:3000/api/post/${complaintId}/image`,
+                    `${import.meta.env.VITE_API_BASE_URL}/api/post/${complaintId}/image`,
                     {
                         headers: { Authorization: `Bearer ${token}` },
                     },
@@ -113,7 +162,7 @@ const PostCard = React.memo(function PostCard({
         };
     }, [complaintId, isVisible, hasImage]);
 
-    
+
     useEffect(() => {
         const handleEsc = (e) => {
             if (e.key === "Escape") setShowComments(false);
@@ -157,10 +206,10 @@ const PostCard = React.memo(function PostCard({
                         </div>
                     </button>
 
-                    {/* Menu Button */}
-                    {showMenuOption && (
+
+                    {showMenuOption && isOwner && (
                         <div className="relative" ref={menuRef}>
-                            <button 
+                            <button
                                 onClick={() => setShowMenu(!showMenu)}
                                 className="text-gray-400 hover:text-white p-2 rounded-full hover:bg-white/5 transition-colors"
                             >
@@ -168,15 +217,30 @@ const PostCard = React.memo(function PostCard({
                             </button>
 
                             {showMenu && (
-                                <div className="absolute right-0 mt-2 w-48 bg-[#2A2B6B] rounded-xl shadow-2xl border border-white/10 overflow-hidden z-[70] animate-in fade-in slide-in-from-top-2 duration-200">
+                                <div className="absolute right-0 mt-2 w-52 bg-[#2A2B6B] rounded-xl shadow-2xl border border-white/10 overflow-hidden z-[70] animate-in fade-in slide-in-from-top-2 duration-200">
+                                    <button
+                                        onClick={handleResolve}
+                                        disabled={actionLoading === "resolve"}
+                                        className="w-full text-left px-4 py-3 text-sm text-green-400 hover:bg-white/5 transition-colors flex items-center gap-2 disabled:opacity-50"
+                                    >
+                                        ✅ {actionLoading === "resolve" ? "Resolving..." : "Mark as Resolved"}
+                                    </button>
+                                    <button
+                                        onClick={handleDelete}
+                                        disabled={actionLoading === "delete"}
+                                        className="w-full text-left px-4 py-3 text-sm text-red-400 hover:bg-white/5 transition-colors flex items-center gap-2 disabled:opacity-50"
+                                    >
+                                        🗑️ {actionLoading === "delete" ? "Deleting..." : "Delete Post"}
+                                    </button>
+                                    <div className="border-t border-white/10" />
                                     <button
                                         onClick={() => {
                                             setShowMenu(false);
                                             setShowReportModal(true);
                                         }}
-                                        className="w-full text-left px-4 py-3 text-sm text-red-400 hover:bg-white/5 transition-colors flex items-center gap-2"
+                                        className="w-full text-left px-4 py-3 text-sm text-orange-400 hover:bg-white/5 transition-colors flex items-center gap-2"
                                     >
-                                        🚩 Submit Report
+                                        🚩 Report Complaint
                                     </button>
                                 </div>
                             )}
@@ -194,7 +258,7 @@ const PostCard = React.memo(function PostCard({
                     </p>
                 </div>
 
-                {/* IMAGE SECTION */}
+
                 {hasImage && (
                     <div className="relative min-h-[224px] bg-[#15184A]/50">
                         {imageLoading ? (
@@ -217,12 +281,12 @@ const PostCard = React.memo(function PostCard({
                     </div>
                 )}
 
-                {/* FOOTER */}
+
                 <div className="p-4 border-t border-[#2A2B6B] flex justify-between items-center bg-[#1B1C4A]/40">
                     <div className="flex items-center gap-5">
-                        <Vote 
-                            complaintId={complaintId} 
-                            onVoteSuccess={onVoteSuccess} 
+                        <Vote
+                            complaintId={complaintId}
+                            onVoteSuccess={onVoteSuccess}
                         />
                         <span className="text-white font-medium">
                             {votes || 0}
@@ -236,13 +300,44 @@ const PostCard = React.memo(function PostCard({
                         </button>
                     </div>
 
-                    <span className="text-xs text-gray-400 max-w-[150px] truncate">
-                        📍 {location || "Unknown"}
+                    {/* Status replacing Location */}
+                    <span 
+                        className={`text-xs px-2.5 py-1 rounded-full font-medium max-w-[150px] truncate border ${
+                            status === "Resolved" 
+                                ? "bg-green-500/10 text-green-400 border-green-500/20" 
+                                : status === "In Progress"
+                                ? "bg-yellow-500/10 text-yellow-400 border-yellow-500/20"
+                                : "bg-blue-500/10 text-blue-400 border-blue-500/20"
+                        }`}
+                        title={`Status: ${status || "Posted"}`}
+                    >
+                        {status === "Resolved" ? "✅" : status === "In Progress" ? "⏳" : "📝"} {status || "Posted"}
                     </span>
                 </div>
             </div>
 
-            {/* MODALS */}
+
+            {toast && (
+                <div
+                    className={`fixed bottom-6 left-1/2 -translate-x-1/2 z-[200] flex items-center gap-3 px-5 py-3 rounded-2xl shadow-2xl border backdrop-blur-md animate-in fade-in slide-in-from-bottom-4 duration-300 ${toast.type === "success"
+                            ? "bg-green-900/80 border-green-500/40 text-green-300"
+                            : "bg-red-900/80 border-red-500/40 text-red-300"
+                        }`}
+                >
+                    <span className="text-lg">
+                        {toast.type === "success" ? "✅" : "⚠️"}
+                    </span>
+                    <p className="text-sm font-medium">{toast.message}</p>
+                    <button
+                        onClick={() => setToast(null)}
+                        className="ml-2 opacity-60 hover:opacity-100 transition-opacity text-xs"
+                    >
+                        ✕
+                    </button>
+                </div>
+            )}
+
+
             {showComments && (
                 <div className="fixed inset-0 z-[60] flex items-center justify-center p-4">
                     <div
@@ -270,8 +365,8 @@ const PostCard = React.memo(function PostCard({
                 </div>
             )}
 
-            <ReportModal 
-                isOpen={showReportModal} 
+            <ReportModal
+                isOpen={showReportModal}
                 onClose={() => setShowReportModal(false)}
                 complaintId={complaintId}
             />

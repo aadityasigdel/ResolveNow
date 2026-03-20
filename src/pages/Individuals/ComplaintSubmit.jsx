@@ -131,7 +131,7 @@ export default function ComplaintSubmit() {
 
         if (form.img_proof) formData.append("img_proof", form.img_proof);
 
-        postData("http://localhost:3000/api/complaint/create", formData, token);
+        postData(import.meta.env.VITE_API_BASE_URL + "/api/complaint/create", formData, token);
     };
 
     return (

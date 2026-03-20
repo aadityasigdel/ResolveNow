@@ -15,20 +15,26 @@ export default function ProfileHeader({ user }) {
 
     const handleNav = () => navigate("/EditUser");
 
-    // ✅ Convert base64 avatar properly
-    const avatarSrc = user.avatar
+  
+    const avatarSrc = user.has_avatar
+        ? `${import.meta.env.VITE_API_BASE_URL}/api/user/${user.user_id}/avatar`
+        : user.avatar
         ? (user.avatar.startsWith('data:') ? user.avatar : `data:image/jpeg;base64,${user.avatar}`)
         : "/default-avatar.png";
 
     return (
         <div className="bg-[#14184B] rounded-2xl p-6 shadow-xl">
             <div className="flex flex-col md:flex-row items-center md:items-start gap-6">
-                {/* Avatar */}
+      
                 <div className="relative">
                     <img
                         src={avatarSrc}
                         alt={`${user.name || "User"} avatar`}
                         className="w-24 h-24 rounded-full border-4 border-blue-500 object-cover"
+                        onError={(e) => {
+                            e.target.onerror = null;
+                            e.target.src = "/default-avatar.png";
+                        }}
                     />
                 </div>
 
