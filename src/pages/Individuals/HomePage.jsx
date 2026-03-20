@@ -5,6 +5,7 @@ import { useNavigate } from "react-router-dom";
 import Sidebar from "../../features/complaints/components/Homepage/FriendsSidebar";
 import Navbar from "../../components/layout/Navbar";
 import PostCard from "../../features/complaints/components/PostCard";
+import SkeletonLoader from "../../components/ui/SkeletonLoader";
 import Vote from "../../features/complaints/FeedFeatures/Vote";
 import useFetchData from "../../hooks/DynamicFetchData.js";
 
@@ -198,9 +199,11 @@ export default function HomePage() {
                     })}
 
                     {loading && (
-                        <p className="text-center text-gray-400 py-6">
-                            Loading
-                        </p>
+                        <div className="space-y-6 w-full mt-6">
+                            {[...Array(3)].map((_, i) => (
+                                <SkeletonLoader key={`skeleton-${i}`} />
+                            ))}
+                        </div>
                     )}
 
                     {!hasMore && allPosts.length > 0 && (
