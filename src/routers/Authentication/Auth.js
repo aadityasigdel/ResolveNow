@@ -123,18 +123,26 @@ route.post('/register', authLimiter, async (req, res) => {
       });
     }
 
-    await transporter.sendMail({
-      from: `"ResolveNow" <${process.env.EMAIL_USER}>`,
-      to: email,
-      subject: "Welcome to ResolveNow - Verify your Email",
-      html: `
+    try {
+      await transporter.sendMail({
+        from: `"ResolveNow" <${process.env.EMAIL_USER}>`,
+        to: email,
+        subject: "Welcome to ResolveNow - Verify your Email",
+        html: `
             <h2>Welcome to ResolveNow, ${name}!</h2>
             <p>Please click the link below to verify your email address and activate your account:</p>
             <a href="${verificationLink}" style="display: inline-block; padding: 10px 20px; background-color: #0EA5E9; color: white; text-decoration: none; border-radius: 5px;">Verify Email</a>
             <br/><br/>
             <p>Or copy this link: ${verificationLink}</p>
         `
-    });
+      });
+    } catch (err) {
+      console.error("Detailed Register failure:", err);
+      return res.status(500).json({
+        success: false,
+        message: "Could not send verification email. " + (err.message || "Please check server logs.")
+      });
+    }
 
     return res.status(201).json({
       success: true,

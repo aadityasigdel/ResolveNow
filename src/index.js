@@ -106,4 +106,14 @@ app.use((err, req, res, next) => {
 const PORT = process.env.PORT || 3000;
 server.listen(PORT, () => {
   console.log(`Server running on port ${PORT}`);
+
+  // Test mailer connection
+  const transporter = require("./utils/mailer");
+  transporter.verify((error, success) => {
+    if (error) {
+      console.error("Mailer verification failed:", error);
+    } else {
+      console.log("Mailer is ready to send emails");
+    }
+  });
 });
