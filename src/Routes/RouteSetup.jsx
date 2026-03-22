@@ -1,12 +1,12 @@
 import { lazy, Suspense } from "react";
 import { Route, Routes } from "react-router-dom";
 
-// Protection wrappers eagerly loaded
+
 import AdminProtection from "./AdminProtection";
 import AuthRoutes from './AuthRoutes'
 import OrganizationProtection from "./OrganizationProtection";
 
-// Lazy Loaded Pages
+
 const AdminDashboard = lazy(() => import("../pages/admin/AdminDash"));
 const AdminSettings = lazy(() => import("../pages/admin/AdminSettings"));
 const Analytics = lazy(() => import("../pages/admin/Analytics"));

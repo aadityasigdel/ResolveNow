@@ -33,11 +33,17 @@ export default function Friends() {
         }
     }, [token]);
     const refreshFriends = () => {
-        friendsApi.fetchData(import.meta.env.VITE_API_BASE_URL + "/api/friend/list", token);
+        friendsApi.fetchData(
+            import.meta.env.VITE_API_BASE_URL + "/api/friend/list",
+            token,
+        );
     };
 
     const refreshPending = () => {
-        pendingApi.fetchData(import.meta.env.VITE_API_BASE_URL + "/api/friend/pending", token);
+        pendingApi.fetchData(
+            import.meta.env.VITE_API_BASE_URL + "/api/friend/pending",
+            token,
+        );
     };
 
     // Search users (debounced)

@@ -1,10 +1,9 @@
 import { useEffect, useState } from "react";
+import { toast } from "react-hot-toast";
 import { useSelector } from "react-redux";
 import { useNavigate, useParams } from "react-router-dom";
-import Navbar from "../../components/layout/Navbar";
 import useFetchData from "../../hooks/FetchData";
 import usePutData from "../../hooks/PutData";
-import { toast } from "react-hot-toast";
 
 export default function EditComplaint() {
     const { complaintId } = useParams();
@@ -69,7 +68,7 @@ export default function EditComplaint() {
 
     return (
         <div className="min-h-screen bg-gradient-to-b from-[#0B1026] via-[#0f142e] to-[#070a1a] text-white">
-            <Navbar />
+     
 
             <div className="max-w-3xl mx-auto p-6">
                 <div className="flex items-center gap-4 mb-6">

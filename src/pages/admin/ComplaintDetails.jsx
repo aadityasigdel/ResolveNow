@@ -1,9 +1,8 @@
 import { useEffect } from "react";
-import { useParams, useNavigate } from "react-router-dom";
-import { useSelector } from "react-redux";
-import Navbar from "../../components/layout/Navbar";
-import useFetchData from "../../hooks/FetchData";
 import { toast } from "react-hot-toast";
+import { useSelector } from "react-redux";
+import { useNavigate, useParams } from "react-router-dom";
+import useFetchData from "../../hooks/FetchData";
 
 export default function ComplaintDetails() {
     const { complaintId } = useParams();
