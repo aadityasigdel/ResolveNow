@@ -52,12 +52,20 @@ router.get("/messages/:conversationId", authenticateToken, asyncHandler(async (r
     );
 }));
 
+const multer = require("multer");
+const upload = multer({ storage: multer.memoryStorage() });
+
 // Send message
-router.post("/messages", authenticateToken, asyncHandler(async (req, res) => {
+router.post("/messages", authenticateToken, upload.single("image"), asyncHandler(async (req, res) => {
     const { conversationId, content, type } = req.body;
 
-    if (!conversationId || !content) {
-        throw new ApiError(400, "Conversation ID and content are required");
+    if (!conversationId) {
+        throw new ApiError(400, "Conversation ID is required");
+    }
+
+    // Allow content to be optional if an image is sent
+    if (!content && !req.file) {
+        throw new ApiError(400, "Message content or image is required");
     }
 
     const senderId = req.user.user_id || req.user.id;
@@ -66,8 +74,9 @@ router.post("/messages", authenticateToken, asyncHandler(async (req, res) => {
         {
             conversationId,
             senderId,
-            content,
-            type: type || "text",
+            content: content || null,
+            type: req.file ? "image" : (type || "text"),
+            imageData: req.file ? req.file.buffer : null
         },
         req
     );

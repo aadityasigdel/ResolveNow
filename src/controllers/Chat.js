@@ -69,7 +69,8 @@ const GetMessages = async (conversationId) => {
                    m.content,
                    m.message_type AS type,
                    m.sender_id,
-                   m.created_at
+                   m.created_at,
+                   m.image_data
             FROM messages m
             WHERE m.conversation_id = $1
             ORDER BY m.created_at DESC
@@ -79,21 +80,35 @@ const GetMessages = async (conversationId) => {
         `,
         [conversationId]
     );
-    return result.rows;
+
+
+    const messages = result.rows.map(msg => {
+        if (msg.image_data) {
+            msg.image_data = `data:image/png;base64,${msg.image_data.toString('base64')}`;
+        }
+        return msg;
+    });
+
+    return messages;
 };
 
-// Send message
-const SendMessage = async ({ conversationId, senderId, content, type }, req) => {
+
+const SendMessage = async ({ conversationId, senderId, content, type, imageData }, req) => {
     const result = await pool.query(
         `
-        INSERT INTO messages (conversation_id, sender_id, message_type, content)
-        VALUES ($1, $2, $3, $4)
+        INSERT INTO messages (conversation_id, sender_id, message_type, content, image_data)
+        VALUES ($1, $2, $3, $4, $5)
         RETURNING *
         `,
-        [conversationId, senderId, type, content]
+        [conversationId, senderId, type, content, imageData]
     );
 
     const message = result.rows[0];
+
+
+    if (message.image_data) {
+        message.image_data = `data:image/png;base64,${message.image_data.toString('base64')}`;
+    }
 
     const io = req.app.get("io");
     if (io) {
