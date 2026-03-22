@@ -112,7 +112,7 @@ route.post('/register', authLimiter, async (req, res) => {
     const verificationToken = crypto.randomBytes(32).toString("hex");
     const user = await CreateUser(email, password, name, verificationToken);
 
-    const baseUrl = process.env.FRONTEND_URL || "http://localhost:5173";
+    const baseUrl = process.env.FRONTEND_URL;
     const verificationLink = `${baseUrl}/login?verified=true&token=${verificationToken}`;
 
     if (!process.env.EMAIL_USER || !process.env.EMAIL_PASS) {
@@ -241,23 +241,31 @@ route.post("/resend-verification", authLimiter, async (req, res) => {
 
     const baseUrl = process.env.FRONTEND_URL || "http://localhost:5173";
     const verifyUrl = `${baseUrl}/login?verified=true&token=${newToken}`;
-    await transporter.sendMail({
-      from: `"ResolveNow" <${process.env.EMAIL_USER}>`,
-      to: email,
-      subject: "Verify your ResolveNow account",
-      html: `
-                <div style="font-family: Arial, sans-serif; max-width: 600px; margin: 0 auto;">
-                    <h2 style="color: #4F46E5;">Verify Your Email</h2>
-                    <p>You requested a new verification link. Click the button below to verify your account:</p>
-                    <a href="${verifyUrl}"
-                        style="display:inline-block; background:#4F46E5; color:#fff; padding:12px 24px;
-                               border-radius:8px; text-decoration:none; font-weight:bold; margin: 16px 0;">
-                        Verify Email
-                    </a>
-                    <p style="color: #666; font-size: 13px;">This link expires in 24 hours. If you did not request this, ignore this email.</p>
-                </div>
-            `,
-    });
+        try {
+            await transporter.sendMail({
+                from: `"ResolveNow" <${process.env.EMAIL_USER}>`,
+                to: email,
+                subject: "Verify your ResolveNow account",
+                html: `
+                    <div style="font-family: Arial, sans-serif; max-width: 600px; margin: 0 auto;">
+                        <h2 style="color: #4F46E5;">Verify Your Email</h2>
+                        <p>You requested a new verification link. Click the button below to verify your account:</p>
+                        <a href="${verifyUrl}"
+                            style="display:inline-block; background:#4F46E5; color:#fff; padding:12px 24px;
+                                   border-radius:8px; text-decoration:none; font-weight:bold; margin: 16px 0;">
+                            Verify Email
+                        </a>
+                        <p style="color: #666; font-size: 13px;">This link expires in 24 hours. If you did not request this, ignore this email.</p>
+                    </div>
+                `,
+            });
+        } catch (err) {
+            console.error("Resend Verification failure:", err);
+            return res.status(500).json({
+                success: false,
+                message: "Could not resend email. " + (err.message || "Please check server logs.")
+            });
+        }
 
     res.status(200).json({
       success: true,
