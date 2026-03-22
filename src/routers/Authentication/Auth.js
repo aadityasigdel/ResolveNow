@@ -12,9 +12,9 @@ const rateLimit = require('express-rate-limit');
 
 //stop attacks 
 const authLimiter = rateLimit({
-    windowMs: 15 * 60 * 1000, 
-    max: 20, 
-    message: { success: false, message: "Too many login attempts, please try again later." }
+  windowMs: 15 * 60 * 1000,
+  max: 20,
+  message: { success: false, message: "Too many login attempts, please try again later." }
 });
 
 // Login
@@ -112,21 +112,29 @@ route.post('/register', authLimiter, async (req, res) => {
     const verificationToken = crypto.randomBytes(32).toString("hex");
     const user = await CreateUser(email, password, name, verificationToken);
 
-    const baseUrl = process.env.FRONTEND_URL || "http://localhost:5173";
+    const baseUrl = process.env.FRONTEND_URL;
     const verificationLink = `${baseUrl}/login?verified=true&token=${verificationToken}`;
 
+    if (!process.env.EMAIL_USER || !process.env.EMAIL_PASS) {
+      console.error("Critical Error: EMAIL_USER or EMAIL_PASS environment variables are not set.");
+      return res.status(500).json({
+        success: false,
+        message: "Email service is not configured. Please contact support."
+      });
+    }
+
     await transporter.sendMail({
-        from: `"ResolveNow" <${process.env.EMAIL_USER}>`,
-        to: email,
-        subject: "Welcome to ResolveNow - Verify your Email",
-        html: `
+      from: `"ResolveNow" <${process.env.EMAIL_USER}>`,
+      to: email,
+      subject: "Welcome to ResolveNow - Verify your Email",
+      html: `
             <h2>Welcome to ResolveNow, ${name}!</h2>
             <p>Please click the link below to verify your email address and activate your account:</p>
             <a href="${verificationLink}" style="display: inline-block; padding: 10px 20px; background-color: #0EA5E9; color: white; text-decoration: none; border-radius: 5px;">Verify Email</a>
             <br/><br/>
             <p>Or copy this link: ${verificationLink}</p>
         `
-    }).catch(err => console.error("Failed to send welcome email:", err));
+    });
 
     return res.status(201).json({
       success: true,
@@ -166,65 +174,70 @@ route.post("/forgotpassword", authLimiter, async (req, res) => {
 
 // Verify Email for login
 route.get("/verify-email/:token", async (req, res) => {
-    try {
-        const { token } = req.params;
-        
-        const result = await pool.query(
-            "SELECT user_id FROM users WHERE email_verification_token = $1", 
-            [token]
-        );
+  try {
+    const { token } = req.params;
 
-        if (result.rows.length === 0) {
-            return res.status(400).json({ success: false, message: "Invalid or expired verification token." });
-        }
+    const result = await pool.query(
+      "SELECT user_id FROM users WHERE email_verification_token = $1",
+      [token]
+    );
 
-        await pool.query(
-            "UPDATE users SET istrackerverified = TRUE, email_verification_token = NULL WHERE user_id = $1",
-            [result.rows[0].user_id]
-        );
-
-        res.status(200).json({ success: true, message: "Email verified successfully! You can now log in." });
-    } catch (error) {
-        console.error("Email verification error:", error);
-        res.status(500).json({ success: false, message: "Internal server error" });
+    if (result.rows.length === 0) {
+      return res.status(400).json({ success: false, message: "Invalid or expired verification token." });
     }
+
+    await pool.query(
+      "UPDATE users SET istrackerverified = TRUE, email_verification_token = NULL WHERE user_id = $1",
+      [result.rows[0].user_id]
+    );
+
+    res.status(200).json({ success: true, message: "Email verified successfully! You can now log in." });
+  } catch (error) {
+    console.error("Email verification error:", error);
+    res.status(500).json({ success: false, message: "Internal server error" });
+  }
 });
 
 // Resend Verification email
 route.post("/resend-verification", authLimiter, async (req, res) => {
-    try {
-        const { email } = req.body;
-        if (!email) {
-            return res.status(400).json({ success: false, message: "Email is required." });
-        }
+  try {
+    const { email } = req.body;
+    if (!email) {
+      return res.status(400).json({ success: false, message: "Email is required." });
+    }
 
-        const result = await pool.query(
-            "SELECT user_id, istrackerverified FROM users WHERE email = $1",
-            [email.trim().toLowerCase()]
-        );
-
-     
-        if (result.rows.length === 0 || result.rows[0].istrackerverified === true) {
-            return res.status(200).json({
-                success: true,
-                message: "If your email is registered and unverified, a new verification link has been sent."
-            });
-        }
+    const result = await pool.query(
+      "SELECT user_id, istrackerverified FROM users WHERE email = $1",
+      [email.trim().toLowerCase()]
+    );
 
 
-        const newToken = crypto.randomBytes(32).toString("hex");
-        await pool.query(
-            "UPDATE users SET email_verification_token = $1 WHERE user_id = $2",
-            [newToken, result.rows[0].user_id]
-        );
+    if (result.rows.length === 0 || result.rows[0].istrackerverified === true) {
+      return res.status(200).json({
+        success: true,
+        message: "If your email is registered and unverified, a new verification link has been sent."
+      });
+    }
 
-        const baseUrl = process.env.FRONTEND_URL || "http://localhost:5173";
-        const verifyUrl = `${baseUrl}/login?verified=true&token=${newToken}`;
-        await transporter.sendMail({
-            from: `"ResolveNow" <${process.env.EMAIL_USER}>`,
-            to: email,
-            subject: "Verify your ResolveNow account",
-            html: `
+
+    const newToken = crypto.randomBytes(32).toString("hex");
+    await pool.query(
+      "UPDATE users SET email_verification_token = $1 WHERE user_id = $2",
+      [newToken, result.rows[0].user_id]
+    );
+
+    if (!process.env.EMAIL_USER || !process.env.EMAIL_PASS) {
+      console.error("Critical Error: EMAIL_USER or EMAIL_PASS environment variables are not set.");
+      return res.status(500).json({ success: false, message: "Email service is not configured." });
+    }
+
+    const baseUrl = process.env.FRONTEND_URL || "http://localhost:5173";
+    const verifyUrl = `${baseUrl}/login?verified=true&token=${newToken}`;
+    await transporter.sendMail({
+      from: `"ResolveNow" <${process.env.EMAIL_USER}>`,
+      to: email,
+      subject: "Verify your ResolveNow account",
+      html: `
                 <div style="font-family: Arial, sans-serif; max-width: 600px; margin: 0 auto;">
                     <h2 style="color: #4F46E5;">Verify Your Email</h2>
                     <p>You requested a new verification link. Click the button below to verify your account:</p>
@@ -236,16 +249,16 @@ route.post("/resend-verification", authLimiter, async (req, res) => {
                     <p style="color: #666; font-size: 13px;">This link expires in 24 hours. If you did not request this, ignore this email.</p>
                 </div>
             `,
-        });
+    });
 
-        res.status(200).json({
-            success: true,
-            message: "If your email is registered and unverified, a new verification link has been sent."
-        });
-    } catch (error) {
-        console.error("Resend verification error:", error);
-        res.status(500).json({ success: false, message: "Internal server error." });
-    }
+    res.status(200).json({
+      success: true,
+      message: "If your email is registered and unverified, a new verification link has been sent."
+    });
+  } catch (error) {
+    console.error("Resend verification error:", error);
+    res.status(500).json({ success: false, message: "Internal server error." });
+  }
 });
 
 
@@ -284,7 +297,7 @@ route.post('/google', async (req, res) => {
     const payload = ticket.getPayload();
     const { sub: google_id, email, name, picture: avatar } = payload;
 
-   
+
     let result = await pool.query(
       'SELECT user_id, name, email, role FROM users WHERE google_id = $1',
       [google_id]
@@ -292,7 +305,7 @@ route.post('/google', async (req, res) => {
 
     let user = result.rows[0];
 
-  
+
     if (!user) {
       result = await pool.query(
         'SELECT user_id, name, email, role, google_id FROM users WHERE email = $1',
@@ -318,7 +331,7 @@ route.post('/google', async (req, res) => {
       }
     }
 
-  
+
     const token = jwt.sign(
       {
         user_id: user.user_id,
