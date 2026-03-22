@@ -112,7 +112,7 @@ route.post('/register', authLimiter, async (req, res) => {
     const verificationToken = crypto.randomBytes(32).toString("hex");
     const user = await CreateUser(email, password, name, verificationToken);
 
-    const baseUrl = process.env.FRONTEND_URL;
+    const baseUrl = process.env.FRONTEND_URL || "http://localhost:5173";
     const verificationLink = `${baseUrl}/login?verified=true&token=${verificationToken}`;
 
     if (!process.env.EMAIL_USER || !process.env.EMAIL_PASS) {
@@ -285,7 +285,29 @@ route.post("/resetpassword", async (req, res) => {
 
 
 const { OAuth2Client } = require('google-auth-library');
+if (!process.env.GOOGLE_CLIENT_ID) {
+  console.error("WARNING: GOOGLE_CLIENT_ID environment variable is missing!");
+}
 const googleClient = new OAuth2Client(process.env.GOOGLE_CLIENT_ID);
+
+// Test Email Route
+route.get("/test-email", async (req, res) => {
+  try {
+    if (!process.env.EMAIL_USER || !process.env.EMAIL_PASS) {
+      return res.status(500).json({ success: false, message: "Email credentials not set" });
+    }
+    await transporter.sendMail({
+      from: `"ResolveNow Test" <${process.env.EMAIL_USER}>`,
+      to: process.env.EMAIL_USER,
+      subject: "ResolveNow - SMTP Test",
+      text: "If you are reading this, your SMTP configuration is working!"
+    });
+    res.json({ success: true, message: "Test email sent to " + process.env.EMAIL_USER });
+  } catch (err) {
+    console.error("Test email failed:", err);
+    res.status(500).json({ success: false, message: err.message });
+  }
+});
 
 
 // Google Login
