@@ -18,7 +18,7 @@ const sendEmail = async ({ to, subject, html }) => {
         },
       ],
       from: {
-        email: "adityasigdel8@gmail.com", // Your verified Single Sender email
+        email: "aadityasigdel953@gmail.com",
         name: "ResolveNow",
       },
       subject: subject,
