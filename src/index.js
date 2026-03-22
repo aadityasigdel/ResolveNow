@@ -107,10 +107,10 @@ const PORT = process.env.PORT || 3000;
 server.listen(PORT, () => {
   console.log(`Server running on port ${PORT}`);
 
-  // Test Resend API configuration
-  if (process.env.RESEND_API_KEY) {
-    console.log("Resend API Key is configured");
+  // Test SendGrid API configuration
+  if (process.env.SENDGRID_API_KEY) {
+    console.log("SendGrid API Key is configured");
   } else {
-    console.error("WARNING: RESEND_API_KEY is missing!");
+    console.error("WARNING: SENDGRID_API_KEY is missing!");
   }
 });

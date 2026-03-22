@@ -7,7 +7,7 @@ const pool = require('../../db');
 const { CreateUser } = require('../../controllers/User');
 const { resetPassword } = require('../../controllers/Auth/ResetPassword');
 const { forgotPassword } = require('../../controllers/Auth/ForgotPassword');
-const { sendEmail } = require("../../utils/resendMailer");
+const { sendEmail } = require("../../utils/sendgridMailer");
 const rateLimit = require('express-rate-limit');
 
 //stop attacks 
@@ -115,8 +115,8 @@ route.post('/register', authLimiter, async (req, res) => {
     const baseUrl = process.env.FRONTEND_URL;
     const verificationLink = `${baseUrl}/login?verified=true&token=${verificationToken}`;
 
-    if (!process.env.RESEND_API_KEY) {
-      console.error("Critical Error: RESEND_API_KEY environment variable is not set.");
+    if (!process.env.SENDGRID_API_KEY) {
+      console.error("Critical Error: SENDGRID_API_KEY environment variable is not set.");
       return res.status(500).json({
         success: false,
         message: "Email service is not configured. Please contact support."
@@ -136,7 +136,7 @@ route.post('/register', authLimiter, async (req, res) => {
         `
       });
     } catch (err) {
-      console.error("Detailed Register failure (Resend):", err);
+      console.error("Detailed Register failure (SendGrid):", err);
       return res.status(500).json({
         success: false,
         message: "Could not send verification email. " + (err.message || "Please check server logs.")
@@ -233,8 +233,8 @@ route.post("/resend-verification", authLimiter, async (req, res) => {
       [newToken, result.rows[0].user_id]
     );
 
-    if (!process.env.RESEND_API_KEY) {
-      console.error("Critical Error: RESEND_API_KEY environment variable is not set.");
+    if (!process.env.SENDGRID_API_KEY) {
+      console.error("Critical Error: SENDGRID_API_KEY environment variable is not set.");
       return res.status(500).json({ success: false, message: "Email service is not configured." });
     }
 
@@ -258,7 +258,7 @@ route.post("/resend-verification", authLimiter, async (req, res) => {
                 `,
       });
     } catch (err) {
-      console.error("Resend Verification failure (Resend):", err);
+      console.error("Resend Verification failure (SendGrid):", err);
       return res.status(500).json({
         success: false,
         message: "Could not resend email. " + (err.message || "Please check server logs.")
@@ -299,17 +299,17 @@ const googleClient = new OAuth2Client(process.env.GOOGLE_CLIENT_ID);
 // Test Email Route
 route.get("/test-email", async (req, res) => {
   try {
-    if (!process.env.RESEND_API_KEY) {
-      return res.status(500).json({ success: false, message: "RESEND_API_KEY not set" });
+    if (!process.env.SENDGRID_API_KEY) {
+      return res.status(500).json({ success: false, message: "SENDGRID_API_KEY not set" });
     }
     await sendEmail({
-      to: "aadityasigdel953@gmail.com", // Send to your own email
-      subject: "ResolveNow - Resend API Test",
-      html: "<strong>If you are reading this, Resend is working!</strong>"
+      to: "adityasigdel8@gmail.com", // Send to your own email
+      subject: "ResolveNow - SendGrid API Test",
+      html: "<strong>If you are reading this, SendGrid is working!</strong>"
     });
-    res.json({ success: true, message: "Test email sent via Resend API" });
+    res.json({ success: true, message: "Test email sent via SendGrid API" });
   } catch (err) {
-    console.error("Test email failed (Resend):", err);
+    console.error("Test email failed (SendGrid):", err);
     res.status(500).json({ success: false, message: err.message });
   }
 });
