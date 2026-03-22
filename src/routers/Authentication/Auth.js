@@ -7,7 +7,7 @@ const pool = require('../../db');
 const { CreateUser } = require('../../controllers/User');
 const { resetPassword } = require('../../controllers/Auth/ResetPassword');
 const { forgotPassword } = require('../../controllers/Auth/ForgotPassword');
-const transporter = require("../../utils/mailer");
+const { sendEmail } = require("../../utils/resendMailer");
 const rateLimit = require('express-rate-limit');
 
 //stop attacks 
@@ -115,8 +115,8 @@ route.post('/register', authLimiter, async (req, res) => {
     const baseUrl = process.env.FRONTEND_URL;
     const verificationLink = `${baseUrl}/login?verified=true&token=${verificationToken}`;
 
-    if (!process.env.EMAIL_USER || !process.env.EMAIL_PASS) {
-      console.error("Critical Error: EMAIL_USER or EMAIL_PASS environment variables are not set.");
+    if (!process.env.RESEND_API_KEY) {
+      console.error("Critical Error: RESEND_API_KEY environment variable is not set.");
       return res.status(500).json({
         success: false,
         message: "Email service is not configured. Please contact support."
@@ -124,8 +124,7 @@ route.post('/register', authLimiter, async (req, res) => {
     }
 
     try {
-      await transporter.sendMail({
-        from: `"ResolveNow" <${process.env.EMAIL_USER}>`,
+      await sendEmail({
         to: email,
         subject: "Welcome to ResolveNow - Verify your Email",
         html: `
@@ -137,7 +136,7 @@ route.post('/register', authLimiter, async (req, res) => {
         `
       });
     } catch (err) {
-      console.error("Detailed Register failure:", err);
+      console.error("Detailed Register failure (Resend):", err);
       return res.status(500).json({
         success: false,
         message: "Could not send verification email. " + (err.message || "Please check server logs.")
@@ -234,19 +233,18 @@ route.post("/resend-verification", authLimiter, async (req, res) => {
       [newToken, result.rows[0].user_id]
     );
 
-    if (!process.env.EMAIL_USER || !process.env.EMAIL_PASS) {
-      console.error("Critical Error: EMAIL_USER or EMAIL_PASS environment variables are not set.");
+    if (!process.env.RESEND_API_KEY) {
+      console.error("Critical Error: RESEND_API_KEY environment variable is not set.");
       return res.status(500).json({ success: false, message: "Email service is not configured." });
     }
 
     const baseUrl = process.env.FRONTEND_URL || "http://localhost:5173";
     const verifyUrl = `${baseUrl}/login?verified=true&token=${newToken}`;
-        try {
-            await transporter.sendMail({
-                from: `"ResolveNow" <${process.env.EMAIL_USER}>`,
-                to: email,
-                subject: "Verify your ResolveNow account",
-                html: `
+    try {
+      await sendEmail({
+        to: email,
+        subject: "Verify your ResolveNow account",
+        html: `
                     <div style="font-family: Arial, sans-serif; max-width: 600px; margin: 0 auto;">
                         <h2 style="color: #4F46E5;">Verify Your Email</h2>
                         <p>You requested a new verification link. Click the button below to verify your account:</p>
@@ -258,14 +256,14 @@ route.post("/resend-verification", authLimiter, async (req, res) => {
                         <p style="color: #666; font-size: 13px;">This link expires in 24 hours. If you did not request this, ignore this email.</p>
                     </div>
                 `,
-            });
-        } catch (err) {
-            console.error("Resend Verification failure:", err);
-            return res.status(500).json({
-                success: false,
-                message: "Could not resend email. " + (err.message || "Please check server logs.")
-            });
-        }
+      });
+    } catch (err) {
+      console.error("Resend Verification failure (Resend):", err);
+      return res.status(500).json({
+        success: false,
+        message: "Could not resend email. " + (err.message || "Please check server logs.")
+      });
+    }
 
     res.status(200).json({
       success: true,
@@ -301,18 +299,17 @@ const googleClient = new OAuth2Client(process.env.GOOGLE_CLIENT_ID);
 // Test Email Route
 route.get("/test-email", async (req, res) => {
   try {
-    if (!process.env.EMAIL_USER || !process.env.EMAIL_PASS) {
-      return res.status(500).json({ success: false, message: "Email credentials not set" });
+    if (!process.env.RESEND_API_KEY) {
+      return res.status(500).json({ success: false, message: "RESEND_API_KEY not set" });
     }
-    await transporter.sendMail({
-      from: `"ResolveNow Test" <${process.env.EMAIL_USER}>`,
-      to: process.env.EMAIL_USER,
-      subject: "ResolveNow - SMTP Test",
-      text: "If you are reading this, your SMTP configuration is working!"
+    await sendEmail({
+      to: "aadityasigdel953@gmail.com", // Send to your own email
+      subject: "ResolveNow - Resend API Test",
+      html: "<strong>If you are reading this, Resend is working!</strong>"
     });
-    res.json({ success: true, message: "Test email sent to " + process.env.EMAIL_USER });
+    res.json({ success: true, message: "Test email sent via Resend API" });
   } catch (err) {
-    console.error("Test email failed:", err);
+    console.error("Test email failed (Resend):", err);
     res.status(500).json({ success: false, message: err.message });
   }
 });

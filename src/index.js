@@ -107,13 +107,10 @@ const PORT = process.env.PORT || 3000;
 server.listen(PORT, () => {
   console.log(`Server running on port ${PORT}`);
 
-  // Test mailer connection
-  const transporter = require("./utils/mailer");
-  transporter.verify((error, success) => {
-    if (error) {
-      console.error("Mailer verification failed:", error);
-    } else {
-      console.log("Mailer is ready to send emails");
-    }
-  });
+  // Test Resend API configuration
+  if (process.env.RESEND_API_KEY) {
+    console.log("Resend API Key is configured");
+  } else {
+    console.error("WARNING: RESEND_API_KEY is missing!");
+  }
 });
