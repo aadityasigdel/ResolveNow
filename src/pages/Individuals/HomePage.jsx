@@ -1,12 +1,12 @@
-import { useEffect, useState, useCallback, useRef } from "react";
-import { FaPlus, FaShareAlt } from "react-icons/fa";
+import { useCallback, useEffect, useRef, useState } from "react";
+import { CiShare2 } from "react-icons/ci";
+import { FaPlus } from "react-icons/fa";
 import { useSelector } from "react-redux";
 import { useNavigate } from "react-router-dom";
-import Sidebar from "../../features/complaints/components/Homepage/FriendsSidebar";
 import Navbar from "../../components/layout/Navbar";
-import PostCard from "../../features/complaints/components/PostCard";
 import SkeletonLoader from "../../components/ui/SkeletonLoader";
-import Vote from "../../features/complaints/FeedFeatures/Vote";
+import Sidebar from "../../features/complaints/components/Homepage/FriendsSidebar";
+import PostCard from "../../features/complaints/components/PostCard";
 import useFetchData from "../../hooks/DynamicFetchData.js";
 import { timeAgo } from "../../utils/timeAgo";
 
@@ -126,7 +126,7 @@ export default function HomePage() {
 
     const handleDeleteSuccess = useCallback((deletedId) => {
         setAllPosts((prev) =>
-            prev.filter((post) => post.complaint_id !== deletedId)
+            prev.filter((post) => post.complaint_id !== deletedId),
         );
     }, []);
 
@@ -137,19 +137,26 @@ export default function HomePage() {
                 <Sidebar className="hidden md:block w-64 flex-shrink-0" />
 
                 <main className="flex-1 max-w-4xl mx-auto w-full p-4 md:p-6 lg:p-8">
-                    <div className="text-center py-8 ">
+                    <div className="flex justify-center items-center py-10">
                         <button
                             onClick={handleShareIssue}
-                            className="px-6 py-2 w-xl text-md font-bold bg-gradient-to-r cursor-pointer from-[#0EA5E9] to-[#6D28D9] rounded-md"
+                            className="
+            flex items-center gap-2
+            px-6 py-3
+            text-sm font-semibold
+            text-white
+            bg-gradient-to-r from-[#0EA5E9] to-[#6D28D9]
+            rounded-xl
+            shadow-md
+            hover:scale-105 hover:shadow-indigo-300
+            transition-all duration-300 ease-in-out
+            active:scale-95
+        "
                         >
+                            <CiShare2 className="text-lg" />
                             Share New Issue
                         </button>
                     </div>
-                    {responseError && (
-                        <div className="bg-red-900/20 border border-red-700 rounded-xl p-4 mb-6 text-center">
-                            <p className="text-red-400">{responseError}</p>
-                        </div>
-                    )}
 
                     {!loading && allPosts.length === 0 && (
                         <div className="text-center py-12 text-gray-400">
@@ -219,7 +226,6 @@ export default function HomePage() {
                         </div>
                     )}
 
-                    {/* Floating Button */}
                     <button
                         onClick={handleShareIssue}
                         className="md:hidden fixed bottom-6 right-6 w-14 h-14 bg-purple-600 rounded-full flex items-center justify-center shadow-lg"

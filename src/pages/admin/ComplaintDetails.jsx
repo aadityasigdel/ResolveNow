@@ -3,6 +3,7 @@ import { useParams, useNavigate } from "react-router-dom";
 import { useSelector } from "react-redux";
 import Navbar from "../../components/layout/Navbar";
 import useFetchData from "../../hooks/FetchData";
+import { toast } from "react-hot-toast";
 
 export default function ComplaintDetails() {
     const { complaintId } = useParams();
@@ -19,6 +20,12 @@ export default function ComplaintDetails() {
             );
         }
     }, [complaintId, token]);
+
+    useEffect(() => {
+        if (responseError) {
+            toast.error(responseError);
+        }
+    }, [responseError]);
 
     const complaint = result?.complaint;
 
@@ -41,9 +48,7 @@ export default function ComplaintDetails() {
                     </p>
                 )}
 
-                {responseError && (
-                    <p className="text-red-400 text-center">{responseError}</p>
-                )}
+                {/* Error handled by React Hot Toast */}
 
                 {complaint && (
                     <div className="bg-[#1B1C4A]/60 p-6 rounded-xl border border-white/10 space-y-8">

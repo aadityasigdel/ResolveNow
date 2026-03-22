@@ -32,6 +32,8 @@ export default function EditUser() {
         confirmPassword: ""
     });
     const [passwordLoading, setPasswordLoading] = useState(false);
+    const [passwordError, setPasswordError] = useState("");
+    const [passwordMessage, setPasswordMessage] = useState("");
 
     const { fetchData, result: userData } = useFetchData();
 
@@ -141,6 +143,8 @@ export default function EditUser() {
 
     const handlePasswordSubmit = async (e) => {
         e.preventDefault();
+        setPasswordError("");
+        setPasswordMessage("");
 
         if (passwordData.newPassword !== passwordData.confirmPassword) {
             return toast.error("New passwords do not match.");
@@ -171,10 +175,14 @@ export default function EditUser() {
             const data = await response.json();
 
             if (!response.ok) {
-                throw new Error(data?.message || "Password update failed");
+                const errorMessage = data?.message || "Password update failed";
+                setPasswordError(errorMessage);
+                throw new Error(errorMessage);
             }
 
-            toast.success("Security Settings updated successfully!");
+            const successMessage = "Security Settings updated successfully!";
+            setPasswordMessage(successMessage);
+            toast.success(successMessage);
             setPasswordData({ oldPassword: "", newPassword: "", confirmPassword: "" });
 
         } catch (error) {

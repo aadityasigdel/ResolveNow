@@ -9,6 +9,8 @@ import {
     FaUserCircle,
     FaUsers,
 } from "react-icons/fa";
+import { FaMapLocationDot } from "react-icons/fa6";
+import { TfiAnnouncement } from "react-icons/tfi";
 import { useDispatch, useSelector } from "react-redux";
 import { Link, useLocation, useNavigate } from "react-router-dom";
 import { logout } from "../../Store/AuthSlice";
@@ -27,13 +29,18 @@ const Navbar = () => {
         navigate("/login");
     };
 
+    //navigation links
     const navLinks = [
         { name: "Home", path: "/Home", icon: <FaHome /> },
         { name: "Feed", path: "/Trending", icon: <FaChartLine /> },
         { name: "Friends", path: "/Friend", icon: <FaUsers /> },
-        { name: "Map", path: "/map", icon: <FaBell /> },
+        { name: "Map", path: "/map", icon: <FaMapLocationDot /> },
         { name: "Notifications", path: "/notification", icon: <FaBell /> },
-        { name: "Announcements", path: "/Announcement", icon: <FaBell /> },
+        {
+            name: "Announcements",
+            path: "/Announcement",
+            icon: <TfiAnnouncement />,
+        },
     ];
 
     const isActive = (path) => location.pathname === path;
@@ -41,7 +48,6 @@ const Navbar = () => {
     return (
         <nav className="sticky top-0 z-50 bg-[#0F172A]/80 backdrop-blur-md border-b border-white/10 px-4 md:px-8 py-3">
             <div className="max-w-7xl mx-auto flex items-center justify-between">
-                {/* Logo */}
                 <Link
                     to="/IndividualHome"
                     className="flex items-center gap-2 group"
@@ -49,23 +55,23 @@ const Navbar = () => {
                     <img
                         src={LogoImg}
                         alt="ResolveNow"
-                        className="w-9 h-9 transition-transform group-hover:scale-110"
+                        className="w-10 h-10 transition-transform rounded-full group-hover:scale-110"
                     />
                     <span className="text-xl font-bold bg-gradient-to-r from-blue-400 to-purple-500 bg-clip-text text-transparent">
                         ResolveNow
                     </span>
                 </Link>
 
-                {/* Desktop Nav Links */}
-                <div className="hidden md:flex items-center gap-1">
+                <div className="hidden lg:flex items-center gap-1">
                     {navLinks.map((link) => (
                         <Link
                             key={link.name}
                             to={link.path}
-                            className={`flex items-center gap-2 px-4 py-2 rounded-lg text-sm font-medium transition-all ${isActive(link.path)
+                            className={`flex items-center gap-2 px-4 py-2 rounded-lg text-sm font-medium transition-all ${
+                                isActive(link.path)
                                     ? "bg-blue-600/20 text-blue-400"
                                     : "text-gray-400 hover:text-white hover:bg-white/5"
-                                }`}
+                            }`}
                         >
                             {link.icon}
                             {link.name}
@@ -73,7 +79,6 @@ const Navbar = () => {
                     ))}
                 </div>
 
-                {/* User Actions */}
                 <div className="flex items-center gap-4">
                     <div className="relative">
                         <button
@@ -83,15 +88,24 @@ const Navbar = () => {
                             <div className="w-8 h-8 rounded-full bg-gradient-to-br from-blue-500 to-purple-600 flex items-center justify-center border border-white/20 overflow-hidden">
                                 {user?.avatar ? (
                                     <img
-                                        src={user.avatar.startsWith('data:') ? user.avatar : `data:image/png;base64,${user.avatar}`}
+                                        src={
+                                            user.avatar.startsWith("data:")
+                                                ? user.avatar
+                                                : `data:image/png;base64,${user.avatar}`
+                                        }
                                         alt={user.name || "User"}
                                         className="w-full h-full object-cover"
                                         onError={(e) => {
-                                            e.target.src = "/default-avatar.png";
+                                            e.target.src =
+                                                "/default-avatar.png";
                                         }}
                                     />
                                 ) : (
-                                    <img src="/default-avatar.png" alt="Default Avatar" className="w-full h-full object-cover" />
+                                    <img
+                                        src="/default-avatar.png"
+                                        alt="Default Avatar"
+                                        className="w-full h-full object-cover"
+                                    />
                                 )}
                             </div>
                             <span className="hidden sm:block text-sm font-medium text-gray-200">
@@ -99,7 +113,6 @@ const Navbar = () => {
                             </span>
                         </button>
 
-                        {/* Dropdown */}
                         {dropdownOpen && (
                             <>
                                 <div
@@ -128,27 +141,26 @@ const Navbar = () => {
                         )}
                     </div>
 
-                    {/* Mobile Menu Toggle */}
                     <button
                         onClick={() => setMobileMenuOpen(!mobileMenuOpen)}
-                        className="md:hidden p-2 text-gray-400 hover:text-white"
+                        className="lg:hidden p-2 text-gray-400 hover:text-white"
                     >
                         {mobileMenuOpen ? <FaTimes /> : <FaBars />}
                     </button>
                 </div>
             </div>
 
-            {/* Mobile Menu */}
             {mobileMenuOpen && (
-                <div className="md:hidden mt-4 pb-4 space-y-1 border-t border-white/5 animate-in slide-in-from-top-4 duration-200">
+                <div className="lg:hidden mt-4 pb-4 space-y-1 border-t border-white/5 animate-in slide-in-from-top-4 duration-200">
                     {navLinks.map((link) => (
                         <Link
                             key={link.name}
                             to={link.path}
-                            className={`flex items-center gap-3 px-4 py-3 rounded-xl text-base font-medium transition-all ${isActive(link.path)
+                            className={`flex items-center gap-3 px-4 py-3 rounded-xl text-base font-medium transition-all ${
+                                isActive(link.path)
                                     ? "bg-blue-600/20 text-blue-400"
                                     : "text-gray-400 hover:text-white hover:bg-white/5"
-                                }`}
+                            }`}
                             onClick={() => setMobileMenuOpen(false)}
                         >
                             {link.icon}

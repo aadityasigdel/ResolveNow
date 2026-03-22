@@ -3,7 +3,7 @@ import { FaEnvelope, FaShieldAlt } from "react-icons/fa";
 import LogImg from "../../../assets/Login/LoginImg.png";
 import Navbar from "../../../features/landing/components/Landing/Navbar";
 
-// Lazy load the form component
+
 const ForgotPasswordForm = lazy(
     () => import("../../../features/auth/components/Forogtopassword/ForgotpasswordForm"),
 );
@@ -15,7 +15,6 @@ const ForgotPasswordPage = () => {
 
             <div className="container mx-auto px-4 py-6 sm:py-8 md:py-12 lg:py-16">
                 <div className="flex flex-col lg:flex-row max-w-6xl mx-auto rounded-2xl overflow-hidden shadow-2xl">
-                    {/* Left Section - Static Content */}
                     <div className="lg:w-1/2 flex flex-col bg-gradient-to-br from-[#1E1B4B] to-[#4F33B3] p-6 sm:p-8 md:p-10">
                         <div className="flex flex-col items-center justify-center h-full gap-6">
                             <img
@@ -48,7 +47,6 @@ const ForgotPasswordPage = () => {
                         </div>
                     </div>
 
-                    {/* Right Section - Lazy Loaded Form */}
                     <div className="lg:w-1/2 flex bg-gradient-to-br from-[#1E1B4B] to-[#4F33B3] p-6 sm:p-8 md:p-10">
                         <div className="w-full flex items-center justify-center">
                             <Suspense

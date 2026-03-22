@@ -2,6 +2,8 @@ import { useEffect, useState, useCallback } from "react";
 import { useSelector } from "react-redux";
 import PostCard from "../../../complaints/components/PostCard";
 import useFetchData from "../../../../hooks/FetchData";
+import { toast } from "react-hot-toast";
+import { timeAgo } from "../../../../utils/timeAgo";
 
 export default function UserComplaints({ userId }) {
     const token = useSelector((state) => state.auth.token);
@@ -36,8 +38,14 @@ export default function UserComplaints({ userId }) {
         );
     }, []);
 
+    useEffect(() => {
+        if (responseError) {
+            toast.error(responseError);
+        }
+    }, [responseError]);
+
     if (loading) return <p className="text-gray-400">Loading your complaints...</p>;
-    if (responseError) return <p className="text-red-400">{responseError}</p>;
+    if (responseError) return <p className="text-gray-400">Unable to load complaints.</p>;
     if (!loading && complaints.length === 0) return (
         <div className="bg-[#14184B]/40 backdrop-blur-md rounded-2xl p-8 text-center border border-white/10">
             <p className="text-gray-400">You haven't posted any complaints yet.</p>
@@ -55,7 +63,7 @@ export default function UserComplaints({ userId }) {
                         userId={complaint.user_id}
                         user={complaint.user_name || "You"}
                         avatar={complaint.user_avatar}
-                        timeAgo={new Date(complaint.submission_date).toLocaleString()}
+                        timeAgo={timeAgo(complaint.submission_date)}
                         title={complaint.title}
                         description={complaint.description}
                         critical={complaint.priority === "High"}

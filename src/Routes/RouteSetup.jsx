@@ -3,7 +3,7 @@ import { Route, Routes } from "react-router-dom";
 
 // Protection wrappers eagerly loaded
 import AdminProtection from "./AdminProtection";
-import AuthRoutes from "./AuTHRoutes";
+import AuthRoutes from './AuthRoutes'
 import OrganizationProtection from "./OrganizationProtection";
 
 // Lazy Loaded Pages

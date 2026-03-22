@@ -1,7 +1,7 @@
 import { useEffect, useState } from "react";
 import { FaEnvelope, FaLock } from "react-icons/fa";
 import { useDispatch, useSelector } from "react-redux";
-import { useNavigate } from "react-router-dom";
+import { useNavigate, useLocation } from "react-router-dom";
 import usePostData from "../../../../hooks/PostData.js";
 import {
     loginFailure,
@@ -15,6 +15,7 @@ import InputField from "../../../../components/ui/InputField";
 import AuthHeader from "./AuthHeader";
 import SocialLogin from "./SocialLogin";
 import { toast } from "react-hot-toast";
+import axios from "axios";
 
 const LoginForm = () => {
     const [formData, setFormData] = useState({
@@ -24,15 +25,43 @@ const LoginForm = () => {
 
     const dispatch = useDispatch();
     const navigate = useNavigate();
+    const location = useLocation();
     const { postData, loading, responseError, result } = usePostData();
     const { isAuthenticated, user, error } = useSelector((state) => state.auth);
     const [showErrorPopup, setShowErrorPopup] = useState(false);
+    const [isUnverified, setIsUnverified] = useState(false);
+    const [resendLoading, setResendLoading] = useState(false);
 
     useEffect(() => {
         if (error) {
             toast.error(error);
         }
     }, [error]);
+
+    // Handle email verification from URL
+    useEffect(() => {
+        const queryParams = new URLSearchParams(location.search);
+        const verified = queryParams.get("verified");
+        const token = queryParams.get("token");
+
+        if (verified === "true" && token) {
+            const verifyEmail = async () => {
+                try {
+                    const response = await axios.get(
+                        `${import.meta.env.VITE_API_BASE_URL}/auth/verify-email/${token}`
+                    );
+                    if (response.data.success) {
+                        toast.success("Email verified successfully! You can now log in.");
+                        // Clean up URL
+                        navigate("/login", { replace: true });
+                    }
+                } catch (err) {
+                    toast.error(err.response?.data?.message || "Verification failed or link expired.");
+                }
+            };
+            verifyEmail();
+        }
+    }, [location, navigate]);
 
     // Handle input change
     const handleChange = (e) => {
@@ -49,6 +78,7 @@ const LoginForm = () => {
     // Handle login result
     useEffect(() => {
         if (result?.success && result.token) {
+            setIsUnverified(false);
             dispatch(
                 loginSuccess({
                     token: result.token,
@@ -56,9 +86,34 @@ const LoginForm = () => {
                 }),
             );
         } else if (responseError) {
-            dispatch(loginFailure(responseError));
+            // Check if this is a verification error (403)
+            if (responseError.includes("verify your email")) {
+                setIsUnverified(true);
+            } else {
+                setIsUnverified(false);
+                dispatch(loginFailure(responseError));
+            }
         }
     }, [result, responseError, dispatch]);
+
+    const handleResendVerification = async () => {
+        if (!formData.email) {
+            toast.error("Please enter your email address first.");
+            return;
+        }
+        setResendLoading(true);
+        try {
+            await axios.post(
+                import.meta.env.VITE_API_BASE_URL + "/auth/resend-verification",
+                { email: formData.email }
+            );
+            toast.success("Verification email sent! Please check your inbox.");
+        } catch {
+            toast.error("Failed to resend. Please try again.");
+        } finally {
+            setResendLoading(false);
+        }
+    };
 
     const handeleNavigation = () => {
         navigate("/forgotpassword");
@@ -126,7 +181,22 @@ const LoginForm = () => {
                     {loading ? "Signing in..." : "Sign In"}
                 </Button>
 
-                {/* Error handled by React Hot Toast */}
+                {/* Unverified email banner */}
+                {isUnverified && (
+                    <div className="mt-4 p-4 bg-yellow-500/10 border border-yellow-500/30 rounded-xl text-center">
+                        <p className="text-yellow-300 text-sm mb-3">
+                            📧 Please verify your email before logging in.
+                        </p>
+                        <button
+                            type="button"
+                            onClick={handleResendVerification}
+                            disabled={resendLoading}
+                            className="text-sm px-4 py-2 bg-yellow-500/20 hover:bg-yellow-500/30 text-yellow-300 rounded-lg transition disabled:opacity-50"
+                        >
+                            {resendLoading ? "Sending..." : "Resend verification email"}
+                        </button>
+                    </div>
+                )}
 
                 <Divider />
                 <SocialLogin />

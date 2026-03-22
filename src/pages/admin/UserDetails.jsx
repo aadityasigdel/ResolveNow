@@ -3,6 +3,7 @@ import { useSelector } from "react-redux";
 import { useParams, useNavigate } from "react-router-dom";
 import Navbar from "../../components/layout/Navbar";
 import useFetchData from "../../hooks/FetchData.js";
+import { toast } from "react-hot-toast";
 
 import UserCard from "../../features/admin/components/AdminLayout/User/Userdetails/UserCard.jsx";
 
@@ -25,6 +26,12 @@ export default function UserDetails() {
     }, [result]);
     const role = user?.role;
 
+    useEffect(() => {
+        if (responseError) {
+            toast.error(responseError);
+        }
+    }, [responseError]);
+
     return (
         <div className="min-h-screen bg-gradient-to-b from-[#0B1026] via-[#0f142e] to-[#070a1a] text-white ">
             <Navbar />
@@ -43,9 +50,7 @@ export default function UserDetails() {
                     <p className="text-gray-400 text-center">Loading user...</p>
                 )}
 
-                {responseError && (
-                    <p className="text-red-400 text-center">{responseError}</p>
-                )}
+                {/* Error handled by React Hot Toast */}
 
                 {user && !loading && !responseError && (
                     <UserCard

@@ -4,6 +4,8 @@ import { useSelector } from "react-redux";
 import Navbar from "../../components/layout/Navbar";
 import useFetchData from "../../hooks/FetchData.js";
 import PostCard from "../../features/complaints/components/PostCard";
+import { toast } from "react-hot-toast";
+import { timeAgo } from "../../utils/timeAgo";
 
 function ViewProfileHeader({ user, userId }) {
     if (!user) return null;
@@ -91,8 +93,14 @@ function ViewProfileComplaints({ userId, token }) {
 
     const complaints = result?.data || [];
 
+    useEffect(() => {
+        if (responseError) {
+            toast.error(responseError);
+        }
+    }, [responseError]);
+
     if (loading) return <p className="text-gray-400">Loading complaints...</p>;
-    if (responseError) return <p className="text-red-400">{responseError}</p>;
+    if (responseError) return <p className="text-gray-400">Unable to load complaints.</p>;
     if (complaints.length === 0)
         return (
             <div className="bg-[#14184B]/40 backdrop-blur-md rounded-2xl p-8 text-center border border-white/10">
@@ -110,7 +118,7 @@ function ViewProfileComplaints({ userId, token }) {
                         complaintId={complaint.complaint_id}
                         user={complaint.user_name || "User"}
                         avatar={complaint.user_avatar}
-                        timeAgo={new Date(complaint.submission_date).toLocaleString()}
+                        timeAgo={timeAgo(complaint.submission_date)}
                         title={complaint.title}
                         description={complaint.description}
                         critical={complaint.priority === "High"}
@@ -156,7 +164,7 @@ export default function ViewProfile() {
                     <div className="text-center py-12 text-gray-400">Loading profile...</div>
                 )}
                 {userError && (
-                    <p className="text-red-400">{userError}</p>
+                    <p className="text-gray-400">Unable to load profile.</p>
                 )}
 
                 {user && (

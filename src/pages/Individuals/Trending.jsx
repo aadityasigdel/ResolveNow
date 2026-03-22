@@ -7,6 +7,7 @@ import PostCard from "../../features/complaints/components/PostCard";
 import InputField from "../../components/ui/InputField";
 import Vote from "../../features/complaints/FeedFeatures/Vote";
 import useFetchData from "../../hooks/FetchData.js";
+import { toast } from "react-hot-toast";
 
 export default function Trending() {
     const token = useSelector((state) => state.auth.token);
@@ -55,6 +56,12 @@ export default function Trending() {
 
         setIsRefreshing(false);
     }, [response]);
+
+    useEffect(() => {
+        if (responseError) {
+            toast.error("Failed to load complaints. Please refresh.");
+        }
+    }, [responseError]);
 
     // Refresh
     const handleRefresh = useCallback(() => {
@@ -228,15 +235,7 @@ export default function Trending() {
                     )}
                 </div>
 
-                {/* Error */}
-                {responseError && (
-                    <div className="bg-red-900/20 border border-red-700 rounded-lg p-6 text-center mb-8">
-                        <FiAlertCircle className="text-4xl text-red-500 mx-auto mb-2" />
-                        <p className="text-red-300">
-                            Failed to load complaints
-                        </p>
-                    </div>
-                )}
+                {/* Error handled by React Hot Toast */}
 
                 {/* Posts */}
                 <div className="grid grid-cols-1 lg:grid-cols-2 gap-6">

@@ -4,6 +4,7 @@ import { useNavigate } from "react-router-dom";
 import SIDEBAR_MENU from "../../constants/OrganizationMenu";
 import Sidebar from "../../components/ui/Sidebar";
 import useFetchData from "../../hooks/FetchData";
+import { toast } from "react-hot-toast";
 
 export default function OrgProfile() {
     const token = useSelector((state) => state.auth.token);
@@ -19,6 +20,12 @@ export default function OrgProfile() {
             fetchData(`${import.meta.env.VITE_API_BASE_URL}/org/user/${userId}`, token);
         }
     }, [token, userId]);
+
+    useEffect(() => {
+        if (responseError) {
+            toast.error(responseError);
+        }
+    }, [responseError]);
 
     const user = result?.user || result?.data;
 
@@ -49,11 +56,7 @@ export default function OrgProfile() {
                         </div>
                     )}
 
-                    {responseError && (
-                        <div className="bg-red-500/10 border border-red-500/20 rounded-xl p-5 text-red-400">
-                            {responseError}
-                        </div>
-                    )}
+                    {/* Error handled by React Hot Toast */}
 
                     {user && (
                         <>

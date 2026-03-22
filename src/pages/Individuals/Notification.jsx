@@ -6,6 +6,7 @@ import { io } from "socket.io-client";
 import Navbar from "../../components/layout/Navbar";
 import useFetchData from "../../hooks/FetchData";
 import usePatchData from "../../hooks/PatchData";
+import { toast } from "react-hot-toast";
 
 const API_URL = import.meta.env.VITE_API_BASE_URL + "";
 const PAGE_SIZE = 8;
@@ -112,6 +113,12 @@ export default function Notification() {
     );
 
     useEffect(() => { loadPage(1); }, [token]);         // initial load
+
+    useEffect(() => {
+        if (responseError) {
+            toast.error("Failed to load notifications. Please try again.");
+        }
+    }, [responseError]);
 
     useEffect(() => {
         if (result?.data) {
@@ -250,12 +257,7 @@ export default function Notification() {
                     </div>
                 </div>
 
-                {/* ── ERROR ──────────────────────────────────────────────── */}
-                {responseError && (
-                    <div className="bg-red-500/10 border border-red-500/30 rounded-xl p-4 mb-6">
-                        <p className="text-red-400 text-center">{responseError}</p>
-                    </div>
-                )}
+                {/* Error handled by React Hot Toast */}
 
                 {/* ── LIST ───────────────────────────────────────────────── */}
                 {loading ? (

@@ -6,6 +6,7 @@ import OrgComplaintTable from "../../features/organization/components/OrgComplai
 import Sidebar from "../../components/ui/Sidebar";
 import usePostData from "../../hooks/PostData";
 import { useNavigate } from "react-router-dom";
+import { toast } from "react-hot-toast";
 
 export default function OrgComplaintManagement() {
     const token = useSelector((state) => state.auth.token);
@@ -40,6 +41,12 @@ export default function OrgComplaintManagement() {
             );
         }
     }, [token, organizationId, page]);
+
+    useEffect(() => {
+        if (responseError) {
+            toast.error(responseError);
+        }
+    }, [responseError]);
 
     const complaints = useMemo(() => result?.complaints || [], [result]);
 
@@ -318,9 +325,7 @@ export default function OrgComplaintManagement() {
                         </div>
                     )}
 
-                    {responseError && (
-                        <p className="text-red-400 mt-4">{responseError}</p>
-                    )}
+                    {/* Error handled by React Hot Toast */}
                 </div>
             </main>
         </div>

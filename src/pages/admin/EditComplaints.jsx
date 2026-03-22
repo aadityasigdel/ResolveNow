@@ -4,6 +4,7 @@ import { useNavigate, useParams } from "react-router-dom";
 import Navbar from "../../components/layout/Navbar";
 import useFetchData from "../../hooks/FetchData";
 import usePutData from "../../hooks/PutData";
+import { toast } from "react-hot-toast";
 
 export default function EditComplaint() {
     const { complaintId } = useParams();
@@ -56,8 +57,15 @@ export default function EditComplaint() {
             token,
         );
 
+        toast.success("Complaint updated successfully!");
         navigate(`/admin/complaint/${complaintId}`);
     };
+
+    useEffect(() => {
+        if (responseError) {
+            toast.error(responseError);
+        }
+    }, [responseError]);
 
     return (
         <div className="min-h-screen bg-gradient-to-b from-[#0B1026] via-[#0f142e] to-[#070a1a] text-white">
@@ -141,9 +149,7 @@ export default function EditComplaint() {
                         </select>
                     </div>
 
-                    {responseError && (
-                        <p className="text-red-400">{responseError}</p>
-                    )}
+                    {/* Error handled by React Hot Toast */}
 
                     <div className="flex justify-end gap-3">
                         <button

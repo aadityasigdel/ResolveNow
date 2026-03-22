@@ -5,6 +5,7 @@ import ComplaintTable from "../../features/admin/components/AdminLayout/Complain
 import SIDEBAR_MENU from "../../constants/AdminMenu";
 import Sidebar from "../../components/ui/Sidebar.jsx";
 import usePutData from "../../hooks/PutData.js";
+import { toast } from "react-hot-toast";
 
 export default function ComplaintManagement() {
     const token = useSelector((state) => state.auth.token);
@@ -57,11 +58,15 @@ export default function ComplaintManagement() {
                     setTotalPages(pagination.totalPages || 1);
                     setTotalItems(pagination.totalItems || 0);
                 } else {
-                    setError(data.message || "Failed to fetch complaints");
+                    const errMsg = data.message || "Failed to fetch complaints";
+                    setError(errMsg);
+                    toast.error(errMsg);
                 }
             } catch (err) {
                 console.error(err);
-                setError(err.message || "Server error");
+                const errMsg = err.message || "Server error";
+                setError(errMsg);
+                toast.error(errMsg);
             } finally {
                 setLoading(false);
             }
@@ -129,8 +134,10 @@ export default function ComplaintManagement() {
                 { status },
                 token,
             );
+            toast.success(`Status updated to ${status}`);
             fetchComplaints(currentPage);
         } catch (err) {
+            toast.error("Failed to update status.");
             console.error("Failed to update status:", err);
         }
     };
@@ -321,9 +328,7 @@ export default function ComplaintManagement() {
                         </div>
                     )}
 
-                    {responseError && (
-                        <p className="text-red-400 mt-4">{responseError}</p>
-                    )}
+                    {/* Error handled by React Hot Toast */}
                 </div>
             </main>
         </div>
