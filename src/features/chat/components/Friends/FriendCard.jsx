@@ -2,9 +2,9 @@
 export default function FriendCard({ friend }) {
     console.log(friend);
     return (
-        <div className="bg-white/5 rounded-xl p-4 border border-white/10 hover:bg-white/10">
-            <div className="flex items-center justify-between mb-3">
-                <div onClick={() => navigate(`/chat`)} className="flex items-center gap-3">
+        <div onClick={() => navigate(`/chat`)} className="bg-white/5 rounded-xl p-4 border border-white/10 hover:bg-white/10">
+            <div  className="flex items-center justify-between mb-3">
+                <div  className="flex items-center gap-3">
                     <img
                         src={
                             friend.has_avatar
@@ -23,12 +23,14 @@ export default function FriendCard({ friend }) {
                         <h3 className="text-white font-medium">
                             {friend.name}
                         </h3>
+                        <h1>
+                            Email
+                        </h1>
                     </div>
                 </div>
             </div>
 
             <div className="flex justify-between">
-                <span className="text-xs text-white/60">{friend.status}</span>
                 <button className="text-blue-400 text-sm">Message</button>
             </div>
         </div>
