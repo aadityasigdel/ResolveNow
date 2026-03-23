@@ -1,6 +1,6 @@
-import { useEffect, useState, useCallback, useMemo, useRef } from "react";
+import { Image, Send, X } from "lucide-react";
+import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { useSelector } from "react-redux";
-import { Image, X, Send } from "lucide-react";
 import Navbar from "../../components/layout/Navbar";
 import ChatSidebar from "../../features/chat/components/ChatSidebar";
 import { useChatConversations } from "../../features/chat/hooks/useChatConversations";
@@ -199,7 +199,6 @@ export default function Chat() {
                                                         src={msg.image_data} 
                                                         alt="Sent" 
                                                         className="max-w-full rounded-lg mb-2 cursor-pointer hover:opacity-90 transition-opacity" 
-                                                        onClick={() => window.open(msg.image_data, '_blank')}
                                                     />
                                                 )}
                                                 {msg.content}

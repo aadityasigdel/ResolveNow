@@ -32,7 +32,7 @@ const Navbar = () => {
     //navigation links
     const navLinks = [
         { name: "Home", path: "/Home", icon: <FaHome /> },
-        { name: "Feed", path: "/Trending", icon: <FaChartLine /> },
+        { name: "Trending", path: "/Trending", icon: <FaChartLine /> },
         { name: "Friends", path: "/Friend", icon: <FaUsers /> },
         { name: "Map", path: "/map", icon: <FaMapLocationDot /> },
         { name: "Notifications", path: "/notification", icon: <FaBell /> },
