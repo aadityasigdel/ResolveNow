@@ -20,6 +20,7 @@ export default function HomePage() {
     const [allPosts, setAllPosts] = useState([]);
     const [hasMore, setHasMore] = useState(true);
     const [location, setLocation] = useState(null);
+    const [locationLoading, setLocationLoading] = useState(true);
 
     const observerRef = useRef();
 
@@ -27,6 +28,7 @@ export default function HomePage() {
     useEffect(() => {
         if (!navigator.geolocation) {
             setLocation({ lat: 0, lng: 0 });
+            setLocationLoading(false);
             return;
         }
 
@@ -36,10 +38,13 @@ export default function HomePage() {
                     lat: pos.coords.latitude,
                     lng: pos.coords.longitude,
                 });
+                setLocationLoading(false);
             },
             () => {
                 setLocation({ lat: 0, lng: 0 });
+                setLocationLoading(false);
             },
+            { timeout: 10000 } // Add a timeout to prevent infinite wait
         );
     }, []);
 
@@ -158,9 +163,38 @@ export default function HomePage() {
                         </button>
                     </div>
 
-                    {!loading && allPosts.length === 0 && (
+                    {responseError && (
+                        <div className="text-center py-12 px-4">
+                            <div className="bg-red-500/10 border border-red-500/50 rounded-xl p-6 max-w-md mx-auto">
+                                <p className="text-red-400 font-semibold mb-2">Failed to load feed</p>
+                                <p className="text-gray-400 text-sm mb-4">{responseError}</p>
+                                <button 
+                                    onClick={() => window.location.reload()}
+                                    className="px-4 py-2 bg-red-600/20 text-red-400 rounded-lg border border-red-500/50 hover:bg-red-600/30"
+                                >
+                                    Retry
+                                </button>
+                            </div>
+                        </div>
+                    )}
+
+                    {!loading && !responseError && allPosts.length === 0 && (
                         <div className="text-center py-12 text-gray-400">
-                            No issues found.
+                            {locationLoading ? (
+                                <div className="flex flex-col items-center gap-3">
+                                    <div className="animate-spin rounded-full h-8 w-8 border-b-2 border-white"></div>
+                                    <p>Getting your location...</p>
+                                </div>
+                            ) : (
+                                <div>
+                                    <p className="mb-2">No issues found nearby.</p>
+                                    {location?.lat === 0 && location?.lng === 0 && (
+                                        <p className="text-xs text-yellow-500/80">
+                                            Note: Location is disabled. We're showing global results.
+                                        </p>
+                                    )}
+                                </div>
+                            )}
                         </div>
                     )}
 
