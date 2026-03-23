@@ -1,9 +1,8 @@
-import { FaEllipsisH } from "react-icons/fa";
 
 export default function FriendCard({ friend }) {
     console.log(friend);
     return (
-        <div className="bg-white/5 rounded-xl p-4 border border-white/10 hover:bg-white/10">
+        <div onClick={() => navigate(`/chat`)} className="bg-white/5 rounded-xl p-4 border border-white/10 hover:bg-white/10">
             <div className="flex items-center justify-between mb-3">
                 <div className="flex items-center gap-3">
                     <img
@@ -19,19 +18,7 @@ export default function FriendCard({ friend }) {
                             e.target.src = "/default-avatar.png";
                         }}
                     />
-
-                    <div>
-                        <h3 className="text-white font-medium">
-                            {friend.name}
-                        </h3>
-                        <p className="text-white/60 text-sm">
-                            {friend.mutualFriends || 0} mutual friends
-                        </p>
-                    </div>
                 </div>
-                <button className="p-2 text-white/70">
-                    <FaEllipsisH />
-                </button>
             </div>
 
             <div className="flex justify-between">
