@@ -188,6 +188,9 @@ export default function HomePage() {
                             ) : (
                                 <div>
                                     <p className="mb-2">No issues found nearby.</p>
+                                    <p className="text-[10px] text-gray-500 mb-2">
+                                        Coords: {location?.lat?.toFixed(4)}, {location?.lng?.toFixed(4)}
+                                    </p>
                                     {location?.lat === 0 && location?.lng === 0 && (
                                         <p className="text-xs text-yellow-500/80">
                                             Note: Location is disabled. We're showing global results.
