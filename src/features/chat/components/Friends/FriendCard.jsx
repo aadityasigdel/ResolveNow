@@ -1,5 +1,6 @@
-
+import { useNavigate } from "react-router-dom";
 export default function FriendCard({ friend }) {
+    const navigate = useNavigate();
     console.log(friend);
     return (
         <div onClick={() => navigate(`/chat`)} className="bg-white/5 rounded-xl p-4 border border-white/10 hover:bg-white/10">
@@ -24,7 +25,7 @@ export default function FriendCard({ friend }) {
                             {friend.name}
                         </h3>
                         <h1>
-                            Email
+                            {friend.email}
                         </h1>
                     </div>
                 </div>
