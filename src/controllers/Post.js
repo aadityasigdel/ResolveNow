@@ -37,9 +37,11 @@ const GetPostByFeed = async (userLat, userLng, page = 1) => {
 
         -- Distance in KM
         6371 * acos(
-          cos(radians($1)) * cos(radians(c.latitude)) *
-          cos(radians(c.longitude) - radians($2)) +
-          sin(radians($1)) * sin(radians(c.latitude))
+          LEAST(1, GREATEST(-1,
+            cos(radians($1)) * cos(radians(c.latitude)) *
+            cos(radians(c.longitude) - radians($2)) +
+            sin(radians($1)) * sin(radians(c.latitude))
+          ))
         ) AS distance_km,
 
         -- Feedback as JSON
