@@ -60,18 +60,18 @@ const GetPostByFeed = async (userLat, userLng, page = 1) => {
 
       FROM complaint c
       LEFT JOIN users u ON u.user_id = c.user_id 
-      WHERE c.status IN ('Posted', 'Noticed', 'In Progress')
+      WHERE c.status NOT IN ('Resolved', 'Declined')
     )
 
     SELECT *,
       (
-        (vote_count * 2) +
-        (feedback_count * 3) -
+        (COALESCE(vote_count, 0) * 2) +
+        (COALESCE(feedback_count, 0) * 3) -
         (COALESCE(distance_km, 0) * 0.3) -
-        (EXTRACT(EPOCH FROM (NOW() - submission_date)) / 3600 / 2) +
+        (EXTRACT(EPOCH FROM (NOW() - COALESCE(submission_date, NOW()))) / 3600 / 2) +
         CASE
-          WHEN priority = 'High'   THEN 5
-          WHEN priority = 'Medium' THEN 3
+          WHEN COALESCE(priority, 'Medium') = 'High'   THEN 5
+          WHEN COALESCE(priority, 'Medium') = 'Medium' THEN 3
           ELSE 1
         END
       ) AS score
