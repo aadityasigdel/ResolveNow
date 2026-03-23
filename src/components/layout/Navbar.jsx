@@ -49,7 +49,7 @@ const Navbar = () => {
         <nav className="sticky top-0 z-50 bg-[#0F172A]/80 backdrop-blur-md border-b border-white/10 px-4 md:px-8 py-3">
             <div className="max-w-7xl mx-auto flex items-center justify-between">
                 <Link
-                    to="/IndividualHome"
+                    to="/Home"
                     className="flex items-center gap-2 group"
                 >
                     <img
