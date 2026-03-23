@@ -2,9 +2,9 @@
 export default function FriendCard({ friend }) {
     console.log(friend);
     return (
-        <div onClick={() => navigate(`/chat`)} className="bg-white/5 rounded-xl p-4 border border-white/10 hover:bg-white/10">
+        <div className="bg-white/5 rounded-xl p-4 border border-white/10 hover:bg-white/10">
             <div className="flex items-center justify-between mb-3">
-                <div className="flex items-center gap-3">
+                <div onClick={() => navigate(`/chat`)} className="flex items-center gap-3">
                     <img
                         src={
                             friend.has_avatar
@@ -18,6 +18,12 @@ export default function FriendCard({ friend }) {
                             e.target.src = "/default-avatar.png";
                         }}
                     />
+
+                    <div >
+                        <h3 className="text-white font-medium">
+                            {friend.name}
+                        </h3>
+                    </div>
                 </div>
             </div>
 
