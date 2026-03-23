@@ -175,8 +175,26 @@ route.post('/register', authLimiter, async (req, res) => {
 
 //forgot passord
 route.post("/forgotpassword", authLimiter, async (req, res) => {
-  const token = await forgotPassword(req.body.email);
-  res.json({ success: true, token });
+  try {
+    const { email } = req.body;
+    if (!email) {
+      return res.status(400).json({ success: false, message: "Email is required" });
+    }
+
+    const token = await forgotPassword(email.trim().toLowerCase());
+    
+    // Always return success to prevent email enumeration, but log the result
+    res.json({ 
+      success: true, 
+      message: "If your email is registered, a password reset link has been sent." 
+    });
+  } catch (err) {
+    console.error("Forgot password error:", err);
+    res.status(500).json({ 
+      success: false, 
+      message: "An error occurred while processing your request. Please try again later." 
+    });
+  }
 });
 
 // Verify Email for login
