@@ -1,8 +1,14 @@
+import { Link } from "react-router-dom";
 import { FaFacebook, FaInstagram, FaLinkedin } from "react-icons/fa";
 import { FaGithub } from "react-icons/fa6";
 import LogoImg from "/Image/Logo.png";
 const Footer = () => {
     const currentYear = new Date().getFullYear();
+
+    const policyLinks = [
+        { name: "Privacy Policy", path: "/privacy-policy" },
+        { name: "Terms of Service", path: "/terms-of-service" },
+    ];
 
     return (
         <footer className="bg-gray-900 border-t border-gray-800">
@@ -30,14 +36,14 @@ const Footer = () => {
                         Our Policy
                     </h4>
                     <div className="space-y-3">
-                        {["Privacy Policy", "Terms of Service"].map((item) => (
-                            <a
-                                key={item}
-                                href="#"
+                        {policyLinks.map((link) => (
+                            <Link
+                                key={link.name}
+                                to={link.path}
                                 className="text-gray-300 hover:text-blue-400 transition-colors block"
                             >
-                                {item}
-                            </a>
+                                {link.name}
+                            </Link>
                         ))}
                     </div>
                 </div>

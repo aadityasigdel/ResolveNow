@@ -40,6 +40,8 @@ const LandingPage = lazy(() => import("../pages/Public/Landingpage/LandingPage")
 const LoginPage = lazy(() => import("../pages/Public/Login/Login"));
 const RegisterPage = lazy(() => import("../pages/Public/Register/Register"));
 const ResetPasswordPage = lazy(() => import("../pages/Public/ResetPassword/ResetPasswordPage"));
+const TermsOfService = lazy(() => import("../pages/Public/TermsOfService/TermsOfService"));
+const PrivacyPolicy = lazy(() => import("../pages/Public/PrivacyPolicy/PrivacyPolicy"));
 const NotFound = lazy(() => import("../pages/Public/NotFound"));
 
 // Loading Fallback Component
@@ -58,6 +60,8 @@ export default function RouteSetup() {
                 <Route path="/" element={<LandingPage />} />
                 <Route path="/forgotpassword" element={<Forgotpassword />} />
                 <Route path="/resetpassword" element={<ResetPasswordPage />} />
+                <Route path="/terms-of-service" element={<TermsOfService />} />
+                <Route path="/privacy-policy" element={<PrivacyPolicy />} />
 
                 <Route element={<AuthRoutes />}>
                     <Route path="/notification" element={<Notification />} />
