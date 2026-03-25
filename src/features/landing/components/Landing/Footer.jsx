@@ -1,18 +1,18 @@
-import { Link } from "react-router-dom";
 import { FaFacebook, FaInstagram, FaLinkedin } from "react-icons/fa";
 import { FaGithub } from "react-icons/fa6";
+import { Link } from "react-router-dom";
 import LogoImg from "/Image/Logo.png";
 const Footer = () => {
     const currentYear = new Date().getFullYear();
 
     const policyLinks = [
-        { name: "Privacy Policy", path: "/privacy-policy" },
-        { name: "Terms of Service", path: "/terms-of-service" },
+        { name: "Privacy Policy", path: "/privacypolicy" },
+        { name: "Terms of Service", path: "/termsservice" },
     ];
 
     return (
         <footer className="bg-gray-900 border-t border-gray-800">
-            <div className="grid md:grid-cols-4 gap-8 px-6 md:px-10 py-12">
+            <div className="grid md:grid-cols-3 gap-8 px-6 md:px-10 py-12">
                 <div>
                     <div className="flex items-center gap-2 mb-4">
                         <img
