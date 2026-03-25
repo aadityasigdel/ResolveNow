@@ -13,9 +13,10 @@ const LandingPage = () => {
     return (
         <div className="min-h-screen bg-[#0F172A] text-white">
             <SEO 
-                title="Home" 
+                title="Community Based Problem Solving" 
                 description="ResolveNow - Empowering communities to resolve issues collectively. Report, track, and solve local problems with ease." 
                 url="/"
+                verification="L8bslWVql6CDSFwYtm_26GT_Ei2WRArSvV_5fuHIQTc"
             />
             <Navbar />
             <Hero />
