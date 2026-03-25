@@ -1,5 +1,5 @@
-import { FaUsers, FaBuilding, FaSearch, FaUserCircle, FaComments } from "react-icons/fa";
-import { useState, useMemo, memo } from "react";
+import { memo, useMemo, useState } from "react";
+import { FaBuilding, FaComments, FaSearch, FaUsers } from "react-icons/fa";
 
 const ChatSidebar = memo(function ChatSidebar({
     conversations,
@@ -51,6 +51,7 @@ const ChatSidebar = memo(function ChatSidebar({
         );
     }, [organizations, lowerSearchTerm, activeTab]);
 
+    console.log("organizations:", organizations);
     return (
         <div className="w-full md:w-80 flex flex-col h-full border-r border-white/10 bg-[#0F172A]/60 backdrop-blur-md">
             {/* Tab Navigation */}

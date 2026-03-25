@@ -18,7 +18,7 @@ const TermsOfService = () => {
                                 <h1 className="text-3xl md:text-4xl font-bold bg-clip-text text-transparent bg-gradient-to-r from-white to-gray-400">
                                     Terms of Service
                                 </h1>
-                                <p className="mt-2 text-gray-400 text-sm">Last Updated: March 2026</p>
+                                <p className="mt-2 text-gray-400 text-sm">Last Updated: 25th March 2026</p>
                             </div>
                         </div>
                     </div>
