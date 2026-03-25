@@ -2,10 +2,16 @@ import React from "react";
 import { FaFileContract } from "react-icons/fa";
 import Navbar from "../../../features/landing/components/Landing/Navbar";
 import Footer from "../../../features/landing/components/Landing/Footer";
+import SEO from "../../../components/common/SEO";
 
 const TermsOfService = () => {
     return (
         <div className="min-h-screen bg-gradient-to-br from-[#0F172A] via-[#1E1B4B] to-[#0F172A] flex flex-col">
+            <SEO 
+                title="Terms of Service" 
+                description="Read the terms and conditions for using the ResolveNow platform. Understand your rights and responsibilities." 
+                url="/termsservice"
+            />
             <Navbar />
             <main className="flex-grow container mx-auto px-4 py-12 sm:px-6 lg:px-8">
                 <div className="max-w-4xl mx-auto bg-[#1E1B4B]/50 backdrop-blur-md shadow-2xl rounded-3xl overflow-hidden border border-gray-700/50">

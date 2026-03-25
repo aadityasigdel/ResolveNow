@@ -2,6 +2,7 @@ import { lazy, memo, Suspense } from "react";
 import { FaCheckCircle, FaShieldAlt } from "react-icons/fa";
 import LogImg from "../../../assets/Login/LoginImg.png";
 import Navbar from "../../../features/landing/components/Landing/Navbar";
+import SEO from "../../../components/common/SEO";
 
 const LoginForm = lazy(
     () => import("../../../features/auth/components/Login/LoginForm"),
@@ -19,6 +20,11 @@ const FeatureTag = memo(function FeatureTag({ icon: Icon, text, colorClass }) {
 const LoginPage = () => {
     return (
         <div className="min-h-screen bg-gradient-to-br from-[#0F172A] via-[#1E1B4B] to-[#0F172A]">
+            <SEO 
+                title="Login" 
+                description="Securely log in to your ResolveNow account to report issues and track resolutions." 
+                url="/login"
+            />
             {/* Navbar */}
             <Navbar />
 
