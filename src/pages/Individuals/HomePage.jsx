@@ -44,7 +44,7 @@ export default function HomePage() {
                 setLocation({ lat: 0, lng: 0 });
                 setLocationLoading(false);
             },
-            { timeout: 10000 } // Add a timeout to prevent infinite wait
+            { timeout: 10000 } 
         );
     }, []);
 

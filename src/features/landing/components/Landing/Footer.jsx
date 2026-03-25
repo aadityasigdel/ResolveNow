@@ -1,5 +1,5 @@
-import React from "react";
-import { FaTwitter, FaFacebook, FaInstagram, FaLinkedin } from "react-icons/fa";
+import { FaFacebook, FaInstagram, FaLinkedin } from "react-icons/fa";
+import { FaGithub } from "react-icons/fa6";
 import LogoImg from "/Image/Logo.png";
 const Footer = () => {
     const currentYear = new Date().getFullYear();
@@ -24,27 +24,6 @@ const Footer = () => {
                     </p>
                 </div>
 
-                <div>
-                    <h4 className="font-semibold mb-4 text-lg text-white">
-                        Quick Links
-                    </h4>
-                    <div className="space-y-3">
-                        {[
-                            "Home",
-                            "About Us",
-                            "File a Complaint",
-                            "Contact",
-                        ].map((item) => (
-                            <a
-                                key={item}
-                                href="#"
-                                className="text-gray-300 hover:text-blue-400 transition-colors block"
-                            >
-                                {item}
-                            </a>
-                        ))}
-                    </div>
-                </div>
 
                 <div>
                     <h4 className="font-semibold mb-4 text-lg text-white">
@@ -83,25 +62,25 @@ const Footer = () => {
                     </div>
                     <div className="mt-6 flex gap-4">
                         <a
-                            href="#"
+                            href="https://github.com/aadityasigdel"
                             className="w-10 h-10 rounded-lg bg-gray-800 hover:bg-blue-600 flex items-center justify-center text-gray-300 hover:text-white transition-all"
                         >
-                            <FaTwitter />
+                            <FaGithub />
                         </a>
                         <a
-                            href="#"
+                            href="https://www.facebook.com/aditya.sigdel.418638/"
                             className="w-10 h-10 rounded-lg bg-gray-800 hover:bg-blue-600 flex items-center justify-center text-gray-300 hover:text-white transition-all"
                         >
                             <FaFacebook />
                         </a>
                         <a
-                            href="#"
+                            href="https://www.instagram.com/adityasigdel/"
                             className="w-10 h-10 rounded-lg bg-gray-800 hover:bg-pink-600 flex items-center justify-center text-gray-300 hover:text-white transition-all"
                         >
                             <FaInstagram />
                         </a>
                         <a
-                            href="#"
+                            href="https://www.linkedin.com/in/aaditya-sigdel-902539284/"
                             className="w-10 h-10 rounded-lg bg-gray-800 hover:bg-blue-700 flex items-center justify-center text-gray-300 hover:text-white transition-all"
                         >
                             <FaLinkedin />
