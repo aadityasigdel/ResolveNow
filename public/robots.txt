@@ -2,4 +2,4 @@ User-agent: *
 Allow: /
 
 # Sitemaps
-Sitemap: https://resolvenowfyp.netlify.app//sitemap.xml
+Sitemap: https://resolvenowfyp.netlify.app/sitemap.xml

@@ -1,4 +1,4 @@
-import { useNavigate, Link } from "react-router-dom";
+import { Link, useNavigate } from "react-router-dom";
 import LogoImg from "/Image/Logo.png";
 const Navbar = () => {
     const nav = useNavigate();
@@ -18,6 +18,7 @@ const Navbar = () => {
                 <img
                     src={LogoImg}
                     className="w-8 h-8 rounded-lg bg-gradient-to-r from-blue-500 to-indigo-600"
+                    alt="ResolveNow logo"
                 />
                 <span className="font-bold text-xl text-white">ResolveNow</span>
             </div>
