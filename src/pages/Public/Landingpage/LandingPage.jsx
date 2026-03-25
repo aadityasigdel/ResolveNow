@@ -1,7 +1,6 @@
 import { FaBullhorn, FaChartLine, FaShieldAlt } from "react-icons/fa";
 import SEO from "../../../components/common/SEO";
 
-// Import modular components
 import Card from "../../../features/landing/components/Landing/Card";
 import Footer from "../../../features/landing/components/Landing/Footer";
 import Hero from "../../../features/landing/components/Landing/HeroSection";
@@ -12,9 +11,9 @@ import StepCard from "../../../features/landing/components/Landing/StepCard";
 const LandingPage = () => {
     return (
         <div className="min-h-screen bg-[#0F172A] text-white">
-            <SEO 
-                title="Community Based Problem Solving" 
-                description="ResolveNow - Empowering communities to resolve issues collectively. Report, track, and solve local problems with ease." 
+            <SEO
+                title="Community Based Problem Solving"
+                description="ResolveNow - Empowering communities to resolve issues collectively. Report, track, and solve local problems with ease."
                 url="/"
                 verification="L8bslWVql6CDSFwYtm_26GT_Ei2WRArSvV_5fuHIQTc"
             />

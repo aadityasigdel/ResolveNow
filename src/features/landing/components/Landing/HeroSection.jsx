@@ -7,7 +7,7 @@ const HeroSection = () => {
             <img
                 src={HeroImg}
                 alt="Hero"
-                className="mx-auto w-full max-w-lg object-contain"
+                className="mx-auto aspect-w-3 aspect-h-2 object-contain"
             />
 
             <div className="max-w-4xl mx-auto">
