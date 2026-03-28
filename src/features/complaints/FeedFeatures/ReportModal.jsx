@@ -17,8 +17,8 @@ export default function ReportModal({ isOpen, onClose, complaintId }) {
             const token = localStorage.getItem("token");
             fetchData(`${import.meta.env.VITE_API_BASE_URL}/api/org/all`, token);
         }
-    }, [isOpen, fetchData]);
-
+    }, [isOpen]);
+    console.log(result)
     const handleSubmit = async (e) => {
         e.preventDefault();
         if (!selectedOrg) {
