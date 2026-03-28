@@ -1,3 +1,9 @@
+// In test mode, skip real SendGrid calls
+if (process.env.VITEST === 'true') {
+  module.exports = { sendEmail: async () => ({ success: true }) };
+  return;
+}
+
 const sendEmail = async ({ to, subject, html }) => {
   const SENDGRID_API_KEY = process.env.SENDGRID_API_KEY;
 

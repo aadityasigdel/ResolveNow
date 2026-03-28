@@ -3,7 +3,7 @@ const router = express.Router();
 const authenticateToken = require("../middleware/AuthMiddleware");
 const pool = require("../db");
 
-const { GetAllUsers, GetUserByID } = require("../controllers/User");
+const { GetAllUsers, GetUserByID, GetAllOrganizations } = require("../controllers/User");
 const { EditProfile } = require("../controllers/EditProfile");
 const { ChangePassword } = require("../controllers/Auth/ChangePassword");
 const { getAllReports } = require("../controllers/Admin/ReportGeneration");
@@ -121,6 +121,15 @@ router.put(
         }
     }
 );
+
+router.get("/org/all", authenticateToken, async (req, res) => {
+    try {
+        const users = await GetAllOrganizations();
+        res.json({ success: true, data: users });
+    } catch (err) {
+        res.status(500).json({ error: "Database error" });
+    }
+});
 
 // Change user Password
 router.put(
