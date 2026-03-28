@@ -15,7 +15,7 @@ export default function ReportModal({ isOpen, onClose, complaintId }) {
     useEffect(() => {
         if (isOpen) {
             const token = localStorage.getItem("token");
-            fetchData(`${import.meta.env.VITE_API_BASE_URL}/api/org/all`, token);
+            fetchData(`${import.meta.env.VITE_API_BASE_URL}/api/user/org/all`, token);
         }
     }, [isOpen]);
     console.log(result)
