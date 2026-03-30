@@ -92,7 +92,7 @@ export default function Chat() {
                 const data = await response.json();
                 if (data.success) {
                     const newConvId = data.data.id;
-                    setActiveConversation({
+                    const newConv = {
                         id: newConvId,
                         participants: [
                             {
@@ -106,9 +106,9 @@ export default function Chat() {
                                 avatar: currentUser?.avatar,
                             },
                         ],
-                    });
-                    window.location.reload();
-                    setActiveTab("friends");
+                    };
+                    setActiveConversation(newConv);
+                    setActiveTab("chats");
                 }
             } catch (error) {
                 console.error("Error creating conversation:", error);
@@ -119,7 +119,7 @@ export default function Chat() {
 
     const handleOrganizationClick = useCallback(
         (org) => {
-            handleOrganizationClick(org.user_id, org.name, org.avatar);
+            handleStartConversation(org.user_id, org.name, org.avatar);
         },
         [handleStartConversation],
     );
