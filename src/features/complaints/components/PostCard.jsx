@@ -241,7 +241,7 @@ const PostCard = React.memo(function PostCard({
                                             setShowMenu(false);
                                             setShowReportModal(true);
                                         }}
-                                        className="w-full text-left px-4 py-3 text-sm text-orange-400 hover:bg-white/5 transition-colors flex items-center gap-2"
+                                        className="w-full text-left px-4 py-3 text-sm text-purple-400 hover:bg-white/5 transition-colors flex items-center gap-2"
                                     >
                                        <TbFileReport />  Report Complaint
                                     </button>
