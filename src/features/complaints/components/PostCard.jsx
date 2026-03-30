@@ -6,6 +6,9 @@ import axios from "axios";
 import ReportModal from "../FeedFeatures/ReportModal";
 import Review from "../FeedFeatures/Review";
 import Vote from "../FeedFeatures/Vote";
+import { TiTick } from "react-icons/ti";
+import { MdDeleteForever } from "react-icons/md";
+import { TbFileReport } from "react-icons/tb";
 
 const PostCard = React.memo(function PostCard({
     complaintId,
@@ -223,14 +226,14 @@ const PostCard = React.memo(function PostCard({
                                         disabled={actionLoading === "resolve"}
                                         className="w-full text-left px-4 py-3 text-sm text-green-400 hover:bg-white/5 transition-colors flex items-center gap-2 disabled:opacity-50"
                                     >
-                                        ✅ {actionLoading === "resolve" ? "Resolving..." : "Mark as Resolved"}
+                                       < TiTick/> {actionLoading === "resolve" ? "Resolving..." : "Mark as Resolved"}
                                     </button>
                                     <button
                                         onClick={handleDelete}
                                         disabled={actionLoading === "delete"}
                                         className="w-full text-left px-4 py-3 text-sm text-red-400 hover:bg-white/5 transition-colors flex items-center gap-2 disabled:opacity-50"
                                     >
-                                        🗑️ {actionLoading === "delete" ? "Deleting..." : "Delete Post"}
+                                         <MdDeleteForever/>{actionLoading === "delete" ? "Deleting..." : "Delete Post"}
                                     </button>
                                     <div className="border-t border-white/10" />
                                     <button
@@ -240,7 +243,7 @@ const PostCard = React.memo(function PostCard({
                                         }}
                                         className="w-full text-left px-4 py-3 text-sm text-orange-400 hover:bg-white/5 transition-colors flex items-center gap-2"
                                     >
-                                        🚩 Report Complaint
+                                       <TbFileReport />  Report Complaint
                                     </button>
                                 </div>
                             )}
