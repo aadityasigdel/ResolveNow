@@ -38,21 +38,28 @@ export default function Chat() {
         setMessages((prev) => [...prev, message]),
     );
 
-    const [fetchedTargets, setFetchedTargets] = useState({ orgs: false, friends: false });
+    const [fetchedTargets, setFetchedTargets] = useState({
+        orgs: false,
+        friends: false,
+    });
 
     useEffect(() => {
         if (!token) return;
 
-        if (activeTab === "organizations" && !fetchedTargets.orgs) {
-            fetchData(`${import.meta.env.VITE_API_BASE_URL}/api/organizations`, token);
-            setFetchedTargets((prev) => ({ ...prev, orgs: true }));
+        if (activeTab === "organizations") {
+            fetchData(
+                `${import.meta.env.VITE_API_BASE_URL}/api/organizations`,
+                token,
+            );
         }
 
-        if (activeTab === "friends" && !fetchedTargets.friends) {
-            friendsApi.fetchData(`${import.meta.env.VITE_API_BASE_URL}/api/friend/list`, token);
-            setFetchedTargets((prev) => ({ ...prev, friends: true }));
+        if (activeTab === "friends") {
+            friendsApi.fetchData(
+                `${import.meta.env.VITE_API_BASE_URL}/api/friend/list`,
+                token,
+            );
         }
-    }, [token, activeTab, fetchedTargets.orgs, fetchedTargets.friends, fetchData, friendsApi]);
+    }, [token, activeTab]);
 
     useEffect(() => {
         if (result?.data) {
@@ -66,43 +73,67 @@ export default function Chat() {
             : [];
     }, [friendsApi.result?.data]);
 
-    const handleStartConversation = useCallback(async (participantId, participantName, participantAvatar) => {
-        try {
-            const response = await fetch(import.meta.env.VITE_API_BASE_URL + "/api/conversations", {
-                method: "POST",
-                headers: {
-                    "Content-Type": "application/json",
-                    Authorization: `Bearer ${token}`,
-                },
-                body: JSON.stringify({
-                    receiverId: participantId
-                }),
-            });
-            const data = await response.json();
-            if (data.success) {
-                const newConvId = data.data.id;
-                setActiveConversation({
-                    id: newConvId,
-                    participants: [
-                        { id: participantId, name: participantName, avatar: participantAvatar },
-                        { id: currentUserId, name: currentUser?.name || "Me", avatar: currentUser?.avatar }
-                    ]
-                });
-                window.location.reload();
-                setActiveTab("friends");
+    const handleStartConversation = useCallback(
+        async (participantId, participantName, participantAvatar) => {
+            try {
+                const response = await fetch(
+                    import.meta.env.VITE_API_BASE_URL + "/api/conversations",
+                    {
+                        method: "POST",
+                        headers: {
+                            "Content-Type": "application/json",
+                            Authorization: `Bearer ${token}`,
+                        },
+                        body: JSON.stringify({
+                            receiverId: participantId,
+                        }),
+                    },
+                );
+                const data = await response.json();
+                if (data.success) {
+                    const newConvId = data.data.id;
+                    setActiveConversation({
+                        id: newConvId,
+                        participants: [
+                            {
+                                id: participantId,
+                                name: participantName,
+                                avatar: participantAvatar,
+                            },
+                            {
+                                id: currentUserId,
+                                name: currentUser?.name || "Me",
+                                avatar: currentUser?.avatar,
+                            },
+                        ],
+                    });
+                    window.location.reload();
+                    setActiveTab("friends");
+                }
+            } catch (error) {
+                console.error("Error creating conversation:", error);
             }
-        } catch (error) {
-            console.error("Error creating conversation:", error);
-        }
-    }, [token, currentUserId, currentUser]);
+        },
+        [token, currentUserId, currentUser],
+    );
 
-    const handleOrganizationClick = useCallback((org) => {
-        handleOrganizationClick(org.user_id, org.name, org.avatar);
-    }, [handleStartConversation]);
+    const handleOrganizationClick = useCallback(
+        (org) => {
+            handleOrganizationClick(org.user_id, org.name, org.avatar);
+        },
+        [handleStartConversation],
+    );
 
-    const handleFriendClick = useCallback((friend) => {
-        handleStartConversation(friend.user_id, friend.name, friend.user_avatar);
-    }, [handleStartConversation]);
+    const handleFriendClick = useCallback(
+        (friend) => {
+            handleStartConversation(
+                friend.user_id,
+                friend.name,
+                friend.user_avatar,
+            );
+        },
+        [handleStartConversation],
+    );
 
     const handleImageChange = (e) => {
         const file = e.target.files[0];
@@ -126,7 +157,8 @@ export default function Chat() {
 
     const handleSendMessage = async (e) => {
         e.preventDefault();
-        if ((!newMessage.trim() && !selectedImage) || !activeConversation) return;
+        if ((!newMessage.trim() && !selectedImage) || !activeConversation)
+            return;
 
         setIsSending(true);
         const formData = new FormData();
@@ -136,13 +168,16 @@ export default function Chat() {
         formData.append("type", selectedImage ? "image" : "text");
 
         try {
-            const response = await fetch(import.meta.env.VITE_API_BASE_URL + "/api/messages", {
-                method: "POST",
-                headers: {
-                    Authorization: `Bearer ${token}`,
+            const response = await fetch(
+                import.meta.env.VITE_API_BASE_URL + "/api/messages",
+                {
+                    method: "POST",
+                    headers: {
+                        Authorization: `Bearer ${token}`,
+                    },
+                    body: formData,
                 },
-                body: formData,
-            });
+            );
 
             const data = await response.json();
             if (data.success) {
@@ -189,17 +224,23 @@ export default function Chat() {
                                     ) : (
                                         (messages || []).map((msg, idx) => (
                                             <div
-                                                key={msg.id ? `msg-${msg.id}` : `msg-idx-${idx}`}
-                                                className={`max-w-[70%] px-4 py-2 rounded-2xl text-sm ${msg.sender_id === currentUserId
-                                                    ? "ml-auto bg-blue-600 text-white rounded-br-none"
-                                                    : "mr-auto bg-white/10 text-white rounded-bl-none"
-                                                    }`}
+                                                key={
+                                                    msg.id
+                                                        ? `msg-${msg.id}`
+                                                        : `msg-idx-${idx}`
+                                                }
+                                                className={`max-w-[70%] px-4 py-2 rounded-2xl text-sm ${
+                                                    msg.sender_id ===
+                                                    currentUserId
+                                                        ? "ml-auto bg-blue-600 text-white rounded-br-none"
+                                                        : "mr-auto bg-white/10 text-white rounded-bl-none"
+                                                }`}
                                             >
                                                 {msg.image_data && (
-                                                    <img 
-                                                        src={msg.image_data} 
-                                                        alt="Sent" 
-                                                        className="max-w-full rounded-lg mb-2 cursor-pointer hover:opacity-90 transition-opacity" 
+                                                    <img
+                                                        src={msg.image_data}
+                                                        alt="Sent"
+                                                        className="max-w-full rounded-lg mb-2 cursor-pointer hover:opacity-90 transition-opacity"
                                                     />
                                                 )}
                                                 {msg.content}
@@ -210,7 +251,11 @@ export default function Chat() {
                                 <div className="p-4 border-t border-white/10 mt-auto">
                                     {imagePreview && (
                                         <div className="relative inline-block mb-3">
-                                            <img src={imagePreview} alt="Preview" className="h-20 w-20 object-cover rounded-lg border border-white/20" />
+                                            <img
+                                                src={imagePreview}
+                                                alt="Preview"
+                                                className="h-20 w-20 object-cover rounded-lg border border-white/20"
+                                            />
                                             <button
                                                 onClick={handleRemoveImage}
                                                 className="absolute -top-2 -right-2 bg-red-500 rounded-full p-1 shadow-lg"
@@ -232,7 +277,9 @@ export default function Chat() {
                                         />
                                         <button
                                             type="button"
-                                            onClick={() => fileInputRef.current?.click()}
+                                            onClick={() =>
+                                                fileInputRef.current?.click()
+                                            }
                                             className="p-2 text-white/60 hover:text-white hover:bg-white/10 rounded-xl transition-all"
                                             disabled={isSending}
                                         >
@@ -241,18 +288,35 @@ export default function Chat() {
                                         <input
                                             type="text"
                                             value={newMessage}
-                                            onChange={(e) => setNewMessage(e.target.value)}
+                                            onChange={(e) =>
+                                                setNewMessage(e.target.value)
+                                            }
                                             placeholder="Type a message..."
                                             className="flex-1 bg-white/5 border border-white/10 rounded-xl px-4 py-2 text-white placeholder-white/40 focus:outline-none focus:border-blue-500/50"
                                             disabled={isSending}
                                         />
                                         <button
                                             type="submit"
-                                            disabled={(!newMessage.trim() && !selectedImage) || isSending}
+                                            disabled={
+                                                (!newMessage.trim() &&
+                                                    !selectedImage) ||
+                                                isSending
+                                            }
                                             className="bg-blue-600 hover:bg-blue-700 text-white px-5 py-2 rounded-xl transition-all disabled:opacity-50 disabled:cursor-not-allowed flex items-center gap-2"
                                         >
-                                            <Send size={18} className={isSending ? "animate-pulse" : ""} />
-                                            <span className="hidden sm:inline">{isSending ? "Sending..." : "Send"}</span>
+                                            <Send
+                                                size={18}
+                                                className={
+                                                    isSending
+                                                        ? "animate-pulse"
+                                                        : ""
+                                                }
+                                            />
+                                            <span className="hidden sm:inline">
+                                                {isSending
+                                                    ? "Sending..."
+                                                    : "Send"}
+                                            </span>
                                         </button>
                                     </form>
                                 </div>
