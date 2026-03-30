@@ -26,7 +26,7 @@ const DeleteComplaint = async (complaintId, userId) => {
         );
 
         await client.query(
-            `DELETE FROM review WHERE complaint_id = $1`,
+            `DELETE FROM feedback WHERE complaint_id = $1`,
             [complaintId]
         );
 
