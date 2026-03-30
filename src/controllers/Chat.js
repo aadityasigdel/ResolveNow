@@ -120,12 +120,17 @@ const SendMessage = async ({ conversationId, senderId, content, type, imageData 
 
 //Get organization list
 const GetOrganizations = async () => {
-    const result = await pool.query(
-        "SELECT user_id, name, email FROM users WHERE role = 'organization'"
-    );
-    return result.rows;
+    try {
+        const result = await pool.query(
+            "SELECT user_id, name, email FROM users WHERE role = $1",
+            ['organization']
+        );
+        return result.rows;
+    } catch (error) {
+        console.error("GetOrganizations error:", error);
+        throw error;
+    }
 };
-
 module.exports = {
     CreateConversation,
     GetConversations,
