@@ -87,7 +87,7 @@ router.post("/messages", authenticateToken, upload.single("image"), asyncHandler
 }));
 
 // Get all organizations
-router.get("organizations", authenticateToken, asyncHandler(async (req, res) => {
+router.get("/organizations", authenticateToken, asyncHandler(async (req, res) => {
     const organizations = await GetOrganizations();
 
     return res.status(200).json(
