@@ -17,7 +17,7 @@ app.use('/org', require('../../src/routers/Organization/OrgManagement.js'));
 const bcrypt = require('bcrypt');
 const mockHash = bcrypt.hashSync('password123', 10);
 
-const MOCK_ROW = {
+const MokeData = {
     count: '1', total: '1', user_id: 1, notification_id: 1,
     complaint_id: 1, request_id: 1, vote_id: 1, review_id: 1, id: 1,
     is_verified: true, istrackerverified: true,
@@ -38,7 +38,7 @@ const MOCK_ROW = {
     created_at: new Date(), updated_at: new Date(),
 };
 
-const SUCCESS = { rows: [MOCK_ROW], rowCount: 1 };
+const SUCCESS = { rows: [MokeData], rowCount: 1 };
 const EMPTY = { rows: [], rowCount: 0 };
 
 // Test
