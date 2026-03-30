@@ -51,18 +51,31 @@ const PostCard = React.memo(function PostCard({
     const menuRef = useRef(null);
 
     const handleDelete = async () => {
-        if (!window.confirm("Are you sure you want to delete this post?")) return;
+        if (!window.confirm("Are you sure you want to delete this post?"))
+            return;
+
         try {
             setActionLoading("delete");
             const token = localStorage.getItem("token");
+
             await axios.delete(
                 `${import.meta.env.VITE_API_BASE_URL}/api/complaint/${complaintId}`,
-                { headers: { Authorization: `Bearer ${token}` } }
+                { headers: { Authorization: `Bearer ${token}` } },
             );
+
             setShowMenu(false);
             if (onDeleteSuccess) onDeleteSuccess(complaintId);
         } catch (err) {
-            showToast(err.response?.data?.error || "Failed to delete post");
+            const errorMessage = err.response?.data?.error || "";
+
+            if (
+                err.response?.data?.code === "23503" ||
+                errorMessage.toLowerCase().includes("foreign key")
+            ) {
+                showToast("Cannot delete reported complaints");
+            } else {
+                showToast(errorMessage || "Failed to delete post");
+            }
         } finally {
             setActionLoading(null);
         }
@@ -75,17 +88,18 @@ const PostCard = React.memo(function PostCard({
             await axios.post(
                 `${import.meta.env.VITE_API_BASE_URL}/api/complaint/report/resolve`,
                 { complaintId },
-                { headers: { Authorization: `Bearer ${token}` } }
+                { headers: { Authorization: `Bearer ${token}` } },
             );
             setShowMenu(false);
             showToast("Complaint marked as resolved!", "success");
         } catch (err) {
-            showToast(err.response?.data?.error || "Failed to resolve complaint");
+            showToast(
+                err.response?.data?.error || "Failed to resolve complaint",
+            );
         } finally {
             setActionLoading(null);
         }
     };
-
 
     useEffect(() => {
         const handleClickOutside = (event) => {
@@ -94,9 +108,9 @@ const PostCard = React.memo(function PostCard({
             }
         };
         document.addEventListener("mousedown", handleClickOutside);
-        return () => document.removeEventListener("mousedown", handleClickOutside);
+        return () =>
+            document.removeEventListener("mousedown", handleClickOutside);
     }, []);
-
 
     useEffect(() => {
         if (!avatar) {
@@ -104,12 +118,15 @@ const PostCard = React.memo(function PostCard({
             return;
         }
         if (typeof avatar === "string") {
-            setAvatarSrc(avatar.startsWith('data:') ? avatar : `data:image/png;base64,${avatar}`);
+            setAvatarSrc(
+                avatar.startsWith("data:")
+                    ? avatar
+                    : `data:image/png;base64,${avatar}`,
+            );
         } else {
             setAvatarSrc("/default-avatar.png");
         }
     }, [avatar]);
-
 
     useEffect(() => {
         if (!hasImage) return;
@@ -121,14 +138,13 @@ const PostCard = React.memo(function PostCard({
                     observer.disconnect();
                 }
             },
-            { threshold: 0.1, rootMargin: "200px" }
+            { threshold: 0.1, rootMargin: "200px" },
         );
 
         if (cardRef.current) observer.observe(cardRef.current);
 
         return () => observer.disconnect();
     }, [hasImage]);
-
 
     useEffect(() => {
         if (!complaintId || !isVisible || !hasImage) return;
@@ -165,7 +181,6 @@ const PostCard = React.memo(function PostCard({
         };
     }, [complaintId, isVisible, hasImage]);
 
-
     useEffect(() => {
         const handleEsc = (e) => {
             if (e.key === "Escape") setShowComments(false);
@@ -182,7 +197,10 @@ const PostCard = React.memo(function PostCard({
 
     return (
         <>
-            <div ref={cardRef} className="bg-[#1B1C4A] rounded-2xl overflow-hidden shadow-lg mb-8 border border-white/5">
+            <div
+                ref={cardRef}
+                className="bg-[#1B1C4A] rounded-2xl overflow-hidden shadow-lg mb-8 border border-white/5"
+            >
                 {/* HEADER */}
                 <div className="p-5 border-b border-[#2A2B6B] flex justify-between items-start">
                     <button
@@ -209,7 +227,6 @@ const PostCard = React.memo(function PostCard({
                         </div>
                     </button>
 
-
                     {showMenuOption && isOwner && (
                         <div className="relative" ref={menuRef}>
                             <button
@@ -226,14 +243,20 @@ const PostCard = React.memo(function PostCard({
                                         disabled={actionLoading === "resolve"}
                                         className="w-full text-left px-4 py-3 text-sm text-green-400 hover:bg-white/5 transition-colors flex items-center gap-2 disabled:opacity-50"
                                     >
-                                       < TiTick/> {actionLoading === "resolve" ? "Resolving..." : "Mark as Resolved"}
+                                        <TiTick />{" "}
+                                        {actionLoading === "resolve"
+                                            ? "Resolving..."
+                                            : "Mark as Resolved"}
                                     </button>
                                     <button
                                         onClick={handleDelete}
                                         disabled={actionLoading === "delete"}
                                         className="w-full text-left px-4 py-3 text-sm text-red-400 hover:bg-white/5 transition-colors flex items-center gap-2 disabled:opacity-50"
                                     >
-                                         <MdDeleteForever/>{actionLoading === "delete" ? "Deleting..." : "Delete Post"}
+                                        <MdDeleteForever />
+                                        {actionLoading === "delete"
+                                            ? "Deleting..."
+                                            : "Delete Post"}
                                     </button>
                                     <div className="border-t border-white/10" />
                                     <button
@@ -243,7 +266,7 @@ const PostCard = React.memo(function PostCard({
                                         }}
                                         className="w-full text-left px-4 py-3 text-sm text-purple-400 hover:bg-white/5 transition-colors flex items-center gap-2"
                                     >
-                                       <TbFileReport />  Report Complaint
+                                        <TbFileReport /> Report Complaint
                                     </button>
                                 </div>
                             )}
@@ -261,12 +284,13 @@ const PostCard = React.memo(function PostCard({
                     </p>
                 </div>
 
-
                 {hasImage && (
                     <div className="relative min-h-[224px] bg-[#15184A]/50">
                         {imageLoading ? (
                             <div className="absolute inset-0 flex items-center justify-center text-gray-400">
-                                <div className="animate-pulse">Loading image...</div>
+                                <div className="animate-pulse">
+                                    Loading image...
+                                </div>
                             </div>
                         ) : imageSrc ? (
                             <img
@@ -283,7 +307,6 @@ const PostCard = React.memo(function PostCard({
                         )}
                     </div>
                 )}
-
 
                 <div className="p-4 border-t border-[#2A2B6B] flex justify-between items-center bg-[#1B1C4A]/40">
                     <div className="flex items-center gap-5">
@@ -304,28 +327,33 @@ const PostCard = React.memo(function PostCard({
                     </div>
 
                     {/* Status replacing Location */}
-                    <span 
+                    <span
                         className={`text-xs px-2.5 py-1 rounded-full font-medium max-w-[150px] truncate border ${
-                            status === "Resolved" 
-                                ? "bg-green-500/10 text-green-400 border-green-500/20" 
+                            status === "Resolved"
+                                ? "bg-green-500/10 text-green-400 border-green-500/20"
                                 : status === "In Progress"
-                                ? "bg-yellow-500/10 text-yellow-400 border-yellow-500/20"
-                                : "bg-blue-500/10 text-blue-400 border-blue-500/20"
+                                  ? "bg-yellow-500/10 text-yellow-400 border-yellow-500/20"
+                                  : "bg-blue-500/10 text-blue-400 border-blue-500/20"
                         }`}
                         title={`Status: ${status || "Posted"}`}
                     >
-                        {status === "Resolved" ? "✅" : status === "In Progress" ? "⏳" : "📝"} {status || "Posted"}
+                        {status === "Resolved"
+                            ? "✅"
+                            : status === "In Progress"
+                              ? "⏳"
+                              : "📝"}{" "}
+                        {status || "Posted"}
                     </span>
                 </div>
             </div>
 
-
             {toast && (
                 <div
-                    className={`fixed bottom-6 left-1/2 -translate-x-1/2 z-[200] flex items-center gap-3 px-5 py-3 rounded-2xl shadow-2xl border backdrop-blur-md animate-in fade-in slide-in-from-bottom-4 duration-300 ${toast.type === "success"
+                    className={`fixed bottom-6 left-1/2 -translate-x-1/2 z-[200] flex items-center gap-3 px-5 py-3 rounded-2xl shadow-2xl border backdrop-blur-md animate-in fade-in slide-in-from-bottom-4 duration-300 ${
+                        toast.type === "success"
                             ? "bg-green-900/80 border-green-500/40 text-green-300"
                             : "bg-red-900/80 border-red-500/40 text-red-300"
-                        }`}
+                    }`}
                 >
                     <span className="text-lg">
                         {toast.type === "success" ? "✅" : "⚠️"}
@@ -339,7 +367,6 @@ const PostCard = React.memo(function PostCard({
                     </button>
                 </div>
             )}
-
 
             {showComments && (
                 <div className="fixed inset-0 z-[60] flex items-center justify-center p-4">
