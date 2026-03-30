@@ -19,7 +19,9 @@ const ChatSidebar = memo(function ChatSidebar({
     const filteredConversations = useMemo(() => {
         if (activeTab !== "chats") return [];
         return (conversations || []).filter((conv) => {
-            const other = conv.participants?.find((p) => p.id !== currentUserId);
+            const other = conv.participants?.find(
+                (p) => p.id !== currentUserId,
+            );
             return other?.name?.toLowerCase().includes(lowerSearchTerm);
         });
     }, [conversations, currentUserId, lowerSearchTerm, activeTab]);
@@ -29,10 +31,12 @@ const ChatSidebar = memo(function ChatSidebar({
         return new Set(
             (conversations || [])
                 .map((conv) => {
-                    const other = conv.participants?.find((p) => p.id !== currentUserId);
+                    const other = conv.participants?.find(
+                        (p) => p.id !== currentUserId,
+                    );
                     return other?.id;
                 })
-                .filter(Boolean)
+                .filter(Boolean),
         );
     }, [conversations, currentUserId]);
 
@@ -47,7 +51,7 @@ const ChatSidebar = memo(function ChatSidebar({
     const filteredOrganizations = useMemo(() => {
         if (activeTab !== "organizations") return [];
         return (organizations || []).filter((org) =>
-            org.name?.toLowerCase().includes(lowerSearchTerm)
+            org.name?.toLowerCase().includes(lowerSearchTerm),
         );
     }, [organizations, lowerSearchTerm, activeTab]);
 
@@ -58,35 +62,36 @@ const ChatSidebar = memo(function ChatSidebar({
             <div className="flex border-b border-white/10">
                 <button
                     onClick={() => setActiveTab("chats")}
-                    className={`flex-1 flex items-center justify-center gap-2 p-4 text-sm font-medium transition-colors ${activeTab === "chats"
-                        ? "text-blue-400 border-b-2 border-blue-500"
-                        : "text-white/60 hover:text-white hover:bg-white/5"
-                        }`}
+                    className={`flex-1 flex items-center justify-center gap-2 p-4 text-sm font-medium transition-colors ${
+                        activeTab === "chats"
+                            ? "text-blue-400 border-b-2 border-blue-500"
+                            : "text-white/60 hover:text-white hover:bg-white/5"
+                    }`}
                     aria-label="Show recent chats"
                 >
                     <FaComments /> Chats
                 </button>
                 <button
                     onClick={() => setActiveTab("friends")}
-                    className={`flex-1 flex items-center justify-center gap-2 p-4 text-sm font-medium transition-colors ${activeTab === "friends"
-                        ? "text-blue-400 border-b-2 border-blue-500"
-                        : "text-white/60 hover:text-white hover:bg-white/5"
-                        }`}
+                    className={`flex-1 flex items-center justify-center gap-2 p-4 text-sm font-medium transition-colors ${
+                        activeTab === "friends"
+                            ? "text-blue-400 border-b-2 border-blue-500"
+                            : "text-white/60 hover:text-white hover:bg-white/5"
+                    }`}
                     aria-label="Show friends list"
                 >
                     <FaUsers /> Friends
                 </button>
-                {organizations && organizations.length > 0 && (
-                    <button
-                        onClick={() => setActiveTab("organizations")}
-                        className={`flex-1 flex items-center justify-center gap-2 p-4 text-sm font-medium transition-colors ${activeTab === "organizations"
+                <button
+                    onClick={() => setActiveTab("organizations")}
+                    className={`flex-1 flex items-center justify-center gap-2 p-4 text-sm font-medium transition-colors ${
+                        activeTab === "organizations"
                             ? "text-blue-400 border-b-2 border-blue-500"
                             : "text-white/60 hover:text-white hover:bg-white/5"
-                            }`}
-                    >
-                        <FaBuilding /> Organizations
-                    </button>
-                )}
+                    }`}
+                >
+                    <FaBuilding /> Organizations
+                </button>
             </div>
 
             {/* Search Input */}
@@ -130,7 +135,8 @@ const ChatSidebar = memo(function ChatSidebar({
                                                 className="w-10 h-10 rounded-full object-cover"
                                                 onError={(e) => {
                                                     e.target.onerror = null;
-                                                    e.target.src = "/default-avatar.png";
+                                                    e.target.src =
+                                                        "/default-avatar.png";
                                                 }}
                                             />
                                         </div>
@@ -175,7 +181,8 @@ const ChatSidebar = memo(function ChatSidebar({
                                             className="w-10 h-10 rounded-full object-cover"
                                             onError={(e) => {
                                                 e.target.onerror = null;
-                                                e.target.src = "/default-avatar.png";
+                                                e.target.src =
+                                                    "/default-avatar.png";
                                             }}
                                         />
                                     </div>

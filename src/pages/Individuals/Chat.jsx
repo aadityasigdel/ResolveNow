@@ -88,6 +88,7 @@ export default function Chat() {
                         { id: currentUserId, name: currentUser?.name || "Me", avatar: currentUser?.avatar }
                     ]
                 });
+                window.location.reload();
                 setActiveTab("friends");
             }
         } catch (error) {
@@ -96,7 +97,7 @@ export default function Chat() {
     }, [token, currentUserId, currentUser]);
 
     const handleOrganizationClick = useCallback((org) => {
-        handleStartConversation(org.id, org.name, org.avatar);
+        handleOrganizationClick(org.user_id, org.name, org.avatar);
     }, [handleStartConversation]);
 
     const handleFriendClick = useCallback((friend) => {
