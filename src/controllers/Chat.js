@@ -118,12 +118,10 @@ const SendMessage = async ({ conversationId, senderId, content, type, imageData 
     return message;
 };
 
-//Get organization list
 const GetOrganizations = async () => {
     try {
         const result = await pool.query(
-            "SELECT user_id, name, email FROM users WHERE role = $1",
-            ['organization']
+            "SELECT user_id, name, email FROM users WHERE role = 'organization' ORDER BY name ASC"
         );
         return result.rows;
     } catch (error) {
