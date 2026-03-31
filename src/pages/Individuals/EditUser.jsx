@@ -19,6 +19,8 @@ export default function EditUser() {
         address: "",
         avatar: null, 
         bio: "",
+        orgType: "",
+        orgDescription: "",
     });
 
     const [avatarPreview, setAvatarPreview] = useState("");
@@ -54,6 +56,8 @@ export default function EditUser() {
                 address: data.address || "",
                 avatar: null,
                 bio: data.bio || "",
+                orgType: data.org_type || "",
+                orgDescription: data.org_description || "",
             });
 
 
@@ -111,6 +115,8 @@ export default function EditUser() {
             form.append("contactNumber", formData.contactNumber);
             form.append("address", formData.address);
             form.append("bio", formData.bio);
+            form.append("orgType", formData.orgType);
+            form.append("orgDescription", formData.orgDescription);
 
             if (formData.avatar instanceof File) {
                 form.append("avatar", formData.avatar);
@@ -284,18 +290,43 @@ export default function EditUser() {
                             />
                         </div>
 
-                        <div className="mt-6">
-                            <label className="block text-gray-300 text-sm mb-2">
-                                Bio
-                            </label>
-                            <textarea
-                                name="bio"
-                                value={formData.bio}
-                                onChange={handleChange}
-                                rows={4}
-                                className="w-full p-3 rounded-xl bg-white/5 border border-white/10 text-white"
-                            />
-                        </div>
+                        {users?.role === 'user' && (
+                            <div className="mt-6">
+                                <label className="block text-gray-300 text-sm mb-2">
+                                    Bio
+                                </label>
+                                <textarea
+                                    name="bio"
+                                    value={formData.bio}
+                                    onChange={handleChange}
+                                    rows={4}
+                                    className="w-full p-3 rounded-xl bg-white/5 border border-white/10 text-white"
+                                />
+                            </div>
+                        )}
+
+                        {users?.role === 'organization' && (
+                            <div className="grid grid-cols-1 md:grid-cols-2 gap-6 mt-6">
+                                <InputField
+                                    label="Organization Type"
+                                    name="orgType"
+                                    value={formData.orgType}
+                                    onChange={handleChange}
+                                />
+                                <div className="md:col-span-2">
+                                    <label className="block text-gray-300 text-sm mb-2">
+                                        Organization Description
+                                    </label>
+                                    <textarea
+                                        name="orgDescription"
+                                        value={formData.orgDescription}
+                                        onChange={handleChange}
+                                        rows={4}
+                                        className="w-full p-3 rounded-xl bg-white/5 border border-white/10 text-white"
+                                    />
+                                </div>
+                            </div>
+                        )}
 
                         <div className="pt-8 mt-8 border-t border-white/10">
                             <Button
