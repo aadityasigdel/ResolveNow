@@ -24,7 +24,7 @@ const GetAllOrgComplaints = async (organizationId, page = 1, limit = 10) => {
                 ON c.complaint_id = cr.complaint_id
             WHERE cr.organization_id = $1
             GROUP BY c.complaint_id
-            ORDER BY submission_date DESC
+            ORDER BY MAX(c.submission_date) DESC
             LIMIT $2 OFFSET $3
             `,
             [organizationId, limit, offset]
