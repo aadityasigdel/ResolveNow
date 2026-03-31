@@ -27,7 +27,9 @@ route.post('/login', authLimiter, async (req, res) => {
     }
 
     const result = await pool.query(
-      'SELECT user_id, name, email, role, password, istrackerverified FROM users WHERE email = $1',
+      `SELECT user_id, name, email, role, password, istrackerverified,
+       (CASE WHEN avatar IS NOT NULL THEN encode(avatar, 'base64') ELSE NULL END) AS avatar 
+       FROM users WHERE email = $1`,
       [email]
     );
 
@@ -352,7 +354,9 @@ route.post('/google', async (req, res) => {
 
 
     let result = await pool.query(
-      'SELECT user_id, name, email, role FROM users WHERE google_id = $1',
+      `SELECT user_id, name, email, role, 
+       (CASE WHEN avatar IS NOT NULL THEN encode(avatar, 'base64') ELSE NULL END) AS avatar 
+       FROM users WHERE google_id = $1`,
       [google_id]
     );
 
@@ -361,7 +365,9 @@ route.post('/google', async (req, res) => {
 
     if (!user) {
       result = await pool.query(
-        'SELECT user_id, name, email, role, google_id FROM users WHERE email = $1',
+        `SELECT user_id, name, email, role, google_id,
+         (CASE WHEN avatar IS NOT NULL THEN encode(avatar, 'base64') ELSE NULL END) AS avatar 
+         FROM users WHERE email = $1`,
         [email]
       );
       user = result.rows[0];
@@ -377,7 +383,8 @@ route.post('/google', async (req, res) => {
         const newUserResult = await pool.query(
           `INSERT INTO users (name, email, google_id, avatar, role, auth_provider) 
            VALUES ($1, $2, $3, $4, $5, $6) 
-           RETURNING user_id, name, email, role`,
+           RETURNING user_id, name, email, role,
+           (CASE WHEN avatar IS NOT NULL THEN encode(avatar, 'base64') ELSE NULL END) AS avatar`,
           [name, email, google_id, avatar, 'user', 'google']
         );
         user = newUserResult.rows[0];

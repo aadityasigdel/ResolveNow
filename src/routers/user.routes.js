@@ -111,6 +111,19 @@ router.put(
                 orgDescription: req.body.orgDescription,
                 avatar: req.file ? req.file.buffer : null
             });
+            
+            if (result.success) {
+                const updatedUser = await GetUserByID(userId);
+                if (updatedUser) {
+                    result.user = {
+                        user_id: updatedUser.user_id,
+                        name: updatedUser.name,
+                        email: updatedUser.email,
+                        role: updatedUser.role,
+                        avatar: updatedUser.avatar
+                    };
+                }
+            }
 
             res.json(result);
 
