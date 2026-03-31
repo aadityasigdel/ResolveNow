@@ -1,6 +1,7 @@
 import { Camera, Save, UserCircle, X } from "lucide-react";
 import { useEffect, useState } from "react";
-import { useSelector } from "react-redux";
+import { useDispatch, useSelector } from "react-redux";
+import { loginSuccess } from "../../Store/AuthSlice";
 import { useNavigate } from "react-router-dom";
 import Button from "../../components/ui/Button";
 import InputField from "../../components/ui/InputField";
@@ -12,6 +13,7 @@ export default function EditUser() {
     const users = useSelector((state) => state.auth.user);
     const userId = users?.user_id;
     const navigate = useNavigate();
+    const dispatch = useDispatch();
 
     const [formData, setFormData] = useState({
         name: "",
@@ -137,6 +139,10 @@ export default function EditUser() {
 
             if (!response.ok) {
                 throw new Error(data?.error || "Update failed");
+            }
+
+            if (data?.user) {
+                dispatch(loginSuccess({ token, user: data.user }));
             }
 
             navigate("/profile");

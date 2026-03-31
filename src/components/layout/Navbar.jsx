@@ -67,11 +67,10 @@ const Navbar = () => {
                         <Link
                             key={link.name}
                             to={link.path}
-                            className={`flex items-center gap-2 px-4 py-2 rounded-lg text-sm font-medium transition-all ${
-                                isActive(link.path)
-                                    ? "bg-blue-600/20 text-blue-400"
-                                    : "text-gray-400 hover:text-white hover:bg-white/5"
-                            }`}
+                            className={`flex items-center gap-2 px-4 py-2 rounded-lg text-sm font-medium transition-all ${isActive(link.path)
+                                ? "bg-blue-600/20 text-blue-400"
+                                : "text-gray-400 hover:text-white hover:bg-white/5"
+                                }`}
                         >
                             {link.icon}
                             {link.name}
@@ -156,11 +155,10 @@ const Navbar = () => {
                         <Link
                             key={link.name}
                             to={link.path}
-                            className={`flex items-center gap-3 px-4 py-3 rounded-xl text-base font-medium transition-all ${
-                                isActive(link.path)
-                                    ? "bg-blue-600/20 text-blue-400"
-                                    : "text-gray-400 hover:text-white hover:bg-white/5"
-                            }`}
+                            className={`flex items-center gap-3 px-4 py-3 rounded-xl text-base font-medium transition-all ${isActive(link.path)
+                                ? "bg-blue-600/20 text-blue-400"
+                                : "text-gray-400 hover:text-white hover:bg-white/5"
+                                }`}
                             onClick={() => setMobileMenuOpen(false)}
                         >
                             {link.icon}
