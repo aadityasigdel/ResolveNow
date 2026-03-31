@@ -8,7 +8,9 @@ const EditProfile = async (
         contactNumber,
         address,
         avatar, 
-        bio
+        bio,
+        orgType,
+        orgDescription
     }
 ) => {
     try {
@@ -19,8 +21,10 @@ const EditProfile = async (
                 contact_number = COALESCE($2, contact_number),
                 address = COALESCE($3, address),
                 avatar = COALESCE($4::bytea, avatar),
-                bio = COALESCE($5, bio)
-            WHERE user_id = $6
+                bio = COALESCE($5, bio),
+                org_type = COALESCE($6, org_type),
+                org_description = COALESCE($7, org_description)
+            WHERE user_id = $8
             RETURNING user_id
         `;
 
@@ -30,6 +34,8 @@ const EditProfile = async (
             address ?? null,
             avatar ?? null, 
             bio ?? null,
+            orgType ?? null,
+            orgDescription ?? null,
             userId
         ];
 

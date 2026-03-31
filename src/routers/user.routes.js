@@ -107,6 +107,8 @@ router.put(
                 contactNumber: req.body.contactNumber,
                 address: req.body.address,
                 bio: req.body.bio,
+                orgType: req.body.orgType,
+                orgDescription: req.body.orgDescription,
                 avatar: req.file ? req.file.buffer : null
             });
 
