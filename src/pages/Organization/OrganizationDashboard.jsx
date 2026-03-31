@@ -18,9 +18,9 @@ import SIDEBAR_MENU from "../../constants/OrganizationMenu";
 import useFetchData from "../../hooks/FetchData";
 import usePatchData from "../../hooks/PatchData";
 
-// ─── Constants ────────────────────────────────────────────────────────────────
-const API_URL = import.meta.env.VITE_API_BASE_URL + "";
-const NOTIF_PER_PAGE = 3;
+
+const API_URL = import.meta.env.VITE_API_BASE_URL;
+const ItemsPerPage = 3;
 
 const FILTER_OPTIONS = [
     { id: "all", label: "All" },
@@ -66,7 +66,7 @@ const STAT_CARDS = (data) => [
     },
 ];
 
-// ─── Pagination Bar ───────────────────────────────────────────────────────────
+//  Pagination Bar 
 function PaginationBar({ page, totalPages, onChange }) {
     if (totalPages <= 1) return null;
     return (
@@ -118,7 +118,7 @@ function PaginationBar({ page, totalPages, onChange }) {
     );
 }
 
-// ─── Main Component ───────────────────────────────────────────────────────────
+//  Main Component 
 export default function OrganizationDashboard() {
     const dispatch = useDispatch();
     const navigate = useNavigate();
@@ -134,14 +134,14 @@ export default function OrganizationDashboard() {
         useFetchData();
     const { patchData } = usePatchData();
 
-    // ── Fetch on mount ────────────────────────────────────────────────────────
+    //  Fetch on mount 
     useEffect(() => {
         if (!token) return;
         fetchNotifications(`${API_URL}/api/notification/list`, token);
         fetchStats(`${API_URL}/org/dashboard/stats`, token);
     }, [token]);
 
-    // ── Notification state ────────────────────────────────────────────────────
+    //  Notification state 
     const [notifications, setNotifications] = useState([]);
     const [activeMenu, setActiveMenu] = useState("Dashboard");
     const [activeFilter, setActiveFilter] = useState("all");
@@ -161,9 +161,6 @@ export default function OrganizationDashboard() {
             );
         }
     }, [notifResult]);
-
-    // ── Derived data ──────────────────────────────────────────────────────────
-    const unreadCount = notifications.filter((n) => !n.read).length;
 
     const filteredNotifications = useMemo(() => {
         return notifications.filter((n) => {
@@ -188,28 +185,12 @@ export default function OrganizationDashboard() {
 
     const totalPages = Math.max(
         1,
-        Math.ceil(filteredNotifications.length / NOTIF_PER_PAGE),
+        Math.ceil(filteredNotifications.length / ItemsPerPage),
     );
     const pagedNotifs = filteredNotifications.slice(
-        (notifPage - 1) * NOTIF_PER_PAGE,
-        notifPage * NOTIF_PER_PAGE,
+        (notifPage - 1) * ItemsPerPage,
+        notifPage * ItemsPerPage,
     );
-
-    // ── Actions ───────────────────────────────────────────────────────────────
-    const markAsRead = async (id) => {
-        setNotifications((prev) =>
-            prev.map((n) => (n.id === id ? { ...n, read: true } : n)),
-        );
-        try {
-            await patchData(
-                `${API_URL}/api/notification/${id}/read`,
-                {},
-                token,
-            );
-        } catch (err) {
-            console.error(err);
-        }
-    };
 
     const markAllRead = async () => {
         const unreadIds = notifications.filter((n) => !n.read).map((n) => n.id);
@@ -232,7 +213,7 @@ export default function OrganizationDashboard() {
 
             <main className="flex-1 p-6 lg:p-8 overflow-y-auto">
                 <div className="max-w-7xl mx-auto">
-                    {/* ── HEADER ─────────────────────────────────────────── */}
+                    {/*  HEADER  */}
                     <header className="mb-8">
                         <h1 className="text-3xl lg:text-4xl font-bold">
                             Complaint Dashboard
@@ -243,7 +224,7 @@ export default function OrganizationDashboard() {
                         </p>
                     </header>
 
-                    {/* ── STATS ──────────────────────────────────────────── */}
+                    {/*  STATS  */}
                     <section className="mb-8">
                         <div className="flex items-center gap-3 mb-6">
                             <div className="p-2 bg-indigo-500/10 rounded-lg">
@@ -293,7 +274,7 @@ export default function OrganizationDashboard() {
                         )}
                     </section>
 
-                    {/* ── FILTERS ────────────────────────────────────────── */}
+                    {/*  FILTERS  */}
                     <section className="mb-8 p-6 rounded-2xl bg-[#1B1C4A]/40 backdrop-blur-sm border border-gray-700/50">
                         <div className="flex flex-col md:flex-row md:items-center gap-4">
                             {/* Filter buttons */}
@@ -323,24 +304,10 @@ export default function OrganizationDashboard() {
                                 className="flex-1 px-4 py-2 bg-gray-800/40 border border-gray-700/50 rounded-lg
                                     focus:outline-none focus:ring-2 focus:ring-indigo-500"
                             />
-
-                            {/* Mark all read */}
-                            <button
-                                onClick={markAllRead}
-                                disabled={unreadCount === 0}
-                                className={`px-4 py-2 rounded-lg whitespace-nowrap
-                                    ${
-                                        unreadCount === 0
-                                            ? "bg-gray-700/40 cursor-not-allowed"
-                                            : "bg-indigo-600 hover:bg-indigo-700"
-                                    }`}
-                            >
-                                Mark all read
-                            </button>
                         </div>
                     </section>
 
-                    {/* ── NOTIFICATIONS LIST ─────────────────────────────── */}
+                    {/*  NOTIFICATIONS LIST  */}
                     <section className="p-6 rounded-2xl bg-[#1B1C4A]/40 backdrop-blur-sm border border-gray-700/50">
                         <div className="flex items-center justify-between mb-6">
                             <h3 className="text-lg font-semibold">
@@ -384,18 +351,6 @@ export default function OrganizationDashboard() {
                                                 <span className="text-xs text-gray-500">
                                                     {n.date}
                                                 </span>
-                                                <div className="flex gap-2">
-                                                    {!n.read && (
-                                                        <button
-                                                            onClick={() =>
-                                                                markAsRead(n.id)
-                                                            }
-                                                            className="px-3 py-1 bg-indigo-600 hover:bg-indigo-700 rounded text-xs transition-colors"
-                                                        >
-                                                            Mark read
-                                                        </button>
-                                                    )}
-                                                </div>
                                             </div>
                                         </div>
                                     </div>
