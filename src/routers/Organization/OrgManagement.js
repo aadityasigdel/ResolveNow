@@ -46,9 +46,10 @@ router.post("/complaints/all", authenticateToken, requireOrganization, async (re
 
     } catch (err) {
         console.error("Organization complaints error:", err);
+
         return res.status(500).json({
             success: false,
-            message: "Server error",
+            message: err.message,
         });
     }
 });
