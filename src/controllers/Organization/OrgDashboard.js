@@ -18,7 +18,7 @@ const GetAllOrgComplaints = async (organizationId, page = 1, limit = 10) => {
                 MAX(c.category) as category,
                 MAX(c.user_id) as user_id,
                 MAX(cr.report_status) as report_status,
-                MAX(cr.reported_at) as reported_at
+                MAX(cr.created_at) as created_at
             FROM complaint c
             INNER JOIN complaint_report cr 
                 ON c.complaint_id = cr.complaint_id
