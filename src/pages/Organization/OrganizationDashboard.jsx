@@ -192,15 +192,7 @@ export default function OrganizationDashboard() {
         notifPage * ItemsPerPage,
     );
 
-    const markAllRead = async () => {
-        const unreadIds = notifications.filter((n) => !n.read).map((n) => n.id);
-        setNotifications((prev) => prev.map((n) => ({ ...n, read: true })));
-        await Promise.allSettled(
-            unreadIds.map((id) =>
-                patchData(`${API_URL}/api/notification/${id}/read`, {}, token),
-            ),
-        );
-    };
+
 
     return (
         <div className="flex min-h-screen bg-gradient-to-b from-[#0B1026] via-[#0f142e] to-[#070a1a] text-gray-100">
