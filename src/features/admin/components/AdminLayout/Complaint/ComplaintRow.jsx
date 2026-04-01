@@ -2,7 +2,6 @@ import React from "react";
 
 export default function ComplaintRow({
     complaint,
-    onStatusChange,
     disabled,
     onComplaintClick,
 }) {
@@ -56,21 +55,6 @@ export default function ComplaintRow({
                     : "-"}
             </td>
 
-            <td className="p-4">
-                <select
-                    value={status}
-                    disabled={disabled}
-                    onChange={(e) =>
-                        onStatusChange(complaint_id, e.target.value)
-                    }
-                    className="bg-gray-700 text-white px-3 py-1 rounded border border-gray-600 focus:outline-none"
-                >
-                    <option value="Posted">Posted</option>
-                    <option value="In Progress">In Progress</option>
-                    <option value="Resolved">Resolved</option>
-                    <option value="Rejected">Rejected</option>
-                </select>
-            </td>
         </tr>
     );
 }

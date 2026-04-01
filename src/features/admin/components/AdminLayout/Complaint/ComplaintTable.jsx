@@ -3,7 +3,6 @@ import ComplaintRow from "./ComplaintRow";
 
 export default function ComplaintTable({
     complaints,
-    onStatusChange,
     disabled,
     onComplaintClick,
 }) {

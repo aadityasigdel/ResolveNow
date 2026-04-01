@@ -1,11 +1,11 @@
 import { useCallback, useEffect, useMemo, useState } from "react";
+import { toast } from "react-hot-toast";
 import { useSelector } from "react-redux";
 import { useNavigate } from "react-router-dom";
-import ComplaintTable from "../../features/admin/components/AdminLayout/Complaint/ComplaintTable.jsx";
-import SIDEBAR_MENU from "../../constants/AdminMenu";
 import Sidebar from "../../components/ui/Sidebar.jsx";
+import SIDEBAR_MENU from "../../constants/AdminMenu";
+import ComplaintTable from "../../features/admin/components/AdminLayout/Complaint/ComplaintTable.jsx";
 import usePutData from "../../hooks/PutData.js";
-import { toast } from "react-hot-toast";
 
 export default function ComplaintManagement() {
     const token = useSelector((state) => state.auth.token);
@@ -127,21 +127,6 @@ export default function ComplaintManagement() {
         });
     }, [complaints, search, statusFilter, categoryFilter, dateFilter]);
 
-    const handleStatusChange = async (complaintId, status) => {
-        try {
-            await putData(
-                `${import.meta.env.VITE_API_BASE_URL}/admin/complaints/${complaintId}/status`,
-                { status },
-                token,
-            );
-            toast.success(`Status updated to ${status}`);
-            fetchComplaints(currentPage);
-        } catch (err) {
-            toast.error("Failed to update status.");
-            console.error("Failed to update status:", err);
-        }
-    };
-
     const handlePageChange = (page) => {
         if (page >= 1 && page <= totalPages) {
             fetchComplaints(page);
@@ -194,7 +179,9 @@ export default function ComplaintManagement() {
 
                             <select
                                 value={statusFilter}
-                                onChange={(e) => setStatusFilter(e.target.value)}
+                                onChange={(e) =>
+                                    setStatusFilter(e.target.value)
+                                }
                                 className="px-4 py-2 rounded-lg bg-white/5 border border-white/10 text-white min-w-[120px]"
                             >
                                 <option value="">All Status</option>
@@ -289,7 +276,6 @@ export default function ComplaintManagement() {
                         <div className="bg-[#0f142e] rounded-lg border border-white/10 p-4">
                             <ComplaintTable
                                 complaints={displayComplaints}
-                                onStatusChange={handleStatusChange}
                                 onComplaintClick={handleComplaintClick}
                                 disabled={putLoading}
                             />
@@ -310,17 +296,15 @@ export default function ComplaintManagement() {
                             </button>
 
                             <span className="text-gray-300">
-                                Page {currentPage} of {totalPages} (
-                                {totalItems} complaints)
+                                Page {currentPage} of {totalPages} ({totalItems}{" "}
+                                complaints)
                             </span>
 
                             <button
                                 onClick={() =>
                                     handlePageChange(currentPage + 1)
                                 }
-                                disabled={
-                                    currentPage === totalPages || loading
-                                }
+                                disabled={currentPage === totalPages || loading}
                                 className="px-4 py-2 bg-gray-800 rounded-lg disabled:opacity-50"
                             >
                                 Next

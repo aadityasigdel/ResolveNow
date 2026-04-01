@@ -86,9 +86,10 @@ export default function OrgComplaintTable({
                             <td className="p-6">
                                 <div className="flex gap-2">
                                     <button
-                                        onClick={() =>
-                                            onMark(c.complaint_id, c.user_id)
-                                        }
+                                        onClick={(e) => {
+                                            e.stopPropagation();
+                                            onMark(c.complaint_id, c.user_id);
+                                        }}
                                         disabled={disabled === c.complaint_id}
                                         className="px-4 py-2 text-xs rounded-md bg-gradient-to-r from-[#0EA5E9] to-[#6D28D9] cursor-pointer"
                                     >
@@ -98,9 +99,13 @@ export default function OrgComplaintTable({
                                     </button>
 
                                     <button
-                                        onClick={() =>
-                                            onDecline(c.complaint_id, c.user_id)
-                                        }
+                                        onClick={(e) => {
+                                            e.stopPropagation();
+                                            onDecline(
+                                                c.complaint_id,
+                                                c.user_id,
+                                            );
+                                        }}
                                         disabled={disabled === c.complaint_id}
                                         className="px-4 py-2 text-xs rounded-md bg-red-600 cursor-pointer"
                                     >
