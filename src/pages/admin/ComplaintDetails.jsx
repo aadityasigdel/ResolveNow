@@ -122,7 +122,7 @@ export default function ComplaintDetails() {
                                     `/admin/complaints/edit/${complaintId}`,
                                 )
                             }
-                            className="px-4 py-2 bg-blue-600 hover:bg-blue-700 rounded-lg text-sm font-medium transition"
+                            className="px-4 py-2 bg-gradient-to-r cursor-pointer from-[#0EA5E9] to-[#6D28D9] rounded-lg text-sm font-medium transition"
                         >
                             Edit
                         </button>
