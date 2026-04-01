@@ -1,4 +1,3 @@
-import React from "react";
 import ComplaintRow from "./ComplaintRow";
 
 export default function ComplaintTable({
@@ -32,7 +31,6 @@ export default function ComplaintTable({
                         <th className="p-4 text-left font-medium">Priority</th>
                         <th className="p-4 text-left font-medium">Status</th>
                         <th className="p-4 text-left font-medium">Submitted</th>
-                        <th className="p-4 text-left font-medium">Actions</th>
                     </tr>
                 </thead>
                 <tbody className="divide-y divide-gray-700">
