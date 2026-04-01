@@ -40,7 +40,6 @@ export default function ComplaintTable({
                         <ComplaintRow
                             key={complaint?.complaint_id ? `complaint-${complaint.complaint_id}` : `complaint-idx-${index}`}
                             complaint={complaint}
-                            onStatusChange={onStatusChange}
                             onComplaintClick={onComplaintClick}
                             disabled={disabled}
                         />
