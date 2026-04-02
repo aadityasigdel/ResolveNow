@@ -1,8 +1,8 @@
 import { useEffect, useMemo, useState } from "react";
 import { useSelector } from "react-redux";
-import UserTable from "../../features/admin/components/AdminLayout/User/UserTable";
-import SIDEBAR_MENU from "../../constants/AdminMenu";
 import Sidebar from "../../components/ui/Sidebar.jsx";
+import SIDEBAR_MENU from "../../constants/AdminMenu";
+import UserTable from "../../features/admin/components/AdminLayout/User/UserTable";
 import usePutData from "../../hooks/PutData.js";
 
 export default function UserManagement() {
@@ -103,7 +103,7 @@ export default function UserManagement() {
                             <select
                                 value={roleFilter}
                                 onChange={(e) => setRoleFilter(e.target.value)}
-                                className="px-4 py-2 rounded-lg bg-white/5 border border-white/10 text-white min-w-[150px]"
+                                className="px-4 py-2 rounded-lg bg-[#1a2036] border border-white/10 text-white min-w-[150px]"
                             >
                                 <option value="">All Roles</option>
                                 {roles.map((r) => (

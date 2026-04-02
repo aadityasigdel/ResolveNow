@@ -182,7 +182,7 @@ export default function ComplaintManagement() {
                                 onChange={(e) =>
                                     setStatusFilter(e.target.value)
                                 }
-                                className="px-4 py-2 rounded-lg bg-white/5 border border-white/10 text-white min-w-[120px]"
+                                className="px-4 py-2 rounded-lg bg-[#1a2036] border border-white/10 text-white min-w-[120px]"
                             >
                                 <option value="">All Status</option>
                                 {statuses.map((status) => (
@@ -197,7 +197,7 @@ export default function ComplaintManagement() {
                                 onChange={(e) =>
                                     setCategoryFilter(e.target.value)
                                 }
-                                className="px-4 py-2 rounded-lg bg-white/5 border border-white/10 text-white min-w-[120px]"
+                                className="px-4 py-2 rounded-lg bg-[#1a2036] border border-white/10 text-white min-w-[120px]"
                             >
                                 <option value="">All Categories</option>
                                 {categories.map((category) => (
@@ -210,7 +210,7 @@ export default function ComplaintManagement() {
                             <select
                                 value={dateFilter}
                                 onChange={(e) => setDateFilter(e.target.value)}
-                                className="px-4 py-2 rounded-lg bg-white/5 border border-white/10 text-white min-w-[120px]"
+                                className="px-4 py-2 rounded-lg bg-[#1a2036] border border-white/10 text-white min-w-[120px]"
                             >
                                 <option value="">All Time</option>
                                 <option value="today">Today</option>
