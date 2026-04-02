@@ -26,18 +26,18 @@ router.get("/all-orgs", authenticateToken, async (req, res) => {
 //get all complaints
 router.post("/complaints/all", authenticateToken, requireOrganization, async (req, res) => {
     try {
-        const organizationId = req.body.organization_id;
-        const page = parseInt(req.body.page) || 1;
-        const limit = parseInt(req.body.limit) || 10;
+        const { organization_id, page: rawPage, limit: rawLimit, search, status } = req.body;
+        const page = parseInt(rawPage) || 1;
+        const limit = parseInt(rawLimit) || 10;
 
-        if (!organizationId) {
+        if (!organization_id) {
             return res.status(400).json({
                 success: false,
                 message: "organization_id is required"
             });
         }
 
-        const data = await GetAllOrgComplaints(organizationId, page, limit);
+        const data = await GetAllOrgComplaints(organization_id, page, limit, { search, status });
 
         return res.json({
             success: true,

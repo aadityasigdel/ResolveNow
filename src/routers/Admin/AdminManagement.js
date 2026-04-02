@@ -26,11 +26,12 @@ const {
 
 // COMPLAINT MANAGEMENT
 
-// Get all complaints
+// Get all complaints with filters and pagination
 router.get("/complaints", authenticateToken, requireAdmin, async (req, res) => {
     try {
         const page = parseInt(req.query.page) || 1;
         const limit = parseInt(req.query.limit) || 10;
+        const { search, status, category } = req.query;
 
         if (page < 1 || limit < 1 || limit > 100) {
             return res.status(400).json({
@@ -39,7 +40,11 @@ router.get("/complaints", authenticateToken, requireAdmin, async (req, res) => {
             });
         }
 
-        const { complaints, total } = await getAllComplaints(page, limit);
+        const { complaints, total } = await getAllComplaints(page, limit, {
+            search,
+            status,
+            category,
+        });
 
         res.json({
             success: true,
@@ -164,13 +169,14 @@ router.put("/user/:id", authenticateToken, async (req, res) => {
     }
 });
 
-// Get all users
+// Get all users with filters and pagination
 router.get("/user", authenticateToken, requireAdmin, async (req, res) => {
     try {
         const page = parseInt(req.query.page) || 1;
         const limit = parseInt(req.query.limit) || 10;
+        const { search, role } = req.query;
 
-        const { users, total } = await getAllUsers(page, limit);
+        const { users, total } = await getAllUsers(page, limit, { search, role });
 
         res.json({
             success: true,

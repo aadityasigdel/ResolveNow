@@ -10,6 +10,7 @@ const {
 const { GetFriends } = require("../controllers/Friend/AllFriend");
 
 const { GetPendingRequests } = require("../controllers/Friend/PendingRequest");
+const { GetSentRequests } = require("../controllers/Friend/SentRequest");
 const { SearchUsers } = require("../controllers/Friend/SearchUser");
 
 // List all friends
@@ -45,9 +46,15 @@ router.post("/decline", authenticateToken, async (req, res) => {
     res.json(result);
 });
 
-// PENDING
+// PENDING (Received)
 router.get("/pending", authenticateToken, async (req, res) => {
     const data = await GetPendingRequests(req.user.user_id);
+    res.json(data);
+});
+
+// SENT
+router.get("/sent", authenticateToken, async (req, res) => {
+    const data = await GetSentRequests(req.user.user_id);
     res.json(data);
 });
 

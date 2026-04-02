@@ -1,22 +1,42 @@
 const pool = require("../../db");
 const bcrypt = require("bcrypt");
 
-// Get all users
-const getAllUsers = async (page = 1, limit = 10) => {
+// Get all users with filters and pagination
+const getAllUsers = async (page = 1, limit = 10, filters = {}) => {
+  const { search, role } = filters;
   const offset = (page - 1) * limit;
 
-  const usersRes = await pool.query(
-    `SELECT 
+  let query = `
+    SELECT 
       user_id, name, email, role, contact_number, address, org_type, org_description, bio, created_at 
       FROM users
-      ORDER BY created_at DESC
-      LIMIT $1 OFFSET $2`,
-    [limit, offset]
-  );
+      WHERE 1=1
+  `;
+  const values = [];
+  let paramIndex = 1;
 
+  if (search) {
+    query += ` AND (name ILIKE $${paramIndex} OR email ILIKE $${paramIndex})`;
+    values.push(`%${search}%`);
+    paramIndex++;
+  }
+
+  if (role) {
+    query += ` AND role = $${paramIndex}`;
+    values.push(role);
+    paramIndex++;
+  }
+
+  const countQuery = `SELECT COUNT(*) FROM (${query}) AS filtered_users`;
+  const countValues = [...values];
+
+  query += ` ORDER BY created_at DESC LIMIT $${paramIndex} OFFSET $${paramIndex + 1}`;
+  values.push(limit, offset);
+
+  const usersRes = await pool.query(query, values);
+  const totalRes = await pool.query(countQuery, countValues);
   
-  const countRes = await pool.query('SELECT COUNT(*) FROM users');
-  const total = parseInt(countRes.rows[0].count);
+  const total = parseInt(totalRes.rows[0].count);
 
   return {
     users: usersRes.rows,

@@ -1,25 +1,47 @@
 const pool = require("../../db");
 
-// Get all complaints  
-const getAllComplaints = async (page = 1, limit = 10) => {
+// Get all complaints with filters and pagination
+const getAllComplaints = async (page = 1, limit = 10, filters = {}) => {
+    const { search, status, category } = filters;
     const offset = (page - 1) * limit;
 
-    const complaintsResult = await pool.query(
-        `
+    let query = `
         SELECT 
             complaint_id, user_id, title, description, category, 
             priority, status, submission_date, latitude, longitude, address,
             (img_proof IS NOT NULL) AS has_image
         FROM complaint
-        ORDER BY submission_date DESC
-        LIMIT $1 OFFSET $2
-        `,
-        [limit, offset]
-    );
+        WHERE 1=1
+    `;
+    const values = [];
+    let paramIndex = 1;
 
-    const totalResult = await pool.query(
-        `SELECT COUNT(*) FROM complaint`
-    );
+    if (search) {
+        query += ` AND (title ILIKE $${paramIndex} OR description ILIKE $${paramIndex})`;
+        values.push(`%${search}%`);
+        paramIndex++;
+    }
+
+    if (status) {
+        query += ` AND status = $${paramIndex}`;
+        values.push(status);
+        paramIndex++;
+    }
+
+    if (category) {
+        query += ` AND category = $${paramIndex}`;
+        values.push(category);
+        paramIndex++;
+    }
+
+    const countQuery = `SELECT COUNT(*) FROM (${query}) AS filtered_complaints`;
+    const countValues = [...values];
+
+    query += ` ORDER BY submission_date DESC LIMIT $${paramIndex} OFFSET $${paramIndex + 1}`;
+    values.push(limit, offset);
+
+    const complaintsResult = await pool.query(query, values);
+    const totalResult = await pool.query(countQuery, countValues);
 
     return {
         complaints: complaintsResult.rows,
