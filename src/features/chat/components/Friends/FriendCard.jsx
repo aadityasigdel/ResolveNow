@@ -24,7 +24,7 @@ export default function FriendCard({ friend }) {
                         <h3 className="text-white font-medium">
                             {friend.name}
                         </h3>
-                        <h1>
+                        <h1 className="text-white font-light text-sm">
                             {friend.email}
                         </h1>
                     </div>
