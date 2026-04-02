@@ -60,7 +60,6 @@ const GetPostByFeed = async (userLat, userLng, page = 1) => {
 
       FROM complaint c
       LEFT JOIN users u ON u.user_id = c.user_id 
-      WHERE c.status NOT IN ('Resolved', 'Declined')
     )
 
     SELECT *,
