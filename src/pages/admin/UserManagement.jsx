@@ -26,7 +26,7 @@ export default function UserManagement() {
 
         try {
             const res = await fetch(
-                `${import.meta.env.VITE_API_BASE_URL}/admin/user?page=${page}&limit=10`,
+                `${import.meta.env.VITE_API_BASE_URL}/admin/user?page=${page}&limit=8`,
                 {
                     headers: { Authorization: `Bearer ${token}` },
                 },
