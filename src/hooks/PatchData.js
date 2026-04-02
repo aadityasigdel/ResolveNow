@@ -26,8 +26,9 @@ export default function usePatchData() {
             const data = await response.json();
 
             if (!response.ok) {
-                setResponseError(data?.message || "Update failed");
-                return;
+                const message = data?.message || "Update failed";
+                setResponseError(message);
+                throw new Error(message);
             }
 
             setResult(data);

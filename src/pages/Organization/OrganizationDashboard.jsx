@@ -1,4 +1,4 @@
-import { useEffect, useMemo, useState } from "react";
+import { useEffect, useMemo, useState, useCallback } from "react";
 import {
     FiBell,
     FiCheckCircle,
@@ -65,6 +65,7 @@ const STAT_CARDS = (data) => [
         accent: "from-cyan-500/20 to-cyan-500/5",
     },
 ];
+
 
 //  Pagination Bar 
 function PaginationBar({ page, totalPages, onChange }) {
@@ -147,6 +148,35 @@ export default function OrganizationDashboard() {
     const [activeFilter, setActiveFilter] = useState("all");
     const [searchQuery, setSearchQuery] = useState("");
     const [notifPage, setNotifPage] = useState(1);
+    const [markingAsRead, setMarkingAsRead] = useState(new Set());
+
+    const handleMarkAsRead = useCallback(
+        async (id) => {
+            const target = notifications.find((n) => n.id === id);
+            if (!target || target.read || markingAsRead.has(id)) return;
+
+            setMarkingAsRead((prev) => new Set(prev).add(id));
+            setNotifications((prev) =>
+                prev.map((n) => (n.id === id ? { ...n, read: true } : n)),
+            );
+
+            try {
+                await patchData(`${API_URL}/api/notification/${id}/read`, {}, token);
+            } catch (error) {
+                console.error("Failed to mark notification as read:", error);
+                setNotifications((prev) =>
+                    prev.map((n) => (n.id === id ? { ...n, read: false } : n)),
+                );
+            } finally {
+                setMarkingAsRead((prev) => {
+                    const next = new Set(prev);
+                    next.delete(id);
+                    return next;
+                });
+            }
+        },
+        [notifications, markingAsRead, patchData, token],
+    );
 
     useEffect(() => {
         if (notifResult?.data) {
@@ -343,6 +373,19 @@ export default function OrganizationDashboard() {
                                                 <span className="text-xs text-gray-500">
                                                     {n.date}
                                                 </span>
+                                                {!n.read && (
+                                                    <button
+                                                        onClick={() => handleMarkAsRead(n.id)}
+                                                        disabled={markingAsRead.has(n.id)}
+                                                        className={`text-xs px-2 py-1 rounded transition-all
+                                                            ${markingAsRead.has(n.id)
+                                                                ? "text-indigo-400/50 cursor-not-allowed bg-indigo-500/5"
+                                                                : "text-indigo-400 hover:text-indigo-300 hover:bg-indigo-500/10 active:scale-95"
+                                                            }`}
+                                                    >
+                                                        {markingAsRead.has(n.id) ? "..." : "Mark read"}
+                                                    </button>
+                                                )}
                                             </div>
                                         </div>
                                     </div>
