@@ -14,12 +14,13 @@ export default function Friends() {
 
     const friendsApi = useFetchData();
     const pendingApi = useFetchData();
+    const sentApi = useFetchData();
     const searchUsersApi = useFetchData();
     const requestApi = usePostData();
 
-    const [searchQuery, setSearchQuery] = useState("");
+    const [addingUserId, setAddingUserId] = useState(null);
 
-    // Load friends + pending
+    // Load friends + pending + sent
     useEffect(() => {
         if (token) {
             friendsApi.fetchData(
@@ -30,8 +31,13 @@ export default function Friends() {
                 import.meta.env.VITE_API_BASE_URL + "/api/friend/pending",
                 token,
             );
+            sentApi.fetchData(
+                import.meta.env.VITE_API_BASE_URL + "/api/friend/sent",
+                token,
+            );
         }
     }, [token]);
+
     const refreshFriends = () => {
         friendsApi.fetchData(
             import.meta.env.VITE_API_BASE_URL + "/api/friend/list",
@@ -42,6 +48,13 @@ export default function Friends() {
     const refreshPending = () => {
         pendingApi.fetchData(
             import.meta.env.VITE_API_BASE_URL + "/api/friend/pending",
+            token,
+        );
+    };
+
+    const refreshSent = () => {
+        sentApi.fetchData(
+            import.meta.env.VITE_API_BASE_URL + "/api/friend/sent",
             token,
         );
     };
@@ -60,15 +73,19 @@ export default function Friends() {
         return () => clearTimeout(timeout);
     }, [searchQuery]);
 
-    // Refresh pending after sending request
+    // Refresh after sending request
     useEffect(() => {
         if (requestApi.result?.success) {
-            pendingApi.fetchData(
-                import.meta.env.VITE_API_BASE_URL + "/api/friend/pending",
-                token,
-            );
+            refreshSent();
+            setAddingUserId(null); // Reset after success
         }
     }, [requestApi.result]);
+
+    useEffect(() => {
+        if (requestApi.responseError) {
+            setAddingUserId(null); // Reset on error
+        }
+    }, [requestApi.responseError]);
 
     const friendsList = Array.isArray(friendsApi.result)
         ? friendsApi.result
@@ -78,15 +95,28 @@ export default function Friends() {
         ? pendingApi.result
         : pendingApi.result?.data || [];
 
-    const pendingIds = pendingList.map((p) => p.sender_id);
+    const sentList = Array.isArray(sentApi.result)
+        ? sentApi.result
+        : sentApi.result?.data || [];
+
+    const pendingIds = pendingList.map((p) => p.user_id);
+    const friendsIds = friendsList.map((f) => f.user_id);
+    const sentIds = sentList.map((s) => s.user_id);
 
     const searchResults = (
         Array.isArray(searchUsersApi.result)
             ? searchUsersApi.result
             : searchUsersApi.result?.data || []
-    ).filter((u) => u.user_id !== myId && !pendingIds.includes(u.user_id));
+    ).filter(
+        (u) =>
+            u.user_id !== myId &&
+            !pendingIds.includes(u.user_id) &&
+            !friendsIds.includes(u.user_id) &&
+            !sentIds.includes(u.user_id),
+    );
 
     const sendFriendRequest = (receiverId) => {
+        setAddingUserId(receiverId);
         requestApi.postData(
             import.meta.env.VITE_API_BASE_URL + "/api/friend/request",
             { receiverId },
@@ -109,6 +139,7 @@ export default function Friends() {
                         loading={searchUsersApi.loading}
                         results={searchResults}
                         onAddFriend={sendFriendRequest}
+                        addingUserId={addingUserId}
                         requestLoading={requestApi.loading}
                         requestResult={requestApi.result}
                         requestError={requestApi.responseError}

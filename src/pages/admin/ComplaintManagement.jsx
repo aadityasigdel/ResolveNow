@@ -16,7 +16,7 @@ export default function ComplaintManagement() {
     const [error, setError] = useState(null);
     const [currentPage, setCurrentPage] = useState(1);
     const [totalPages, setTotalPages] = useState(1);
-    const [totalItems, setTotalItems] = useState(0);
+    const [totalItems, setTotalItems] = useState(5);
 
     const [search, setSearch] = useState("");
     const [statusFilter, setStatusFilter] = useState("");

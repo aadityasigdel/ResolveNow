@@ -2,6 +2,7 @@ export default function SearchResults({
     loading,
     results,
     onAddFriend,
+    addingUserId,
     requestLoading,
     requestResult,
     requestError,
@@ -18,43 +19,48 @@ export default function SearchResults({
                 <div className="text-white/60">No users found</div>
             ) : (
                 <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
-                    {results.map((user) => (
-                        <div
-                            key={user.user_id}
-                            className="bg-white/10 rounded-xl p-4 border border-white/10 flex items-center justify-between"
-                        >
-                            <div className="flex items-center gap-3">
-                                <img
-                                    src={
-                                        user.has_avatar
-                                            ? `${import.meta.env.VITE_API_BASE_URL}/api/user/${user.user_id}/avatar`
-                                            : "/default-avatar.png"
-                                    }
-                                    className="w-14 h-14 rounded-full object-cover border border-white/10"
-                                    onError={(e) => {
-                                        e.target.onerror = null;
-                                        e.target.src = "/default-avatar.png";
-                                    }}
-                                />
-                                <div>
-                                    <p className="text-white font-medium">
-                                        {user.name}
-                                    </p>
-                                    <p className="text-white/60 text-sm">
-                                        {user.email}
-                                    </p>
-                                </div>
-                            </div>
+                    {results.map((user) => {
+                        const isAdding =
+                            requestLoading && addingUserId === user.user_id;
 
-                            <button
-                                disabled={requestLoading}
-                                onClick={() => onAddFriend(user.user_id)}
-                                className="px-4 py-1.5 rounded-lg bg-blue-600 text-white text-sm hover:bg-blue-500 disabled:opacity-50"
+                        return (
+                            <div
+                                key={user.user_id}
+                                className="bg-white/10 rounded-xl p-4 border border-white/10 flex items-center justify-between"
                             >
-                                {requestLoading ? "Sending..." : "Add"}
-                            </button>
-                        </div>
-                    ))}
+                                <div className="flex items-center gap-3">
+                                    <img
+                                        src={
+                                            user.has_avatar
+                                                ? `${import.meta.env.VITE_API_BASE_URL}/api/user/${user.user_id}/avatar`
+                                                : "/default-avatar.png"
+                                        }
+                                        className="w-14 h-14 rounded-full object-cover border border-white/10"
+                                        onError={(e) => {
+                                            e.target.onerror = null;
+                                            e.target.src = "/default-avatar.png";
+                                        }}
+                                    />
+                                    <div>
+                                        <p className="text-white font-medium">
+                                            {user.name}
+                                        </p>
+                                        <p className="text-white/60 text-sm">
+                                            {user.email}
+                                        </p>
+                                    </div>
+                                </div>
+
+                                <button
+                                    disabled={requestLoading}
+                                    onClick={() => onAddFriend(user.user_id)}
+                                    className="px-4 py-1.5 rounded-lg bg-blue-600 text-white text-sm hover:bg-blue-500 disabled:opacity-50"
+                                >
+                                    {isAdding ? "Sending..." : "Add"}
+                                </button>
+                            </div>
+                        );
+                    })}
                 </div>
             )}
 
