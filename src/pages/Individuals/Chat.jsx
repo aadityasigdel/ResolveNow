@@ -1,5 +1,6 @@
 import { Image, Send, X } from "lucide-react";
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
+import { FaComments } from "react-icons/fa";
 import { useSelector } from "react-redux";
 import Navbar from "../../components/layout/Navbar";
 import ChatSidebar from "../../features/chat/components/ChatSidebar";
