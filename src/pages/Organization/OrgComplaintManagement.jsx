@@ -30,19 +30,22 @@ export default function OrgComplaintManagement() {
     const limit = 5;
 
     useEffect(() => {
-        if (token && organizationId) {
-            postData(
-                import.meta.env.VITE_API_BASE_URL + "/org/complaints/all",
-                {
-                    organization_id: organizationId,
-                    page,
-                    limit,
-                    search: searchTerm,
-                    status: statusFilter,
-                },
-                token,
-            );
-        }
+        const timeoutId = setTimeout(() => {
+            if (token && organizationId) {
+                postData(
+                    import.meta.env.VITE_API_BASE_URL + "/org/complaints/all",
+                    {
+                        organization_id: organizationId,
+                        page,
+                        limit,
+                        search: searchTerm,
+                        status: statusFilter,
+                    },
+                    token,
+                );
+            }
+        }, 300);
+        return () => clearTimeout(timeoutId);
     }, [token, organizationId, page, searchTerm, statusFilter]);
 
     useEffect(() => {
@@ -81,6 +84,8 @@ export default function OrgComplaintManagement() {
                     organization_id: organizationId,
                     page,
                     limit,
+                    search: searchTerm,
+                    status: statusFilter,
                 },
                 token,
             );
@@ -119,6 +124,8 @@ export default function OrgComplaintManagement() {
                     organization_id: organizationId,
                     page,
                     limit,
+                    search: searchTerm,
+                    status: statusFilter,
                 },
                 token,
             );
@@ -158,6 +165,8 @@ export default function OrgComplaintManagement() {
                     organization_id: organizationId,
                     page,
                     limit,
+                    search: searchTerm,
+                    status: statusFilter,
                 },
                 token,
             );

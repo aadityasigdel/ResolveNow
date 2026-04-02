@@ -44,6 +44,7 @@ export default function ComplaintManagement() {
                 if (search) queryParams.append("search", search);
                 if (statusFilter) queryParams.append("status", statusFilter);
                 if (categoryFilter) queryParams.append("category", categoryFilter);
+                if (dateFilter) queryParams.append("date", dateFilter);
 
                 const res = await fetch(
                     `${import.meta.env.VITE_API_BASE_URL}/admin/complaints?${queryParams.toString()}`,
@@ -80,7 +81,7 @@ export default function ComplaintManagement() {
                 setLoading(false);
             }
         },
-        [token, search, statusFilter, categoryFilter],
+        [token, search, statusFilter, categoryFilter, dateFilter],
     );
 
     useEffect(() => {
@@ -88,7 +89,7 @@ export default function ComplaintManagement() {
             fetchComplaints(1);
         }, 300); // Add debounce for search
         return () => clearTimeout(timeoutId);
-    }, [search, statusFilter, categoryFilter, fetchComplaints]);
+    }, [search, statusFilter, categoryFilter, dateFilter, fetchComplaints]);
 
     const handlePageChange = (page) => {
         if (page >= 1 && page <= totalPages) {
@@ -166,6 +167,17 @@ export default function ComplaintManagement() {
                                         {category}
                                     </option>
                                 ))}
+                            </select>
+
+                            <select
+                                value={dateFilter}
+                                onChange={(e) => setDateFilter(e.target.value)}
+                                className="px-4 py-2 rounded-lg bg-[#1a2036] border border-white/10 text-white min-w-[120px]"
+                            >
+                                <option value="">All Time</option>
+                                <option value="today">Today</option>
+                                <option value="week">Past Week</option>
+                                <option value="month">Past Month</option>
                             </select>
 
                             {hasFilters && (
