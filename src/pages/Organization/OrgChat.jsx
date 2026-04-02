@@ -6,6 +6,7 @@ import ChatSidebar from "../../features/chat/components/ChatSidebar";
 import { useChatConversations } from "../../features/chat/hooks/useChatConversations";
 import { useChatMessages } from "../../features/chat/hooks/useChatMessages";
 import { useChatSocket } from "../../features/chat/hooks/useChatSocket";
+import { FaComments } from "react-icons/fa";
 import useFetchData from "../../hooks/FetchData";
 export default function Chat() {
     const token = useSelector((s) => s.auth.token);
