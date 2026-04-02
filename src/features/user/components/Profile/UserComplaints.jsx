@@ -8,17 +8,17 @@ import { timeAgo } from "../../../../utils/timeAgo";
 export default function UserComplaints({ userId }) {
     const token = useSelector((state) => state.auth.token);
     const { fetchData, result, loading, responseError } = useFetchData();
-    const [complaints, setComplaints] = useState([]);
+    const [page, setPage] = useState(1);
 
     useEffect(() => {
         if (token && userId) {
-            fetchData(`${import.meta.env.VITE_API_BASE_URL}/api/complaint/user/${userId}`, token);
+            fetchData(`${import.meta.env.VITE_API_BASE_URL}/api/complaint/user/${userId}?page=${page}&limit=5`, token);
         }
-    }, [token, userId]);
+    }, [token, userId, page]);
 
     useEffect(() => {
-        if (result?.data) {
-            setComplaints(result.data);
+        if (result?.complaints) {
+            setComplaints(result.complaints);
         }
     }, [result]);
 
@@ -77,6 +77,48 @@ export default function UserComplaints({ userId }) {
                     />
                 ))}
             </div>
+
+            {/* Pagination */}
+            {result?.total > 0 && (
+                <div className="mt-10 flex flex-col items-center gap-4 py-6 border-t border-white/5">
+                    <div className="flex items-center gap-2">
+                        <button
+                            onClick={() => setPage((p) => Math.max(1, p - 1))}
+                            disabled={page === 1 || loading}
+                            className="flex items-center gap-1 px-4 py-2 bg-white/5 border border-white/10 rounded-xl text-sm font-medium hover:bg-white/10 transition-all disabled:opacity-30 disabled:cursor-not-allowed"
+                        >
+                            Previous
+                        </button>
+
+                        <div className="flex items-center gap-1">
+                            {Array.from({ length: result?.totalPages || 1 }, (_, i) => i + 1).map((p) => (
+                                <button
+                                    key={p}
+                                    onClick={() => setPage(p)}
+                                    className={`w-9 h-9 rounded-xl text-sm font-semibold transition-all border ${
+                                        p === page
+                                            ? "bg-gradient-to-r from-[#0EA5E9] to-[#6D28D9] border-transparent text-white shadow-lg"
+                                            : "bg-white/5 border-white/10 text-gray-400 hover:border-indigo-500/50 hover:text-white"
+                                    }`}
+                                >
+                                    {p}
+                                </button>
+                            ))}
+                        </div>
+
+                        <button
+                            onClick={() => setPage((p) => Math.min(result?.totalPages || 1, p + 1))}
+                            disabled={page >= (result?.totalPages || 1) || loading}
+                            className="flex items-center gap-1 px-4 py-2 bg-white/5 border border-white/10 rounded-xl text-sm font-medium hover:bg-white/10 transition-all disabled:opacity-30 disabled:cursor-not-allowed"
+                        >
+                            Next
+                        </button>
+                    </div>
+                    <p className="text-[10px] text-gray-500 uppercase tracking-widest">
+                        Page {page} of {result?.totalPages || 1}
+                    </p>
+                </div>
+            )}
         </div>
     );
 }

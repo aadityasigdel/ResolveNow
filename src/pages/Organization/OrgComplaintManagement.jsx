@@ -55,8 +55,8 @@ export default function OrgComplaintManagement() {
     }, [responseError]);
 
     const complaints = useMemo(() => result?.complaints || [], [result]);
-    const totalPages = result?.totalPages || 1;
-    const totalItems = result?.total || 0;
+    const totalPages = useMemo(() => result?.totalPages || 1, [result]);
+    const totalItems = useMemo(() => result?.total || 0, [result]);
 
     const handleMarkClick = (complaintId, userId) => {
         setSelectedComplaint({ complaintId, userId });
@@ -370,27 +370,44 @@ export default function OrgComplaintManagement() {
                     )}
 
                     {/* Pagination */}
-                    {totalPages > 1 && (
-                        <div className="mt-6 flex justify-between items-center">
-                            <button
-                                onClick={() => setPage((p) => p - 1)}
-                                disabled={page === 1 || loading}
-                                className="px-4 py-2 bg-gray-800 rounded-lg disabled:opacity-50"
-                            >
-                                Previous
-                            </button>
+                    {totalItems > 0 && (
+                        <div className="mt-8 flex flex-col items-center gap-4">
+                            <div className="flex items-center gap-2">
+                                <button
+                                    onClick={() => setPage((p) => Math.max(1, p - 1))}
+                                    disabled={page === 1 || loading}
+                                    className="flex items-center gap-1 px-4 py-2 bg-gray-800/60 border border-white/5 rounded-lg text-sm font-medium hover:bg-gray-700/80 disabled:opacity-30 disabled:cursor-not-allowed transition-all"
+                                >
+                                    Previous
+                                </button>
 
-                            <span className="text-gray-300">
+                                <div className="flex items-center gap-1">
+                                    {Array.from({ length: totalPages }, (_, i) => i + 1).map((p) => (
+                                        <button
+                                            key={p}
+                                            onClick={() => setPage(p)}
+                                            className={`w-9 h-9 rounded-lg text-sm font-semibold transition-all border ${
+                                                p === page
+                                                    ? "bg-indigo-500/30 border-indigo-500/50 text-white shadow-lg"
+                                                    : "bg-gray-800/40 border-gray-700/50 text-gray-300 hover:bg-indigo-500/20 hover:border-indigo-400/40"
+                                            }`}
+                                        >
+                                            {p}
+                                        </button>
+                                    ))}
+                                </div>
+
+                                <button
+                                    onClick={() => setPage((p) => Math.min(totalPages, p + 1))}
+                                    disabled={page >= totalPages || loading}
+                                    className="flex items-center gap-1 px-4 py-2 bg-gray-800/60 border border-white/5 rounded-lg text-sm font-medium hover:bg-gray-700/80 disabled:opacity-30 disabled:cursor-not-allowed transition-all"
+                                >
+                                    Next
+                                </button>
+                            </div>
+                            <p className="text-xs text-gray-500">
                                 Page {page} of {totalPages}
-                            </span>
-
-                            <button
-                                onClick={() => setPage((p) => p + 1)}
-                                disabled={page >= totalPages || loading}
-                                className="px-4 py-2 bg-gray-800 rounded-lg disabled:opacity-50"
-                            >
-                                Next
-                            </button>
+                            </p>
                         </div>
                     )}
 

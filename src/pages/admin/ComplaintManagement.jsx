@@ -1,4 +1,4 @@
-import { useCallback, useEffect, useMemo, useState } from "react";
+import { useCallback, useEffect, useState } from "react";
 import { toast } from "react-hot-toast";
 import { useSelector } from "react-redux";
 import { useNavigate } from "react-router-dom";
@@ -38,12 +38,13 @@ export default function ComplaintManagement() {
             try {
                 const queryParams = new URLSearchParams({
                     page: page,
-                    limit: 8,
+                    limit: 7,
                 });
 
                 if (search) queryParams.append("search", search);
                 if (statusFilter) queryParams.append("status", statusFilter);
-                if (categoryFilter) queryParams.append("category", categoryFilter);
+                if (categoryFilter)
+                    queryParams.append("category", categoryFilter);
                 if (dateFilter) queryParams.append("date", dateFilter);
 
                 const res = await fetch(
@@ -87,7 +88,7 @@ export default function ComplaintManagement() {
     useEffect(() => {
         const timeoutId = setTimeout(() => {
             fetchComplaints(1);
-        }, 300); // Add debounce for search
+        }, 300);
         return () => clearTimeout(timeoutId);
     }, [search, statusFilter, categoryFilter, dateFilter, fetchComplaints]);
 
@@ -105,10 +106,14 @@ export default function ComplaintManagement() {
         setCurrentPage(1);
     };
 
-    // Use predefined statuses and categories or fetch them from a dedicated endpoint
-    // For now, we'll use a broader set to ensure they are available even if the current page has few variations
-    const statuses = ["Posted", "Noticed", "Resolved", "Declined", "Pending"];
-    const categories = ["Utility", "Infrastructure", "Sanitation", "Safety", "Other"];
+    const statuses = ["Noticed", "Resolved", "Declined", "Pending"];
+    const categories = [
+        "Utility",
+        "Infrastructure",
+        "Sanitation",
+        "Safety",
+        "Other",
+    ];
 
     const hasFilters = search || statusFilter || categoryFilter || dateFilter;
     const displayComplaints = complaints;
@@ -192,7 +197,8 @@ export default function ComplaintManagement() {
 
                         {hasFilters && !loading && (
                             <p className="text-sm text-gray-400 mt-2">
-                                Found {totalItems} total complaints matching filters
+                                Found {totalItems} total complaints matching
+                                filters
                             </p>
                         )}
                     </div>
@@ -244,32 +250,44 @@ export default function ComplaintManagement() {
                     )}
 
                     {/* Pagination */}
-                    {totalPages > 1 && (
-                        <div className="mt-6 flex justify-between items-center">
-                            <button
-                                onClick={() =>
-                                    handlePageChange(currentPage - 1)
-                                }
-                                disabled={currentPage === 1 || loading}
-                                className="px-4 py-2 bg-gray-800 rounded-lg disabled:opacity-50"
-                            >
-                                Previous
-                            </button>
+                    {totalItems > 0 && (
+                        <div className="mt-8 flex flex-col items-center gap-4">
+                            <div className="flex items-center gap-2">
+                                <button
+                                    onClick={() => handlePageChange(currentPage - 1)}
+                                    disabled={currentPage === 1 || loading}
+                                    className="flex items-center gap-1 px-4 py-2 bg-gray-800/60 border border-white/5 rounded-lg text-sm font-medium hover:bg-gray-700/80 disabled:opacity-30 disabled:cursor-not-allowed transition-all"
+                                >
+                                    Previous
+                                </button>
 
-                            <span className="text-gray-300">
-                                Page {currentPage} of {totalPages} ({totalItems}{" "}
-                                complaints)
-                            </span>
+                                <div className="flex items-center gap-1">
+                                    {Array.from({ length: totalPages }, (_, i) => i + 1).map((p) => (
+                                        <button
+                                            key={p}
+                                            onClick={() => handlePageChange(p)}
+                                            className={`w-9 h-9 rounded-lg text-sm font-semibold transition-all border ${
+                                                p === currentPage
+                                                    ? "bg-indigo-500/30 border-indigo-500/50 text-white shadow-lg"
+                                                    : "bg-gray-800/40 border-gray-700/50 text-gray-300 hover:bg-indigo-500/20 hover:border-indigo-400/40"
+                                            }`}
+                                        >
+                                            {p}
+                                        </button>
+                                    ))}
+                                </div>
 
-                            <button
-                                onClick={() =>
-                                    handlePageChange(currentPage + 1)
-                                }
-                                disabled={currentPage === totalPages || loading}
-                                className="px-4 py-2 bg-gray-800 rounded-lg disabled:opacity-50"
-                            >
-                                Next
-                            </button>
+                                <button
+                                    onClick={() => handlePageChange(currentPage + 1)}
+                                    disabled={currentPage >= totalPages || loading}
+                                    className="flex items-center gap-1 px-4 py-2 bg-gray-800/60 border border-white/5 rounded-lg text-sm font-medium hover:bg-gray-700/80 disabled:opacity-30 disabled:cursor-not-allowed transition-all"
+                                >
+                                    Next
+                                </button>
+                            </div>
+                            <p className="text-xs text-gray-500">
+                                Page {currentPage} of {totalPages} ({totalItems} complaints)
+                            </p>
                         </div>
                     )}
 
