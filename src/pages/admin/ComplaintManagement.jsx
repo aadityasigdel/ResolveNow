@@ -207,16 +207,6 @@ export default function ComplaintManagement() {
                                 ))}
                             </select>
 
-                            <select
-                                value={dateFilter}
-                                onChange={(e) => setDateFilter(e.target.value)}
-                                className="px-4 py-2 rounded-lg bg-[#1a2036] border border-white/10 text-white min-w-[120px]"
-                            >
-                                <option value="">All Time</option>
-                                <option value="today">Today</option>
-                                <option value="week">Last 7 Days</option>
-                                <option value="month">Last 30 Days</option>
-                            </select>
 
                             {hasFilters && (
                                 <button
