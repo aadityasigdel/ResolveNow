@@ -86,26 +86,22 @@ export default function OrgComplaintTable({
                             </td>
                             <td className="p-6">
                                 {c.status === "Noticed" ? (
-                                    <button
-                                        onClick={(e) => {
-                                            e.stopPropagation();
-                                            onResolve(c.complaint_id);
-                                        }}
-                                        disabled={disabled === c.complaint_id}
-                                        className="px-4 py-2 text-xs rounded-md bg-green-600 hover:bg-green-500 cursor-pointer transition-colors"
-                                    >
-                                        {disabled === c.complaint_id
-                                            ? "Processing..."
-                                            : "Resolve"}
-                                    </button>
-                                ) : !["Resolved", "Declined"].includes(c.status) ? (
+                                    <div></div>
+                                ) : !["Resolved", "Declined"].includes(
+                                      c.status,
+                                  ) ? (
                                     <div className="flex gap-2">
                                         <button
                                             onClick={(e) => {
                                                 e.stopPropagation();
-                                                onMark(c.complaint_id, c.user_id);
+                                                onMark(
+                                                    c.complaint_id,
+                                                    c.user_id,
+                                                );
                                             }}
-                                            disabled={disabled === c.complaint_id}
+                                            disabled={
+                                                disabled === c.complaint_id
+                                            }
                                             className="px-4 py-2 text-xs rounded-md bg-gradient-to-r from-[#0EA5E9] to-[#6D28D9] hover:opacity-90 cursor-pointer transition-all"
                                         >
                                             {disabled === c.complaint_id
@@ -121,7 +117,9 @@ export default function OrgComplaintTable({
                                                     c.user_id,
                                                 );
                                             }}
-                                            disabled={disabled === c.complaint_id}
+                                            disabled={
+                                                disabled === c.complaint_id
+                                            }
                                             className="px-4 py-2 text-xs rounded-md bg-red-600 hover:bg-red-500 cursor-pointer transition-colors"
                                         >
                                             {disabled === c.complaint_id

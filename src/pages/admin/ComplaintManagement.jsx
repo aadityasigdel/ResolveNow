@@ -36,8 +36,17 @@ export default function ComplaintManagement() {
             setError(null);
 
             try {
+                const queryParams = new URLSearchParams({
+                    page: page,
+                    limit: 8,
+                });
+
+                if (search) queryParams.append("search", search);
+                if (statusFilter) queryParams.append("status", statusFilter);
+                if (categoryFilter) queryParams.append("category", categoryFilter);
+
                 const res = await fetch(
-                    `${import.meta.env.VITE_API_BASE_URL}/admin/complaints?page=${page}&limit=8`,
+                    `${import.meta.env.VITE_API_BASE_URL}/admin/complaints?${queryParams.toString()}`,
                     {
                         headers: {
                             Authorization: `Bearer ${token}`,
@@ -52,7 +61,7 @@ export default function ComplaintManagement() {
                 const data = await res.json();
 
                 if (data.success) {
-                    setComplaints(data.complaints || data.data);
+                    setComplaints(data.complaints || data.data || []);
                     const pagination = data.pagination || {};
                     setCurrentPage(pagination.currentPage || 1);
                     setTotalPages(pagination.totalPages || 1);
@@ -71,61 +80,15 @@ export default function ComplaintManagement() {
                 setLoading(false);
             }
         },
-        [token],
+        [token, search, statusFilter, categoryFilter],
     );
 
     useEffect(() => {
-        fetchComplaints(1);
-    }, [fetchComplaints]);
-
-    const filteredComplaints = useMemo(() => {
-        return complaints.filter((complaint) => {
-            const matchesSearch =
-                !search ||
-                complaint.title?.toLowerCase().includes(search.toLowerCase()) ||
-                complaint.description
-                    ?.toLowerCase()
-                    .includes(search.toLowerCase());
-
-            const matchesStatus =
-                !statusFilter || complaint.status === statusFilter;
-
-            const matchesCategory =
-                !categoryFilter || complaint.category === categoryFilter;
-
-            let matchesDate = true;
-            if (dateFilter && complaint.createdAt) {
-                const complaintDate = new Date(complaint.createdAt);
-                const today = new Date();
-
-                switch (dateFilter) {
-                    case "today":
-                        matchesDate =
-                            complaintDate.toDateString() ===
-                            today.toDateString();
-                        break;
-                    case "week": {
-                        const weekAgo = new Date();
-                        weekAgo.setDate(today.getDate() - 7);
-                        matchesDate = complaintDate >= weekAgo;
-                        break;
-                    }
-                    case "month": {
-                        const monthAgo = new Date();
-                        monthAgo.setMonth(today.getMonth() - 1);
-                        matchesDate = complaintDate >= monthAgo;
-                        break;
-                    }
-                    default:
-                        matchesDate = true;
-                }
-            }
-
-            return (
-                matchesSearch && matchesStatus && matchesCategory && matchesDate
-            );
-        });
-    }, [complaints, search, statusFilter, categoryFilter, dateFilter]);
+        const timeoutId = setTimeout(() => {
+            fetchComplaints(1);
+        }, 300); // Add debounce for search
+        return () => clearTimeout(timeoutId);
+    }, [search, statusFilter, categoryFilter, fetchComplaints]);
 
     const handlePageChange = (page) => {
         if (page >= 1 && page <= totalPages) {
@@ -138,18 +101,16 @@ export default function ComplaintManagement() {
         setStatusFilter("");
         setCategoryFilter("");
         setDateFilter("");
+        setCurrentPage(1);
     };
 
-    const statuses = useMemo(() => {
-        return [...new Set(complaints.map((c) => c.status).filter(Boolean))];
-    }, [complaints]);
-
-    const categories = useMemo(() => {
-        return [...new Set(complaints.map((c) => c.category).filter(Boolean))];
-    }, [complaints]);
+    // Use predefined statuses and categories or fetch them from a dedicated endpoint
+    // For now, we'll use a broader set to ensure they are available even if the current page has few variations
+    const statuses = ["Posted", "Noticed", "Resolved", "Declined", "Pending"];
+    const categories = ["Utility", "Infrastructure", "Sanitation", "Safety", "Other"];
 
     const hasFilters = search || statusFilter || categoryFilter || dateFilter;
-    const displayComplaints = hasFilters ? filteredComplaints : complaints;
+    const displayComplaints = complaints;
 
     return (
         <div className="flex min-h-screen bg-gradient-to-b from-[#0B1026] via-[#0f142e] to-[#070a1a] text-white">
@@ -207,7 +168,6 @@ export default function ComplaintManagement() {
                                 ))}
                             </select>
 
-
                             {hasFilters && (
                                 <button
                                     onClick={clearFilters}
@@ -220,8 +180,7 @@ export default function ComplaintManagement() {
 
                         {hasFilters && !loading && (
                             <p className="text-sm text-gray-400 mt-2">
-                                Found {filteredComplaints.length} of{" "}
-                                {complaints.length} complaints
+                                Found {totalItems} total complaints matching filters
                             </p>
                         )}
                     </div>

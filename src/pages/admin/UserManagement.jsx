@@ -25,8 +25,16 @@ export default function UserManagement() {
         setError(null);
 
         try {
+            const queryParams = new URLSearchParams({
+                page: page,
+                limit: 8,
+            });
+
+            if (search) queryParams.append("search", search);
+            if (roleFilter) queryParams.append("role", roleFilter);
+
             const res = await fetch(
-                `${import.meta.env.VITE_API_BASE_URL}/admin/user?page=${page}&limit=8`,
+                `${import.meta.env.VITE_API_BASE_URL}/admin/user?${queryParams.toString()}`,
                 {
                     headers: { Authorization: `Bearer ${token}` },
                 },
@@ -51,8 +59,11 @@ export default function UserManagement() {
     };
 
     useEffect(() => {
-        fetchUsers(1);
-    }, []);
+        const timeoutId = setTimeout(() => {
+            fetchUsers(1);
+        }, 300);
+        return () => clearTimeout(timeoutId);
+    }, [search, roleFilter]);
 
     const handlePageChange = (page) => {
         if (page >= 1 && page <= totalPages) {
@@ -60,40 +71,25 @@ export default function UserManagement() {
         }
     };
 
-    const filteredUsers = useMemo(() => {
-        return users.filter((u) => {
-            const matchesSearch =
-                !search ||
-                u.name?.toLowerCase().includes(search.toLowerCase()) ||
-                u.email?.toLowerCase().includes(search.toLowerCase()) ||
-                u.username?.toLowerCase().includes(search.toLowerCase());
-
-            const matchesRole = !roleFilter || u.role === roleFilter;
-
-            return matchesSearch && matchesRole;
-        });
-    }, [users, search, roleFilter]);
-
     const handleRoleChange = async (id, newRole) => {
         await putData(
             `${import.meta.env.VITE_API_BASE_URL}/admin/${id}/role`,
             { role: newRole },
             token,
         );
-        fetchUsers();
+        fetchUsers(currentPage);
     };
 
     const clearFilters = () => {
         setSearch("");
         setRoleFilter("");
+        setCurrentPage(1);
     };
 
-    const roles = useMemo(() => {
-        return [...new Set(users.map((u) => u.role).filter(Boolean))];
-    }, [users]);
+    const roles = ["user", "organization", "admin"];
 
     const hasFilters = search || roleFilter;
-    const displayUsers = hasFilters ? filteredUsers : users;
+    const displayUsers = users;
 
     return (
         <div className="flex min-h-screen bg-gradient-to-b from-[#0B1026] via-[#0f142e] to-[#070a1a] text-white">
@@ -141,7 +137,7 @@ export default function UserManagement() {
 
                         {hasFilters && !loading && (
                             <p className="text-sm text-gray-400 mt-2">
-                                Found {filteredUsers.length} of {users.length} users
+                                Found {totalItems} total users matching filters
                             </p>
                         )}
                     </div>

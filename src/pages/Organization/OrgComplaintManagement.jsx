@@ -37,11 +37,13 @@ export default function OrgComplaintManagement() {
                     organization_id: organizationId,
                     page,
                     limit,
+                    search: searchTerm,
+                    status: statusFilter,
                 },
                 token,
             );
         }
-    }, [token, organizationId, page]);
+    }, [token, organizationId, page, searchTerm, statusFilter]);
 
     useEffect(() => {
         if (responseError) {
@@ -50,22 +52,8 @@ export default function OrgComplaintManagement() {
     }, [responseError]);
 
     const complaints = useMemo(() => result?.complaints || [], [result]);
-
-    const filteredComplaints = useMemo(() => {
-        return complaints.filter((c) => {
-            const matchesSearch = c.title
-                ?.toLowerCase()
-                .includes(searchTerm.toLowerCase());
-
-            const matchesStatus = statusFilter
-                ? c.status === statusFilter
-                : true;
-
-            return matchesSearch && matchesStatus;
-        });
-    }, [complaints, searchTerm, statusFilter]);
-
     const totalPages = result?.totalPages || 1;
+    const totalItems = result?.total || 0;
 
     const handleMarkClick = (complaintId, userId) => {
         setSelectedComplaint({ complaintId, userId });
@@ -346,15 +334,15 @@ export default function OrgComplaintManagement() {
 
                         {/* Result Count */}
                         <p className="text-gray-400 text-sm mt-4">
-                            Showing {filteredComplaints.length} results
+                            Showing {complaints.length} of {totalItems} total results
                         </p>
                     </div>
 
                     {/* Table */}
-                    {filteredComplaints.length > 0 ? (
+                    {complaints.length > 0 ? (
                         <div className="bg-[#0f142e] rounded-lg border border-white/10 p-4">
                             <OrgComplaintTable
-                                complaints={filteredComplaints}
+                                complaints={complaints}
                                 onMark={handleMarkClick}
                                 onDecline={handleDeclineClick}
                                 onResolve={handleResolveClick}
@@ -397,7 +385,7 @@ export default function OrgComplaintManagement() {
                         </div>
                     )}
 
-                    {/* Error handled by React Hot Toast */}
+               
                 </div>
             </main>
         </div>
