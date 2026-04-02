@@ -200,7 +200,7 @@ export default function MapPage() {
                             <select
                                 value={category}
                                 onChange={handleCategoryChange}
-                                className="w-full px-4 py-2.5 rounded-lg  text-white appearance-none cursor-pointer focus:outline-none focus:ring-2 focus:ring-blue-500/50"
+                                className="w-full px-4 py-2.5 rounded-lg bg-[#1a2036]  text-white appearance-none cursor-pointer focus:outline-none focus:ring-2 focus:ring-blue-500/50"
                             >
                                 <option value="">
                                     All Categories ({complaints.length})
