@@ -373,7 +373,7 @@ export default function OrgComplaintManagement() {
                     )}
 
                     {/* Pagination */}
-                    {totalPages > 1 && !searchTerm && !statusFilter && (
+                    {totalPages > 1 && (
                         <div className="mt-6 flex justify-between items-center">
                             <button
                                 onClick={() => setPage((p) => p - 1)}

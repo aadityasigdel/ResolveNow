@@ -11,25 +11,35 @@ export default function UserManagement() {
     const [users, setUsers] = useState([]);
     const [loading, setLoading] = useState(false);
     const [error, setError] = useState(null);
+    const [currentPage, setCurrentPage] = useState(1);
+    const [totalPages, setTotalPages] = useState(1);
+    const [totalItems, setTotalItems] = useState(0);
 
     const [search, setSearch] = useState("");
     const [roleFilter, setRoleFilter] = useState("");
 
     const { putData, loading: saving } = usePutData();
 
-    const fetchUsers = async () => {
+    const fetchUsers = async (page = 1) => {
         setLoading(true);
         setError(null);
 
         try {
-            const res = await fetch(import.meta.env.VITE_API_BASE_URL + "/admin/user", {
-                headers: { Authorization: `Bearer ${token}` },
-            });
+            const res = await fetch(
+                `${import.meta.env.VITE_API_BASE_URL}/admin/user?page=${page}&limit=10`,
+                {
+                    headers: { Authorization: `Bearer ${token}` },
+                },
+            );
 
             const data = await res.json();
 
             if (data.success) {
                 setUsers(data.users || []);
+                const pagination = data.pagination || {};
+                setCurrentPage(pagination.currentPage || 1);
+                setTotalPages(pagination.totalPages || 1);
+                setTotalItems(pagination.totalItems || 0);
             } else {
                 setError(data.message || "Failed to load users");
             }
@@ -41,8 +51,14 @@ export default function UserManagement() {
     };
 
     useEffect(() => {
-        fetchUsers();
+        fetchUsers(1);
     }, []);
+
+    const handlePageChange = (page) => {
+        if (page >= 1 && page <= totalPages) {
+            fetchUsers(page);
+        }
+    };
 
     const filteredUsers = useMemo(() => {
         return users.filter((u) => {
@@ -175,6 +191,36 @@ export default function UserManagement() {
                                     disabled={saving}
                                 />
                             </div>
+                        </div>
+                    )}
+
+                    {/* Pagination */}
+                    {totalPages > 1 && (
+                        <div className="mt-6 flex justify-between items-center">
+                            <button
+                                onClick={() =>
+                                    handlePageChange(currentPage - 1)
+                                }
+                                disabled={currentPage === 1 || loading}
+                                className="px-4 py-2 bg-gray-800 rounded-lg disabled:opacity-50"
+                            >
+                                Previous
+                            </button>
+
+                            <span className="text-gray-300">
+                                Page {currentPage} of {totalPages} ({totalItems}{" "}
+                                users)
+                            </span>
+
+                            <button
+                                onClick={() =>
+                                    handlePageChange(currentPage + 1)
+                                }
+                                disabled={currentPage === totalPages || loading}
+                                className="px-4 py-2 bg-gray-800 rounded-lg disabled:opacity-50"
+                            >
+                                Next
+                            </button>
                         </div>
                     )}
                 </div>
