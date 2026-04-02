@@ -127,7 +127,7 @@ export default function MapContainer({
                 styles: [
                     {
                         elementType: "geometry",
-                        stylers: [{ color: "#1d2c4d" }],
+                        stylers: [{ color: "#ffff" }],
                     },
                     {
                         elementType: "labels.text.fill",
