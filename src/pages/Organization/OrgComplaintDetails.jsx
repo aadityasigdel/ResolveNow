@@ -1,7 +1,12 @@
 import { useEffect, useState } from "react";
 import { useParams, useNavigate } from "react-router-dom";
 import { useSelector } from "react-redux";
-import { FiArrowLeft, FiCheckCircle, FiXCircle, FiAlertCircle } from "react-icons/fi";
+import {
+    FiArrowLeft,
+    FiCheckCircle,
+    FiXCircle,
+    FiAlertCircle,
+} from "react-icons/fi";
 import Navbar from "../../components/layout/Navbar";
 import useFetchData from "../../hooks/FetchData";
 import usePostData from "../../hooks/PostData";
@@ -11,14 +16,15 @@ const API_URL = import.meta.env.VITE_API_BASE_URL + "";
 // ─── Status Badge ─────────────────────────────────────────────────────────────
 function StatusBadge({ status }) {
     const styles = {
-        Posted: "bg-blue-500/20 text-blue-300 border-blue-500/30",
         Pending: "bg-yellow-500/20 text-yellow-300 border-yellow-500/30",
         Noticed: "bg-cyan-500/20 text-cyan-300 border-cyan-500/30",
         Declined: "bg-red-500/20 text-red-300 border-red-500/30",
         Resolved: "bg-green-500/20 text-green-300 border-green-500/30",
     };
     return (
-        <span className={`px-3 py-1 rounded-full text-xs font-semibold border ${styles[status] ?? "bg-gray-500/20 text-gray-300 border-gray-500/30"}`}>
+        <span
+            className={`px-3 py-1 rounded-full text-xs font-semibold border ${styles[status] ?? "bg-gray-500/20 text-gray-300 border-gray-500/30"}`}
+        >
             {status}
         </span>
     );
@@ -32,11 +38,14 @@ function DeclineModal({ onConfirm, onCancel, loading }) {
             <div className="bg-[#0f142e] border border-white/10 rounded-2xl p-6 w-full max-w-md shadow-2xl">
                 <div className="flex items-center gap-2 mb-4">
                     <FiXCircle className="text-red-400 text-xl" />
-                    <h2 className="text-lg font-semibold text-red-400">Decline Complaint</h2>
+                    <h2 className="text-lg font-semibold text-red-400">
+                        Decline Complaint
+                    </h2>
                 </div>
 
                 <p className="text-gray-400 text-sm mb-4">
-                    Please provide a reason for declining this complaint. The user will be notified.
+                    Please provide a reason for declining this complaint. The
+                    user will be notified.
                 </p>
 
                 <textarea
@@ -132,13 +141,22 @@ export default function OrgComplaintDetails() {
         try {
             await postData(
                 `${API_URL}/org/report/mark`,
-                { reportId: Number(complaintId), userId: complaint?.user_id ?? user?.user_id },
+                {
+                    reportId: Number(complaintId),
+                    userId: complaint?.user_id ?? user?.user_id,
+                },
                 token,
             );
             setLocalStatus("Noticed");
-            setActionFeedback({ type: "success", msg: "Complaint marked as Noticed." });
+            setActionFeedback({
+                type: "success",
+                msg: "Complaint marked as Noticed.",
+            });
         } catch {
-            setActionFeedback({ type: "error", msg: "Failed to mark complaint. Please try again." });
+            setActionFeedback({
+                type: "error",
+                msg: "Failed to mark complaint. Please try again.",
+            });
         } finally {
             setShowMarkConfirm(false);
         }
@@ -152,9 +170,15 @@ export default function OrgComplaintDetails() {
                 token,
             );
             setLocalStatus("Declined");
-            setActionFeedback({ type: "success", msg: "Complaint has been declined." });
+            setActionFeedback({
+                type: "success",
+                msg: "Complaint has been declined.",
+            });
         } catch {
-            setActionFeedback({ type: "error", msg: "Failed to decline complaint. Please try again." });
+            setActionFeedback({
+                type: "error",
+                msg: "Failed to decline complaint. Please try again.",
+            });
         } finally {
             setShowDeclineModal(false);
         }
@@ -185,7 +209,6 @@ export default function OrgComplaintDetails() {
             )}
 
             <div className="max-w-3xl mx-auto p-6">
-
                 {/* Back button */}
                 <button
                     onClick={() => navigate(-1)}
@@ -209,16 +232,19 @@ export default function OrgComplaintDetails() {
 
                 {/* Action feedback banner */}
                 {actionFeedback && (
-                    <div className={`flex items-center gap-3 p-4 rounded-xl border mb-6
-                        ${actionFeedback.type === "success"
-                            ? "bg-green-500/10 border-green-500/30 text-green-400"
-                            : "bg-red-500/10 border-red-500/30 text-red-400"
+                    <div
+                        className={`flex items-center gap-3 p-4 rounded-xl border mb-6
+                        ${
+                            actionFeedback.type === "success"
+                                ? "bg-green-500/10 border-green-500/30 text-green-400"
+                                : "bg-red-500/10 border-red-500/30 text-red-400"
                         }`}
                     >
-                        {actionFeedback.type === "success"
-                            ? <FiCheckCircle className="shrink-0" />
-                            : <FiAlertCircle className="shrink-0" />
-                        }
+                        {actionFeedback.type === "success" ? (
+                            <FiCheckCircle className="shrink-0" />
+                        ) : (
+                            <FiAlertCircle className="shrink-0" />
+                        )}
                         <p className="text-sm">{actionFeedback.msg}</p>
                         <button
                             onClick={() => setActionFeedback(null)}
@@ -231,20 +257,27 @@ export default function OrgComplaintDetails() {
 
                 {complaint && (
                     <div className="space-y-6">
-
                         {/* ── Title + Status + Actions ─────────────────────── */}
                         <div className="bg-[#1B1C4A]/60 rounded-2xl border border-white/10 p-6">
                             <div className="flex flex-wrap items-start justify-between gap-4">
                                 <div>
-                                    <h1 className="text-2xl font-bold mb-2">{complaint.title}</h1>
+                                    <h1 className="text-2xl font-bold mb-2">
+                                        {complaint.title}
+                                    </h1>
                                     <div className="flex flex-wrap items-center gap-3 text-sm text-gray-400">
                                         <StatusBadge status={status} />
-                                        <span>ID: #{complaint.complaint_id}</span>
+                                        <span>
+                                            ID: #{complaint.complaint_id}
+                                        </span>
                                         {complaint.priority && (
-                                            <span className="capitalize">Priority: {complaint.priority}</span>
+                                            <span className="capitalize">
+                                                Priority: {complaint.priority}
+                                            </span>
                                         )}
                                         {complaint.category && (
-                                            <span>Category: {complaint.category}</span>
+                                            <span>
+                                                Category: {complaint.category}
+                                            </span>
                                         )}
                                     </div>
                                 </div>
@@ -253,7 +286,9 @@ export default function OrgComplaintDetails() {
                                 {canAct && (
                                     <div className="flex gap-3 shrink-0">
                                         <button
-                                            onClick={() => setShowMarkConfirm(true)}
+                                            onClick={() =>
+                                                setShowMarkConfirm(true)
+                                            }
                                             disabled={actionLoading}
                                             className="flex items-center gap-2 px-4 py-2 rounded-xl text-sm font-medium
                                                 bg-cyan-500/20 border border-cyan-500/40 text-cyan-300
@@ -262,7 +297,9 @@ export default function OrgComplaintDetails() {
                                             <FiCheckCircle /> Mark as Noticed
                                         </button>
                                         <button
-                                            onClick={() => setShowDeclineModal(true)}
+                                            onClick={() =>
+                                                setShowDeclineModal(true)
+                                            }
                                             disabled={actionLoading}
                                             className="flex items-center gap-2 px-4 py-2 rounded-xl text-sm font-medium
                                                 bg-red-500/20 border border-red-500/40 text-red-300
@@ -297,7 +334,9 @@ export default function OrgComplaintDetails() {
                                 <h2 className="text-sm font-semibold text-gray-400 uppercase tracking-wide mb-3">
                                     Location
                                 </h2>
-                                <p className="text-gray-200">{complaint.address}</p>
+                                <p className="text-gray-200">
+                                    {complaint.address}
+                                </p>
                             </div>
                         )}
 
@@ -309,15 +348,23 @@ export default function OrgComplaintDetails() {
                             <div className="grid grid-cols-1 sm:grid-cols-3 gap-4 text-sm">
                                 <div>
                                     <p className="text-gray-500 mb-1">Name</p>
-                                    <p className="text-white font-medium">{complaint.user_name ?? "—"}</p>
+                                    <p className="text-white font-medium">
+                                        {complaint.user_name ?? "—"}
+                                    </p>
                                 </div>
                                 <div>
                                     <p className="text-gray-500 mb-1">Email</p>
-                                    <p className="text-white font-medium">{complaint.user_email ?? "—"}</p>
+                                    <p className="text-white font-medium">
+                                        {complaint.user_email ?? "—"}
+                                    </p>
                                 </div>
                                 <div>
-                                    <p className="text-gray-500 mb-1">Contact</p>
-                                    <p className="text-white font-medium">{complaint.contact_number ?? "—"}</p>
+                                    <p className="text-gray-500 mb-1">
+                                        Contact
+                                    </p>
+                                    <p className="text-white font-medium">
+                                        {complaint.contact_number ?? "—"}
+                                    </p>
                                 </div>
                             </div>
                         </div>
@@ -330,12 +377,20 @@ export default function OrgComplaintDetails() {
                                 </h2>
                                 <div className="grid grid-cols-1 sm:grid-cols-2 gap-4 text-sm">
                                     <div>
-                                        <p className="text-gray-500 mb-1">Type</p>
-                                        <p className="text-white font-medium">{complaint.org_type ?? "—"}</p>
+                                        <p className="text-gray-500 mb-1">
+                                            Type
+                                        </p>
+                                        <p className="text-white font-medium">
+                                            {complaint.org_type ?? "—"}
+                                        </p>
                                     </div>
                                     <div>
-                                        <p className="text-gray-500 mb-1">Description</p>
-                                        <p className="text-white font-medium">{complaint.org_description ?? "—"}</p>
+                                        <p className="text-gray-500 mb-1">
+                                            Description
+                                        </p>
+                                        <p className="text-white font-medium">
+                                            {complaint.org_description ?? "—"}
+                                        </p>
                                     </div>
                                 </div>
                             </div>
@@ -345,7 +400,9 @@ export default function OrgComplaintDetails() {
                         <p className="text-xs text-gray-500 text-right">
                             Submitted:{" "}
                             {complaint.submission_date
-                                ? new Date(complaint.submission_date).toLocaleString()
+                                ? new Date(
+                                      complaint.submission_date,
+                                  ).toLocaleString()
                                 : "—"}
                         </p>
                     </div>

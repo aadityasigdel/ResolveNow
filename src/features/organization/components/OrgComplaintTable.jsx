@@ -84,36 +84,40 @@ export default function OrgComplaintTable({
                                 ).toLocaleDateString()}
                             </td>
                             <td className="p-6">
-                                <div className="flex gap-2">
-                                    <button
-                                        onClick={(e) => {
-                                            e.stopPropagation();
-                                            onMark(c.complaint_id, c.user_id);
-                                        }}
-                                        disabled={disabled === c.complaint_id}
-                                        className="px-4 py-2 text-xs rounded-md bg-gradient-to-r from-[#0EA5E9] to-[#6D28D9] cursor-pointer"
-                                    >
-                                        {disabled === c.complaint_id
-                                            ? "Processing..."
-                                            : "MarkAsNoticed"}
-                                    </button>
+                                {!["Noticed", "Resolved", "Declined"].includes(c.status) ? (
+                                    <div className="flex gap-2">
+                                        <button
+                                            onClick={(e) => {
+                                                e.stopPropagation();
+                                                onMark(c.complaint_id, c.user_id);
+                                            }}
+                                            disabled={disabled === c.complaint_id}
+                                            className="px-4 py-2 text-xs rounded-md bg-gradient-to-r from-[#0EA5E9] to-[#6D28D9] cursor-pointer"
+                                        >
+                                            {disabled === c.complaint_id
+                                                ? "Processing..."
+                                                : "MarkAsNoticed"}
+                                        </button>
 
-                                    <button
-                                        onClick={(e) => {
-                                            e.stopPropagation();
-                                            onDecline(
-                                                c.complaint_id,
-                                                c.user_id,
-                                            );
-                                        }}
-                                        disabled={disabled === c.complaint_id}
-                                        className="px-4 py-2 text-xs rounded-md bg-red-600 cursor-pointer"
-                                    >
-                                        {disabled === c.complaint_id
-                                            ? "Processing..."
-                                            : "Decline"}
-                                    </button>
-                                </div>
+                                        <button
+                                            onClick={(e) => {
+                                                e.stopPropagation();
+                                                onDecline(
+                                                    c.complaint_id,
+                                                    c.user_id,
+                                                );
+                                            }}
+                                            disabled={disabled === c.complaint_id}
+                                            className="px-4 py-2 text-xs rounded-md bg-red-600 cursor-pointer"
+                                        >
+                                            {disabled === c.complaint_id
+                                                ? "Processing..."
+                                                : "Decline"}
+                                        </button>
+                                    </div>
+                                ) : (
+                                    <span className="text-gray-500">-</span>
+                                )}
                             </td>
                         </tr>
                     ))}
