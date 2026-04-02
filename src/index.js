@@ -70,11 +70,16 @@ app.use(express.urlencoded({ limit: '100mb', extended: true }));
 
 const { ApiError } = require("./utils/ApiError");
 
+const { startHighUrgencyReminders } = require('./utils/cronJobs.js');
+
 // Routes
 app.use('/api', apiRoutes);
 app.use('/auth', authRoutes);
 app.use('/admin', adminRoutes);
 app.use('/org', orgRoutes)
+
+// Initializing cron jobs
+startHighUrgencyReminders();
 
 
 
