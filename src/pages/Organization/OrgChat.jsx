@@ -127,26 +127,55 @@ export default function Chat() {
     };
 
     return (
-        <div className="min-h-screen flex  bg-gradient-to-b from-[#0F172A] to-[#0B1120] text-white">
+        <div className="min-h-screen flex flex-col md:flex-row bg-gradient-to-b from-[#0F172A] to-[#0B1120] text-white">
             <Sidebar menuItems={SIDEBAR_MENU} headerText="Organization" />
 
             <div className="flex-1 max-w-7xl mx-auto w-full p-4">
                 <div className="h-[calc(100vh-120px)] bg-[#14184B]/30 backdrop-blur-sm rounded-2xl border border-white/10 flex overflow-hidden">
                     {/* Sidebar */}
-                    <ChatSidebar
-                        conversations={conversations || []}
-                        friends={friendsList}
-                        activeTab={activeTab}
-                        setActiveTab={setActiveTab}
-                        setActiveConversation={setActiveConversation}
-                        currentUserId={currentUserId}
-                        onFriendClick={handleFriendClick}
-                    />
+                    <div className={`${activeConversation ? "hidden md:flex" : "flex"} w-full md:w-80 h-full border-r border-white/10`}>
+                        <ChatSidebar
+                            conversations={conversations || []}
+                            friends={friendsList}
+                            activeTab={activeTab}
+                            setActiveTab={setActiveTab}
+                            setActiveConversation={setActiveConversation}
+                            currentUserId={currentUserId}
+                            onFriendClick={handleFriendClick}
+                        />
+                    </div>
 
                     {/* Chat Area */}
-                    <div className="flex-1 flex flex-col bg-[#0F172A]/60">
+                    <div className={`${activeConversation ? "flex" : "hidden md:flex"} flex-1 flex flex-col bg-[#0F172A]/60`}>
                         {activeConversation ? (
                             <div className="flex-1 flex flex-col overflow-hidden h-full">
+                                {/* Chat Header - Mobile Back Button */}
+                                <div className="p-4 border-b border-white/10 flex items-center gap-3">
+                                    <button 
+                                        onClick={() => setActiveConversation(null)}
+                                        className="md:hidden p-2 hover:bg-white/10 rounded-full transition-colors"
+                                    >
+                                        <svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"><path d="m15 18-6-6 6-6"/></svg>
+                                    </button>
+                                    <div className="flex items-center gap-3">
+                                        <img 
+                                            src={`${import.meta.env.VITE_API_BASE_URL}/api/user/${activeConversation.participants?.find(p => p.id !== currentUserId)?.id}/avatar`}
+                                            alt="Avatar"
+                                            className="w-10 h-10 rounded-full object-cover border border-white/10"
+                                            onError={(e) => { e.target.src = "/default-avatar.png" }}
+                                        />
+                                        <div>
+                                            <h3 className="font-semibold text-white">
+                                                {activeConversation.participants?.find(p => p.id !== currentUserId)?.name || "Chat"}
+                                            </h3>
+                                            <div className="flex items-center gap-1.5">
+                                                <div className="w-1.5 h-1.5 rounded-full bg-green-500"></div>
+                                                <p className="text-xs text-green-400">Active now</p>
+                                            </div>
+                                        </div>
+                                    </div>
+                                </div>
+
                                 <div className="flex-1 overflow-y-auto p-4 space-y-3">
                                     {(messages || []).length === 0 ? (
                                         <div className="flex-1 flex items-center justify-center text-white/50 h-full">
@@ -156,7 +185,7 @@ export default function Chat() {
                                         (messages || []).map((msg, idx) => (
                                             <div
                                                 key={msg.id ? `msg-${msg.id}` : `msg-idx-${idx}`}
-                                                className={`max-w-[70%] px-4 py-2 rounded-2xl text-sm ${msg.sender_id ===
+                                                className={`max-w-[75%] px-4 py-2 rounded-2xl text-sm ${msg.sender_id ===
                                                     currentUserId
                                                     ? "ml-auto bg-blue-600 text-white rounded-br-none"
                                                     : "mr-auto bg-white/10 text-white rounded-bl-none"
@@ -167,7 +196,7 @@ export default function Chat() {
                                         ))
                                     )}
                                 </div>
-                                <div className="p-4 border-t border-white/10 mt-auto">
+                                <div className="p-4 border-t border-white/10 mt-auto bg-[#0F172A]/80">
                                     <form
                                         onSubmit={handleSendMessage}
                                         className="flex gap-2"
@@ -187,16 +216,22 @@ export default function Chat() {
                                             disabled={
                                                 !newMessage.trim() || isSending
                                             }
-                                            className="bg-blue-600 hover:bg-blue-700 text-white px-6 py-2 rounded-xl transition-colors disabled:opacity-50 disabled:cursor-not-allowed"
+                                            className="bg-blue-600 hover:bg-blue-700 text-white px-4 sm:px-6 py-2 rounded-xl transition-colors disabled:opacity-50 disabled:cursor-not-allowed"
                                         >
-                                            {isSending ? "Sending..." : "Send"}
+                                            {isSending ? "..." : "Send"}
                                         </button>
                                     </form>
                                 </div>
                             </div>
                         ) : (
-                            <div className="flex-1 flex items-center justify-center text-white/60">
-                                Select a conversation to start chatting
+                            <div className="flex-1 flex items-center justify-center text-white/60 flex-col gap-4 p-6 text-center">
+                                <div className="w-20 h-20 bg-blue-500/10 rounded-full flex items-center justify-center text-blue-500">
+                                    <FaComments size={40} />
+                                </div>
+                                <div>
+                                    <h2 className="text-xl font-semibold text-white mb-2">Organization Chat</h2>
+                                    <p className="max-w-xs text-sm">Select a conversation to start chatting with members or friends.</p>
+                                </div>
                             </div>
                         )}
                     </div>
