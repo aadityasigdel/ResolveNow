@@ -124,20 +124,6 @@ export default function MapContainer({
             options={{
                 disableDefaultUI: true,
                 zoomControl: true,
-                styles: [
-                    {
-                        elementType: "geometry",
-                        stylers: [{ color: "#ffff" }],
-                    },
-                    {
-                        elementType: "labels.text.fill",
-                        stylers: [{ color: "#8ec3b9" }],
-                    },
-                    {
-                        elementType: "labels.text.stroke",
-                        stylers: [{ color: "#1a3646" }],
-                    },
-                ],
             }}
         >
             {complaints.map((c) => (
