@@ -46,7 +46,7 @@ export default function UserCard({ user, onEdit }) {
             <div className="mt-6 pt-4 border-t border-white/10 flex gap-3">
                 <button
                     onClick={onEdit}
-                    className="px-4 py-2 bg-[#1B1C4A] hover:bg-[#25267a] rounded-lg"
+                    className="px-4 py-2 bg-gradient-to-r cursor-pointer from-[#0EA5E9] to-[#6D28D9]  rounded-lg"
                 >
                     Edit User
                 </button>

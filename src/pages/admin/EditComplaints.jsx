@@ -162,7 +162,7 @@ export default function EditComplaint() {
                         <button
                             type="submit"
                             disabled={saving}
-                            className="px-4 py-2 bg-blue-600 rounded"
+                            className="px-4 py-2 bg-gradient-to-r cursor-pointer from-[#0EA5E9] to-[#6D28D9]"
                         >
                             {saving ? "Saving..." : "Save Changes"}
                         </button>

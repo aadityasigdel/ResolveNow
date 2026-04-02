@@ -95,7 +95,7 @@ export default function EditUserForm({
                     <button
                         type="submit"
                         disabled={saving}
-                        className="px-6 py-2.5 bg-[#1B1C4A] hover:bg-[#25267a] text-white rounded-lg disabled:opacity-50"
+                        className="px-6 py-2.5 bg-gradient-to-r cursor-pointer from-[#0EA5E9] to-[#6D28D9] hover:bg-[#25267a] text-white rounded-lg disabled:opacity-50"
                     >
                         {saving ? "Saving..." : "Update User"}
                     </button>
