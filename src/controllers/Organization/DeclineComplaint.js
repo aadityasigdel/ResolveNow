@@ -1,6 +1,6 @@
 const pool = require('../../db');
 
-const DeclineReport = async (reportId, reason) => {
+const DeclineReport = async (complaintId, organizationId, reason) => {
     const client = await pool.connect();
 
     try {
@@ -10,12 +10,12 @@ const DeclineReport = async (reportId, reason) => {
         const reportCheck = await client.query(
             `SELECT report_status, complaint_id, reported_by
              FROM complaint_report
-             WHERE report_id = $1`,
-            [reportId]
+             WHERE complaint_id = $1 AND organization_id = $2`,
+            [complaintId, organizationId]
         );
 
         if (reportCheck.rowCount === 0) {
-            throw new Error("Report not found");
+            throw new Error("Report not found for this organization and complaint");
         }
 
         const report = reportCheck.rows[0];
@@ -33,21 +33,21 @@ const DeclineReport = async (reportId, reason) => {
             `SELECT status
              FROM complaint
              WHERE complaint_id = $1`,
-            [report.complaint_id]
+            [complaintId]
         );
 
         if (complaintCheck.rows[0].status === "Resolved") {
             throw new Error("Cannot decline report of a resolved complaint");
         }
 
-       t
+       
         const updated = await client.query(
             `UPDATE complaint_report
              SET report_status = 'Declined',
-                 decline_reason = $2
-             WHERE report_id = $1
+                 decline_reason = $3
+             WHERE complaint_id = $1 AND organization_id = $2
              RETURNING *`,
-            [reportId, reason]
+            [complaintId, organizationId, reason]
         );
 
         
@@ -55,7 +55,7 @@ const DeclineReport = async (reportId, reason) => {
             `UPDATE complaint
              SET status = 'Declined'
              WHERE complaint_id = $1`,
-            [report.complaint_id]
+            [complaintId]
         );
 
        
@@ -63,7 +63,7 @@ const DeclineReport = async (reportId, reason) => {
             `INSERT INTO notification (user_id, complaint_id, type, message)
              VALUES ($1, $2, 'report_declined',
              'Your complaint report was declined')`,
-            [report.reported_by, report.complaint_id]
+            [report.reported_by, complaintId]
         );
 
         await client.query("COMMIT");

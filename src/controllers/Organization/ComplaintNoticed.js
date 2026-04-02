@@ -1,7 +1,7 @@
 const pool = require('../../db');
 
 // Mark Compaints as noticed
-const MarkAsNoticed = async (complaintId, userId) => {
+const MarkAsNoticed = async (complaintId, userId, organizationId) => {
     const client = await pool.connect();
 
     try {
@@ -17,7 +17,7 @@ const MarkAsNoticed = async (complaintId, userId) => {
         );
 
         if (complaintResult.rowCount === 0) {
-            throw new Error("Complaint not found or already marked");
+            throw new Error("Complaint not found");
         }
 
         const complaint = complaintResult.rows[0];
@@ -26,9 +26,13 @@ const MarkAsNoticed = async (complaintId, userId) => {
         const reportResult = await client.query(
             `UPDATE complaint_report
              SET report_status = 'Noticed'
-             WHERE complaint_id = $1`,
-            [complaintId]
+             WHERE complaint_id = $1 AND organization_id = $2`,
+            [complaintId, organizationId]
         );
+
+        if (reportResult.rowCount === 0) {
+             throw new Error("No report found for this organization and complaint");
+        }
 
         console.log(`Report rows updated: ${reportResult.rowCount}`);
 

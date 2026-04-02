@@ -82,12 +82,13 @@ router.get("/user/:id", authenticateToken, async (req, res) => {
 // Decline complaint
 router.post("/report/decline", authenticateToken, async (req, res) => {
     try {
-        const { reportId, reason } = req.body;
+        const { reportId, reason } = req.body; // reportId is actually complaintId from frontend
+        const organizationId = req.user.user_id;
 
         if (!Number.isInteger(Number(reportId))) {
             return res.status(400).json({
                 success: false,
-                error: "Invalid report ID",
+                error: "Invalid complaint ID",
             });
         }
 
@@ -98,7 +99,7 @@ router.post("/report/decline", authenticateToken, async (req, res) => {
             });
         }
 
-        const data = await DeclineReport(Number(reportId), reason.trim());
+        const data = await DeclineReport(Number(reportId), organizationId, reason.trim());
 
         res.status(200).json({
             success: true,
@@ -118,12 +119,13 @@ router.post("/report/decline", authenticateToken, async (req, res) => {
 //Mark Complaints as Noticed
 router.post("/report/mark", authenticateToken, async (req, res) => {
     try {
-        const { reportId, userId } = req.body;
+        const { reportId, userId } = req.body; // reportId is actually complaintId from frontend
+        const organizationId = req.user.user_id;
 
         if (!Number.isInteger(Number(reportId))) {
             return res.status(400).json({
                 success: false,
-                message: "Valid reportId is required"
+                message: "Valid complaintId is required"
             });
         }
 
@@ -134,7 +136,7 @@ router.post("/report/mark", authenticateToken, async (req, res) => {
             });
         }
 
-        const result = await MarkAsNoticed(Number(reportId), Number(userId));
+        const result = await MarkAsNoticed(Number(reportId), Number(userId), organizationId);
 
         return res.status(200).json(result);
 
