@@ -50,7 +50,6 @@ export default function EditUserForm({
                         className="col-span-2"
                     />
 
-                    {/* USER ONLY */}
                     {role === "user" && (
                         <EditUserField
                             label="Bio"
@@ -63,7 +62,7 @@ export default function EditUserForm({
                         />
                     )}
 
-                    {/* ORGANIZATION ONLY */}
+                   
                     {role === "organization" && (
                         <>
                             <EditUserField

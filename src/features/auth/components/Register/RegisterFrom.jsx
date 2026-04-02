@@ -17,6 +17,8 @@ export default function RegisterForm() {
     const [showPopup, setShowPopup] = useState(false);
     const { postData, loading, responseError, result } = usePostData();
     const [passwordError, setPasswordError] = useState("");
+    const [showPassword, setShowPassword] = useState(false);
+    const [showConfirmPassword, setShowConfirmPassword] = useState(false);
 
     const handleChange = (e) => {
         setFormData({
@@ -30,7 +32,7 @@ export default function RegisterForm() {
         if (!formData.name || !formData.email || !formData.password) {
             return toast.error("All fields are required!");
         }
-        
+
         const emailRegex = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
         if (!emailRegex.test(formData.email)) {
             return toast.error("Please enter a valid email address!");
@@ -55,7 +57,9 @@ export default function RegisterForm() {
 
     useEffect(() => {
         if (result) {
-            toast.success("Registration Successful! Please check your email to verify.");
+            toast.success(
+                "Registration Successful! Please check your email to verify.",
+            );
             setTimeout(() => navigate("/login"), 3000);
         }
     }, [result, navigate]);
@@ -90,22 +94,42 @@ export default function RegisterForm() {
                     placeholder="Enter Your Email"
                     onChange={handleChange}
                 />
-                <InputField
-                    icon={<FaLock />}
-                    label="Password"
-                    type="password"
-                    name="password"
-                    placeholder="Enter the Password"
-                    onChange={handleChange}
-                />
-                <InputField
-                    icon={<FaEye />}
-                    label="Confirm Password"
-                    type="password"
-                    name="confirmPassword"
-                    placeholder="Enter the Confirm Password"
-                    onChange={handleChange}
-                />
+                <div className="relative">
+                    <InputField
+                        icon={<FaLock />}
+                        label="Password"
+                        type={showPassword ? "text" : "password"}
+                        name="password"
+                        placeholder="Enter the Password"
+                        onChange={handleChange}
+                    />
+
+                    <span
+                        onClick={() => setShowPassword(!showPassword)}
+                        className="absolute right-3 top-[38px] cursor-pointer text-gray-400 hover:text-white"
+                    >
+                        {showPassword ? "Hide" : "Show"}
+                    </span>
+                </div>
+                <div className="relative">
+                    <InputField
+                        icon={<FaEye />}
+                        label="Confirm Password"
+                        type={showConfirmPassword ? "text" : "password"}
+                        name="confirmPassword"
+                        placeholder="Enter the Confirm Password"
+                        onChange={handleChange}
+                    />
+
+                    <span
+                        onClick={() =>
+                            setShowConfirmPassword(!showConfirmPassword)
+                        }
+                        className="absolute right-3 top-[38px] cursor-pointer text-gray-400 hover:text-white"
+                    >
+                        {showConfirmPassword ? "Hide" : "Show"}
+                    </span>
+                </div>
             </div>
 
             <button
@@ -116,7 +140,6 @@ export default function RegisterForm() {
                 {loading ? "Registering..." : "Sign Up"}
             </button>
 
-            {/* Old popups completely removed - Powered by React Hot Toast */}
 
             <p className="mt-6 text-center text-gray-300 text-sm">
                 Already have an account?{" "}

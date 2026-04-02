@@ -30,6 +30,7 @@ const LoginForm = () => {
     const { isAuthenticated, user, error } = useSelector((state) => state.auth);
     const [showErrorPopup, setShowErrorPopup] = useState(false);
     const [isUnverified, setIsUnverified] = useState(false);
+    const [showPassword, setShowPassword] = useState(false);
     const [resendLoading, setResendLoading] = useState(false);
 
     useEffect(() => {
@@ -48,15 +49,20 @@ const LoginForm = () => {
             const verifyEmail = async () => {
                 try {
                     const response = await axios.get(
-                        `${import.meta.env.VITE_API_BASE_URL}/auth/verify-email/${token}`
+                        `${import.meta.env.VITE_API_BASE_URL}/auth/verify-email/${token}`,
                     );
                     if (response.data.success) {
-                        toast.success("Email verified successfully! You can now log in.");
+                        toast.success(
+                            "Email verified successfully! You can now log in.",
+                        );
                         // Clean up URL
                         navigate("/login", { replace: true });
                     }
                 } catch (err) {
-                    toast.error(err.response?.data?.message || "Verification failed or link expired.");
+                    toast.error(
+                        err.response?.data?.message ||
+                            "Verification failed or link expired.",
+                    );
                 }
             };
             verifyEmail();
@@ -72,7 +78,10 @@ const LoginForm = () => {
     const handleSubmit = async (e) => {
         e.preventDefault();
         dispatch(loginStart());
-        await postData(import.meta.env.VITE_API_BASE_URL + "/auth/login", formData);
+        await postData(
+            import.meta.env.VITE_API_BASE_URL + "/auth/login",
+            formData,
+        );
     };
 
     // Handle login result
@@ -86,7 +95,6 @@ const LoginForm = () => {
                 }),
             );
         } else if (responseError) {
-            // Check if this is a verification error (403)
             if (responseError.includes("verify your email")) {
                 setIsUnverified(true);
             } else {
@@ -105,7 +113,7 @@ const LoginForm = () => {
         try {
             await axios.post(
                 import.meta.env.VITE_API_BASE_URL + "/auth/resend-verification",
-                { email: formData.email }
+                { email: formData.email },
             );
             toast.success("Verification email sent! Please check your inbox.");
         } catch {
@@ -152,15 +160,24 @@ const LoginForm = () => {
                     required
                 />
 
-                <InputField
-                    label="Password"
-                    type="password"
-                    name="password"
-                    placeholder="Enter your password"
-                    icon={<FaLock />}
-                    onChange={handleChange}
-                    required
-                />
+                <div className="relative">
+                    <InputField
+                        label="Password"
+                        type={showPassword ? "text" : "password"}
+                        name="password"
+                        placeholder="Enter your password"
+                        icon={<FaLock />}
+                        onChange={handleChange}
+                        required
+                    />
+
+                    <span
+                        onClick={() => setShowPassword(!showPassword)}
+                        className="absolute right-3 top-[38px] cursor-pointer text-gray-400 hover:text-white"
+                    >
+                        {showPassword ? "Hide" : "Show"}
+                    </span>
+                </div>
 
                 <div className="flex items-center justify-between mb-6 mt-6 text-sm">
                     <Checkbox label="Remember me" />
@@ -193,7 +210,9 @@ const LoginForm = () => {
                             disabled={resendLoading}
                             className="text-sm px-4 py-2 bg-yellow-500/20 hover:bg-yellow-500/30 text-yellow-300 rounded-lg transition disabled:opacity-50"
                         >
-                            {resendLoading ? "Sending..." : "Resend verification email"}
+                            {resendLoading
+                                ? "Sending..."
+                                : "Resend verification email"}
                         </button>
                     </div>
                 )}

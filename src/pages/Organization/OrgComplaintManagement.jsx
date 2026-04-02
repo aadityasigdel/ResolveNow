@@ -22,6 +22,7 @@ export default function OrgComplaintManagement() {
     const [statusFilter, setStatusFilter] = useState("");
     const [showMarkConfirm, setShowMarkConfirm] = useState(false);
     const [showDeclineModal, setShowDeclineModal] = useState(false);
+    const [showResolveConfirm, setShowResolveConfirm] = useState(false);
     const [selectedComplaint, setSelectedComplaint] = useState(null);
     const [declineReason, setDeclineReason] = useState("");
     const nav = useNavigate();
@@ -143,6 +144,46 @@ export default function OrgComplaintManagement() {
         }
     };
 
+    const handleResolveClick = (complaintId) => {
+        setSelectedComplaint({ complaintId });
+        setShowResolveConfirm(true);
+    };
+
+    const confirmResolve = async () => {
+        if (!selectedComplaint) return;
+
+        setActionLoading(selectedComplaint.complaintId);
+
+        try {
+            await postData(
+                import.meta.env.VITE_API_BASE_URL + "/api/complaint/report/resolve",
+                {
+                    complaintId: selectedComplaint.complaintId,
+                },
+                token,
+            );
+
+            // Refresh data
+            postData(
+                import.meta.env.VITE_API_BASE_URL + "/org/complaints/all",
+                {
+                    organization_id: organizationId,
+                    page,
+                    limit,
+                },
+                token,
+            );
+            toast.success("Complaint resolved successfully!");
+        } catch {
+            console.error("Resolve failed");
+            toast.error("Failed to resolve complaint");
+        } finally {
+            setActionLoading(null);
+            setShowResolveConfirm(false);
+            setSelectedComplaint(null);
+        }
+    };
+
     const clearFilters = () => {
         setSearchTerm("");
         setStatusFilter("");
@@ -226,6 +267,36 @@ export default function OrgComplaintManagement() {
                 </div>
             )}
 
+            {showResolveConfirm && (
+                <div className="fixed inset-0 bg-black/60 flex items-center justify-center z-50">
+                    <div className="bg-[#0f142e] border border-white/10 rounded-xl p-6 w-96">
+                        <h2 className="text-lg font-semibold mb-3">
+                            Confirm Resolution
+                        </h2>
+
+                        <p className="text-gray-400 mb-6">
+                            Are you sure this complaint has been resolved? This action cannot be undone.
+                        </p>
+
+                        <div className="flex justify-end gap-3">
+                            <button
+                                onClick={() => setShowResolveConfirm(false)}
+                                className="px-4 py-2 bg-gray-700 hover:bg-gray-600 rounded-lg"
+                            >
+                                Cancel
+                            </button>
+
+                            <button
+                                onClick={confirmResolve}
+                                className="px-4 py-2 bg-green-600 hover:bg-green-500 rounded-lg cursor-pointer transition-colors"
+                            >
+                                Confirm Resolve
+                            </button>
+                        </div>
+                    </div>
+                </div>
+            )}
+
             <main className="flex-1 p-6 overflow-y-auto">
                 <div className="max-w-7xl mx-auto">
                     <h1 className="text-3xl font-bold mb-6">
@@ -286,6 +357,7 @@ export default function OrgComplaintManagement() {
                                 complaints={filteredComplaints}
                                 onMark={handleMarkClick}
                                 onDecline={handleDeclineClick}
+                                onResolve={handleResolveClick}
                                 disabled={actionLoading}
                                 
                             />

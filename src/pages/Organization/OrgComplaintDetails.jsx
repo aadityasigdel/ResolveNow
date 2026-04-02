@@ -80,7 +80,7 @@ function DeclineModal({ onConfirm, onCancel, loading }) {
 }
 
 // ─── Confirm Modal ────────────────────────────────────────────────────────────
-function ConfirmModal({ message, onConfirm, onCancel, loading }) {
+function ConfirmModal({ message, onConfirm, onCancel, loading, confirmColor = "from-[#0EA5E9] to-[#6D28D9]" }) {
     return (
         <div className="fixed inset-0 bg-black/60 backdrop-blur-sm flex items-center justify-center z-50 p-4">
             <div className="bg-[#0f142e] border border-white/10 rounded-2xl p-6 w-full max-w-sm shadow-2xl">
@@ -100,8 +100,8 @@ function ConfirmModal({ message, onConfirm, onCancel, loading }) {
                     <button
                         onClick={onConfirm}
                         disabled={loading}
-                        className="px-4 py-2 bg-gradient-to-r from-[#0EA5E9] to-[#6D28D9] hover:opacity-90
-                            rounded-lg text-sm transition-all disabled:opacity-40"
+                        className={`px-4 py-2 bg-gradient-to-r ${confirmColor} hover:opacity-90
+                            rounded-lg text-sm transition-all disabled:opacity-40`}
                     >
                         {loading ? "Processing…" : "Confirm"}
                     </button>
@@ -123,6 +123,7 @@ export default function OrgComplaintDetails() {
 
     const [showMarkConfirm, setShowMarkConfirm] = useState(false);
     const [showDeclineModal, setShowDeclineModal] = useState(false);
+    const [showResolveConfirm, setShowResolveConfirm] = useState(false);
     const [actionFeedback, setActionFeedback] = useState(null); // { type: 'success'|'error', msg }
     const [localStatus, setLocalStatus] = useState(null); // optimistic update
 
@@ -184,7 +185,30 @@ export default function OrgComplaintDetails() {
         }
     };
 
-    const canAct = status === "Posted" || status === "Pending";
+    const handleResolveConfirm = async () => {
+        try {
+            await postData(
+                `${API_URL}/api/complaint/report/resolve`,
+                { complaintId: Number(complaintId) },
+                token,
+            );
+            setLocalStatus("Resolved");
+            setActionFeedback({
+                type: "success",
+                msg: "Complaint successfully marked as Resolved.",
+            });
+        } catch {
+            setActionFeedback({
+                type: "error",
+                msg: "Failed to resolve complaint. Please try again.",
+            });
+        } finally {
+            setShowResolveConfirm(false);
+        }
+    };
+
+    const canMarkOrDecline = status === "Posted" || status === "Pending" || status === "Reported";
+    const canResolve = status === "Noticed";
 
     // ─────────────────────────────────────────────────────────────────────────
     return (
@@ -200,11 +224,13 @@ export default function OrgComplaintDetails() {
                     loading={actionLoading}
                 />
             )}
-            {showDeclineModal && (
-                <DeclineModal
-                    onConfirm={handleDeclineConfirm}
-                    onCancel={() => setShowDeclineModal(false)}
+            {showResolveConfirm && (
+                <ConfirmModal
+                    message="Are you sure you want to mark this complaint as Resolved? This action signifies the issue has been addressed."
+                    onConfirm={handleResolveConfirm}
+                    onCancel={() => setShowResolveConfirm(false)}
                     loading={actionLoading}
+                    confirmColor="from-green-600 to-green-500"
                 />
             )}
 
@@ -283,7 +309,7 @@ export default function OrgComplaintDetails() {
                                 </div>
 
                                 {/* Action buttons — only shown when status allows */}
-                                {canAct && (
+                                {canMarkOrDecline && (
                                     <div className="flex gap-3 shrink-0">
                                         <button
                                             onClick={() =>
@@ -292,7 +318,7 @@ export default function OrgComplaintDetails() {
                                             disabled={actionLoading}
                                             className="flex items-center gap-2 px-4 py-2 rounded-xl text-sm font-medium
                                                 bg-cyan-500/20 border border-cyan-500/40 text-cyan-300
-                                                hover:bg-cyan-500/30 transition-all disabled:opacity-40 disabled:cursor-not-allowed"
+                                                hover:bg-cyan-500/30 transition-all disabled:opacity-40 disabled:cursor-not-allowed cursor-pointer"
                                         >
                                             <FiCheckCircle /> Mark as Noticed
                                         </button>
@@ -303,15 +329,31 @@ export default function OrgComplaintDetails() {
                                             disabled={actionLoading}
                                             className="flex items-center gap-2 px-4 py-2 rounded-xl text-sm font-medium
                                                 bg-red-500/20 border border-red-500/40 text-red-300
-                                                hover:bg-red-500/30 transition-all disabled:opacity-40 disabled:cursor-not-allowed"
+                                                hover:bg-red-500/30 transition-all disabled:opacity-40 disabled:cursor-not-allowed cursor-pointer"
                                         >
                                             <FiXCircle /> Decline
                                         </button>
                                     </div>
                                 )}
 
-                                {!canAct && (
-                                    <span className="text-xs text-gray-500 italic self-end">
+                                {canResolve && (
+                                    <div className="flex gap-3 shrink-0">
+                                        <button
+                                            onClick={() =>
+                                                setShowResolveConfirm(true)
+                                            }
+                                            disabled={actionLoading}
+                                            className="flex items-center gap-2 px-6 py-2 rounded-xl text-sm font-bold
+                                                bg-green-500/20 border border-green-500/40 text-green-300
+                                                hover:bg-green-500/30 transition-all disabled:opacity-40 disabled:cursor-not-allowed cursor-pointer"
+                                        >
+                                            <FiCheckCircle /> Resolve Complaint
+                                        </button>
+                                    </div>
+                                )}
+
+                                {!canMarkOrDecline && !canResolve && (
+                                    <span className="text-xs text-gray-500 italic self-end bg-gray-800/40 px-3 py-1 rounded-full border border-white/5">
                                         No actions available for this status
                                     </span>
                                 )}
