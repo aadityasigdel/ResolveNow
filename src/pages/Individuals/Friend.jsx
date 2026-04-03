@@ -1,9 +1,9 @@
 import { useEffect, useState } from "react";
 import { useSelector } from "react-redux";
 import Navbar from "../../components/layout/Navbar";
+import FriendRequests from "../../features/chat/components/Friends/FriendRequests";
 import FriendsHeader from "../../features/chat/components/Friends/FriendsHeader";
 import FriendsList from "../../features/chat/components/Friends/FriendsList";
-import FriendRequests from "../../features/chat/components/Friends/FriendRequests";
 import SearchResults from "../../features/chat/components/Friends/SearchResults";
 import useFetchData from "../../hooks/FetchData.js";
 import usePostData from "../../hooks/PostData.js";
@@ -11,7 +11,7 @@ import usePostData from "../../hooks/PostData.js";
 export default function Friends() {
     const token = useSelector((state) => state.auth.token);
     const myId = useSelector((state) => state.auth.user?.user_id);
-
+    const [searchQuery, setsearchQuery] = useState("");
     const friendsApi = useFetchData();
     const pendingApi = useFetchData();
     const sentApi = useFetchData();
