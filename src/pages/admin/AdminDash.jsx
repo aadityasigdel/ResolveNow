@@ -9,10 +9,10 @@ import {
 } from "react-icons/fi";
 import { useSelector } from "react-redux";
 
+import Sidebar from "../../components/ui/Sidebar";
+import SIDEBAR_MENU from "../../constants/AdminMenu";
 import StatsCard from "../../features/admin/components/AdminLayout/AdminDasbhoard/StatsCard";
 import NotificationsList from "../../features/admin/components/AdminLayout/NotificationsList";
-import SIDEBAR_MENU from "../../constants/AdminMenu";
-import Sidebar from "../../components/ui/Sidebar";
 import useFetchData from "../../hooks/FetchData";
 
 export default function AdminDashboard() {
@@ -231,7 +231,7 @@ export default function AdminDashboard() {
                             ) : notifications.length > 0 ? (
                                 <NotificationsList
                                     notifications={notifications}
-                                    maxItems={5}
+                                    maxItems={4}
                                 />
                             ) : (
                                 <div className="py-8 text-center">
