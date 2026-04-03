@@ -53,22 +53,19 @@ export default function Announcement() {
                     <thead className="bg-[#2d3748] text-gray-100">
                         <tr>
                             <th className="px-4 py-3">Rank</th>
+                            {(report.report_type_id === 1 || report.report_type_id === 2 || report.report_type_id === 3) && (
+                                <th className="px-4 py-3">Complaint</th>
+                            )}
                             {report.report_type_id === 1 && (
-                                <>
-                                    <th className="px-4 py-3">Complaint Title</th>
-                                    <th className="px-4 py-3 text-right">Votes</th>
-                                </>
+                                <th className="px-4 py-3 text-right">Votes</th>
                             )}
                             {report.report_type_id === 2 && (
-                                <>
-                                    <th className="px-4 py-3">Resolver</th>
-                                    <th className="px-4 py-3 text-right">Avg Days to Resolve</th>
-                                </>
+                                <th className="px-4 py-3 text-right">Time Taken</th>
                             )}
                             {report.report_type_id === 3 && (
                                 <>
                                     <th className="px-4 py-3">Reporter</th>
-                                    <th className="px-4 py-3 text-right">Declined Count</th>
+                                    <th className="px-4 py-3">Decline Info</th>
                                 </>
                             )}
                             {report.report_type_id === 4 && (
@@ -91,14 +88,22 @@ export default function Announcement() {
                                 )}
                                 {report.report_type_id === 2 && (
                                     <>
-                                        <td className="px-4 py-3">{item.user_name}</td>
-                                        <td className="px-4 py-3 text-right text-green-400 font-bold">{Number(item.avg_resolve_days).toFixed(1)} days</td>
+                                        <td className="px-4 py-3 truncate max-w-[200px]">{item.title}</td>
+                                        <td className="px-4 py-3 text-right text-green-400 font-bold">{Math.round(item.resolve_hours)} hrs</td>
                                     </>
                                 )}
                                 {report.report_type_id === 3 && (
                                     <>
-                                        <td className="px-4 py-3">{item.reporter_name}</td>
-                                        <td className="px-4 py-3 text-right text-red-400 font-bold">{item.declined_count}</td>
+                                        <td className="px-4 py-3 truncate max-w-[200px]">{item.complaint_title || item.title}</td>
+                                        <td className="px-4 py-3">
+                                            <span className="text-gray-100 block">{item.reporter_name}</span>
+                                        </td>
+                                        <td className="px-4 py-3">
+                                            <div className="text-[11px] text-red-300 bg-red-900/20 p-2 rounded border border-red-500/20">
+                                                <p className="font-bold">{item.decline_message}</p>
+                                                {item.organization_name && <p className="mt-1 opacity-60 italic">- {item.organization_name}</p>}
+                                            </div>
+                                        </td>
                                     </>
                                 )}
                                 {report.report_type_id === 4 && (
