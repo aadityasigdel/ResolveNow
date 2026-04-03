@@ -91,7 +91,7 @@ function ViewProfileComplaints({ userId, token }) {
         }
     }, [token, userId]);
 
-    const complaints = result?.data || [];
+    const complaints = result?.complaints || result?.data || [];
 
     useEffect(() => {
         if (responseError) {

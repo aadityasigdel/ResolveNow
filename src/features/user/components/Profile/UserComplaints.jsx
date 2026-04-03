@@ -9,6 +9,7 @@ export default function UserComplaints({ userId }) {
     const token = useSelector((state) => state.auth.token);
     const { fetchData, result, loading, responseError } = useFetchData();
     const [page, setPage] = useState(1);
+    const [complaints, setComplaints] = useState([]);
 
     useEffect(() => {
         if (token && userId) {
