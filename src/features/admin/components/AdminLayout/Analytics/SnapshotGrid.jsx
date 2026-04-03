@@ -1,9 +1,10 @@
-import { FileText, Download, Calendar } from "lucide-react";
+import { FileText, Download, Calendar, Trash2 } from "lucide-react";
 
 export default function SnapshotGrid({
     snapshots,
     reportTypes,
     downloadSnapshot,
+    onDelete,
 }) {
     if (!snapshots.length) {
         return (
@@ -29,18 +30,27 @@ export default function SnapshotGrid({
                         className="bg-[#1B1C4A]/40 rounded-xl border border-white/10 p-4"
                     >
                         {/* Header */}
-                        <div className="flex items-center gap-3 mb-3">
-                            <Icon className="h-4 w-4" />
-                            <div>
-                                <p className="text-sm font-semibold">
-                                    {reportTypes[s.report_type_id]?.name}
-                                </p>
-                                <p className="text-xs text-gray-500">
-                                    ID: {s.snapshot_id}
-                                </p>
+                        <div className="flex items-center justify-between mb-3">
+                            <div className="flex items-center gap-3">
+                                <Icon className="h-4 w-4" />
+                                <div>
+                                    <p className="text-sm font-semibold">
+                                        {reportTypes[s.report_type_id]?.name}
+                                    </p>
+                                    <p className="text-xs text-gray-500">
+                                        ID: {s.snapshot_id}
+                                    </p>
+                                </div>
                             </div>
+                            <button
+                                onClick={() => onDelete(s.snapshot_id)}
+                                className="p-1.5 text-red-400 hover:bg-red-500/20 rounded-lg transition-colors group"
+                                title="Delete Snapshot"
+                            >
+                                <Trash2 className="h-4 w-4" />
+                            </button>
                         </div>
-
+                        
                         {/* Generated Date */}
                         <div className="flex items-center gap-2 text-xs text-gray-400 mb-2">
                             <Calendar className="h-3 w-3" />
@@ -126,7 +136,7 @@ export default function SnapshotGrid({
                         {/* Download Button */}
                         <button
                             onClick={() => downloadSnapshot(s)}
-                            className="w-full bg-white/5 hover:bg-white/10 rounded-lg text-xs py-2 flex items-center justify-center gap-2"
+                            className="w-full bg-white/5 hover:bg-white/10 rounded-lg text-xs py-2 flex items-center justify-center gap-2 transition"
                         >
                             <Download className="h-3 w-3" />
                             Download

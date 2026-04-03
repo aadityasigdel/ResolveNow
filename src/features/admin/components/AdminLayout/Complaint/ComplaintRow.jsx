@@ -13,18 +13,18 @@ export default function ComplaintRow({
         priority === "High"
             ? "text-red-400"
             : priority === "Medium"
-              ? "text-yellow-400"
-              : "text-green-400";
+                ? "text-yellow-400"
+                : "text-green-400";
 
     // Status badge styling
     const statusColor =
         status === "Resolved"
             ? "bg-green-600"
             : status === "In Progress"
-              ? "bg-yellow-600"
-              : status === "Rejected"
-                ? "bg-red-600"
-                : "bg-blue-600";
+                ? "bg-yellow-600"
+                : status === "Rejected"
+                    ? "bg-red-600"
+                    : "bg-blue-600";
 
     return (
         <tr

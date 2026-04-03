@@ -6,6 +6,7 @@ import {
     TrendingUp,
 } from "lucide-react";
 import { useEffect, useState } from "react";
+import { toast } from "react-hot-toast";
 import { useSelector } from "react-redux";
 import SIDEBAR_MENU from "../../constants/AdminMenu";
 import Sidebar from "../../components/ui/Sidebar";
@@ -93,6 +94,37 @@ export default function Analytics() {
         URL.revokeObjectURL(url);
     };
 
+    const deleteSnapshot = async (id) => {
+        if (!window.confirm("Are you sure you want to delete this report snapshot?")) {
+            return;
+        }
+
+        try {
+            const res = await fetch(
+                `${import.meta.env.VITE_API_BASE_URL}/admin/reports/snapshots/${id}`,
+                {
+                    method: "DELETE",
+                    headers: {
+                        Authorization: `Bearer ${token}`,
+                        "Content-Type": "application/json",
+                    },
+                }
+            );
+
+            const data = await res.json();
+
+            if (data.success) {
+                toast.success("Snapshot deleted successfully");
+                setSnapshots((prev) => prev.filter((s) => s.snapshot_id !== id));
+            } else {
+                toast.error(data.message || "Failed to delete snapshot");
+            }
+        } catch (err) {
+            console.error("Delete snapshot error:", err);
+            toast.error("Server error while deleting snapshot");
+        }
+    };
+
     return (
         <div className="min-h-screen bg-gradient-to-b from-[#0B1026] via-[#0f142e] to-[#070a1a] text-white flex">
             <Sidebar
@@ -139,6 +171,7 @@ export default function Analytics() {
                             reportTypes={reportTypes}
                             setSelectedReport={setSelectedReport}
                             downloadSnapshot={downloadSnapshot}
+                            onDelete={deleteSnapshot}
                         />
                     )}
                 </div>

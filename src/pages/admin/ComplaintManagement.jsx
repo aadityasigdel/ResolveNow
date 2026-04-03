@@ -266,11 +266,10 @@ export default function ComplaintManagement() {
                                         <button
                                             key={p}
                                             onClick={() => handlePageChange(p)}
-                                            className={`w-9 h-9 rounded-lg text-sm font-semibold transition-all border ${
-                                                p === currentPage
+                                            className={`w-9 h-9 rounded-lg text-sm font-semibold transition-all border ${p === currentPage
                                                     ? "bg-indigo-500/30 border-indigo-500/50 text-white shadow-lg"
                                                     : "bg-gray-800/40 border-gray-700/50 text-gray-300 hover:bg-indigo-500/20 hover:border-indigo-400/40"
-                                            }`}
+                                                }`}
                                         >
                                             {p}
                                         </button>

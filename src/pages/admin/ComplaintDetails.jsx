@@ -112,8 +112,8 @@ export default function ComplaintDetails() {
                             Submitted:{" "}
                             {complaint.submission_date
                                 ? new Date(
-                                      complaint.submission_date,
-                                  ).toLocaleString()
+                                    complaint.submission_date,
+                                ).toLocaleString()
                                 : "-"}
                         </div>
                         <button
