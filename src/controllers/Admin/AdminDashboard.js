@@ -111,12 +111,14 @@ const admindata = async () => {
     // Fetch recent notifications
     const notificationsQuery = `
         SELECT 
-            notification_id as id,
-            type,
-            message as description,
-            created_at as time
-        FROM notification
-        ORDER BY created_at DESC
+            n.notification_id as id,
+            n.type,
+            n.message as description,
+            n.created_at as time,
+            u.name as user_name
+        FROM notification n
+        LEFT JOIN users u ON n.user_id = u.user_id
+        ORDER BY n.created_at DESC
         LIMIT 5
     `;
     const notificationsResult = await pool.query(notificationsQuery);
@@ -137,6 +139,7 @@ const admindata = async () => {
             id: n.id,
             title: n.type.replace(/_/g, " ").toUpperCase(),
             description: n.description,
+            userName: n.user_name || "Unknown User",
             time: formattedTime,
             type: "info",
             gradientFrom: "#4f46e5",
