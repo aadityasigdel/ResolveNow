@@ -1,4 +1,5 @@
-import React from "react";
+import { FaCheck, FaExclamation } from "react-icons/fa";
+import { ImCross } from "react-icons/im";
 
 const NotificationCard = ({
     title,
@@ -10,17 +11,6 @@ const NotificationCard = ({
     gradientTo = "#0EA5E9",
     onDismiss,
 }) => {
-    const getTypeIcon = () => {
-        const icons = {
-            info: "ℹ️",
-            success: "✅",
-            warning: "⚠️",
-            error: "❌",
-            user: "👤",
-        };
-        return icons[type] || icons.info;
-    };
-
     return (
         <div
             className="p-4 rounded-lg shadow-md hover:shadow-lg transition-all duration-300"
@@ -30,7 +20,9 @@ const NotificationCard = ({
         >
             <div className="flex justify-between items-start">
                 <div className="flex items-center gap-3">
-                    <span className="text-lg">{getTypeIcon()}</span>
+                    <span className="text-lg">
+                        {type === "error" ? <FaExclamation /> : <FaCheck />}
+                    </span>
                     <div>
                         {userName && (
                             <p className="text-[10px] font-bold text-white/60 mb-0.5">
@@ -54,7 +46,7 @@ const NotificationCard = ({
                             className="text-white hover:text-gray-200 text-lg"
                             aria-label="Dismiss notification"
                         >
-                            ×
+                            <ImCross />
                         </button>
                     )}
                 </div>

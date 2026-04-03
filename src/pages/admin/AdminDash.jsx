@@ -214,7 +214,7 @@ export default function AdminDashboard() {
                                 </h3>
                                 {notifications.length > 0 && (
                                     <span className="text-xs text-gray-400">
-                                        Last 5 notifications
+                                        Last 4 notifications
                                     </span>
                                 )}
                             </div>
