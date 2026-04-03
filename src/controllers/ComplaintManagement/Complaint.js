@@ -14,7 +14,9 @@ const GetAllComplaints = async () => {
     return rows;
 }
 
-const GetComplaintsByUserId = async (userId) => {
+const GetComplaintsByUserId = async (userId, page = 1, limit = 10) => {
+    const offset = (page - 1) * limit;
+
     const query = `
         SELECT 
             c.*,
@@ -26,9 +28,22 @@ const GetComplaintsByUserId = async (userId) => {
         LEFT JOIN users u ON u.user_id = c.user_id
         WHERE c.user_id = $1
         ORDER BY c.submission_date DESC
+        LIMIT $2 OFFSET $3
     `;
-    const { rows } = await pool.query(query, [userId]);
-    return rows;
+
+    const countQuery = `SELECT COUNT(*) FROM complaint WHERE user_id = $1`;
+
+    const { rows } = await pool.query(query, [userId, limit, offset]);
+    const { rows: countRows } = await pool.query(countQuery, [userId]);
+
+    const total = parseInt(countRows[0].count, 10);
+
+    return {
+        complaints: rows,
+        total,
+        totalPages: Math.ceil(total / limit) || 1,
+        currentPage: page
+    };
 }
 
 module.exports = { GetAllComplaints, GetComplaintsByUserId };

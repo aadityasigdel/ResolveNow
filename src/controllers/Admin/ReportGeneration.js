@@ -163,7 +163,17 @@ const getAllReports = async () => {
     return rows;
 };
 
+const deleteReportSnapshot = async (snapshotId) => {
+    const { rows } = await pool.query(
+        `DELETE FROM report_snapshot WHERE snapshot_id = $1 RETURNING *`,
+        [snapshotId]
+    );
+
+    return rows[0] || null;
+};
+
 module.exports = {
     generateReportSnapshot,
     getAllReports,
+    deleteReportSnapshot,
 };

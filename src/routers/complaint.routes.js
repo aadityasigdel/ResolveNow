@@ -32,7 +32,7 @@ const {
 const upload = multer({
     storage: multer.memoryStorage(),
     limits: {
-        fileSize: 5 * 1024 * 1024, 
+        fileSize: 5 * 1024 * 1024,
     },
 });
 
@@ -61,11 +61,14 @@ router.get("/all", authenticateToken, async (req, res) => {
 router.get("/user/:id", authenticateToken, async (req, res) => {
     try {
         const userId = Number(req.params.id);
-        const data = await GetComplaintsByUserId(userId);
+        const page = parseInt(req.query.page) || 1;
+        const limit = parseInt(req.query.limit) || 10;
+
+        const data = await GetComplaintsByUserId(userId, page, limit);
 
         res.status(200).json({
             success: true,
-            data: data || [],
+            ...data,
         });
     } catch (err) {
         console.error("GetComplaintsByUserId error:", err);
@@ -83,7 +86,7 @@ router.get("/user/:id", authenticateToken, async (req, res) => {
 router.post(
     "/create",
     authenticateToken,
-    upload.single("img_proof"), 
+    upload.single("img_proof"),
     async (req, res) => {
         try {
             const {
@@ -96,7 +99,7 @@ router.post(
                 longitude,
             } = req.body;
 
-          
+
             const userCheck = await pool.query(
                 "SELECT istrackerverified FROM users WHERE user_id = $1",
                 [req.user.user_id]
@@ -240,8 +243,8 @@ router.delete("/:complaintId", authenticateToken, async (req, res) => {
     } catch (err) {
         console.error("DeleteComplaint error:", err.message);
         const status = err.message.includes("not authorized") ? 403
-                     : err.message.includes("not found") ? 404
-                     : 400;
+            : err.message.includes("not found") ? 404
+                : 400;
         res.status(status).json({
             success: false,
             error: err.message,

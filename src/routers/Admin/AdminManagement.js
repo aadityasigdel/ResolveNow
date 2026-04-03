@@ -21,7 +21,7 @@ const {
 } = require("../../controllers/Admin/ComplaintManagement");
 
 const {
-    generateReportSnapshot, getAllReports
+    generateReportSnapshot, getAllReports, deleteReportSnapshot
 } = require("../../controllers/Admin/ReportGeneration");
 
 // COMPLAINT MANAGEMENT
@@ -31,7 +31,7 @@ router.get("/complaints", authenticateToken, requireAdmin, async (req, res) => {
     try {
         const page = parseInt(req.query.page) || 1;
         const limit = parseInt(req.query.limit) || 10;
-        const { search, status, category } = req.query;
+        const { search, status, category, date } = req.query;
 
         if (page < 1 || limit < 1 || limit > 100) {
             return res.status(400).json({
@@ -44,6 +44,7 @@ router.get("/complaints", authenticateToken, requireAdmin, async (req, res) => {
             search,
             status,
             category,
+            date,
         });
 
         res.json({
@@ -322,6 +323,34 @@ router.get(
         try {
             const reports = await getAllReports();
             res.json({ success: true, snapshots: reports });
+        } catch (err) {
+            console.error(err);
+            res.status(500).json({ success: false, message: "Server error" });
+        }
+    }
+);
+
+//delete reports data 
+router.delete(
+    "/reports/snapshots/:id",
+    authenticateToken,
+    requireAdmin,
+    async (req, res) => {
+        try {
+            const id = req.params.id;
+            const result = await deleteReportSnapshot(id);
+
+            if (!result) {
+                return res.status(404).json({
+                    success: false,
+                    message: "Report snapshot not found",
+                });
+            }
+
+            res.json({
+                success: true,
+                message: "Report snapshot deleted successfully",
+            });
         } catch (err) {
             console.error(err);
             res.status(500).json({ success: false, message: "Server error" });

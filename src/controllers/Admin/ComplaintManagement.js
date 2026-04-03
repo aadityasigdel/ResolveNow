@@ -2,7 +2,7 @@ const pool = require("../../db");
 
 // Get all complaints with filters and pagination
 const getAllComplaints = async (page = 1, limit = 10, filters = {}) => {
-    const { search, status, category } = filters;
+    const { search, status, category, date } = filters;
     const offset = (page - 1) * limit;
 
     let query = `
@@ -32,6 +32,18 @@ const getAllComplaints = async (page = 1, limit = 10, filters = {}) => {
         query += ` AND category = $${paramIndex}`;
         values.push(category);
         paramIndex++;
+    }
+
+    if (date) {
+        const today = new Date();
+        let dateValue;
+        if (date === "today") {
+            query += ` AND submission_date >= CURRENT_DATE`;
+        } else if (date === "week") {
+            query += ` AND submission_date >= CURRENT_DATE - INTERVAL '7 days'`;
+        } else if (date === "month") {
+            query += ` AND submission_date >= CURRENT_DATE - INTERVAL '30 days'`;
+        }
     }
 
     const countQuery = `SELECT COUNT(*) FROM (${query}) AS filtered_complaints`;
