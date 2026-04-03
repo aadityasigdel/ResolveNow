@@ -11,7 +11,7 @@ import usePostData from "../../hooks/PostData.js";
 export default function Friends() {
     const token = useSelector((state) => state.auth.token);
     const myId = useSelector((state) => state.auth.user?.user_id);
-    const [searchQuery, setsearchQuery] = useState("");
+    const [searchQuery, setSearchQuery] = useState("");
     const friendsApi = useFetchData();
     const pendingApi = useFetchData();
     const sentApi = useFetchData();
