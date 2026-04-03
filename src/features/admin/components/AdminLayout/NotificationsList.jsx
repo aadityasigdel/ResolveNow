@@ -27,26 +27,22 @@ const NotificationsList = ({
             <div className="space-y-3">
                 {visibleNotifications.map((notification, index) => (
                     <NotificationCard
-                        key={notification.id ? `notif-${notification.id}` : `notif-idx-${index}`}
+                        key={
+                            notification.id
+                                ? `notif-${notification.id}`
+                                : `notif-idx-${index}`
+                        }
                         title={notification.title}
                         description={notification.description}
                         userName={notification.userName}
                         time={notification.time}
-                        type={notification.type}
-                        gradientFrom={notification.gradientFrom}
-                        gradientTo={notification.gradientTo}
-                        onDismiss={showDismiss ? notification.onDismiss : null}
+                        type={notification.type || "info"}
+                        gradientFrom={notification.gradientFrom || "#6D28D9"}
+                        gradientTo={notification.gradientTo || "#0EA5E9"}
+                        onDismiss={showDismiss && notification.onDismiss}
                     />
                 ))}
             </div>
-
-            {notifications.length > maxItems && (
-                <div className="text-center pt-4">
-                    <button className="text-sm text-blue-400 hover:text-blue-300 transition-colors">
-                        View all ({notifications.length})
-                    </button>
-                </div>
-            )}
         </div>
     );
 };
