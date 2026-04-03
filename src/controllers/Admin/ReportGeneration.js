@@ -72,13 +72,12 @@ const generateReportSnapshot = async (
             {
                 const { rows } = await pool.query(
                     `
-                SELECT u.name AS user_name,
-                       AVG(EXTRACT(EPOCH FROM (c.resolution_date - c.submission_date))/86400) AS avg_resolve_days
+                SELECT c.complaint_id, c.title, u.name AS user_name,
+                       EXTRACT(EPOCH FROM (c.resolution_date - c.submission_date))/3600 AS resolve_hours
                 FROM complaint c
                 JOIN users u ON c.user_id = u.user_id
                 WHERE c.resolution_date IS NOT NULL ${dateFilter}
-                GROUP BY u.name
-                ORDER BY avg_resolve_days ASC
+                ORDER BY resolve_hours ASC
                 LIMIT 10
                 `,
                     values
@@ -87,17 +86,21 @@ const generateReportSnapshot = async (
             }
             break;
 
-        case 3: // Most Declined Complaints
+        case 3: // Most Declined Complaints (listing them individually as per user's request for message/org)
             {
                 const { rows } = await pool.query(
                     `
-                SELECT u.name AS reporter_name, COUNT(*) AS declined_count
+                SELECT cr.report_id, 
+                       u1.name AS reporter_name, 
+                       cr.decline_reason AS decline_message, 
+                       u2.name AS organization_name,
+                       c.title AS complaint_title
                 FROM complaint_report cr
-                JOIN users u ON cr.reported_by = u.user_id
+                JOIN users u1 ON cr.reported_by = u1.user_id
+                JOIN users u2 ON cr.organization_id = u2.user_id
                 JOIN complaint c ON cr.complaint_id = c.complaint_id
                 WHERE cr.report_status = 'Declined' ${dateFilter}
-                GROUP BY u.name
-                ORDER BY declined_count DESC
+                ORDER BY cr.created_at DESC
                 LIMIT 10
                 `,
                     values
