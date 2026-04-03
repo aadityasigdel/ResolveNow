@@ -3,6 +3,7 @@ import React from "react";
 const NotificationCard = ({
     title,
     description,
+    userName,
     time,
     type = "info",
     gradientFrom = "#6D28D9",
@@ -31,6 +32,11 @@ const NotificationCard = ({
                 <div className="flex items-center gap-3">
                     <span className="text-lg">{getTypeIcon()}</span>
                     <div>
+                        {userName && (
+                            <p className="text-[10px] font-bold text-white/60 mb-0.5">
+                                FOR: {userName.toUpperCase()}
+                            </p>
+                        )}
                         <h4 className="font-bold text-sm md:text-base">
                             {title}
                         </h4>

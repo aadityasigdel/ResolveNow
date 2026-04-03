@@ -30,6 +30,7 @@ const NotificationsList = ({
                         key={notification.id ? `notif-${notification.id}` : `notif-idx-${index}`}
                         title={notification.title}
                         description={notification.description}
+                        userName={notification.userName}
                         time={notification.time}
                         type={notification.type}
                         gradientFrom={notification.gradientFrom}
