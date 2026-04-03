@@ -78,9 +78,9 @@ export default function SnapshotGrid({
                                             className="bg-white/5 rounded-md p-2 flex justify-between items-start"
                                         >
                                             <div>
-                                                {item.title && (
+                                                {(item.title || item.complaint_title) && (
                                                     <p className="font-semibold text-white text-sm">
-                                                        {item.title}
+                                                        {item.title || item.complaint_title}
                                                     </p>
                                                 )}
 
@@ -105,22 +105,33 @@ export default function SnapshotGrid({
                                                 )}
                                             </div>
 
-                                            {item.total_votes && (
+                                            {item.total_votes !== undefined && (
                                                 <div className="bg-blue-600/20 text-blue-400 text-xs px-2 py-1 rounded-md">
                                                     {item.total_votes} votes
                                                 </div>
                                             )}
 
-                                            {item.solved_count && (
+                                            {item.resolve_hours !== undefined && (
+                                                <div className="bg-green-600/20 text-green-400 text-xs px-2 py-1 rounded-md">
+                                                    {Math.round(item.resolve_hours)} hrs
+                                                </div>
+                                            )}
+
+                                            {item.solved_count !== undefined && (
                                                 <div className="bg-green-600/20 text-green-400 text-xs px-2 py-1 rounded-md">
                                                     {item.solved_count} solved
                                                 </div>
                                             )}
 
-                                            {item.declined_count && (
-                                                <div className="bg-red-600/20 text-red-400 text-xs px-2 py-1 rounded-md">
-                                                    {item.declined_count}{" "}
-                                                    declined
+                                            {item.decline_message !== undefined && (
+                                                <div className="mt-2 p-2 bg-red-600/10 border border-red-500/20 rounded-md text-[10px] text-red-300">
+                                                    <p className="font-bold mb-1">DECLINE REASON:</p>
+                                                    {item.decline_message}
+                                                    {item.organization_name && (
+                                                        <p className="mt-1 text-gray-500 italic">
+                                                            - {item.organization_name}
+                                                        </p>
+                                                    )}
                                                 </div>
                                             )}
                                         </div>
