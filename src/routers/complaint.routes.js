@@ -190,37 +190,52 @@ router.post("/report", authenticateToken, async (req, res) => {
 
 
 // Mark complaint as resolved
+router.post(
+    "/report/resolve",
+    authenticateToken,
+    upload.single("img_proof"),
+    async (req, res) => {
+        try {
+            const { complaintId } = req.body;
 
-router.post("/report/resolve", authenticateToken, async (req, res) => {
-    try {
-        const { complaintId } = req.body;
+            if (!Number.isInteger(Number(complaintId))) {
+                return res.status(400).json({
+                    success: false,
+                    error: "Invalid complaint ID",
+                });
+            }
 
-        if (!Number.isInteger(Number(complaintId))) {
-            return res.status(400).json({
+            if (!req.file) {
+                return res.status(400).json({
+                    success: false,
+                    error: "Image proof is required to resolve complaint",
+                });
+            }
+
+            const imgBuffer = req.file.buffer;
+
+            const data = await ResolveComplaint(
+                Number(complaintId),
+                imgBuffer
+            );
+
+            res.status(200).json({
+                success: true,
+                data,
+            });
+
+        } catch (err) {
+            console.error("ResolveComplaint error:", err.message);
+            res.status(400).json({
                 success: false,
-                error: "Invalid complaint ID",
+                error: err.message,
             });
         }
-
-        const data = await ResolveComplaint(Number(complaintId));
-
-        res.status(200).json({
-            success: true,
-            data,
-        });
-
-    } catch (err) {
-        console.error("ResolveComplaint error:", err.message);
-        res.status(400).json({
-            success: false,
-            error: err.message,
-        });
     }
-});
+);
 
 
 // Delete complaints
-
 router.delete("/:complaintId", authenticateToken, async (req, res) => {
     try {
         const complaintId = Number(req.params.complaintId);
