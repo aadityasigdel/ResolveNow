@@ -229,7 +229,7 @@ const PostCard = React.memo(function PostCard({
                         </div>
                     </button>
 
-                    {showMenuOption && isOwner && (
+                    {showMenuOption && (
                         <div className="relative" ref={menuRef}>
                             <button
                                 onClick={() => setShowMenu(!showMenu)}
@@ -240,29 +240,31 @@ const PostCard = React.memo(function PostCard({
 
                             {showMenu && (
                                 <div className="absolute right-0 mt-2 w-52 bg-[#2A2B6B] rounded-xl shadow-2xl border border-white/10 overflow-hidden z-[70] animate-in fade-in slide-in-from-top-2 duration-200">
-                                    <button
-                                        onClick={() =>
-                                            setShowResolveModal(true)
-                                        }
-                                        disabled={actionLoading === "resolve"}
-                                        className="w-full text-left px-4 py-3 text-sm text-green-400 hover:bg-white/5 transition-colors flex items-center gap-2 disabled:opacity-50"
-                                    >
-                                        <TiTick />{" "}
-                                        {actionLoading === "resolve"
-                                            ? "Resolving..."
-                                            : "Mark as Resolved"}
-                                    </button>
-                                    <button
-                                        onClick={handleDelete}
-                                        disabled={actionLoading === "delete"}
-                                        className="w-full text-left px-4 py-3 text-sm text-red-400 hover:bg-white/5 transition-colors flex items-center gap-2 disabled:opacity-50"
-                                    >
-                                        <MdDeleteForever />
-                                        {actionLoading === "delete"
-                                            ? "Deleting..."
-                                            : "Delete Post"}
-                                    </button>
-                                    <div className="border-t border-white/10" />
+                                    {isOwner && (
+                                        <>
+                                            <button
+                                                onClick={() => setShowResolveModal(true)}
+                                                disabled={actionLoading === "resolve"}
+                                                className="w-full text-left px-4 py-3 text-sm text-green-400 hover:bg-white/5 transition-colors flex items-center gap-2 disabled:opacity-50"
+                                            >
+                                                <TiTick />{" "}
+                                                {actionLoading === "resolve"
+                                                    ? "Resolving..."
+                                                    : "Mark as Resolved"}
+                                            </button>
+                                            <button
+                                                onClick={handleDelete}
+                                                disabled={actionLoading === "delete"}
+                                                className="w-full text-left px-4 py-3 text-sm text-red-400 hover:bg-white/5 transition-colors flex items-center gap-2 disabled:opacity-50"
+                                            >
+                                                <MdDeleteForever />
+                                                {actionLoading === "delete"
+                                                    ? "Deleting..."
+                                                    : "Delete Post"}
+                                            </button>
+                                            <div className="border-t border-white/10" />
+                                        </>
+                                    )}
                                     <button
                                         onClick={() => {
                                             setShowMenu(false);
@@ -276,6 +278,7 @@ const PostCard = React.memo(function PostCard({
                             )}
                         </div>
                     )}
+
                 </div>
 
                 <div className="px-5 pb-5">
@@ -532,7 +535,21 @@ const PostCard = React.memo(function PostCard({
                     </div>
                 </div>
             )}
+
+            {/* REPORT MODAL */}
+            {showReportModal && (
+                <ReportModal
+                    isOpen={true}
+                    complaintId={complaintId}
+                    onClose={() => setShowReportModal(false)}
+                    onSuccess={() => {
+                        setShowReportModal(false);
+                        showToast("Complaint reported successfully", "success");
+                    }}
+                />
+            )}
         </>
+
     );
 });
 
