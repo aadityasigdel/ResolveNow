@@ -62,12 +62,18 @@ const getComplaintReviewsByComplaintId = async (req, res) => {
 
     } catch (error) {
         console.error("Error fetching complaint reviews:", error);
+        
+        // Log to file for debugging
+        const fs = require('fs');
+        fs.appendFileSync('error_log.txt', `[${new Date().toISOString()}] Error: ${error.message}\nStack: ${error.stack}\n\n`);
+
         return res.status(500).json({
             success: false,
             message: "Server error",
         });
     }
 };
+
 
 //create new review
 const createReview = async (req, res) => {
