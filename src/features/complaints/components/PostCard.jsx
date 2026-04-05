@@ -425,7 +425,7 @@ const PostCard = React.memo(function PostCard({
                         {!resolveImage ? (
                             <label className="flex flex-col items-center justify-center w-full h-44 border-2 border-dashed border-slate-700 rounded-2xl cursor-pointer hover:border-emerald-500/50 hover:bg-emerald-500/5 transition-all group">
                                 <div className="flex flex-col items-center justify-center pt-5 pb-6">
-                                    <p className="text-sm text-slate-400">
+                                    <p className="text-sm flex text-slate-400">
                                         <FaCloudUploadAlt /> Click to upload or
                                         drag and drop
                                     </p>
