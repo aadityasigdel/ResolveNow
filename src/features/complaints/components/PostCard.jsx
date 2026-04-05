@@ -450,10 +450,10 @@ const PostCard = React.memo(function PostCard({
                                     type="file"
                                     className="hidden"
                                     accept="image/*"
-                                    onChange={(e) => {
-                                        if (e.target.files?.[0])
-                                            setResolveImage(e.target.files[0]);
-                                    }}
+                                    onChange={(e) =>
+                                        e.target.files?.[0] &&
+                                        setResolveImage(e.target.files[0])
+                                    }
                                 />
                             </label>
                         ) : (
@@ -466,10 +466,10 @@ const PostCard = React.memo(function PostCard({
                                     }
                                     className="w-full h-44 object-contain transition-transform duration-500 group-hover:scale-105"
                                 />
-                                <div className="absolute inset-0 bg-slate-900/60 opacity-0 group-hover:opacity-100 transition-all flex items-center justify-center gap-2">
+                                <div className="absolute inset-0 bg-slate-900/60 opacity-0 group-hover:opacity-100 transition-all flex items-center justify-center">
                                     <button
                                         onClick={() => setResolveImage(null)}
-                                        className="bg-red-500 hover:bg-red-600 text-white px-4 py-2 rounded-lg text-xs font-bold uppercase tracking-wider transform translate-y-2 group-hover:translate-y-0 transition-all"
+                                        className="bg-red-500 hover:bg-red-600 text-white px-4 py-2 rounded-lg text-xs font-bold uppercase tracking-wider"
                                     >
                                         Remove & Replace
                                     </button>
@@ -536,7 +536,7 @@ const PostCard = React.memo(function PostCard({
                                 disabled={
                                     actionLoading === "resolve" || !resolveImage
                                 }
-                                className="flex-[1.5] px-4 py-3 text-sm font-bold rounded-xl bg-gradient-to-r from-emerald-600 to-teal-500 text-white shadow-lg hover:brightness-110 transition-all disabled:opacity-40 disabled:grayscale disabled:cursor-not-allowed"
+                                className="flex-[1.5] px-4 py-3 text-sm font-bold rounded-xl bg-gradient-to-r cursor-pointer from-[#0EA5E9] to-[#6D28D9]  text-white shadow-lg hover:brightness-110 transition-all disabled:opacity-40 disabled:grayscale disabled:cursor-not-allowed"
                             >
                                 {actionLoading === "resolve" ? (
                                     <span className="flex items-center justify-center gap-2">
@@ -545,17 +545,17 @@ const PostCard = React.memo(function PostCard({
                                             viewBox="0 0 24 24"
                                         >
                                             <circle
-                                                className="opacity-25"
                                                 cx="12"
                                                 cy="12"
                                                 r="10"
                                                 stroke="currentColor"
                                                 strokeWidth="4"
                                                 fill="none"
+                                                className="opacity-25"
                                             />
                                             <path
-                                                className="opacity-75"
                                                 fill="currentColor"
+                                                className="opacity-75"
                                                 d="M4 12a8 8 0 018-8V0C5.373 0 0 5.373 0 12h4zm2 5.291A7.962 7.962 0 014 12H0c0 3.042 1.135 5.824 3 7.938l3-2.647z"
                                             />
                                         </svg>
