@@ -281,7 +281,7 @@ const PostCard = React.memo(function PostCard({
                                             </button>
                                         )}
 
-                                    {!isOwner && (
+                                    {isOwner && (
                                         <button
                                             onClick={() => {
                                                 setShowMenu(false);
