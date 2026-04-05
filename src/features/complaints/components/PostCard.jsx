@@ -423,80 +423,86 @@ const PostCard = React.memo(function PostCard({
                             className="w-full text-sm text-gray-300 mb-4"
                         />
 
-                        {resolveImage && (
-                            <img
-                                src={URL.createObjectURL(resolveImage)}
-                                alt="Preview"
-                                className="w-full h-40 object-cover rounded-lg mb-4"
-                            />
-                        )}
+{resolveImage && (
+    <div className="mb-4">
+        <p className="text-xs text-gray-400 mb-2">Preview</p>
+        <div className="relative group rounded-xl overflow-hidden border border-white/10">
+            <img
+                src={URL.createObjectURL(resolveImage)}
+                alt="Preview"
+                className="w-full h-44 object-cover transition-transform duration-300 group-hover:scale-105"
+            />
 
-                        <div className="flex justify-end gap-3">
-                            <button
-                                onClick={() => {
-                                    setShowResolveModal(false);
-                                    setResolveImage(null);
-                                }}
-                                className="px-4 py-2 bg-gray-600/30 text-gray-300 rounded-lg"
-                            >
-                                Cancel
-                            </button>
+            {/* Overlay */}
+            <div className="absolute inset-0 bg-black/40 opacity-0 group-hover:opacity-100 transition flex items-center justify-center">
+                <button
+                    onClick={() => setResolveImage(null)}
+                    className="px-3 py-1 text-xs bg-red-600 text-white rounded-md hover:bg-red-500"
+                >
+                    Remove
+                </button>
+            </div>
+        </div>
+    </div>
+)}
 
-                            <button
-                                onClick={async () => {
-                                    if (!resolveImage) {
-                                        showToast("Please upload image proof");
-                                        return;
-                                    }
+<div className="flex justify-between items-center gap-3 mt-4">
+    {/* Cancel */}
+    <button
+        onClick={() => {
+            setShowResolveModal(false);
+            setResolveImage(null);
+        }}
+        className="flex-1 px-4 py-2 text-sm rounded-xl bg-gray-600/20 text-gray-300 hover:bg-gray-600/40 transition-all"
+    >
+        Cancel
+    </button>
 
-                                    try {
-                                        setActionLoading("resolve");
-                                        const token =
-                                            localStorage.getItem("token");
+    {/* Confirm */}
+    <button
+        onClick={async () => {
+            if (!resolveImage) {
+                showToast("Please upload image proof");
+                return;
+            }
 
-                                        const formData = new FormData();
-                                        formData.append(
-                                            "complaintId",
-                                            complaintId,
-                                        );
-                                        formData.append(
-                                            "img_proof",
-                                            resolveImage,
-                                        );
+            try {
+                setActionLoading("resolve");
+                const token = localStorage.getItem("token");
 
-                                        await axios.post(
-                                            `${import.meta.env.VITE_API_BASE_URL}/api/complaint/report/resolve`,
-                                            formData,
-                                            {
-                                                headers: {
-                                                    Authorization: `Bearer ${token}`,
-                                                },
-                                            },
-                                        );
+                const formData = new FormData();
+                formData.append("complaintId", complaintId);
+                formData.append("img_proof", resolveImage);
 
-                                        setShowResolveModal(false);
-                                        setResolveImage(null);
-                                        showToast(
-                                            "Resolved successfully!",
-                                            "success",
-                                        );
-                                    } catch (err) {
-                                        showToast(
-                                            err.response?.data?.error ||
-                                                "Failed to resolve complaint",
-                                        );
-                                    } finally {
-                                        setActionLoading(null);
-                                    }
-                                }}
-                                className="px-4 py-2 bg-green-600 text-white rounded-lg"
-                            >
-                                Confirm Resolve
-                            </button>
-                        </div>
-                    </div>
-                </div>
-            )}
+                await axios.post(
+                    `${import.meta.env.VITE_API_BASE_URL}/api/complaint/report/resolve`,
+                    formData,
+                    {
+                        headers: {
+                            Authorization: `Bearer ${token}`,
+                        },
+                    }
+                );
+
+                setShowResolveModal(false);
+                setResolveImage(null);
+                showToast("Resolved successfully!", "success");
+
+            } catch (err) {
+                showToast(
+                    err.response?.data?.error ||
+                    "Failed to resolve complaint"
+                );
+            } finally {
+                setActionLoading(null);
+            }
+        }}
+        disabled={actionLoading === "resolve"}
+        className="flex-1 px-4 py-2 text-sm rounded-xl bg-gradient-to-r from-green-600 to-emerald-500 text-white font-medium shadow-lg hover:from-green-500 hover:to-emerald-400 transition-all disabled:opacity-50"
+    >
+        {actionLoading === "resolve" ? "Resolving..." : "Confirm Resolve"}
+    </button>
+</div>
         </>
     );
 });
