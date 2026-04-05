@@ -414,9 +414,6 @@ const PostCard = React.memo(function PostCard({
                         {/* Header */}
                         <div className="mb-6">
                             <h2 className="text-white text-xl font-bold flex items-center gap-2">
-                                <span className="p-2 bg-green-500/20 rounded-lg text-green-400">
-                                    📸
-                                </span>
                                 Resolution Proof
                             </h2>
                             <p className="text-slate-400 text-sm mt-1">
@@ -425,12 +422,12 @@ const PostCard = React.memo(function PostCard({
                             </p>
                         </div>
 
-                        {/* File Upload / Preview */}
                         {!resolveImage ? (
                             <label className="flex flex-col items-center justify-center w-full h-44 border-2 border-dashed border-slate-700 rounded-2xl cursor-pointer hover:border-emerald-500/50 hover:bg-emerald-500/5 transition-all group">
                                 <div className="flex flex-col items-center justify-center pt-5 pb-6">
                                     <p className="text-sm text-slate-400">
-                                        Click to upload or drag and drop
+                                        <FaCloudUploadAlt /> Click to upload or
+                                        drag and drop
                                     </p>
                                 </div>
                                 <input
@@ -464,7 +461,6 @@ const PostCard = React.memo(function PostCard({
                             </div>
                         )}
 
-                        {/* Footer Actions */}
                         <div className="flex gap-3 mt-8">
                             <button
                                 onClick={() => {
@@ -527,7 +523,6 @@ const PostCard = React.memo(function PostCard({
                             >
                                 {actionLoading === "resolve" ? (
                                     <span className="flex items-center justify-center gap-2">
-                                        d<FaCloudUploadAlt />
                                         Processing...
                                     </span>
                                 ) : (
