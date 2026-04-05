@@ -265,19 +265,24 @@ const PostCard = React.memo(function PostCard({
                                             <div className="border-t border-white/10" />
                                         </>
                                     )}
-                                    <button
-                                        onClick={() => {
-                                            setShowMenu(false);
-                                            setShowReportModal(true);
-                                        }}
-                                        className="w-full text-left px-4 py-3 text-sm text-purple-400 hover:bg-white/5 transition-colors flex items-center gap-2"
-                                    >
-                                        <TbFileReport /> Report Complaint
-                                    </button>
+
+                                    {!isOwner &&
+                                        !["Reported", "Noticed", "Resolved", "Declined"].includes(status) && (
+                                            <button
+                                                onClick={() => {
+                                                    setShowMenu(false);
+                                                    setShowReportModal(true);
+                                                }}
+                                                className="w-full text-left px-4 py-3 text-sm text-purple-400 hover:bg-white/5 transition-colors flex items-center gap-2"
+                                            >
+                                                <TbFileReport /> Report Complaint
+                                            </button>
+                                        )}
                                 </div>
                             )}
                         </div>
                     )}
+
 
                 </div>
 
@@ -335,20 +340,19 @@ const PostCard = React.memo(function PostCard({
 
                     {/* Status replacing Location */}
                     <span
-                        className={`text-xs px-2.5 py-1 rounded-full font-medium max-w-[150px] truncate border ${
-                            status === "Resolved"
-                                ? "bg-green-500/10 text-green-400 border-green-500/20"
-                                : status === "In Progress"
-                                  ? "bg-yellow-500/10 text-yellow-400 border-yellow-500/20"
-                                  : "bg-blue-500/10 text-blue-400 border-blue-500/20"
-                        }`}
+                        className={`text-xs px-2.5 py-1 rounded-full font-medium max-w-[150px] truncate border ${status === "Resolved"
+                            ? "bg-green-500/10 text-green-400 border-green-500/20"
+                            : status === "In Progress"
+                                ? "bg-yellow-500/10 text-yellow-400 border-yellow-500/20"
+                                : "bg-blue-500/10 text-blue-400 border-blue-500/20"
+                            }`}
                         title={`Status: ${status || "Posted"}`}
                     >
                         {status === "Resolved"
                             ? "✅"
                             : status === "In Progress"
-                              ? "⏳"
-                              : "📝"}{" "}
+                                ? "⏳"
+                                : "📝"}{" "}
                         {status || "Posted"}
                     </span>
                 </div>
@@ -356,11 +360,10 @@ const PostCard = React.memo(function PostCard({
 
             {toast && (
                 <div
-                    className={`fixed bottom-6 left-1/2 -translate-x-1/2 z-[200] flex items-center gap-3 px-5 py-3 rounded-2xl shadow-2xl border backdrop-blur-md animate-in fade-in slide-in-from-bottom-4 duration-300 ${
-                        toast.type === "success"
-                            ? "bg-green-900/80 border-green-500/40 text-green-300"
-                            : "bg-red-900/80 border-red-500/40 text-red-300"
-                    }`}
+                    className={`fixed bottom-6 left-1/2 -translate-x-1/2 z-[200] flex items-center gap-3 px-5 py-3 rounded-2xl shadow-2xl border backdrop-blur-md animate-in fade-in slide-in-from-bottom-4 duration-300 ${toast.type === "success"
+                        ? "bg-green-900/80 border-green-500/40 text-green-300"
+                        : "bg-red-900/80 border-red-500/40 text-red-300"
+                        }`}
                 >
                     <span className="text-lg">
                         {toast.type === "success" ? "✅" : "⚠️"}
@@ -512,7 +515,7 @@ const PostCard = React.memo(function PostCard({
                                     } catch (err) {
                                         showToast(
                                             err.response?.data?.error ||
-                                                "Failed to resolve",
+                                            "Failed to resolve",
                                         );
                                     } finally {
                                         setActionLoading(null);
