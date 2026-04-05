@@ -16,6 +16,8 @@ const EditComplaint = lazy(() => import("../pages/admin/EditComplaints"));
 const EditUserAdmin = lazy(() => import("../pages/admin/EditUser"));
 const UserDetails = lazy(() => import("../pages/admin/UserDetails"));
 const UserManagement = lazy(() => import("../pages/admin/UserManagement"));
+const AdminLogs = lazy(() => import("../pages/admin/AdminLogs"));
+
 
 const Chat = lazy(() => import("../pages/Individuals/Chat"));
 const ComplaintSubmit = lazy(() => import("../pages/Individuals/ComplaintSubmit"));
@@ -86,6 +88,8 @@ export default function RouteSetup() {
                     <Route path="/admin/:role/user/edit/:userId" element={<EditUserAdmin />} />
                     <Route path="/admin/complaint" element={<ComplaintManagement />} />
                     <Route path="/admin/complaint/:complaintId" element={<ComplaintDetails />} />
+                    <Route path="/admin/logs" element={<AdminLogs />} />
+
                 </Route>
 
                 <Route path="/admin/complaints/edit/:complaintId" element={<EditComplaint />} />
