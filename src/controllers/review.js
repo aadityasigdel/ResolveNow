@@ -23,9 +23,9 @@ const getComplaintReviewsByComplaintId = async (req, res) => {
                 r.report_status,
                 r.decline_reason as decline_message,
                 CASE WHEN r.img_proof IS NOT NULL THEN encode(r.img_proof, 'base64') ELSE NULL END AS img_proof,
-                o.name AS organization_name
+                u.name AS organization_name
             FROM complaint_report r
-            JOIN organizations o ON r.organization_id = o.organization_id
+            JOIN users u ON r.organization_id = u.user_id
             WHERE r.complaint_id = $1
             AND (r.report_status = 'Declined' OR r.img_proof IS NOT NULL OR r.report_status = 'Noticed')
             ORDER BY r.report_id DESC
