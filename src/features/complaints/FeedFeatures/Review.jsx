@@ -22,6 +22,7 @@ export default function Review({ complaintId }) {
     const [hasMore, setHasMore] = useState(true);
     const [rating, setRating] = useState(5);
     const [comment, setComment] = useState("");
+    const [report, setReport] = useState(null);
 
     /* ---------------- Reset on complaint change ---------------- */
     useEffect(() => {
@@ -29,6 +30,7 @@ export default function Review({ complaintId }) {
         setReviews([]);
         setPage(1);
         setHasMore(true);
+        setReport(null);
     }, [complaintId]);
 
     /* ---------------- Fetch Reviews ---------------- */
@@ -43,7 +45,10 @@ export default function Review({ complaintId }) {
 
     /* ---------------- Handle Response ---------------- */
     useEffect(() => {
-        if (!result?.success || !Array.isArray(result.data)) return;
+        if (!result?.success) return;
+
+        if (result.report) setReport(result.report);
+        if (!Array.isArray(result.data)) return;
 
         setReviews((prev) => {
             if (page === 1) return result.data;
@@ -120,6 +125,76 @@ export default function Review({ complaintId }) {
                     {reviews.length === 1 ? "Review" : "Reviews"}
                 </span>
             </div>
+
+            {/* Official Report Section */}
+            {report && (
+                <div className="bg-gradient-to-br from-[#1B1C4A] to-[#252a6b] p-6 rounded-2xl shadow-xl border border-white/10 animate-in fade-in slide-in-from-top-4 duration-500">
+                    <div className="flex items-center justify-between mb-4">
+                        <div className="flex items-center gap-3">
+                            <span className="p-2 bg-blue-500/20 rounded-lg">
+                                🏢
+                            </span>
+                            <div>
+                                <h4 className="text-white font-bold">
+                                    {report.organization_name}
+                                </h4>
+                                <p className="text-xs text-gray-400">
+                                    Official Resolution Response
+                                </p>
+                            </div>
+                        </div>
+
+                        <span
+                            className={`text-xs px-3 py-1 rounded-full font-bold uppercase tracking-wider ${
+                                report.report_status === "Declined"
+                                    ? "bg-red-500/10 text-red-400 border border-red-500/20"
+                                    : report.report_status === "Resolved" || report.img_proof
+                                      ? "bg-emerald-500/10 text-emerald-400 border border-emerald-500/20"
+                                      : "bg-blue-500/10 text-blue-400 border border-blue-500/20"
+                            }`}
+                        >
+                            {report.img_proof ? "Resolved" : report.report_status}
+                        </span>
+                    </div>
+
+                    {report.report_status === "Declined" ? (
+                        <div className="bg-red-950/30 border border-red-500/20 p-4 rounded-xl">
+                            <p className="text-red-300 text-sm italic leading-relaxed">
+                                <span className="font-bold text-red-400 not-italic block mb-1">
+                                    Decline Message:
+                                </span>
+                                "{report.decline_message || "No reason provided."}"
+                            </p>
+                        </div>
+                    ) : report.img_proof ? (
+                        <div className="space-y-4">
+                            <div className="relative rounded-xl overflow-hidden border border-white/5 bg-slate-900 group">
+                                <img
+                                    src={`data:image/png;base64,${report.img_proof}`}
+                                    className="w-full h-auto max-h-[300px] object-cover transition-transform duration-700 group-hover:scale-105"
+                                    alt="Resolution proof"
+                                />
+                                <div className="absolute inset-0 bg-gradient-to-t from-black/60 to-transparent opacity-0 group-hover:opacity-100 transition-opacity flex items-end p-4">
+                                    <p className="text-white text-xs font-medium">
+                                        Submitted by {report.organization_name}
+                                    </p>
+                                </div>
+                            </div>
+                            <div className="bg-emerald-500/10 border border-emerald-500/20 p-4 rounded-xl">
+                                <p className="text-emerald-300 text-sm font-medium flex items-center gap-2">
+                                    ✓ This complaint has been officially resolved with visual proof.
+                                </p>
+                            </div>
+                        </div>
+                    ) : (
+                        <div className="bg-blue-500/10 border border-blue-500/20 p-4 rounded-xl">
+                             <p className="text-blue-300 text-sm font-medium italic">
+                                This complaint is currently being looked into by the organization.
+                            </p>
+                        </div>
+                    )}
+                </div>
+            )}
 
             {/* Errors */}
             {(responseError || postError) && (
