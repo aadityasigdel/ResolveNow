@@ -1,4 +1,6 @@
 const pool = require("../../db");
+const logAdminAction = require("../../utils/adminLogger");
+
 
 // Get all complaints with filters and pagination
 const getAllComplaints = async (page = 1, limit = 10, filters = {}) => {
@@ -83,7 +85,7 @@ const getComplaintById = async (id) => {
 };
 
 // Update complaint
-const updateComplaint = async (id, data) => {
+const updateComplaint = async (id, data, adminId) => {
     const {
         title,
         description,
@@ -129,11 +131,17 @@ const updateComplaint = async (id, data) => {
     ];
 
     const { rows } = await pool.query(query, values);
+    
+    if (rows[0] && adminId) {
+        await logAdminAction(adminId, 'UPDATE_COMPLAINT', `Updated complaint #${id} with status: ${status || 'unchanged'}`);
+    }
+
     return rows[0] || null;
 };
 
+
 // Delete complaint
-const deleteComplaint = async (id) => {
+const deleteComplaint = async (id, adminId) => {
     const query = `
         DELETE FROM complaint
         WHERE complaint_id = $1
@@ -141,8 +149,14 @@ const deleteComplaint = async (id) => {
     `;
 
     const { rows } = await pool.query(query, [id]);
+    
+    if (rows[0] && adminId) {
+        await logAdminAction(adminId, 'DELETE_COMPLAINT', `Deleted complaint #${id} titled: "${rows[0].title}"`);
+    }
+
     return rows[0] || null;
 };
+
 
 module.exports = {
     getAllComplaints,

@@ -2,7 +2,8 @@ const express = require("express");
 const router = express.Router();
 const authenticateToken = require("../../middleware/AuthMiddleware");
 const requireAdmin = require("../../middleware/AdminMiddleware");
-const { admindata } = require("../../controllers/Admin/AdminDashboard");
+const { admindata, getAdminLogs } = require("../../controllers/Admin/AdminDashboard");
+
 
 const {
     getAllUsers,
@@ -105,7 +106,8 @@ router.put(
                     .status(400)
                     .json({ success: false, message: "Invalid complaint ID" });
 
-            const updatedComplaint = await updateComplaint(id, req.body);
+            const updatedComplaint = await updateComplaint(id, req.body, req.user.user_id);
+
 
             res.json({ success: true, complaint: updatedComplaint });
         } catch (err) {
@@ -129,7 +131,8 @@ router.delete(
                     .status(400)
                     .json({ success: false, message: "Invalid complaint ID" });
 
-            await deleteComplaint(id);
+            await deleteComplaint(id, req.user.user_id);
+
 
             res.json({
                 success: true,
@@ -148,7 +151,8 @@ router.delete(
 router.post("/user", authenticateToken, requireAdmin, async (req, res) => {
     try {
         const { name, email, password, role } = req.body;
-        const user = await createUser(name, email, password, role);
+        const user = await createUser(name, email, password, role, req.user.user_id);
+
         res.json({ success: true, user });
     } catch (err) {
         console.error(err);
@@ -162,7 +166,8 @@ router.put("/user/:id", authenticateToken, async (req, res) => {
             return res
                 .status(403)
                 .json({ success: false, message: "Unauthorized" });
-        const updated = await updateUser(req.params.id, req.body);
+        const updated = await updateUser(req.params.id, req.body, req.user.user_id);
+
         res.json({ success: true, user: updated });
     } catch (err) {
         console.error(err);
@@ -229,7 +234,8 @@ router.put("/:id/role", authenticateToken, requireAdmin, async (req, res) => {
                 .status(400)
                 .json({ success: false, message: "Invalid user ID" });
 
-        const user = await switchRole(id, req.body.role);
+        const user = await switchRole(id, req.body.role, req.user.user_id);
+
 
         res.json({ success: true, user });
     } catch (err) {
@@ -253,7 +259,8 @@ router.put("/:id/password", authenticateToken, async (req, res) => {
                 .status(403)
                 .json({ success: false, message: "Unauthorized" });
 
-        await changePassword(id, req.body.newPassword);
+        await changePassword(id, req.body.newPassword, req.user.user_id);
+
 
         res.json({ success: true, message: "Password updated successfully" });
     } catch (err) {
@@ -380,4 +387,34 @@ router.get(
         }
     }
 );
+
+// Get admin logs
+router.get(
+    "/logs",
+    authenticateToken,
+    requireAdmin,
+    async (req, res) => {
+        try {
+            const page = parseInt(req.query.page, 10) || 1;
+            const limit = parseInt(req.query.limit, 10) || 20;
+
+            const { logs, total } = await getAdminLogs(page, limit);
+
+            res.json({
+                success: true,
+                logs,
+                pagination: {
+                    currentPage: page,
+                    totalPages: Math.ceil(total / limit),
+                    totalItems: total,
+                },
+            });
+        } catch (err) {
+            console.error(err);
+            res.status(500).json({ success: false, message: "Server error" });
+        }
+    }
+);
+
 module.exports = router;
+

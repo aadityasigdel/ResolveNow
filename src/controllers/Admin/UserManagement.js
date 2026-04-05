@@ -1,5 +1,7 @@
 const pool = require("../../db");
 const bcrypt = require("bcrypt");
+const logAdminAction = require("../../utils/adminLogger");
+
 
 // Get all users with filters and pagination
 const getAllUsers = async (page = 1, limit = 10, filters = {}) => {
@@ -58,7 +60,7 @@ const getUserById = async (user_id) => {
 };
 
 // Create New user
-const createUser = async (name, email, password, role = "user") => {
+const createUser = async (name, email, password, role = "user", adminId) => {
   const hash = await bcrypt.hash(password, 10);
   const res = await pool.query(
     `INSERT INTO users (name,email,password,role)
@@ -66,11 +68,17 @@ const createUser = async (name, email, password, role = "user") => {
      RETURNING user_id, name, email, role, created_at`,
     [name, email, hash, role]
   );
+  
+  if (res.rows[0] && adminId) {
+    await logAdminAction(adminId, 'CREATE_USER', `Created new user: ${email} with role: ${role}`);
+  }
+
   return res.rows[0];
 };
 
+
 // Update user Profile
-const updateUser = async (user_id, data) => {
+const updateUser = async (user_id, data, adminId) => {
   const { name, contact_number, address, bio, avatar, org_type, org_description } = data;
 
   const res = await pool.query(
@@ -89,23 +97,39 @@ const updateUser = async (user_id, data) => {
     [name, contact_number, address, bio, avatar, org_type, org_description, user_id]
   );
 
+  if (res.rows[0] && adminId) {
+      await logAdminAction(adminId, 'UPDATE_USER', `Updated user profile for: ${res.rows[0].email} (#${user_id})`);
+  }
+
   return res.rows[0];
 };
 
+
 // Change Role
-const switchRole = async (user_id, role) => {
+const switchRole = async (user_id, role, adminId) => {
   const res = await pool.query(
     `UPDATE users SET role=$1 WHERE user_id=$2 RETURNING user_id, name, email, role`,
     [role, user_id]
   );
+  
+  if (res.rows[0] && adminId) {
+    await logAdminAction(adminId, 'CHANGE_ROLE', `Changed role for user ${res.rows[0].email} to: ${role}`);
+  }
+
   return res.rows[0];
 };
 
+
 // Change password
-const changePassword = async (user_id, newPassword) => {
+const changePassword = async (user_id, newPassword, adminId) => {
   const hash = await bcrypt.hash(newPassword, 10);
-  await pool.query(`UPDATE users SET password=$1 WHERE user_id=$2`, [hash, user_id]);
+  const res = await pool.query(`UPDATE users SET password=$1 WHERE user_id=$2 RETURNING email`, [hash, user_id]);
+  
+  if (res.rows[0] && adminId) {
+    await logAdminAction(adminId, 'CHANGE_PASSWORD', `Changed password for user: ${res.rows[0].email} (#${user_id})`);
+  }
 };
+
 
 module.exports = {
   getAllUsers,

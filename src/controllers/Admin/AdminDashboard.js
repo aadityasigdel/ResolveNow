@@ -197,4 +197,33 @@ const admindata = async () => {
     };
 };
 
-module.exports = { admindata };
+const getAdminLogs = async (page = 1, limit = 20) => {
+    const offset = (page - 1) * limit;
+
+    const query = `
+        SELECT 
+            al.log_id,
+            al.admin_id,
+            al.action,
+            al.details,
+            al.created_at,
+            u.name as admin_name,
+            u.email as admin_email
+        FROM admin_log al
+        JOIN users u ON al.admin_id = u.user_id
+        ORDER BY al.created_at DESC
+        LIMIT $1 OFFSET $2
+    `;
+
+    const countQuery = `SELECT COUNT(*) FROM admin_log`;
+
+    const { rows: logs } = await pool.query(query, [limit, offset]);
+    const { rows: countResult } = await pool.query(countQuery);
+
+    return {
+        logs,
+        total: parseInt(countResult[0].count, 10),
+    };
+};
+
+module.exports = { admindata, getAdminLogs };
