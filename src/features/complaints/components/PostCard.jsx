@@ -32,6 +32,7 @@ const PostCard = React.memo(function PostCard({
     const currentUser = useSelector((state) => state.auth.user);
     const isOwner = currentUser && currentUser.user_id === userId;
 
+    const [showResolveModal, setShowResolveModal] = useState(false);
     const [showComments, setShowComments] = useState(false);
     const [showReportModal, setShowReportModal] = useState(false);
     const [showMenu, setShowMenu] = useState(false);
@@ -41,6 +42,7 @@ const PostCard = React.memo(function PostCard({
     const [isVisible, setIsVisible] = useState(false);
     const [actionLoading, setActionLoading] = useState(null);
     const [toast, setToast] = useState(null);
+    const [resolveImage, setResolveImage] = useState(null);
 
     const showToast = (message, type = "error") => {
         setToast({ message, type });
@@ -239,7 +241,9 @@ const PostCard = React.memo(function PostCard({
                             {showMenu && (
                                 <div className="absolute right-0 mt-2 w-52 bg-[#2A2B6B] rounded-xl shadow-2xl border border-white/10 overflow-hidden z-[70] animate-in fade-in slide-in-from-top-2 duration-200">
                                     <button
-                                        onClick={handleResolve}
+                                        onClick={() =>
+                                            setShowResolveModal(true)
+                                        }
                                         disabled={actionLoading === "resolve"}
                                         className="w-full text-left px-4 py-3 text-sm text-green-400 hover:bg-white/5 transition-colors flex items-center gap-2 disabled:opacity-50"
                                     >
@@ -400,6 +404,99 @@ const PostCard = React.memo(function PostCard({
                 onClose={() => setShowReportModal(false)}
                 complaintId={complaintId}
             />
+            {showResolveModal && (
+                <div className="fixed inset-0 z-[100] flex items-center justify-center">
+                    <div
+                        className="absolute inset-0 bg-black/70 backdrop-blur-sm"
+                        onClick={() => setShowResolveModal(false)}
+                    />
+
+                    <div className="relative bg-[#1B1C4A] rounded-2xl p-6 w-full max-w-md shadow-2xl border border-white/10">
+                        <h2 className="text-white text-lg font-semibold mb-4">
+                            📸 Upload Resolution Proof
+                        </h2>
+
+                        <input
+                            type="file"
+                            accept="image/*"
+                            onChange={(e) => setResolveImage(e.target.files[0])}
+                            className="w-full text-sm text-gray-300 mb-4"
+                        />
+
+                        {resolveImage && (
+                            <img
+                                src={URL.createObjectURL(resolveImage)}
+                                alt="Preview"
+                                className="w-full h-40 object-cover rounded-lg mb-4"
+                            />
+                        )}
+
+                        <div className="flex justify-end gap-3">
+                            <button
+                                onClick={() => {
+                                    setShowResolveModal(false);
+                                    setResolveImage(null);
+                                }}
+                                className="px-4 py-2 bg-gray-600/30 text-gray-300 rounded-lg"
+                            >
+                                Cancel
+                            </button>
+
+                            <button
+                                onClick={async () => {
+                                    if (!resolveImage) {
+                                        showToast("Please upload image proof");
+                                        return;
+                                    }
+
+                                    try {
+                                        setActionLoading("resolve");
+                                        const token =
+                                            localStorage.getItem("token");
+
+                                        const formData = new FormData();
+                                        formData.append(
+                                            "complaintId",
+                                            complaintId,
+                                        );
+                                        formData.append(
+                                            "img_proof",
+                                            resolveImage,
+                                        );
+
+                                        await axios.post(
+                                            `${import.meta.env.VITE_API_BASE_URL}/api/complaint/report/resolve`,
+                                            formData,
+                                            {
+                                                headers: {
+                                                    Authorization: `Bearer ${token}`,
+                                                },
+                                            },
+                                        );
+
+                                        setShowResolveModal(false);
+                                        setResolveImage(null);
+                                        showToast(
+                                            "Resolved successfully!",
+                                            "success",
+                                        );
+                                    } catch (err) {
+                                        showToast(
+                                            err.response?.data?.error ||
+                                                "Failed to resolve complaint",
+                                        );
+                                    } finally {
+                                        setActionLoading(null);
+                                    }
+                                }}
+                                className="px-4 py-2 bg-green-600 text-white rounded-lg"
+                            >
+                                Confirm Resolve
+                            </button>
+                        </div>
+                    </div>
+                </div>
+            )}
         </>
     );
 });

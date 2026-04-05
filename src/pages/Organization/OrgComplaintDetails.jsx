@@ -260,11 +260,10 @@ export default function OrgComplaintDetails() {
                 {actionFeedback && (
                     <div
                         className={`flex items-center gap-3 p-4 rounded-xl border mb-6
-                        ${
-                            actionFeedback.type === "success"
+                        ${actionFeedback.type === "success"
                                 ? "bg-green-500/10 border-green-500/30 text-green-400"
                                 : "bg-red-500/10 border-red-500/30 text-red-400"
-                        }`}
+                            }`}
                     >
                         {actionFeedback.type === "success" ? (
                             <FiCheckCircle className="shrink-0" />
@@ -443,8 +442,8 @@ export default function OrgComplaintDetails() {
                             Submitted:{" "}
                             {complaint.submission_date
                                 ? new Date(
-                                      complaint.submission_date,
-                                  ).toLocaleString()
+                                    complaint.submission_date,
+                                ).toLocaleString()
                                 : "—"}
                         </p>
                     </div>
