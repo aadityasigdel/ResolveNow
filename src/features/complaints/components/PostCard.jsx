@@ -9,7 +9,7 @@ import Vote from "../FeedFeatures/Vote";
 import { TiTick } from "react-icons/ti";
 import { MdDeleteForever } from "react-icons/md";
 import { TbFileReport } from "react-icons/tb";
-
+import { FaCloudUploadAlt } from "react-icons/fa";
 const PostCard = React.memo(function PostCard({
     complaintId,
     user,
@@ -429,19 +429,6 @@ const PostCard = React.memo(function PostCard({
                         {!resolveImage ? (
                             <label className="flex flex-col items-center justify-center w-full h-44 border-2 border-dashed border-slate-700 rounded-2xl cursor-pointer hover:border-emerald-500/50 hover:bg-emerald-500/5 transition-all group">
                                 <div className="flex flex-col items-center justify-center pt-5 pb-6">
-                                    <svg
-                                        className="w-10 h-10 mb-3 text-slate-500 group-hover:text-emerald-400 transition-colors"
-                                        fill="none"
-                                        stroke="currentColor"
-                                        viewBox="0 0 24 24"
-                                    >
-                                        <path
-                                            strokeLinecap="round"
-                                            strokeLinejoin="round"
-                                            strokeWidth="2"
-                                            d="M7 16a4 4 0 01-.88-7.903A5 5 0 1115.9 6L16 6a5 5 0 011 9.9M15 13l-3-3m0 0l-3 3m3-3v12"
-                                        />
-                                    </svg>
                                     <p className="text-sm text-slate-400">
                                         Click to upload or drag and drop
                                     </p>
@@ -540,6 +527,7 @@ const PostCard = React.memo(function PostCard({
                             >
                                 {actionLoading === "resolve" ? (
                                     <span className="flex items-center justify-center gap-2">
+                                        d<FaCloudUploadAlt />
                                         Processing...
                                     </span>
                                 ) : (
