@@ -399,110 +399,176 @@ const PostCard = React.memo(function PostCard({
                 </div>
             )}
 
-            <ReportModal
-                isOpen={showReportModal}
-                onClose={() => setShowReportModal(false)}
-                complaintId={complaintId}
-            />
             {showResolveModal && (
-                <div className="fixed inset-0 z-[100] flex items-center justify-center">
+                <div className="fixed inset-0 z-[100] flex items-center justify-center p-4">
+                    {/* Backdrop */}
                     <div
-                        className="absolute inset-0 bg-black/70 backdrop-blur-sm"
-                        onClick={() => setShowResolveModal(false)}
+                        className="absolute inset-0 bg-slate-950/80 backdrop-blur-md transition-opacity"
+                        onClick={() => {
+                            setShowResolveModal(false);
+                            setResolveImage(null);
+                        }}
                     />
 
-                    <div className="relative bg-[#1B1C4A] rounded-2xl p-6 w-full max-w-md shadow-2xl border border-white/10">
-                        <h2 className="text-white text-lg font-semibold mb-4">
-                            📸 Upload Resolution Proof
-                        </h2>
+                    <div className="relative bg-[#1B1C4A] rounded-2xl p-6 w-full max-w-md shadow-2xl border border-white/10 overflow-hidden">
+                        {/* Header */}
+                        <div className="mb-6">
+                            <h2 className="text-white text-xl font-bold flex items-center gap-2">
+                                <span className="p-2 bg-green-500/20 rounded-lg text-green-400">
+                                    📸
+                                </span>
+                                Resolution Proof
+                            </h2>
+                            <p className="text-slate-400 text-sm mt-1">
+                                Please upload an image showing the completed
+                                work.
+                            </p>
+                        </div>
 
-                        <input
-                            type="file"
-                            accept="image/*"
-                            onChange={(e) => setResolveImage(e.target.files[0])}
-                            className="w-full text-sm text-gray-300 mb-4"
-                        />
+                        {/* File Upload / Preview */}
+                        {!resolveImage ? (
+                            <label className="flex flex-col items-center justify-center w-full h-44 border-2 border-dashed border-slate-700 rounded-2xl cursor-pointer hover:border-emerald-500/50 hover:bg-emerald-500/5 transition-all group">
+                                <div className="flex flex-col items-center justify-center pt-5 pb-6">
+                                    <svg
+                                        className="w-10 h-10 mb-3 text-slate-500 group-hover:text-emerald-400 transition-colors"
+                                        fill="none"
+                                        stroke="currentColor"
+                                        viewBox="0 0 24 24"
+                                    >
+                                        <path
+                                            strokeLinecap="round"
+                                            strokeLinejoin="round"
+                                            strokeWidth="2"
+                                            d="M7 16a4 4 0 01-.88-7.903A5 5 0 1115.9 6L16 6a5 5 0 011 9.9M15 13l-3-3m0 0l-3 3m3-3v12"
+                                        />
+                                    </svg>
+                                    <p className="text-sm text-slate-400">
+                                        Click to upload or drag and drop
+                                    </p>
+                                </div>
+                                <input
+                                    type="file"
+                                    className="hidden"
+                                    accept="image/*"
+                                    onChange={(e) => {
+                                        if (e.target.files?.[0])
+                                            setResolveImage(e.target.files[0]);
+                                    }}
+                                />
+                            </label>
+                        ) : (
+                            <div className="relative group rounded-2xl overflow-hidden border border-white/10 bg-slate-900">
+                                <img
+                                    src={URL.createObjectURL(resolveImage)}
+                                    alt="Preview"
+                                    onLoad={(e) =>
+                                        URL.revokeObjectURL(e.target.src)
+                                    }
+                                    className="w-full h-44 object-contain transition-transform duration-500 group-hover:scale-105"
+                                />
+                                <div className="absolute inset-0 bg-slate-900/60 opacity-0 group-hover:opacity-100 transition-all flex items-center justify-center gap-2">
+                                    <button
+                                        onClick={() => setResolveImage(null)}
+                                        className="bg-red-500 hover:bg-red-600 text-white px-4 py-2 rounded-lg text-xs font-bold uppercase tracking-wider transform translate-y-2 group-hover:translate-y-0 transition-all"
+                                    >
+                                        Remove & Replace
+                                    </button>
+                                </div>
+                            </div>
+                        )}
 
-{resolveImage && (
-    <div className="mb-4">
-        <p className="text-xs text-gray-400 mb-2">Preview</p>
-        <div className="relative group rounded-xl overflow-hidden border border-white/10">
-            <img
-                src={URL.createObjectURL(resolveImage)}
-                alt="Preview"
-                className="w-full h-44 object-cover transition-transform duration-300 group-hover:scale-105"
-            />
+                        {/* Footer Actions */}
+                        <div className="flex gap-3 mt-8">
+                            <button
+                                onClick={() => {
+                                    setShowResolveModal(false);
+                                    setResolveImage(null);
+                                }}
+                                className="flex-1 px-4 py-3 text-sm font-medium rounded-xl bg-slate-800 text-slate-300 hover:bg-slate-700 transition-colors"
+                            >
+                                Cancel
+                            </button>
 
-            {/* Overlay */}
-            <div className="absolute inset-0 bg-black/40 opacity-0 group-hover:opacity-100 transition flex items-center justify-center">
-                <button
-                    onClick={() => setResolveImage(null)}
-                    className="px-3 py-1 text-xs bg-red-600 text-white rounded-md hover:bg-red-500"
-                >
-                    Remove
-                </button>
-            </div>
-        </div>
-    </div>
-)}
+                            <button
+                                onClick={async () => {
+                                    if (!resolveImage)
+                                        return showToast(
+                                            "Please upload image proof",
+                                        );
 
-<div className="flex justify-between items-center gap-3 mt-4">
-    {/* Cancel */}
-    <button
-        onClick={() => {
-            setShowResolveModal(false);
-            setResolveImage(null);
-        }}
-        className="flex-1 px-4 py-2 text-sm rounded-xl bg-gray-600/20 text-gray-300 hover:bg-gray-600/40 transition-all"
-    >
-        Cancel
-    </button>
+                                    try {
+                                        setActionLoading("resolve");
+                                        const formData = new FormData();
+                                        formData.append(
+                                            "complaintId",
+                                            complaintId,
+                                        );
+                                        formData.append(
+                                            "img_proof",
+                                            resolveImage,
+                                        );
 
-    {/* Confirm */}
-    <button
-        onClick={async () => {
-            if (!resolveImage) {
-                showToast("Please upload image proof");
-                return;
-            }
+                                        await axios.post(
+                                            `${import.meta.env.VITE_API_BASE_URL}/api/complaint/report/resolve`,
+                                            formData,
+                                            {
+                                                headers: {
+                                                    Authorization: `Bearer ${localStorage.getItem("token")}`,
+                                                },
+                                            },
+                                        );
 
-            try {
-                setActionLoading("resolve");
-                const token = localStorage.getItem("token");
-
-                const formData = new FormData();
-                formData.append("complaintId", complaintId);
-                formData.append("img_proof", resolveImage);
-
-                await axios.post(
-                    `${import.meta.env.VITE_API_BASE_URL}/api/complaint/report/resolve`,
-                    formData,
-                    {
-                        headers: {
-                            Authorization: `Bearer ${token}`,
-                        },
-                    }
-                );
-
-                setShowResolveModal(false);
-                setResolveImage(null);
-                showToast("Resolved successfully!", "success");
-
-            } catch (err) {
-                showToast(
-                    err.response?.data?.error ||
-                    "Failed to resolve complaint"
-                );
-            } finally {
-                setActionLoading(null);
-            }
-        }}
-        disabled={actionLoading === "resolve"}
-        className="flex-1 px-4 py-2 text-sm rounded-xl bg-gradient-to-r from-green-600 to-emerald-500 text-white font-medium shadow-lg hover:from-green-500 hover:to-emerald-400 transition-all disabled:opacity-50"
-    >
-        {actionLoading === "resolve" ? "Resolving..." : "Confirm Resolve"}
-    </button>
-</div>
+                                        showToast(
+                                            "Resolved successfully!",
+                                            "success",
+                                        );
+                                        setShowResolveModal(false);
+                                        setResolveImage(null);
+                                    } catch (err) {
+                                        showToast(
+                                            err.response?.data?.error ||
+                                                "Failed to resolve",
+                                        );
+                                    } finally {
+                                        setActionLoading(null);
+                                    }
+                                }}
+                                disabled={
+                                    actionLoading === "resolve" || !resolveImage
+                                }
+                                className="flex-[1.5] px-4 py-3 text-sm font-bold rounded-xl bg-gradient-to-r from-emerald-600 to-teal-500 text-white shadow-lg hover:brightness-110 transition-all disabled:opacity-40 disabled:grayscale disabled:cursor-not-allowed"
+                            >
+                                {actionLoading === "resolve" ? (
+                                    <span className="flex items-center justify-center gap-2">
+                                        <svg
+                                            className="animate-spin h-4 w-4 text-white"
+                                            viewBox="0 0 24 24"
+                                        >
+                                            <circle
+                                                className="opacity-25"
+                                                cx="12"
+                                                cy="12"
+                                                r="10"
+                                                stroke="currentColor"
+                                                strokeWidth="4"
+                                                fill="none"
+                                            />
+                                            <path
+                                                className="opacity-75"
+                                                fill="currentColor"
+                                                d="M4 12a8 8 0 018-8V0C5.373 0 0 5.373 0 12h4zm2 5.291A7.962 7.962 0 014 12H0c0 3.042 1.135 5.824 3 7.938l3-2.647z"
+                                            />
+                                        </svg>
+                                        Processing...
+                                    </span>
+                                ) : (
+                                    "Confirm Resolve"
+                                )}
+                            </button>
+                        </div>
+                    </div>
+                </div>
+            )}
         </>
     );
 });
