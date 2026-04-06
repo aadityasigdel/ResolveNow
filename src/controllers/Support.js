@@ -7,6 +7,11 @@ const transporter = nodemailer.createTransport({
         user: process.env.EMAIL_USER,
         pass: process.env.EMAIL_PASS,
     },
+    port: 587,
+    secure: false,
+    tls: {
+        rejectUnauthorized: false
+    }
 });
 
 // Verify transporter connection on startup
@@ -45,10 +50,12 @@ const SendSupportRequest = async (name, email, subject, message, attachment = nu
     }
 
     try {
+        console.log('Attempting to send email to support team...');
+        
         // Send email to support team
-        await transporter.sendMail({
+        const supportResponse = await transporter.sendMail({
             from: process.env.EMAIL_USER,
-            to: process.env.SUPPORT_EMAIL || 'support@resolvenow.com',
+            to: process.env.SUPPORT_EMAIL,
             subject: `Support Request: ${subject}`,
             html: `
                 <h2>New Support Request</h2>
@@ -61,9 +68,13 @@ const SendSupportRequest = async (name, email, subject, message, attachment = nu
             replyTo: email,
             attachments,
         });
+        
+        console.log('Support email sent successfully:', supportResponse.messageId);
 
+        console.log('Attempting to send confirmation email to user...');
+        
         // Send confirmation email to user
-        await transporter.sendMail({
+        const userResponse = await transporter.sendMail({
             from: process.env.EMAIL_USER,
             to: email,
             subject: 'Support Request Received',
@@ -75,13 +86,16 @@ const SendSupportRequest = async (name, email, subject, message, attachment = nu
                 <p>Best regards,<br>ResolveNow Support Team</p>
             `,
         });
+        
+        console.log('Confirmation email sent successfully:', userResponse.messageId);
 
         return {
             success: true,
             message: 'Support request sent successfully'
         };
     } catch (emailError) {
-        console.error('Email sending error:', emailError);
+        console.error('Email sending error:', emailError.message);
+        console.error('Full error:', emailError);
         throw new Error(`Failed to send email: ${emailError.message}`);
     }
 };
