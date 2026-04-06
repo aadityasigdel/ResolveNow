@@ -48,8 +48,7 @@ export default function ReportModal({ isOpen, onClose, complaintId }) {
                     onClose();
                 }, 2000);
             } else {
-                // If postData returns null, it has already set postError state. 
-                // We'll show the error from the hook's state to be consistent.
+        
                 setError(postError || "Report failed");
             }
         } catch (err) {
