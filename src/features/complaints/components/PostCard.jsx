@@ -229,11 +229,10 @@ const PostCard = React.memo(function PostCard({
                         </div>
                     </button>
 
-                    {showMenuOption &&
-                        isOwner(
-                            <div className="relative" ref={menuRef}>
-                                <button
-                                    onClick={() => setShowMenu(!showMenu)}
+                    {showMenuOption && isOwner && (
+                        <div className="relative" ref={menuRef}>
+                            <button
+                                onClick={() => setShowMenu(!showMenu)}
                                     className="text-gray-400 hover:text-white p-2 rounded-full hover:bg-white/5 transition-colors"
                                 >
                                     <FaEllipsisV />
@@ -300,7 +299,7 @@ const PostCard = React.memo(function PostCard({
                                         )}
                                     </div>
                                 )}
-                            </div>,
+                            </div>
                         )}
                 </div>
 
