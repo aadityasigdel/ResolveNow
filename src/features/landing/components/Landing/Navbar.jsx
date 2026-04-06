@@ -1,4 +1,4 @@
-import { Link, useNavigate } from "react-router-dom";
+import { useNavigate } from "react-router-dom";
 import LogoImg from "/Image/Logo.png";
 const Navbar = () => {
     const nav = useNavigate();
@@ -23,13 +23,6 @@ const Navbar = () => {
                 <span className="font-bold text-xl text-white">ResolveNow</span>
             </div>
             <div className="flex items-center gap-6">
-                <Link
-                    to="/support"
-                    className="text-sm text-gray-300 hover:text-white transition-colors"
-                >
-                    Support
-                </Link>
-
                 <button
                     onClick={HandleNavigation}
                     className=" px-6 py-2 rounded-full cursor-pointer bg-gradient-to-r from-[#0EA5E9] to-[#6D28D9] hover:from-[#0284C7] hover:to-[#5B21B6]  text-white text-sm font-medium transition-all duration-300 hover:scale-105 shadow-md "
