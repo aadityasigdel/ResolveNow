@@ -15,6 +15,9 @@ router.post('/send', upload.single('attachment'), async (req, res) => {
     try {
         const { name, email, subject, message } = req.body;
 
+        // Log incoming request for debugging
+        console.log('Support request received:', { name, email, subject, message: message?.substring(0, 50) });
+
         const result = await SendSupportRequest(
             name, 
             email, 
