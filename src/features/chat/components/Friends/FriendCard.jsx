@@ -52,7 +52,7 @@ export default function FriendCard({ friend, onRemove, isRemoving, removeLoading
                 <div className="relative">
                     <button 
                         onClick={handleMenuClick}
-                        className="text-white/70 hover:text-white p-1 hover:bg-white/10 rounded transition-all opacity-0 group-hover:opacity-100"
+                        className="text-white/70 hover:text-white p-1 hover:bg-white/10 rounded transition-all"
                     >
                         <MoreVertical size={20} />
                     </button>
