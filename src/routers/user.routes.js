@@ -113,7 +113,7 @@ router.put(
             });
             
             if (result.success) {
-                const updatedUser = await GetUserByID(userId);
+                const updatedUser = await getUserById(userId);
                 if (updatedUser) {
                     result.user = {
                         user_id: updatedUser.user_id,
@@ -139,7 +139,7 @@ router.put(
 
 router.get("/org/all", authenticateToken, async (req, res) => {
     try {
-        const users = await GetAllOrganizations();
+        const users = await getAllOrganizations();
         res.json({ success: true, data: users });
     } catch (err) {
         res.status(500).json({ error: "Database error" });
