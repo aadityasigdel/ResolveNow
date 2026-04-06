@@ -1,7 +1,7 @@
 const pool = require('../db.js');
 
 //Edit user Profile
-const EditProfile = async (
+const editProfile = async (
     userId,
     {
         name,
@@ -56,4 +56,4 @@ const EditProfile = async (
     }
 };
 
-module.exports = { EditProfile };
+module.exports = { editProfile };

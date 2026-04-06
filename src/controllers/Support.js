@@ -1,7 +1,7 @@
 const { sendEmail } = require('../utils/sendgridMailer');
 
 // Send support request
-const SendSupportRequest = async (name, email, subject, message, attachment = null) => {
+const sendSupportRequest = async (name, email, subject, message, attachment = null) => {
     if (!name || !email || !subject || !message) {
         throw new Error('All fields (name, email, subject, message) are required');
     }
@@ -63,4 +63,4 @@ const SendSupportRequest = async (name, email, subject, message, attachment = nu
     }
 };
 
-module.exports = { SendSupportRequest };
+module.exports = { sendSupportRequest };

@@ -2,7 +2,7 @@ const express = require("express");
 const router = express.Router();
 const authenticateToken = require("../../middleware/AuthMiddleware");
 const requireAdmin = require("../../middleware/AdminMiddleware");
-const { admindata, getAdminLogs } = require("../../controllers/Admin/AdminDashboard");
+const { adminData, getAdminLogs } = require("../../controllers/Admin/AdminDashboard");
 
 
 const {
@@ -389,7 +389,7 @@ router.get(
     requireAdmin,
     async (req, res) => {
         try {
-            const data = await admindata();
+            const data = await adminData();
 
             res.json({
                 success: true,

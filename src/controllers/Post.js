@@ -1,7 +1,7 @@
 const pool = require("../db.js");
 
 //Get Home feed 
-const GetPostByFeed = async (userLat, userLng, page = 1) => {
+const getPostByFeed = async (userLat, userLng, page = 1) => {
   const limit = 10;
   const offset = (page - 1) * limit;
 
@@ -91,7 +91,7 @@ const GetPostByFeed = async (userLat, userLng, page = 1) => {
 };
 
 
-const GetPostImageById = async (id) => {
+const getPostImageById = async (id) => {
   const result = await pool.query(
     "SELECT img_proof FROM complaint WHERE complaint_id = $1",
     [id]
@@ -100,4 +100,4 @@ const GetPostImageById = async (id) => {
   return result.rows[0];
 };
 
-module.exports = { GetPostByFeed, GetPostImageById };
+module.exports = { getPostByFeed, getPostImageById };

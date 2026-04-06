@@ -2,27 +2,27 @@ const express = require("express");
 const router = express.Router();
 const authenticateToken = require("../middleware/AuthMiddleware");
 
-const { SendFriendRequest } = require("../controllers/Friend/SendRequest");
-const { AcceptFriendRequest } = require("../controllers/Friend/AcceptRequest");
+const { sendFriendRequest } = require("../controllers/Friend/SendRequest");
+const { acceptFriendRequest } = require("../controllers/Friend/AcceptRequest");
 const {
-    DeclineFriendRequest,
+    declineFriendRequest,
 } = require("../controllers/Friend/DeclineRequest");
-const { GetFriends } = require("../controllers/Friend/AllFriend");
-const { RemoveFriend } = require("../controllers/Friend/RemoveFriend");
+const { getFriends } = require("../controllers/Friend/AllFriend");
+const { removeFriend } = require("../controllers/Friend/RemoveFriend");
 
-const { GetPendingRequests } = require("../controllers/Friend/PendingRequest");
-const { GetSentRequests } = require("../controllers/Friend/SentRequest");
+const { getPendingRequests } = require("../controllers/Friend/PendingRequest");
+const { getSentRequests } = require("../controllers/Friend/SentRequest");
 const { searchUsers } = require("../controllers/Friend/SearchUser");
 
 // List all friends
 router.get("/list", authenticateToken, async (req, res) => {
-    const data = await GetFriends(req.user.user_id);
+    const data = await getFriends(req.user.user_id);
     res.json({ success: true, data });
 });
 
 // Send friend request
 router.post("/request", authenticateToken, async (req, res) => {
-    const result = await SendFriendRequest(
+    const result = await sendFriendRequest(
         req.user.user_id,
         req.body.receiverId,
     );
@@ -31,7 +31,7 @@ router.post("/request", authenticateToken, async (req, res) => {
 
 // Accept friend request
 router.post("/accept", authenticateToken, async (req, res) => {
-    const result = await AcceptFriendRequest(
+    const result = await acceptFriendRequest(
         req.body.senderId,
         req.user.user_id,
     );
@@ -40,7 +40,7 @@ router.post("/accept", authenticateToken, async (req, res) => {
 
 // DECLINE
 router.post("/decline", authenticateToken, async (req, res) => {
-    const result = await DeclineFriendRequest(
+    const result = await declineFriendRequest(
         req.body.senderId,
         req.user.user_id,
     );
@@ -49,7 +49,7 @@ router.post("/decline", authenticateToken, async (req, res) => {
 
 // REMOVE FRIEND
 router.post("/remove", authenticateToken, async (req, res) => {
-    const result = await RemoveFriend(
+    const result = await removeFriend(
         req.user.user_id,
         req.body.friendId,
     );
@@ -58,13 +58,13 @@ router.post("/remove", authenticateToken, async (req, res) => {
 
 // PENDING (Received)
 router.get("/pending", authenticateToken, async (req, res) => {
-    const data = await GetPendingRequests(req.user.user_id);
+    const data = await getPendingRequests(req.user.user_id);
     res.json(data);
 });
 
 // SENT
 router.get("/sent", authenticateToken, async (req, res) => {
-    const data = await GetSentRequests(req.user.user_id);
+    const data = await getSentRequests(req.user.user_id);
     res.json(data);
 });
 

@@ -2,7 +2,7 @@ const pool = require('../../db.js');
 
 
 // Get all organization complaints with filters and pagination
-const GetAllOrgComplaints = async (organizationId, page = 1, limit = 10, filters = {}) => {
+const getAllOrgComplaints = async (organizationId, page = 1, limit = 10, filters = {}) => {
     try {
         const { search, status } = filters;
         const offset = (page - 1) * limit;
@@ -84,7 +84,7 @@ const GetAllOrgComplaints = async (organizationId, page = 1, limit = 10, filters
 };
 
 //Get Organization dashboard details
-const GetOrganizationStats = async (organizationId) => {
+const getOrganizationStats = async (organizationId) => {
     try {
         const { rows } = await pool.query(
             `
@@ -129,4 +129,4 @@ const GetOrganizationStats = async (organizationId) => {
     }
 };
 
-module.exports = { GetAllOrgComplaints, GetOrganizationStats };
+module.exports = { getAllOrgComplaints, getOrganizationStats };

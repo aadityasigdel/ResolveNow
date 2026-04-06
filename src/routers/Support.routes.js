@@ -1,7 +1,7 @@
 const express = require('express');
 const router = express.Router();
 const multer = require('multer');
-const { SendSupportRequest } = require('../controllers/Support');
+const { sendSupportRequest } = require('../controllers/Support');
 
 const upload = multer({ 
     storage: multer.memoryStorage(),
@@ -18,7 +18,7 @@ router.post('/send', upload.single('attachment'), async (req, res) => {
         // Log incoming request for debugging
         console.log('Support request received:', { name, email, subject, message: message?.substring(0, 50) });
 
-        const result = await SendSupportRequest(
+        const result = await sendSupportRequest(
             name, 
             email, 
             subject, 

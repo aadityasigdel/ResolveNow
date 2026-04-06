@@ -1,7 +1,7 @@
 const pool = require("../../db");
 
 // Get all friends
-const GetFriends = async (userId) => {
+const getFriends = async (userId) => {
   const result = await pool.query(
     `
     SELECT 
@@ -21,4 +21,4 @@ const GetFriends = async (userId) => {
   return result.rows;
 };
 
-module.exports = { GetFriends };
+module.exports = { getFriends };

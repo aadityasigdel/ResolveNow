@@ -4,7 +4,7 @@ const authenticateToken = require("../middleware/AuthMiddleware");
 const pool = require("../db");
 
 const { getAllUsers, getUserById, getAllOrganizations } = require("../controllers/User");
-const { EditProfile } = require("../controllers/EditProfile");
+const { editProfile } = require("../controllers/EditProfile");
 const { changePassword } = require("../controllers/Auth/ChangePassword");
 const { getAllReports } = require("../controllers/Admin/ReportGeneration");
 const multer = require("multer");
@@ -102,7 +102,7 @@ router.put(
         try {
             const userId = req.user.user_id;
 
-            const result = await EditProfile(userId, {
+            const result = await editProfile(userId, {
                 name: req.body.name,
                 contactNumber: req.body.contactNumber,
                 address: req.body.address,

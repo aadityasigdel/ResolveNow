@@ -1,7 +1,7 @@
 const pool = require('../../db');
 
 // Get all sent friend requests
-const GetSentRequests = async (userId) => {
+const getSentRequests = async (userId) => {
   const result = await pool.query(
     `
   SELECT 
@@ -20,4 +20,4 @@ const GetSentRequests = async (userId) => {
   return result.rows;
 };
 
-module.exports = { GetSentRequests };
+module.exports = { getSentRequests };

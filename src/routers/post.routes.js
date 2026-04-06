@@ -1,7 +1,7 @@
 const express = require("express");
 const router = express.Router();
 const authenticateToken = require("../middleware/AuthMiddleware");
-const { GetPostByFeed, GetPostImageById } = require("../controllers/Post");
+const { getPostByFeed, getPostImageById } = require("../controllers/Post");
 
 
 // Get user feed
@@ -16,7 +16,7 @@ router.get("/feed", authenticateToken, async (req, res) => {
       });
     }
 
-    const data = await GetPostByFeed(
+    const data = await getPostByFeed(
       parseFloat(lat),
       parseFloat(lng),
       parseInt(page) || 1
@@ -42,7 +42,7 @@ router.get("/feed", authenticateToken, async (req, res) => {
 
 router.get("/:id/image", authenticateToken, async (req, res) => {
   try {
-    const post = await GetPostImageById(req.params.id);
+    const post = await getPostImageById(req.params.id);
 
     if (!post || !post.img_proof) {
       return res.status(404).json({

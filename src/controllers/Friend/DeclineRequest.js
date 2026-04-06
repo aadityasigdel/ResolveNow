@@ -1,7 +1,7 @@
 const pool = require('../../db');
 
 //Decline friends request
-const DeclineFriendRequest = async (senderId, receiverId) => {
+const declineFriendRequest = async (senderId, receiverId) => {
     const result = await pool.query(
         `UPDATE user_friend
          SET status = 'declined'
@@ -22,4 +22,4 @@ const DeclineFriendRequest = async (senderId, receiverId) => {
     };
 };
 
-module.exports = { DeclineFriendRequest };
+module.exports = { declineFriendRequest };

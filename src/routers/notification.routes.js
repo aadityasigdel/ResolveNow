@@ -2,8 +2,8 @@ const express = require("express");
 const router = express.Router();
 const authenticateToken = require("../middleware/AuthMiddleware");
 
-const { GetNotificationByUserID } = require("../controllers/Notification/Notify");
-const { MarkAsReadById } = require("../controllers/Notification/MarkAsRead");
+const { getNotificationByUserId } = require("../controllers/Notification/Notify");
+const { markAsReadById } = require("../controllers/Notification/MarkAsRead");
 
 
 // Get Notifications
@@ -19,7 +19,7 @@ router.get("/list", authenticateToken, async (req, res) => {
             });
         }
 
-        const result = await GetNotificationByUserID(req.user.user_id, page, limit);
+        const result = await getNotificationByUserId(req.user.user_id, page, limit);
 
         res.json({
             success: true,
@@ -41,7 +41,7 @@ router.patch("/:id/read", authenticateToken, async (req, res) => {
     try {
         const notificationId = req.params.id;
 
-        const updatedNotification = await MarkAsReadById(
+        const updatedNotification = await markAsReadById(
             notificationId,
             req.user.user_id
         );

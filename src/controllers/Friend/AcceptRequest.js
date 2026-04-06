@@ -3,7 +3,7 @@ const pool = require('../../db');
 
 
 // Accept friends request
-const AcceptFriendRequest = async (senderId, receiverId) => {
+const acceptFriendRequest = async (senderId, receiverId) => {
     const result = await pool.query(
         `UPDATE user_friend
          SET status = 'accepted'
@@ -28,4 +28,4 @@ const AcceptFriendRequest = async (senderId, receiverId) => {
 
 
 
-module.exports = { AcceptFriendRequest };
+module.exports = { acceptFriendRequest };

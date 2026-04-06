@@ -1,7 +1,7 @@
 const pool = require('../../db');
 
 //Get all pending friends request
-const GetPendingRequests = async (userId) => {
+const getPendingRequests = async (userId) => {
   const result = await pool.query(
     `
   SELECT 
@@ -20,4 +20,4 @@ const GetPendingRequests = async (userId) => {
   return result.rows;
 };
 
-module.exports = { GetPendingRequests };
+module.exports = { getPendingRequests };

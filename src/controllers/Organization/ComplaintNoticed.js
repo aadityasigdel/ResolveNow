@@ -1,7 +1,7 @@
 const pool = require('../../db');
 
 // Mark Compaints as noticed
-const MarkAsNoticed = async (complaintId, userId, organizationId) => {
+const markAsNoticed = async (complaintId, userId, organizationId) => {
     const client = await pool.connect();
 
     try {
@@ -55,7 +55,7 @@ const MarkAsNoticed = async (complaintId, userId, organizationId) => {
     } catch (error) {
         await client.query("ROLLBACK");
 
-        console.error("MarkAsNoticed Error:", error.message);
+        console.error("markAsNoticed Error:", error.message);
 
         throw new Error(error.message || "Failed to mark as noticed");
     } finally {
@@ -63,4 +63,4 @@ const MarkAsNoticed = async (complaintId, userId, organizationId) => {
     }
 };
 
-module.exports = { MarkAsNoticed };
+module.exports = { markAsNoticed };

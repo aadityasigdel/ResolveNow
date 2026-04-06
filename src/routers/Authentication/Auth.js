@@ -4,7 +4,7 @@ const bcrypt = require('bcrypt');
 const crypto = require("crypto");
 const jwt = require('jsonwebtoken');
 const pool = require('../../db');
-const { CreateUser } = require('../../controllers/User');
+const { createUser } = require('../../controllers/User');
 const { resetPassword } = require('../../controllers/Auth/ResetPassword');
 const { forgotPassword } = require('../../controllers/Auth/ForgotPassword');
 const { sendEmail } = require("../../utils/sendgridMailer");
@@ -112,7 +112,7 @@ route.post('/register', authLimiter, async (req, res) => {
     }
 
     const verificationToken = crypto.randomBytes(32).toString("hex");
-    const user = await CreateUser(email, password, name, verificationToken);
+    const user = await createUser(email, password, name, verificationToken);
 
     const baseUrl = process.env.FRONTEND_URL;
     const verificationLink = `${baseUrl}/login?verified=true&token=${verificationToken}`;

@@ -1,6 +1,6 @@
 const pool = require('../../db');
 
-const DeclineReport = async (complaintId, organizationId, reason) => {
+const declineReport = async (complaintId, organizationId, reason) => {
     const client = await pool.connect();
 
     try {
@@ -78,4 +78,4 @@ const DeclineReport = async (complaintId, organizationId, reason) => {
     }
 };
 
-module.exports = { DeclineReport };
+module.exports = { declineReport };

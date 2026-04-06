@@ -1,7 +1,7 @@
 const pool = require("../../db");
 
 //Mark Notification as read
-const MarkAsReadById = async (notificationId, userId) => {
+const markAsReadById = async (notificationId, userId) => {
     const query = `
         UPDATE notification
         SET is_read = true
@@ -19,4 +19,4 @@ const MarkAsReadById = async (notificationId, userId) => {
     return rows[0]; 
 };
 
-module.exports = { MarkAsReadById };
+module.exports = { markAsReadById };

@@ -1,7 +1,7 @@
 const pool = require('../../db');
 
 // Remove friend
-const RemoveFriend = async (userId, friendId) => {
+const removeFriend = async (userId, friendId) => {
     if (!userId || !friendId) {
         throw new Error("User ID and Friend ID are required");
     }
@@ -29,4 +29,4 @@ const RemoveFriend = async (userId, friendId) => {
     };
 };
 
-module.exports = { RemoveFriend };
+module.exports = { removeFriend };

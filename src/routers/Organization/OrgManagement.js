@@ -2,13 +2,13 @@ const express = require("express");
 const router = express.Router();
 const authenticateToken = require("../../middleware/AuthMiddleware");
 const requireOrganization = require("../../middleware/OrgMiddleware");
-const { MarkAsNoticed } = require("../../controllers/Organization/ComplaintNoticed");
+const { markAsNoticed } = require("../../controllers/Organization/ComplaintNoticed");
 const {
-    GetAllOrgComplaints, GetOrganizationStats
+    getAllOrgComplaints, getOrganizationStats
 } = require("../../controllers/Organization/OrgDashboard");
-const { GetAllOrganizations } = require("../../controllers/User");
+const { getAllOrganizations } = require("../../controllers/User");
 const {
-    DeclineReport,
+    declineReport,
 } = require("../../controllers/Organization/DeclineComplaint");
 
 const { getOrgById, updateOrgProfile } = require("../../controllers/Organization/OrgProfile")
@@ -16,7 +16,7 @@ const { getOrgById, updateOrgProfile } = require("../../controllers/Organization
 //Get all organization list
 router.get("/all-orgs", authenticateToken, async (req, res) => {
     try {
-        const orgs = await GetAllOrganizations();
+        const orgs = await getAllOrganizations();
         res.json({ success: true, data: orgs });
     } catch (err) {
         res.status(500).json({ success: false, message: "Failed to fetch organizations" });
@@ -37,7 +37,7 @@ router.post("/complaints/all", authenticateToken, requireOrganization, async (re
             });
         }
 
-        const data = await GetAllOrgComplaints(organization_id, page, limit, { search, status });
+        const data = await getAllOrgComplaints(organization_id, page, limit, { search, status });
 
         return res.json({
             success: true,
@@ -99,7 +99,7 @@ router.post("/report/decline", authenticateToken, async (req, res) => {
             });
         }
 
-        const data = await DeclineReport(Number(reportId), organizationId, reason.trim());
+        const data = await declineReport(Number(reportId), organizationId, reason.trim());
 
         res.status(200).json({
             success: true,
@@ -107,7 +107,7 @@ router.post("/report/decline", authenticateToken, async (req, res) => {
         });
 
     } catch (err) {
-        console.error("DeclineReport error:", err.message);
+        console.error("declineReport error:", err.message);
 
         res.status(400).json({
             success: false,
@@ -136,7 +136,7 @@ router.post("/report/mark", authenticateToken, async (req, res) => {
             });
         }
 
-        const result = await MarkAsNoticed(Number(reportId), Number(userId), organizationId);
+        const result = await markAsNoticed(Number(reportId), Number(userId), organizationId);
 
         return res.status(200).json(result);
 
@@ -162,7 +162,7 @@ router.get("/dashboard/stats", authenticateToken, async (req, res) => {
             });
         }
 
-        const stats = await GetOrganizationStats(organizationId);
+        const stats = await getOrganizationStats(organizationId);
 
         return res.status(200).json({
             success: true,

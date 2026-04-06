@@ -1,6 +1,6 @@
 const pool = require("../../db");
 
-const admindata = async () => {
+const adminData = async () => {
     const query = `
         WITH current_month_complaints AS (
             SELECT COUNT(*) AS count
@@ -226,4 +226,4 @@ const getAdminLogs = async (page = 1, limit = 20) => {
     };
 };
 
-module.exports = { admindata, getAdminLogs };
+module.exports = { adminData, getAdminLogs };
