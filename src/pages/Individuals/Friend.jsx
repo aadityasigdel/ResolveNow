@@ -17,8 +17,10 @@ export default function Friends() {
     const sentApi = useFetchData();
     const searchUsersApi = useFetchData();
     const requestApi = usePostData();
+    const removeApi = usePostData();
 
     const [addingUserId, setAddingUserId] = useState(null);
+    const [removingUserId, setRemovingUserId] = useState(null);
 
     // Load friends + pending + sent
     useEffect(() => {
@@ -87,6 +89,20 @@ export default function Friends() {
         }
     }, [requestApi.responseError]);
 
+    // Refresh after removing friend
+    useEffect(() => {
+        if (removeApi.result?.success) {
+            refreshFriends();
+            setRemovingUserId(null); // Reset after success
+        }
+    }, [removeApi.result]);
+
+    useEffect(() => {
+        if (removeApi.responseError) {
+            setRemovingUserId(null); // Reset on error
+        }
+    }, [removeApi.responseError]);
+
     const friendsList = Array.isArray(friendsApi.result)
         ? friendsApi.result
         : friendsApi.result?.data || [];
@@ -124,6 +140,15 @@ export default function Friends() {
         );
     };
 
+    const removeFriend = (friendUserId) => {
+        setRemovingUserId(friendUserId);
+        removeApi.postData(
+            import.meta.env.VITE_API_BASE_URL + "/api/friend/remove",
+            { friendId: friendUserId },
+            token,
+        );
+    };
+
     return (
         <div className="flex-1 bg-gradient-to-b from-[#0F172A] to-[#0B1120] min-h-screen">
             <Navbar />
@@ -157,6 +182,9 @@ export default function Friends() {
                                     refreshPending();
                                     refreshFriends();
                                 }}
+                                onRemove={removeFriend}
+                                removingUserId={removingUserId}
+                                removeLoading={removeApi.loading}
                             />
                         )}
                     </div>
