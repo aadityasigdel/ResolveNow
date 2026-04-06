@@ -300,7 +300,7 @@ export default function Chat() {
                                                 fileInputRef.current?.click()
                                             }
                                             className="p-2 text-white/60 hover:text-white hover:bg-white/10 rounded-xl transition-all"
-                                            disabled={isSending}
+                                            disabled={messageSending}
                                         >
                                             <Image size={24} />
                                         </button>
@@ -312,27 +312,27 @@ export default function Chat() {
                                             }
                                             placeholder="Type a message..."
                                             className="flex-1 bg-white/5 border border-white/10 rounded-xl px-4 py-2 text-white placeholder-white/40 focus:outline-none focus:border-blue-500/50"
-                                            disabled={isSending}
+                                            disabled={messageSending}
                                         />
                                         <button
                                             type="submit"
                                             disabled={
                                                 (!newMessage.trim() &&
                                                     !selectedImage) ||
-                                                isSending
+                                                messageSending
                                             }
                                             className="bg-blue-600 hover:bg-blue-700 text-white p-2 sm:px-5 sm:py-2 rounded-xl transition-all disabled:opacity-50 disabled:cursor-not-allowed flex items-center justify-center gap-2"
                                         >
                                             <Send
                                                 size={18}
                                                 className={
-                                                    isSending
+                                                    messageSending
                                                         ? "animate-pulse"
                                                         : ""
                                                 }
                                             />
                                             <span className="hidden sm:inline">
-                                                {isSending
+                                                {messageSending
                                                     ? "Sending..."
                                                     : "Send"}
                                             </span>
