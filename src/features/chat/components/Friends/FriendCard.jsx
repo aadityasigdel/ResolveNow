@@ -1,8 +1,10 @@
-import { Trash2 } from "lucide-react";
+import { MoreVertical, Trash2 } from "lucide-react";
+import { useState } from "react";
 import { useNavigate } from "react-router-dom";
 
 export default function FriendCard({ friend, onRemove, isRemoving, removeLoading }) {
     const navigate = useNavigate();
+    const [openMenu, setOpenMenu] = useState(false);
     console.log(friend);
     
     const handleRemove = (e) => {
@@ -10,10 +12,16 @@ export default function FriendCard({ friend, onRemove, isRemoving, removeLoading
         if (onRemove) {
             onRemove(friend.user_id);
         }
+        setOpenMenu(false);
+    };
+
+    const handleMenuClick = (e) => {
+        e.stopPropagation();
+        setOpenMenu(!openMenu);
     };
 
     return (
-        <div onClick={() => navigate(`/chat`)} className="bg-white/5 rounded-xl p-4 border border-white/10 hover:bg-white/10">
+        <div onClick={() => navigate(`/chat`)} className="bg-white/5 rounded-xl p-4 border border-white/10 hover:bg-white/10 relative">
             <div  className="flex items-center justify-between mb-3">
                 <div  className="flex items-center gap-3">
                     <img
@@ -39,18 +47,32 @@ export default function FriendCard({ friend, onRemove, isRemoving, removeLoading
                         </h1>
                     </div>
                 </div>
+
+                {/* Three Dots Menu */}
+                <button 
+                    onClick={handleMenuClick}
+                    className="text-white/50 hover:text-white p-1"
+                >
+                    <MoreVertical size={20} />
+                </button>
             </div>
+
+            {/* Dropdown Menu */}
+            {openMenu && (
+                <div className="absolute right-2 top-12 bg-[#0F172A] border border-white/10 rounded-lg shadow-lg z-10">
+                    <button 
+                        onClick={handleRemove}
+                        disabled={removeLoading && isRemoving}
+                        className="w-full disabled:opacity-50 disabled:cursor-not-allowed text-red-400 hover:text-red-300 text-sm px-4 py-2 flex items-center gap-2 whitespace-nowrap"
+                    >
+                        <Trash2 size={16} />
+                        {removeLoading && isRemoving ? "Removing..." : "Remove"}
+                    </button>
+                </div>
+            )}
 
             <div className="flex justify-between items-center gap-2">
                 <button className="text-blue-400 text-sm hover:text-blue-300">Message</button>
-                <button 
-                    onClick={handleRemove}
-                    disabled={removeLoading && isRemoving}
-                    className="disabled:opacity-50 disabled:cursor-not-allowed text-red-400 text-sm hover:text-red-300 flex items-center gap-1"
-                >
-                    <Trash2 size={16} />
-                    {removeLoading && isRemoving ? "Removing..." : "Remove"}
-                </button>
             </div>
         </div>
     );
