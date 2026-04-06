@@ -31,13 +31,13 @@ export default function UserManagement() {
             if (search) queryParams.append("search", search);
             if (roleFilter) queryParams.append("role", roleFilter);
 
-            fetchUsers(
-                `${import.meta.env.VITE_API_BASE_URL}/admin/user?${queryParams.toString()}`,
-                token
-            );
+            fetchUsers({
+                url: `${import.meta.env.VITE_API_BASE_URL}/admin/user?${queryParams.toString()}`,
+                token: token
+            });
         }, 300);
         return () => clearTimeout(timeoutId);
-    }, [search, roleFilter]);
+    }, [search, roleFilter, fetchUsers, token]);
 
     useEffect(() => {
         if (usersData?.success) {
@@ -68,10 +68,10 @@ export default function UserManagement() {
             if (search) queryParams.append("search", search);
             if (roleFilter) queryParams.append("role", roleFilter);
 
-            fetchUsers(
-                `${import.meta.env.VITE_API_BASE_URL}/admin/user?${queryParams.toString()}`,
-                token
-            );
+            fetchUsers({
+                url: `${import.meta.env.VITE_API_BASE_URL}/admin/user?${queryParams.toString()}`,
+                token: token
+            });
         }
     };
 
@@ -91,10 +91,10 @@ export default function UserManagement() {
         if (search) queryParams.append("search", search);
         if (roleFilter) queryParams.append("role", roleFilter);
 
-        fetchUsers(
-            `${import.meta.env.VITE_API_BASE_URL}/admin/user?${queryParams.toString()}`,
-            token
-        );
+        fetchUsers({
+            url: `${import.meta.env.VITE_API_BASE_URL}/admin/user?${queryParams.toString()}`,
+            token: token
+        });
     };
 
     const clearFilters = () => {
@@ -171,7 +171,18 @@ export default function UserManagement() {
                         <div className="text-center">
                             <p className="text-red-400">Error: {error}</p>
                             <button
-                                onClick={fetchUsers}
+                                onClick={() => {
+                                    const queryParams = new URLSearchParams({
+                                        page: 1,
+                                        limit: 8,
+                                    });
+                                    if (search) queryParams.append("search", search);
+                                    if (roleFilter) queryParams.append("role", roleFilter);
+                                    fetchUsers({
+                                        url: `${import.meta.env.VITE_API_BASE_URL}/admin/user?${queryParams.toString()}`,
+                                        token: token
+                                    });
+                                }}
                                 className="mt-4 px-4 py-2 bg-blue-600 rounded-lg"
                             >
                                 Try Again

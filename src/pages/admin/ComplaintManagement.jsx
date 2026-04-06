@@ -51,10 +51,10 @@ export default function ComplaintManagement() {
                 queryParams.append("category", categoryFilter);
             if (dateFilter) queryParams.append("date", dateFilter);
 
-            fetchComplaints(
-                `${import.meta.env.VITE_API_BASE_URL}/admin/complaints?${queryParams.toString()}`,
-                token
-            );
+            fetchComplaints({
+                url: `${import.meta.env.VITE_API_BASE_URL}/admin/complaints?${queryParams.toString()}`,
+                token: token
+            });
         },
         [token, search, statusFilter, categoryFilter, dateFilter, fetchComplaints],
     );
@@ -208,7 +208,7 @@ export default function ComplaintManagement() {
                         <div className="text-center">
                             <p className="text-red-400">Error: {error}</p>
                             <button
-                                onClick={() => fetchComplaints(currentPage)}
+                                onClick={() => buildAndFetchComplaints(currentPage)}
                                 className="mt-4 px-4 py-2 bg-blue-600 rounded-lg"
                             >
                                 Try Again
