@@ -3,7 +3,7 @@ import { Route, Routes } from "react-router-dom";
 
 
 import AdminProtection from "./AdminProtection";
-import AuthRoutes from './AuthRoutes'
+import AuthRoutes from './AuthRoutes';
 import OrganizationProtection from "./OrganizationProtection";
 
 
@@ -30,6 +30,7 @@ const Profile = lazy(() => import("../pages/Individuals/Profile"));
 const Trending = lazy(() => import("../pages/Individuals/Trending"));
 const Announcement = lazy(() => import("../pages/Individuals/Announcement"));
 const ViewProfile = lazy(() => import("../pages/Individuals/ViewProfile"));
+const Support = lazy(() => import("../pages/Individuals/Support"));
 
 const OrganizationDashboard = lazy(() => import("../pages/Organization/OrganizationDashboard"));
 const OrgChat = lazy(() => import("../pages/Organization/OrgChat"));
@@ -76,6 +77,7 @@ export default function RouteSetup() {
                     <Route path="/EditUser" element={<EditUser />} />
                     <Route path="/chat" element={<Chat />} />
                     <Route path="/Announcement" element={<Announcement />} />
+                    <Route path="/support" element={<Support />} />
                     <Route path="/user/:userId" element={<ViewProfile />} />
                 </Route>
 

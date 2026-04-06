@@ -4,6 +4,7 @@ import {
     FaBell,
     FaChartLine,
     FaHome,
+    FaQuestionCircle,
     FaSignOutAlt,
     FaTimes,
     FaUserCircle,
@@ -124,6 +125,14 @@ const Navbar = () => {
                                     >
                                         <FaUserCircle className="text-gray-500" />
                                         Profile
+                                    </Link>
+                                    <Link
+                                        to="/support"
+                                        className="flex items-center gap-3 px-4 py-2 text-sm text-gray-300 hover:bg-white/5 hover:text-white transition-colors"
+                                        onClick={() => setDropdownOpen(false)}
+                                    >
+                                        <FaQuestionCircle className="text-gray-500" />
+                                        Support
                                     </Link>
                                     <div className="h-px bg-white/5 my-1" />
                                     <button
