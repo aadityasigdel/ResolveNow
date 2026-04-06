@@ -1,4 +1,5 @@
 import { useEffect, useState } from "react";
+import { FaComments } from "react-icons/fa";
 import { useSelector } from "react-redux";
 import Sidebar from "../../components/ui/Sidebar";
 import SIDEBAR_MENU from "../../constants/OrganizationMenu";
@@ -6,7 +7,6 @@ import ChatSidebar from "../../features/chat/components/ChatSidebar";
 import { useChatConversations } from "../../features/chat/hooks/useChatConversations";
 import { useChatMessages } from "../../features/chat/hooks/useChatMessages";
 import { useChatSocket } from "../../features/chat/hooks/useChatSocket";
-import { FaComments } from "react-icons/fa";
 import useFetchData from "../../hooks/FetchData";
 import usePostData from "../../hooks/PostData";
 export default function Chat() {
@@ -105,14 +105,6 @@ export default function Chat() {
             setNewMessage("");
         }
     }, [messageResult]);
-                console.error("Failed to send message:", data.error);
-            }
-        } catch (error) {
-            console.error("Error sending message:", error);
-        } finally {
-            setIsSending(false);
-        }
-    };
 
     return (
         <div className="min-h-screen flex flex-col md:flex-row bg-gradient-to-b from-[#0F172A] to-[#0B1120] text-white">
