@@ -48,7 +48,9 @@ const LoginForm = () => {
         const token = queryParams.get("token");
 
         if (verified === "true" && token) {
-            verifyEmail(`${import.meta.env.VITE_API_BASE_URL}/auth/verify-email/${token}`);
+            verifyEmail({
+                url: `${import.meta.env.VITE_API_BASE_URL}/auth/verify-email/${token}`,
+            });
         }
     }, [location, navigate]);
 

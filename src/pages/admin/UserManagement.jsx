@@ -2,7 +2,7 @@ import { useEffect, useState } from "react";
 import { useSelector } from "react-redux";
 import Sidebar from "../../components/ui/Sidebar.jsx";
 import SIDEBAR_MENU from "../../constants/AdminMenu";
-import UserTable from "../../features/admin/components/AdminLayout/User/UserTable";
+import UserTable from "../../features/admin/components/AdminLayout/User/UserTable.jsx";
 import useDynamicFetchData from "../../hooks/DynamicFetchData.js";
 import usePutData from "../../hooks/PutData.js";
 
