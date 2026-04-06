@@ -1,6 +1,6 @@
 import { useEffect, useState } from "react";
 import { useSelector } from "react-redux";
-import Navbar from "../../components/layout/Navbar";
+import Navbar from "../../components/layout/Navbar.jsx";
 import FriendRequests from "../../features/chat/components/Friends/FriendRequests";
 import FriendsHeader from "../../features/chat/components/Friends/FriendsHeader";
 import FriendsList from "../../features/chat/components/Friends/FriendsList";

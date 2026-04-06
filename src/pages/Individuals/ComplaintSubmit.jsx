@@ -68,7 +68,11 @@ export default function ComplaintSubmit() {
     }, [responseError]);
 
     useEffect(() => {
-        setImagePreview(form.img_proof);
+        if (typeof form.img_proof === "string") {
+            setImagePreview(form.img_proof);
+        } else if (!form.img_proof) {
+            setImagePreview("");
+        }
     }, [form.img_proof]);
 
     const handleChange = (e) => {

@@ -1,37 +1,29 @@
-import React, { useEffect, useState } from "react";
+import { useEffect, useState } from "react";
+import { FaBullhorn, FaCalendarAlt, FaChartBar, FaSpinner } from "react-icons/fa";
 import { useSelector } from "react-redux";
 import Navbar from "../../components/layout/Navbar";
-import { FaBullhorn, FaCalendarAlt, FaSpinner, FaChartBar } from "react-icons/fa";
-import axios from "axios";
+import useFetchData from "../../hooks/FetchData.js";
 
 export default function Announcement() {
     const token = useSelector((state) => state.auth.token);
+    const { fetchData, result, loading, responseError } = useFetchData();
     const [reports, setReports] = useState([]);
-    const [loading, setLoading] = useState(true);
     const [error, setError] = useState(null);
 
     useEffect(() => {
-        const fetchReports = async () => {
-            try {
-                const response = await axios.get(import.meta.env.VITE_API_BASE_URL + "/api/user/reports", {
-                    headers: { Authorization: `Bearer ${token}` }
-                });
-                if (response.data.success) {
-                    setReports(response.data.snapshots);
-                } else {
-                    setError("Failed to fetch announcements");
-                }
-            } catch (err) {
-                setError(err.message || "Something went wrong");
-            } finally {
-                setLoading(false);
-            }
-        };
-
         if (token) {
-            fetchReports();
+            fetchData(import.meta.env.VITE_API_BASE_URL + "/api/user/reports", token);
         }
     }, [token]);
+
+    useEffect(() => {
+        if (result?.success) {
+            setReports(result.snapshots || []);
+            setError(null);
+        } else if (responseError) {
+            setError(responseError);
+        }
+    }, [result, responseError]);
 
     const getReportTitle = (typeId) => {
         switch (typeId) {

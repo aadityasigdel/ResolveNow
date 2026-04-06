@@ -1,21 +1,21 @@
 import { useEffect, useState } from "react";
+import { toast } from "react-hot-toast";
 import { FaEnvelope, FaLock } from "react-icons/fa";
 import { useDispatch, useSelector } from "react-redux";
-import { useNavigate, useLocation } from "react-router-dom";
+import { useLocation, useNavigate } from "react-router-dom";
+import Button from "../../../../components/ui/Button";
+import Checkbox from "../../../../components/ui/Checkbox";
+import Divider from "../../../../components/ui/Divider";
+import InputField from "../../../../components/ui/InputField";
+import useDynamicFetchData from "../../../../hooks/DynamicFetchData.js";
 import usePostData from "../../../../hooks/PostData.js";
 import {
     loginFailure,
     loginStart,
     loginSuccess,
 } from "../../../../Store/AuthSlice";
-import Button from "../../../../components/ui/Button";
-import Checkbox from "../../../../components/ui/Checkbox";
-import Divider from "../../../../components/ui/Divider";
-import InputField from "../../../../components/ui/InputField";
 import AuthHeader from "./AuthHeader";
 import SocialLogin from "./SocialLogin";
-import { toast } from "react-hot-toast";
-import axios from "axios";
 
 const LoginForm = () => {
     const [formData, setFormData] = useState({
@@ -27,11 +27,13 @@ const LoginForm = () => {
     const navigate = useNavigate();
     const location = useLocation();
     const { postData, loading, responseError, result } = usePostData();
+    const { postData: resendVerification, loading: resendLoading, responseError: resendError, result: resendResult } = usePostData();
+    const { fetchData: verifyEmail, result: verifyResult, responseError: verifyError } = useDynamicFetchData();
+    
     const { isAuthenticated, user, error } = useSelector((state) => state.auth);
     const [showErrorPopup, setShowErrorPopup] = useState(false);
     const [isUnverified, setIsUnverified] = useState(false);
     const [showPassword, setShowPassword] = useState(false);
-    const [resendLoading, setResendLoading] = useState(false);
 
     useEffect(() => {
         if (error) {
@@ -46,28 +48,22 @@ const LoginForm = () => {
         const token = queryParams.get("token");
 
         if (verified === "true" && token) {
-            const verifyEmail = async () => {
-                try {
-                    const response = await axios.get(
-                        `${import.meta.env.VITE_API_BASE_URL}/auth/verify-email/${token}`,
-                    );
-                    if (response.data.success) {
-                        toast.success(
-                            "Email verified successfully! You can now log in.",
-                        );
-                        // Clean up URL
-                        navigate("/login", { replace: true });
-                    }
-                } catch (err) {
-                    toast.error(
-                        err.response?.data?.message ||
-                            "Verification failed or link expired.",
-                    );
-                }
-            };
-            verifyEmail();
+            verifyEmail(`${import.meta.env.VITE_API_BASE_URL}/auth/verify-email/${token}`);
         }
     }, [location, navigate]);
+
+    useEffect(() => {
+        if (verifyResult?.success) {
+            toast.success(
+                "Email verified successfully! You can now log in.",
+            );
+            navigate("/login", { replace: true });
+        } else if (verifyError) {
+            toast.error(
+                verifyError || "Verification failed or link expired.",
+            );
+        }
+    }, [verifyResult, verifyError, navigate]);
 
     // Handle input change
     const handleChange = (e) => {
@@ -109,19 +105,20 @@ const LoginForm = () => {
             toast.error("Please enter your email address first.");
             return;
         }
-        setResendLoading(true);
-        try {
-            await axios.post(
-                import.meta.env.VITE_API_BASE_URL + "/auth/resend-verification",
-                { email: formData.email },
-            );
-            toast.success("Verification email sent! Please check your inbox.");
-        } catch {
-            toast.error("Failed to resend. Please try again.");
-        } finally {
-            setResendLoading(false);
-        }
+        
+        await resendVerification(
+            import.meta.env.VITE_API_BASE_URL + "/auth/resend-verification",
+            { email: formData.email }
+        );
     };
+
+    useEffect(() => {
+        if (resendResult?.success) {
+            toast.success("Verification email sent! Please check your inbox.");
+        } else if (resendError) {
+            toast.error(resendError || "Failed to resend. Please try again.");
+        }
+    }, [resendResult, resendError]);
 
     const handeleNavigation = () => {
         navigate("/forgotpassword");

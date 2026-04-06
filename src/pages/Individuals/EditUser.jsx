@@ -1,12 +1,13 @@
 import { UserCircle } from "lucide-react";
 import { useEffect, useState } from "react";
 import { useDispatch, useSelector } from "react-redux";
-import { loginSuccess } from "../../Store/AuthSlice";
 import { useNavigate } from "react-router-dom";
-import useFetchData from "../../hooks/FetchData.js";
 import AvatarUpload from "../../features/user/components/EditUser/AvatarUpload";
 import GeneralInfoForm from "../../features/user/components/EditUser/GeneralInfoForm";
 import SecuritySettingsForm from "../../features/user/components/EditUser/SecuritySettingsForm";
+import useFetchData from "../../hooks/FetchData.js";
+import usePutData from "../../hooks/PutData.js";
+import { loginSuccess } from "../../Store/AuthSlice";
 
 export default function EditUser() {
     const token = useSelector((state) => state.auth.token);
@@ -14,6 +15,10 @@ export default function EditUser() {
     const userId = users?.user_id;
     const navigate = useNavigate();
     const dispatch = useDispatch();
+
+    const { putData, loading, responseError, result: updateResult } = usePutData();
+
+    const { fetchData, result: userData } = useFetchData();
 
     const [formData, setFormData] = useState({
         name: "",
@@ -26,10 +31,6 @@ export default function EditUser() {
     });
 
     const [avatarPreview, setAvatarPreview] = useState("");
-    const [loading, setLoading] = useState(false);
-    const [responseError, setResponseError] = useState("");
-
-    const { fetchData, result: userData } = useFetchData();
 
     // Fetch user data
     useEffect(() => {
@@ -99,50 +100,33 @@ export default function EditUser() {
         e.preventDefault();
         if (!userId) return;
 
-        try {
-            setLoading(true);
-            setResponseError("");
+        const form = new FormData();
+        form.append("name", formData.name);
+        form.append("contactNumber", formData.contactNumber);
+        form.append("address", formData.address);
+        form.append("bio", formData.bio);
+        form.append("orgType", formData.orgType);
+        form.append("orgDescription", formData.orgDescription);
 
-            const form = new FormData();
-            form.append("name", formData.name);
-            form.append("contactNumber", formData.contactNumber);
-            form.append("address", formData.address);
-            form.append("bio", formData.bio);
-            form.append("orgType", formData.orgType);
-            form.append("orgDescription", formData.orgDescription);
-
-            if (formData.avatar instanceof File) {
-                form.append("avatar", formData.avatar);
-            }
-
-            const response = await fetch(
-                import.meta.env.VITE_API_BASE_URL + "/api/user/edit",
-                {
-                    method: "PUT",
-                    headers: {
-                        Authorization: `Bearer ${token}`,
-                    },
-                    body: form,
-                },
-            );
-
-            const data = await response.json();
-
-            if (!response.ok) {
-                throw new Error(data?.error || "Update failed");
-            }
-
-            if (data?.user) {
-                dispatch(loginSuccess({ token, user: data.user }));
-            }
-
-            navigate("/profile");
-        } catch (error) {
-            setResponseError(error.message);
-        } finally {
-            setLoading(false);
+        if (formData.avatar instanceof File) {
+            form.append("avatar", formData.avatar);
         }
+
+        await putData(
+            import.meta.env.VITE_API_BASE_URL + "/api/user/edit",
+            form,
+            token
+        );
     };
+
+    useEffect(() => {
+        if (updateResult?.user) {
+            dispatch(loginSuccess({ token, user: updateResult.user }));
+            navigate("/profile");
+        } else if (responseError) {
+            // Error is already displayed from hook
+        }
+    }, [updateResult, responseError, dispatch, navigate, token]);
 
     return (
         <div className="min-h-screen bg-gradient-to-b from-[#0B1026] via-[#0f142e] to-[#070a1a]">

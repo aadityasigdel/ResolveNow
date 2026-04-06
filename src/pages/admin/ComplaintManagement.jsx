@@ -5,6 +5,7 @@ import { useNavigate } from "react-router-dom";
 import Sidebar from "../../components/ui/Sidebar.jsx";
 import SIDEBAR_MENU from "../../constants/AdminMenu";
 import ComplaintTable from "../../features/admin/components/AdminLayout/Complaint/ComplaintTable.jsx";
+import useDynamicFetchData from "../../hooks/DynamicFetchData.js";
 import usePutData from "../../hooks/PutData.js";
 
 export default function ComplaintManagement() {
@@ -24,79 +25,71 @@ export default function ComplaintManagement() {
     const [dateFilter, setDateFilter] = useState("");
 
     const { putData, loading: putLoading, responseError } = usePutData();
+    const { fetchData: fetchComplaints, result: complaintsData, loading: complaintLoading, responseError: fetchError } = useDynamicFetchData();
     const navigate = useNavigate();
 
     const handleComplaintClick = (complaintId) => {
         navigate(`/admin/complaint/${complaintId}`);
     };
 
-    const fetchComplaints = useCallback(
-        async (page = 1) => {
-            setLoading(true);
-            setError(null);
+    const handlePageChange = (page) => {
+        if (page >= 1 && page <= totalPages) {
+            buildAndFetchComplaints(page);
+        }
+    };
 
-            try {
-                const queryParams = new URLSearchParams({
-                    page: page,
-                    limit: 7,
-                });
+    const buildAndFetchComplaints = useCallback(
+        (page = 1) => {
+            const queryParams = new URLSearchParams({
+                page: page,
+                limit: 7,
+            });
 
-                if (search) queryParams.append("search", search);
-                if (statusFilter) queryParams.append("status", statusFilter);
-                if (categoryFilter)
-                    queryParams.append("category", categoryFilter);
-                if (dateFilter) queryParams.append("date", dateFilter);
+            if (search) queryParams.append("search", search);
+            if (statusFilter) queryParams.append("status", statusFilter);
+            if (categoryFilter)
+                queryParams.append("category", categoryFilter);
+            if (dateFilter) queryParams.append("date", dateFilter);
 
-                const res = await fetch(
-                    `${import.meta.env.VITE_API_BASE_URL}/admin/complaints?${queryParams.toString()}`,
-                    {
-                        headers: {
-                            Authorization: `Bearer ${token}`,
-                            "Content-Type": "application/json",
-                        },
-                    },
-                );
-
-                if (!res.ok)
-                    throw new Error(`HTTP error! status: ${res.status}`);
-
-                const data = await res.json();
-
-                if (data.success) {
-                    setComplaints(data.complaints || data.data || []);
-                    const pagination = data.pagination || {};
-                    setCurrentPage(pagination.currentPage || 1);
-                    setTotalPages(pagination.totalPages || 1);
-                    setTotalItems(pagination.totalItems || 0);
-                } else {
-                    const errMsg = data.message || "Failed to fetch complaints";
-                    setError(errMsg);
-                    toast.error(errMsg);
-                }
-            } catch (err) {
-                console.error(err);
-                const errMsg = err.message || "Server error";
-                setError(errMsg);
-                toast.error(errMsg);
-            } finally {
-                setLoading(false);
-            }
+            fetchComplaints(
+                `${import.meta.env.VITE_API_BASE_URL}/admin/complaints?${queryParams.toString()}`,
+                token
+            );
         },
-        [token, search, statusFilter, categoryFilter, dateFilter],
+        [token, search, statusFilter, categoryFilter, dateFilter, fetchComplaints],
     );
 
     useEffect(() => {
         const timeoutId = setTimeout(() => {
-            fetchComplaints(1);
+            buildAndFetchComplaints(1);
         }, 300);
         return () => clearTimeout(timeoutId);
-    }, [search, statusFilter, categoryFilter, dateFilter, fetchComplaints]);
+    }, [search, statusFilter, categoryFilter, dateFilter, buildAndFetchComplaints]);
 
-    const handlePageChange = (page) => {
-        if (page >= 1 && page <= totalPages) {
-            fetchComplaints(page);
+    useEffect(() => {
+        if (complaintsData?.success) {
+            setComplaints(complaintsData.complaints || complaintsData.data || []);
+            const pagination = complaintsData.pagination || {};
+            setCurrentPage(pagination.currentPage || 1);
+            setTotalPages(pagination.totalPages || 1);
+            setTotalItems(pagination.totalItems || 0);
+            setError(null);
+            setLoading(false);
+        } else if (complaintsData && !complaintsData.success) {
+            const errMsg = complaintsData.message || "Failed to fetch complaints";
+            setError(errMsg);
+            toast.error(errMsg);
+            setLoading(false);
         }
-    };
+    }, [complaintsData]);
+
+    useEffect(() => {
+        if (fetchError) {
+            setError(fetchError);
+            toast.error(fetchError);
+            setLoading(false);
+        }
+    }, [fetchError]);
 
     const clearFilters = () => {
         setSearch("");

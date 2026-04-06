@@ -1,16 +1,18 @@
-import { useState } from "react";
 import { Eye, EyeOff, Save } from "lucide-react";
-import InputField from "../../../../components/ui/InputField";
-import Button from "../../../../components/ui/Button";
+import { useEffect, useState } from "react";
 import { toast } from "react-hot-toast";
+import Button from "../../../../components/ui/Button";
+import InputField from "../../../../components/ui/InputField";
+import usePutData from "../../../../hooks/PutData.js";
 
 export default function SecuritySettingsForm({ token }) {
+    const { putData, loading: passwordLoading, responseError, result: updateResult } = usePutData();
+    
     const [passwordData, setPasswordData] = useState({
         oldPassword: "",
         newPassword: "",
         confirmPassword: "",
     });
-    const [passwordLoading, setPasswordLoading] = useState(false);
     const [passwordError, setPasswordError] = useState("");
     const [passwordMessage, setPasswordMessage] = useState("");
     
@@ -36,32 +38,18 @@ export default function SecuritySettingsForm({ token }) {
             return toast.error("New password must be at least 6 characters.");
         }
 
-        try {
-            setPasswordLoading(true);
+        await putData(
+            import.meta.env.VITE_API_BASE_URL + "/api/user/change-password",
+            {
+                oldPassword: passwordData.oldPassword,
+                newPassword: passwordData.newPassword,
+            },
+            token
+        );
+    };
 
-            const response = await fetch(
-                import.meta.env.VITE_API_BASE_URL + "/api/user/change-password",
-                {
-                    method: "PUT",
-                    headers: {
-                        "Content-Type": "application/json",
-                        Authorization: `Bearer ${token}`,
-                    },
-                    body: JSON.stringify({
-                        oldPassword: passwordData.oldPassword,
-                        newPassword: passwordData.newPassword,
-                    }),
-                },
-            );
-
-            const data = await response.json();
-
-            if (!response.ok) {
-                const errorMessage = data?.message || "Password update failed";
-                setPasswordError(errorMessage);
-                throw new Error(errorMessage);
-            }
-
+    useEffect(() => {
+        if (updateResult?.success) {
             const successMessage = "Security Settings updated successfully!";
             setPasswordMessage(successMessage);
             toast.success(successMessage);
@@ -70,12 +58,12 @@ export default function SecuritySettingsForm({ token }) {
                 newPassword: "",
                 confirmPassword: "",
             });
-        } catch (error) {
-            toast.error(error.message);
-        } finally {
-            setPasswordLoading(false);
+            setPasswordError("");
+        } else if (responseError) {
+            setPasswordError(responseError);
+            toast.error(responseError);
         }
-    };
+    }, [updateResult, responseError]);
 
     return (
         <div className="bg-[#1B1C4A]/40 backdrop-blur-sm rounded-2xl border border-white/10 shadow-xl overflow-hidden mt-8">

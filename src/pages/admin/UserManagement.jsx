@@ -1,15 +1,15 @@
-import { useEffect, useMemo, useState } from "react";
+import { useEffect, useState } from "react";
 import { useSelector } from "react-redux";
 import Sidebar from "../../components/ui/Sidebar.jsx";
 import SIDEBAR_MENU from "../../constants/AdminMenu";
 import UserTable from "../../features/admin/components/AdminLayout/User/UserTable";
+import useDynamicFetchData from "../../hooks/DynamicFetchData.js";
 import usePutData from "../../hooks/PutData.js";
 
 export default function UserManagement() {
     const token = useSelector((state) => state.auth.token);
 
     const [users, setUsers] = useState([]);
-    const [loading, setLoading] = useState(false);
     const [error, setError] = useState(null);
     const [currentPage, setCurrentPage] = useState(1);
     const [totalPages, setTotalPages] = useState(1);
@@ -19,12 +19,47 @@ export default function UserManagement() {
     const [roleFilter, setRoleFilter] = useState("");
 
     const { putData, loading: saving } = usePutData();
+    const { fetchData: fetchUsers, result: usersData, loading, responseError } = useDynamicFetchData();
 
-    const fetchUsers = async (page = 1) => {
-        setLoading(true);
-        setError(null);
+    useEffect(() => {
+        const timeoutId = setTimeout(() => {
+            const queryParams = new URLSearchParams({
+                page: 1,
+                limit: 8,
+            });
 
-        try {
+            if (search) queryParams.append("search", search);
+            if (roleFilter) queryParams.append("role", roleFilter);
+
+            fetchUsers(
+                `${import.meta.env.VITE_API_BASE_URL}/admin/user?${queryParams.toString()}`,
+                token
+            );
+        }, 300);
+        return () => clearTimeout(timeoutId);
+    }, [search, roleFilter]);
+
+    useEffect(() => {
+        if (usersData?.success) {
+            setUsers(usersData.users || []);
+            const pagination = usersData.pagination || {};
+            setCurrentPage(pagination.currentPage || 1);
+            setTotalPages(pagination.totalPages || 1);
+            setTotalItems(pagination.totalItems || 0);
+            setError(null);
+        } else if (usersData && !usersData.success) {
+            setError(usersData.message || "Failed to load users");
+        }
+    }, [usersData]);
+
+    useEffect(() => {
+        if (responseError) {
+            setError(responseError);
+        }
+    }, [responseError]);
+
+    const handlePageChange = (page) => {
+        if (page >= 1 && page <= totalPages) {
             const queryParams = new URLSearchParams({
                 page: page,
                 limit: 8,
@@ -33,41 +68,10 @@ export default function UserManagement() {
             if (search) queryParams.append("search", search);
             if (roleFilter) queryParams.append("role", roleFilter);
 
-            const res = await fetch(
+            fetchUsers(
                 `${import.meta.env.VITE_API_BASE_URL}/admin/user?${queryParams.toString()}`,
-                {
-                    headers: { Authorization: `Bearer ${token}` },
-                },
+                token
             );
-
-            const data = await res.json();
-
-            if (data.success) {
-                setUsers(data.users || []);
-                const pagination = data.pagination || {};
-                setCurrentPage(pagination.currentPage || 1);
-                setTotalPages(pagination.totalPages || 1);
-                setTotalItems(pagination.totalItems || 0);
-            } else {
-                setError(data.message || "Failed to load users");
-            }
-        } catch {
-            setError("Failed to load users");
-        }
-
-        setLoading(false);
-    };
-
-    useEffect(() => {
-        const timeoutId = setTimeout(() => {
-            fetchUsers(1);
-        }, 300);
-        return () => clearTimeout(timeoutId);
-    }, [search, roleFilter]);
-
-    const handlePageChange = (page) => {
-        if (page >= 1 && page <= totalPages) {
-            fetchUsers(page);
         }
     };
 
@@ -77,7 +81,20 @@ export default function UserManagement() {
             { role: newRole },
             token,
         );
-        fetchUsers(currentPage);
+        
+        // Refetch current page
+        const queryParams = new URLSearchParams({
+            page: currentPage,
+            limit: 8,
+        });
+
+        if (search) queryParams.append("search", search);
+        if (roleFilter) queryParams.append("role", roleFilter);
+
+        fetchUsers(
+            `${import.meta.env.VITE_API_BASE_URL}/admin/user?${queryParams.toString()}`,
+            token
+        );
     };
 
     const clearFilters = () => {

@@ -1,24 +1,27 @@
-import axios from "axios";
 import { useEffect, useState } from "react";
+import { useSelector } from "react-redux";
 import useFetchData from "../../../hooks/FetchData";
+import usePostData from "../../../hooks/PostData";
 
 export default function ReportModal({ isOpen, onClose, complaintId }) {
+    const token = useSelector((state) => state.auth.token);
+    const { postData, responseError: postError, result: postResult } = usePostData();
+    const { fetchData, result, responseError, loading: resloading } = useFetchData();
+    
     const [selectedOrg, setSelectedOrg] = useState("");
-    const [loading, setLoading] = useState(false);
-    const [submitting, setSubmitting] = useState(false);
     const [error, setError] = useState("");
     const [success, setSuccess] = useState(false);
-    const { fetchData, result, responseError, loading: resloading } = useFetchData();
+    const [submitting, setSubmitting] = useState(false);
+    
     const organizations = result?.data || result || [];
 
 
     useEffect(() => {
         if (isOpen) {
-            const token = localStorage.getItem("token");
             fetchData(`${import.meta.env.VITE_API_BASE_URL}/api/user/org/all`, token);
         }
     }, [isOpen]);
-    console.log(result)
+
     const handleSubmit = async (e) => {
         e.preventDefault();
         if (!selectedOrg) {
@@ -29,22 +32,26 @@ export default function ReportModal({ isOpen, onClose, complaintId }) {
         try {
             setSubmitting(true);
             setError("");
-            const token = localStorage.getItem("token");
-            const response = await axios.post(
+            await postData(
                 `${import.meta.env.VITE_API_BASE_URL}/api/complaint/report`,
                 {
                     complaintId,
                     organizationId: selectedOrg,
                 },
-                { headers: { Authorization: `Bearer ${token}` } },
+                token
             );
-            setSuccess(true);
-            setTimeout(() => {
-                setSuccess(false);
-                onClose();
-            }, 2000);
+            
+            if (!postError) {
+                setSuccess(true);
+                setTimeout(() => {
+                    setSuccess(false);
+                    onClose();
+                }, 2000);
+            } else {
+                setError(postError || "Report failed");
+            }
         } catch (err) {
-            setError(err.response?.data?.error || "Report failed");
+            setError(err.message || "Report failed");
         } finally {
             setSubmitting(false);
         }

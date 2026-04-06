@@ -1,7 +1,6 @@
 import { useEffect, useMemo } from "react";
 import { useSelector } from "react-redux";
 import { useParams, useNavigate } from "react-router-dom";
-import Navbar from "../../components/layout/Navbar";
 import useFetchData from "../../hooks/FetchData.js";
 import { toast } from "react-hot-toast";
 
@@ -16,7 +15,10 @@ export default function UserDetails() {
 
     useEffect(() => {
         if (token) {
-            fetchData(`${import.meta.env.VITE_API_BASE_URL}/admin/user/${userId}`, token);
+            fetchData(
+                `${import.meta.env.VITE_API_BASE_URL}/admin/user/${userId}`,
+                token,
+            );
         }
     }, [userId, token]);
 
@@ -34,7 +36,6 @@ export default function UserDetails() {
 
     return (
         <div className="min-h-screen bg-gradient-to-b from-[#0B1026] via-[#0f142e] to-[#070a1a] text-white ">
-            <Navbar />
             <div className="max-w-3xl mx-auto p-6">
                 <div className="flex items-center gap-4 mb-6">
                     <button

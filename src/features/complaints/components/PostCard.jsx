@@ -1,15 +1,15 @@
 import React, { useEffect, useRef, useState } from "react";
-import { FaEllipsisV } from "react-icons/fa";
-import { useNavigate } from "react-router-dom";
+import { FaCloudUploadAlt, FaEllipsisV } from "react-icons/fa";
+import { MdDeleteForever } from "react-icons/md";
+import { TbFileReport } from "react-icons/tb";
+import { TiTick } from "react-icons/ti";
 import { useSelector } from "react-redux";
-import axios from "axios";
+import { useNavigate } from "react-router-dom";
+import useDeleteData from "../../../hooks/DeleteData";
+import usePostData from "../../../hooks/PostData";
 import ReportModal from "../FeedFeatures/ReportModal";
 import Review from "../FeedFeatures/Review";
 import Vote from "../FeedFeatures/Vote";
-import { TiTick } from "react-icons/ti";
-import { MdDeleteForever } from "react-icons/md";
-import { TbFileReport } from "react-icons/tb";
-import { FaCloudUploadAlt } from "react-icons/fa";
 const PostCard = React.memo(function PostCard({
     complaintId,
     user,
@@ -29,8 +29,12 @@ const PostCard = React.memo(function PostCard({
     onDeleteSuccess,
 }) {
     const navigate = useNavigate();
+    const token = useSelector((state) => state.auth.token);
     const currentUser = useSelector((state) => state.auth.user);
     const isOwner = currentUser && currentUser.user_id === userId;
+    
+    const { deleteData: deleteComplaint, loading: deleteLoading, responseError: deleteError } = useDeleteData();
+    const { postData: postResolve, loading: resolveLoading, responseError: resolveError, result: resolveResult } = usePostData();
 
     const [showResolveModal, setShowResolveModal] = useState(false);
     const [showComments, setShowComments] = useState(false);
@@ -58,26 +62,24 @@ const PostCard = React.memo(function PostCard({
 
         try {
             setActionLoading("delete");
-            const token = localStorage.getItem("token");
-
-            await axios.delete(
+            await deleteComplaint(
                 `${import.meta.env.VITE_API_BASE_URL}/api/complaint/${complaintId}`,
-                { headers: { Authorization: `Bearer ${token}` } },
+                token
             );
 
-            setShowMenu(false);
-            if (onDeleteSuccess) onDeleteSuccess(complaintId);
-        } catch (err) {
-            const errorMessage = err.response?.data?.error || "";
-
-            if (
-                err.response?.data?.code === "23503" ||
-                errorMessage.toLowerCase().includes("foreign key")
-            ) {
-                showToast("Cannot delete reported complaints");
+            if (!deleteError) {
+                setShowMenu(false);
+                if (onDeleteSuccess) onDeleteSuccess(complaintId);
             } else {
-                showToast(errorMessage || "Failed to delete post");
+                const errorMessage = deleteError;
+                if (errorMessage?.toLowerCase().includes("foreign key")) {
+                    showToast("Cannot delete reported complaints");
+                } else {
+                    showToast(errorMessage || "Failed to delete post");
+                }
             }
+        } catch (err) {
+            showToast(err.message || "Failed to delete post");
         } finally {
             setActionLoading(null);
         }
@@ -86,18 +88,20 @@ const PostCard = React.memo(function PostCard({
     const handleResolve = async () => {
         try {
             setActionLoading("resolve");
-            const token = localStorage.getItem("token");
-            await axios.post(
+            await postResolve(
                 `${import.meta.env.VITE_API_BASE_URL}/api/complaint/report/resolve`,
                 { complaintId },
-                { headers: { Authorization: `Bearer ${token}` } },
+                token
             );
-            setShowMenu(false);
-            showToast("Complaint marked as resolved!", "success");
+            
+            if (!resolveError) {
+                setShowMenu(false);
+                showToast("Complaint marked as resolved!", "success");
+            } else {
+                showToast(resolveError || "Failed to resolve complaint");
+            }
         } catch (err) {
-            showToast(
-                err.response?.data?.error || "Failed to resolve complaint",
-            );
+            showToast(err.message || "Failed to resolve complaint");
         } finally {
             setActionLoading(null);
         }
@@ -155,7 +159,6 @@ const PostCard = React.memo(function PostCard({
         const fetchImage = async () => {
             try {
                 setImageLoading(true);
-                const token = localStorage.getItem("token");
 
                 const response = await fetch(
                     `${import.meta.env.VITE_API_BASE_URL}/api/post/${complaintId}/image`,
@@ -181,7 +184,7 @@ const PostCard = React.memo(function PostCard({
         return () => {
             if (objectUrl) URL.revokeObjectURL(objectUrl);
         };
-    }, [complaintId, isVisible, hasImage]);
+    }, [complaintId, isVisible, hasImage, token]);
 
     useEffect(() => {
         const handleEsc = (e) => {
@@ -516,22 +519,24 @@ const PostCard = React.memo(function PostCard({
                                             resolveImage,
                                         );
 
-                                        await axios.post(
+                                        await postResolve(
                                             `${import.meta.env.VITE_API_BASE_URL}/api/complaint/report/resolve`,
                                             formData,
-                                            {
-                                                headers: {
-                                                    Authorization: `Bearer ${localStorage.getItem("token")}`,
-                                                },
-                                            },
+                                            token
                                         );
 
-                                        showToast(
-                                            "Resolved successfully!",
-                                            "success",
-                                        );
-                                        setShowResolveModal(false);
-                                        setResolveImage(null);
+                                        if (!resolveError) {
+                                            showToast(
+                                                "Resolved successfully!",
+                                                "success",
+                                            );
+                                            setShowResolveModal(false);
+                                            setResolveImage(null);
+                                        } else {
+                                            showToast(
+                                                resolveError || "Failed to resolve"
+                                            );
+                                        }
                                     } catch (err) {
                                         showToast(
                                             err.response?.data?.error ||

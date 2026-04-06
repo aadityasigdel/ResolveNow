@@ -15,9 +15,13 @@ export default function usePutData() {
         setStatusCode(null);
 
         try {
-            const headers = {
-                "Content-Type": "application/json",
-            };
+            const isFormData = updateFormData instanceof FormData;
+
+            const headers = {};
+
+            if (!isFormData) {
+                headers["Content-Type"] = "application/json";
+            }
 
        
             if (token) {
@@ -27,7 +31,9 @@ export default function usePutData() {
             const response = await fetch(url, {
                 method: "PUT",
                 headers,
-                body: JSON.stringify(updateFormData),
+                body: isFormData
+                    ? updateFormData
+                    : JSON.stringify(updateFormData),
             });
 
             setStatusCode(response.status);

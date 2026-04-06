@@ -8,8 +8,9 @@ import {
 import { useEffect, useState } from "react";
 import { toast } from "react-hot-toast";
 import { useSelector } from "react-redux";
-import SIDEBAR_MENU from "../../constants/AdminMenu";
 import Sidebar from "../../components/ui/Sidebar";
+import SIDEBAR_MENU from "../../constants/AdminMenu";
+import useDeleteData from "../../hooks/DeleteData";
 import useFetchData from "../../hooks/FetchData";
 import usePostData from "../../hooks/PostData";
 
@@ -28,6 +29,7 @@ export default function Analytics() {
     const [successMessage, setSuccessMessage] = useState("");
 
     const { postData, loading: generating, responseError } = usePostData();
+    const { deleteData, loading: deleting, responseError: deleteError, result: deleteResult } = useDeleteData();
     const {
         fetchData,
         result,
@@ -99,31 +101,20 @@ export default function Analytics() {
             return;
         }
 
-        try {
-            const res = await fetch(
-                `${import.meta.env.VITE_API_BASE_URL}/admin/reports/snapshots/${id}`,
-                {
-                    method: "DELETE",
-                    headers: {
-                        Authorization: `Bearer ${token}`,
-                        "Content-Type": "application/json",
-                    },
-                }
-            );
-
-            const data = await res.json();
-
-            if (data.success) {
-                toast.success("Snapshot deleted successfully");
-                setSnapshots((prev) => prev.filter((s) => s.snapshot_id !== id));
-            } else {
-                toast.error(data.message || "Failed to delete snapshot");
-            }
-        } catch (err) {
-            console.error("Delete snapshot error:", err);
-            toast.error("Server error while deleting snapshot");
-        }
+        await deleteData(
+            `${import.meta.env.VITE_API_BASE_URL}/admin/reports/snapshots/${id}`,
+            token
+        );
     };
+
+    useEffect(() => {
+        if (deleteResult?.success) {
+            toast.success("Snapshot deleted successfully");
+            setSnapshots((prev) => prev.filter((s) => s.snapshot_id !== deleteResult.id || s.snapshot_id));
+        } else if (deleteError) {
+            toast.error(deleteError || "Failed to delete snapshot");
+        }
+    }, [deleteResult, deleteError]);
 
     return (
         <div className="min-h-screen bg-gradient-to-b from-[#0B1026] via-[#0f142e] to-[#070a1a] text-white flex">

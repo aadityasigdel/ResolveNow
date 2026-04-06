@@ -7,15 +7,22 @@ export default function useDeleteData() {
     const [errorCode, setErrorCode] = useState(null);
     const [statusCode, setStatusCode] = useState(null);
 
-    const deleteData = async (url) => {
+    const deleteData = async (url, token) => {
         setLoading(true);
         setResponseError(null);
         setErrorCode(null);
         setStatusCode(null);
 
         try {
+            const headers = {};
+
+            if (token) {
+                headers["Authorization"] = `Bearer ${token}`;
+            }
+
             const response = await fetch(url, {
                 method: "DELETE",
+                headers,
             });
 
             setStatusCode(response.status);

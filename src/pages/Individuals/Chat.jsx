@@ -8,6 +8,7 @@ import { useChatConversations } from "../../features/chat/hooks/useChatConversat
 import { useChatMessages } from "../../features/chat/hooks/useChatMessages";
 import { useChatSocket } from "../../features/chat/hooks/useChatSocket";
 import useFetchData from "../../hooks/FetchData";
+import usePostData from "../../hooks/PostData";
 
 export default function Chat() {
     const token = useSelector((s) => s.auth.token);
@@ -15,13 +16,14 @@ export default function Chat() {
 
     const { fetchData, result, loading, responseError } = useFetchData();
     const friendsApi = useFetchData();
+    const { postData: createConversation, result: convResult } = usePostData();
+    const { postData: sendMessage, result: messageResult, loading: messageSending } = usePostData();
 
     // STATES
     const [activeConversation, setActiveConversation] = useState(null);
     const [activeTab, setActiveTab] = useState("chats");
     const [organizations, setOrganizations] = useState([]);
     const [newMessage, setNewMessage] = useState("");
-    const [isSending, setIsSending] = useState(false);
     const [selectedImage, setSelectedImage] = useState(null);
     const [imagePreview, setImagePreview] = useState(null);
     const fileInputRef = useRef(null);
@@ -77,46 +79,49 @@ export default function Chat() {
     const handleStartConversation = useCallback(
         async (participantId, participantName, participantAvatar) => {
             try {
-                const response = await fetch(
+                await createConversation(
                     import.meta.env.VITE_API_BASE_URL + "/api/conversations",
                     {
-                        method: "POST",
-                        headers: {
-                            "Content-Type": "application/json",
-                            Authorization: `Bearer ${token}`,
-                        },
-                        body: JSON.stringify({
-                            receiverId: participantId,
-                        }),
+                        receiverId: participantId,
                     },
+                    token
                 );
-                const data = await response.json();
-                if (data.success) {
-                    const newConvId = data.data.id;
-                    const newConv = {
-                        id: newConvId,
-                        participants: [
-                            {
-                                id: participantId,
-                                name: participantName,
-                                avatar: participantAvatar,
-                            },
-                            {
-                                id: currentUserId,
-                                name: currentUser?.name || "Me",
-                                avatar: currentUser?.avatar,
-                            },
-                        ],
-                    };
-                    setActiveConversation(newConv);
-                    setActiveTab("chats");
-                }
             } catch (error) {
                 console.error("Error creating conversation:", error);
             }
         },
-        [token, currentUserId, currentUser],
+        [token, currentUserId, currentUser, createConversation],
     );
+
+    useEffect(() => {
+        if (convResult?.success) {
+            const data = convResult;
+            if (data.data?.id) {
+                const newConvId = data.data.id;
+                const participantId = data.data.participants?.[0]?.id;
+                const participantName = data.data.participants?.[0]?.name;
+                const participantAvatar = data.data.participants?.[0]?.avatar;
+
+                const newConv = {
+                    id: newConvId,
+                    participants: [
+                        {
+                            id: participantId,
+                            name: participantName,
+                            avatar: participantAvatar,
+                        },
+                        {
+                            id: currentUserId,
+                            name: currentUser?.name || "Me",
+                            avatar: currentUser?.avatar,
+                        },
+                    ],
+                };
+                setActiveConversation(newConv);
+                setActiveTab("chats");
+            }
+        }
+    }, [convResult]);
 
     const handleOrganizationClick = useCallback(
         (org) => {
@@ -161,38 +166,25 @@ export default function Chat() {
         if ((!newMessage.trim() && !selectedImage) || !activeConversation)
             return;
 
-        setIsSending(true);
         const formData = new FormData();
         formData.append("conversationId", activeConversation.id);
         if (newMessage.trim()) formData.append("content", newMessage);
         if (selectedImage) formData.append("image", selectedImage);
         formData.append("type", selectedImage ? "image" : "text");
 
-        try {
-            const response = await fetch(
-                import.meta.env.VITE_API_BASE_URL + "/api/messages",
-                {
-                    method: "POST",
-                    headers: {
-                        Authorization: `Bearer ${token}`,
-                    },
-                    body: formData,
-                },
-            );
-
-            const data = await response.json();
-            if (data.success) {
-                setNewMessage("");
-                handleRemoveImage();
-            } else {
-                console.error("Failed to send message:", data.error);
-            }
-        } catch (error) {
-            console.error("Error sending message:", error);
-        } finally {
-            setIsSending(false);
-        }
+        await sendMessage(
+            import.meta.env.VITE_API_BASE_URL + "/api/messages",
+            formData,
+            token
+        );
     };
+
+    useEffect(() => {
+        if (messageResult?.success) {
+            setNewMessage("");
+            handleRemoveImage();
+        }
+    }, [messageResult]);
 
     return (
         <div className="min-h-screen flex flex-col bg-gradient-to-b from-[#0F172A] to-[#0B1120] text-white">

@@ -1,37 +1,40 @@
 import { GoogleLogin } from "@react-oauth/google";
-import axios from "axios";
+import { useEffect } from "react";
 import { useDispatch } from "react-redux";
 import { useNavigate } from "react-router-dom";
-import { loginSuccess } from "../../../../Store/AuthSlice"; // Adjusted path to global Store
+import { loginSuccess } from "../../../../Store/AuthSlice";
+import usePostData from "../../../../hooks/PostData.js";
 
 const SocialLogin = () => {
     const dispatch = useDispatch();
     const navigate = useNavigate();
+    const { postData, result, responseError } = usePostData();
 
     const handleSuccess = async (credentialResponse) => {
-        try {
-            const { credential } = credentialResponse;
-            
-            // Send the ID token to our backend
-            const response = await axios.post(import.meta.env.VITE_API_BASE_URL + "/auth/google", {
-                token: credential
-            });
-
-            if (response.data.success) {
-                const { token, user } = response.data;
-                dispatch(loginSuccess({ token, user }));
-                
-                // Redirect based on role
-                if (user.role === "admin") {
-                    navigate("/admin/dashboard");
-                } else {
-                    navigate("/HomePage");
-                }
-            }
-        } catch (err) {
-            console.error("Google Login Backend Error:", err.response?.data || err.message);
-        }
+        const { credential } = credentialResponse;
+        
+        // Send the ID token to our backend
+        await postData(
+            import.meta.env.VITE_API_BASE_URL + "/auth/google",
+            { token: credential }
+        );
     };
+
+    useEffect(() => {
+        if (result?.success) {
+            const { token, user } = result;
+            dispatch(loginSuccess({ token, user }));
+            
+            // Redirect based on role
+            if (user.role === "admin") {
+                navigate("/admin/dashboard");
+            } else {
+                navigate("/HomePage");
+            }
+        } else if (responseError) {
+            console.error("Google Login Backend Error:", responseError);
+        }
+    }, [result, responseError, dispatch, navigate]);
 
     return (
         <div className="flex justify-center w-full mt-4">

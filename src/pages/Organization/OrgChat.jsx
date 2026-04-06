@@ -8,18 +8,20 @@ import { useChatMessages } from "../../features/chat/hooks/useChatMessages";
 import { useChatSocket } from "../../features/chat/hooks/useChatSocket";
 import { FaComments } from "react-icons/fa";
 import useFetchData from "../../hooks/FetchData";
+import usePostData from "../../hooks/PostData";
 export default function Chat() {
     const token = useSelector((s) => s.auth.token);
     const currentUser = useSelector((s) => s.auth.user);
 
     const { fetchData, result, loading, responseError } = useFetchData();
     const friendsApi = useFetchData();
+    const { postData: createConversation, result: convResult } = usePostData();
+    const { postData: sendMessage, result: messageResult } = usePostData();
 
     // STATES
     const [activeConversation, setActiveConversation] = useState(null);
     const [activeTab, setActiveTab] = useState("friends");
     const [newMessage, setNewMessage] = useState("");
-    const [isSending, setIsSending] = useState(false);
 
     // HOOKS
     const { conversations } = useChatConversations(token);
@@ -49,43 +51,30 @@ export default function Chat() {
         participantAvatar,
     ) => {
         try {
-            const response = await fetch(
+            await createConversation(
                 import.meta.env.VITE_API_BASE_URL + "/api/conversations",
                 {
-                    method: "POST",
-                    headers: {
-                        "Content-Type": "application/json",
-                        Authorization: `Bearer ${token}`,
-                    },
-                    body: JSON.stringify({
-                        receiverId: participantId,
-                    }),
+                    receiverId: participantId,
                 },
+                token
             );
-            const data = await response.json();
-            if (data.success) {
-                const newConvId = data.data.id;
-                setActiveConversation({
-                    id: newConvId,
-                    participants: [
-                        {
-                            id: participantId,
-                            name: participantName,
-                            avatar: participantAvatar,
-                        },
-                        {
-                            id: currentUserId,
-                            name: currentUser?.name || "Me",
-                            avatar: currentUser?.avatar,
-                        },
-                    ],
-                });
-                setActiveTab("friends");
-            }
         } catch (error) {
             console.error("Error creating conversation:", error);
         }
     };
+
+    useEffect(() => {
+        if (convResult?.success && convResult?.data?.id) {
+            const newConvId = convResult.data.id;
+            setActiveConversation({
+                id: newConvId,
+                participants: [
+                    ...convResult.data.participants || []
+                ],
+            });
+            setActiveTab("friends");
+        }
+    }, [convResult]);
 
     const handleFriendClick = (friend) => {
         handleStartConversation(
@@ -99,25 +88,23 @@ export default function Chat() {
         e.preventDefault();
         if (!newMessage.trim() || !activeConversation) return;
 
-        setIsSending(true);
-        try {
-            const response = await fetch(import.meta.env.VITE_API_BASE_URL + "/api/messages", {
-                method: "POST",
-                headers: {
-                    "Content-Type": "application/json",
-                    Authorization: `Bearer ${token}`,
-                },
-                body: JSON.stringify({
-                    conversationId: activeConversation.id,
-                    content: newMessage,
-                    type: "text",
-                }),
-            });
+        await sendMessage(
+            import.meta.env.VITE_API_BASE_URL + "/api/messages",
+            {
+                conversationId: activeConversation.id,
+                content: newMessage,
+                type: "text",
+            },
+            token
+        );
+    };
 
-            const data = await response.json();
-            if (data.success) {
-                setNewMessage("");
-            } else {
+    useEffect(() => {
+        
+         if (messageResult?.success) {
+            setNewMessage("");
+        }
+    }, [messageResult]);
                 console.error("Failed to send message:", data.error);
             }
         } catch (error) {

@@ -48,10 +48,7 @@ const Navbar = () => {
     return (
         <nav className="sticky top-0 z-50 bg-[#0F172A]/80 backdrop-blur-md border-b border-white/10 px-4 md:px-8 py-3">
             <div className="max-w-7xl mx-auto flex items-center justify-between">
-                <Link
-                    to="/Home"
-                    className="flex items-center gap-2 group"
-                >
+                <Link to="/Home" className="flex items-center gap-2 group">
                     <img
                         src={LogoImg}
                         alt="ResolveNow"
@@ -67,10 +64,11 @@ const Navbar = () => {
                         <Link
                             key={link.name}
                             to={link.path}
-                            className={`flex items-center gap-2 px-4 py-2 rounded-lg text-sm font-medium transition-all ${isActive(link.path)
-                                ? "bg-blue-600/20 text-blue-400"
-                                : "text-gray-400 hover:text-white hover:bg-white/5"
-                                }`}
+                            className={`flex items-center gap-2 px-4 py-2 rounded-lg text-sm font-medium transition-all ${
+                                isActive(link.path)
+                                    ? "bg-blue-600/20 text-blue-400"
+                                    : "text-gray-400 hover:text-white hover:bg-white/5"
+                            }`}
                         >
                             {link.icon}
                             {link.name}
@@ -155,10 +153,11 @@ const Navbar = () => {
                         <Link
                             key={link.name}
                             to={link.path}
-                            className={`flex items-center gap-3 px-4 py-3 rounded-xl text-base font-medium transition-all ${isActive(link.path)
-                                ? "bg-blue-600/20 text-blue-400"
-                                : "text-gray-400 hover:text-white hover:bg-white/5"
-                                }`}
+                            className={`flex items-center gap-3 px-4 py-3 rounded-xl text-base font-medium transition-all ${
+                                isActive(link.path)
+                                    ? "bg-blue-600/20 text-blue-400"
+                                    : "text-gray-400 hover:text-white hover:bg-white/5"
+                            }`}
                             onClick={() => setMobileMenuOpen(false)}
                         >
                             {link.icon}
