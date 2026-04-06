@@ -32,7 +32,7 @@ export default function ReportModal({ isOpen, onClose, complaintId }) {
         try {
             setSubmitting(true);
             setError("");
-            await postData(
+            const res = await postData(
                 `${import.meta.env.VITE_API_BASE_URL}/api/complaint/report`,
                 {
                     complaintId,
@@ -41,13 +41,15 @@ export default function ReportModal({ isOpen, onClose, complaintId }) {
                 token
             );
             
-            if (!postError) {
+            if (res) {
                 setSuccess(true);
                 setTimeout(() => {
                     setSuccess(false);
                     onClose();
                 }, 2000);
             } else {
+                // If postData returns null, it has already set postError state. 
+                // We'll show the error from the hook's state to be consistent.
                 setError(postError || "Report failed");
             }
         } catch (err) {

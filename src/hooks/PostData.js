@@ -51,13 +51,15 @@ export default function usePostData() {
                     responseData?.message ||
                     "Something went wrong"
                 );
-                return;
+                return null;
             }
 
             setResult(responseData);
+            return responseData;
 
         } catch (error) {
             setResponseError(error.message || "Network error");
+            return null;
         } finally {
             setLoading(false);
         }

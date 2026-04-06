@@ -41,12 +41,14 @@ export default function useFetchData() {
                 } else {
                     setResponseError(data.message || data.error || "An error occurred");
                 }
-                return;
+                return null;
             }
 
             setResult(data);
+            return data;
         } catch (error) {
             setResponseError(error.message || "Network connection failed");
+            return null;
         } finally {
             setLoading(false);
         }

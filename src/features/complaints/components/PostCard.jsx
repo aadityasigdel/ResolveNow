@@ -88,18 +88,17 @@ const PostCard = React.memo(function PostCard({
     const handleResolve = async () => {
         try {
             setActionLoading("resolve");
-            await postResolve(
+            const res = await postResolve(
                 `${import.meta.env.VITE_API_BASE_URL}/api/complaint/report/resolve`,
                 { complaintId },
                 token
             );
             
-            if (!resolveError) {
+            if (res) {
                 setShowMenu(false);
                 showToast("Complaint marked as resolved!", "success");
-            } else {
-                showToast(resolveError || "Failed to resolve complaint");
             }
+            // Error handling is managed by the postResolve hook's state and our use of its return value
         } catch (err) {
             showToast(err.message || "Failed to resolve complaint");
         } finally {
@@ -519,13 +518,13 @@ const PostCard = React.memo(function PostCard({
                                             resolveImage,
                                         );
 
-                                        await postResolve(
+                                        const res = await postResolve(
                                             `${import.meta.env.VITE_API_BASE_URL}/api/complaint/report/resolve`,
                                             formData,
                                             token
                                         );
 
-                                        if (!resolveError) {
+                                        if (res) {
                                             showToast(
                                                 "Resolved successfully!",
                                                 "success",
@@ -533,14 +532,15 @@ const PostCard = React.memo(function PostCard({
                                             setShowResolveModal(false);
                                             setResolveImage(null);
                                         } else {
+                                            // Error message is already set in resolveError state, 
+                                            // but we'll show it from the hook's state to be consistent.
                                             showToast(
                                                 resolveError || "Failed to resolve"
                                             );
                                         }
                                     } catch (err) {
                                         showToast(
-                                            err.response?.data?.error ||
-                                                "Failed to resolve",
+                                            err.message || "Failed to resolve",
                                         );
                                     } finally {
                                         setActionLoading(null);

@@ -69,7 +69,7 @@ export default function OrgComplaintManagement() {
         setActionLoading(selectedComplaint.complaintId);
 
         try {
-            await postData(
+            const success = await postData(
                 import.meta.env.VITE_API_BASE_URL + "/org/report/mark",
                 {
                     reportId: selectedComplaint.complaintId,
@@ -78,17 +78,19 @@ export default function OrgComplaintManagement() {
                 token,
             );
 
-            postData(
-                import.meta.env.VITE_API_BASE_URL + "/org/complaints/all",
-                {
-                    organization_id: organizationId,
-                    page,
-                    limit,
-                    search: searchTerm,
-                    status: statusFilter,
-                },
-                token,
-            );
+            if (success) {
+                postData(
+                    import.meta.env.VITE_API_BASE_URL + "/org/complaints/all",
+                    {
+                        organization_id: organizationId,
+                        page,
+                        limit,
+                        search: searchTerm,
+                        status: statusFilter,
+                    },
+                    token,
+                );
+            }
         } catch {
             console.error("Failed to mark");
         } finally {
@@ -109,7 +111,7 @@ export default function OrgComplaintManagement() {
         setActionLoading(selectedComplaint.complaintId);
 
         try {
-            await postData(
+            const success = await postData(
                 import.meta.env.VITE_API_BASE_URL + "/org/report/decline",
                 {
                     reportId: selectedComplaint.complaintId,
@@ -118,17 +120,19 @@ export default function OrgComplaintManagement() {
                 token,
             );
 
-            postData(
-                import.meta.env.VITE_API_BASE_URL + "/org/complaints/all",
-                {
-                    organization_id: organizationId,
-                    page,
-                    limit,
-                    search: searchTerm,
-                    status: statusFilter,
-                },
-                token,
-            );
+            if (success) {
+                postData(
+                    import.meta.env.VITE_API_BASE_URL + "/org/complaints/all",
+                    {
+                        organization_id: organizationId,
+                        page,
+                        limit,
+                        search: searchTerm,
+                        status: statusFilter,
+                    },
+                    token,
+                );
+            }
         } catch {
             console.error("Decline failed");
         } finally {
@@ -150,7 +154,7 @@ export default function OrgComplaintManagement() {
         setActionLoading(selectedComplaint.complaintId);
 
         try {
-            await postData(
+            const res = await postData(
                 import.meta.env.VITE_API_BASE_URL + "/api/complaint/report/resolve",
                 {
                     complaintId: selectedComplaint.complaintId,
@@ -158,19 +162,21 @@ export default function OrgComplaintManagement() {
                 token,
             );
 
-            // Refresh data
-            postData(
-                import.meta.env.VITE_API_BASE_URL + "/org/complaints/all",
-                {
-                    organization_id: organizationId,
-                    page,
-                    limit,
-                    search: searchTerm,
-                    status: statusFilter,
-                },
-                token,
-            );
-            toast.success("Complaint resolved successfully!");
+            if (res) {
+                // Refresh data
+                postData(
+                    import.meta.env.VITE_API_BASE_URL + "/org/complaints/all",
+                    {
+                        organization_id: organizationId,
+                        page,
+                        limit,
+                        search: searchTerm,
+                        status: statusFilter,
+                    },
+                    token,
+                );
+                toast.success("Complaint resolved successfully!");
+            }
         } catch {
             console.error("Resolve failed");
             toast.error("Failed to resolve complaint");
