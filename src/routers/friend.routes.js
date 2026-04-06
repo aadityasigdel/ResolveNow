@@ -8,6 +8,7 @@ const {
     DeclineFriendRequest,
 } = require("../controllers/Friend/DeclineRequest");
 const { GetFriends } = require("../controllers/Friend/AllFriend");
+const { RemoveFriend } = require("../controllers/Friend/RemoveFriend");
 
 const { GetPendingRequests } = require("../controllers/Friend/PendingRequest");
 const { GetSentRequests } = require("../controllers/Friend/SentRequest");
@@ -42,6 +43,15 @@ router.post("/decline", authenticateToken, async (req, res) => {
     const result = await DeclineFriendRequest(
         req.body.senderId,
         req.user.user_id,
+    );
+    res.json(result);
+});
+
+// REMOVE FRIEND
+router.post("/remove", authenticateToken, async (req, res) => {
+    const result = await RemoveFriend(
+        req.user.user_id,
+        req.body.friendId,
     );
     res.json(result);
 });
