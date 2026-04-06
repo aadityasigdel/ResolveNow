@@ -1,7 +1,7 @@
 const pool = require("../db");
 
-//create or get previous convrsation
-const CreateConversation = async (user1Id, user2Id) => {
+//create or get previous conversation
+const createConversation = async (user1Id, user2Id) => {
     const checkQuery = `
         SELECT conversation_id AS id FROM conversations 
         WHERE (user1_id = $1 AND user2_id = $2) OR (user1_id = $2 AND user2_id = $1)
@@ -27,7 +27,7 @@ const CreateConversation = async (user1Id, user2Id) => {
 };
 
 // Get conversations
-const GetConversations = async (userId) => {
+const getConversations = async (userId) => {
     const result = await pool.query(
         `
         WITH LastMessages AS (
@@ -61,7 +61,7 @@ const GetConversations = async (userId) => {
 };
 
 // Get Messages
-const GetMessages = async (conversationId) => {
+const getMessages = async (conversationId) => {
     const result = await pool.query(
         `
         SELECT * FROM (
@@ -93,7 +93,7 @@ const GetMessages = async (conversationId) => {
 };
 
 
-const SendMessage = async ({ conversationId, senderId, content, type, imageData }, req) => {
+const sendMessage = async ({ conversationId, senderId, content, type, imageData }, req) => {
     const result = await pool.query(
         `
         INSERT INTO messages (conversation_id, sender_id, message_type, content, image_data)
@@ -118,7 +118,7 @@ const SendMessage = async ({ conversationId, senderId, content, type, imageData 
     return message;
 };
 
-const GetOrganizations = async () => {
+const getOrganizations = async () => {
     try {
         const result = await pool.query(
             "SELECT user_id, name, email FROM users WHERE role = 'organization' ORDER BY name ASC"
@@ -130,9 +130,9 @@ const GetOrganizations = async () => {
     }
 };
 module.exports = {
-    CreateConversation,
-    GetConversations,
-    GetMessages,
-    SendMessage,
-    GetOrganizations,
+    createConversation,
+    getConversations,
+    getMessages,
+    sendMessage,
+    getOrganizations,
 };

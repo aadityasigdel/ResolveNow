@@ -12,7 +12,7 @@ const { RemoveFriend } = require("../controllers/Friend/RemoveFriend");
 
 const { GetPendingRequests } = require("../controllers/Friend/PendingRequest");
 const { GetSentRequests } = require("../controllers/Friend/SentRequest");
-const { SearchUsers } = require("../controllers/Friend/SearchUser");
+const { searchUsers } = require("../controllers/Friend/SearchUser");
 
 // List all friends
 router.get("/list", authenticateToken, async (req, res) => {
@@ -71,10 +71,26 @@ router.get("/sent", authenticateToken, async (req, res) => {
 // SEARCH
 router.get("/search", authenticateToken, async (req, res) => {
     try {
-        const data = await SearchUsers(req.query.q);
+        const searchQuery = req.query.q;
+        
+        // Validate query parameter
+        if (!searchQuery || typeof searchQuery !== "string" || searchQuery.trim().length < 2) {
+            return res.status(400).json({ 
+                success: false, 
+                message: "Search query must be at least 2 characters",
+                data: []
+            });
+        }
+
+        const data = await searchUsers(searchQuery);
         res.json({ success: true, data });
     } catch (err) {
-        res.status(500).json({ success: false, message: "Search failed" });
+        console.error("Search route error:", err.stack);
+        res.status(500).json({ 
+            success: false, 
+            message: err.message || "Search failed",
+            error: process.env.NODE_ENV === "development" ? err.stack : undefined
+        });
     }
 });
 module.exports = router;

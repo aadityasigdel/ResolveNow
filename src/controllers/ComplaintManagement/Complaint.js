@@ -1,6 +1,6 @@
 const pool = require('../../db.js');
 
-const GetAllComplaints = async () => {
+const getAllComplaints = async () => {
     const query = `
         SELECT 
             complaint_id, title, description, category, priority, 
@@ -14,7 +14,7 @@ const GetAllComplaints = async () => {
     return rows;
 }
 
-const GetComplaintsByUserId = async (userId, page = 1, limit = 10) => {
+const getComplaintsByUserId = async (userId, page = 1, limit = 10) => {
     const offset = (page - 1) * limit;
 
     const query = `
@@ -46,4 +46,4 @@ const GetComplaintsByUserId = async (userId, page = 1, limit = 10) => {
     };
 }
 
-module.exports = { GetAllComplaints, GetComplaintsByUserId };
+module.exports = { getAllComplaints, getComplaintsByUserId };

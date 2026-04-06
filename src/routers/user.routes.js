@@ -3,9 +3,9 @@ const router = express.Router();
 const authenticateToken = require("../middleware/AuthMiddleware");
 const pool = require("../db");
 
-const { GetAllUsers, GetUserByID, GetAllOrganizations } = require("../controllers/User");
+const { getAllUsers, getUserById, getAllOrganizations } = require("../controllers/User");
 const { EditProfile } = require("../controllers/EditProfile");
-const { ChangePassword } = require("../controllers/Auth/ChangePassword");
+const { changePassword } = require("../controllers/Auth/ChangePassword");
 const { getAllReports } = require("../controllers/Admin/ReportGeneration");
 const multer = require("multer");
 
@@ -22,7 +22,7 @@ const upload = multer({
 // Get all users
 router.get("/all", authenticateToken, async (req, res) => {
     try {
-        const users = await GetAllUsers();
+        const users = await getAllUsers();
         res.json({ success: true, data: users });
     } catch (err) {
         res.status(500).json({ error: "Database error" });
@@ -48,7 +48,7 @@ router.get("/:id", authenticateToken, async (req, res) => {
             return res.status(400).json({ error: "Invalid ID" });
         }
 
-        const user = await GetUserByID(userId);
+        const user = await getUserById(userId);
 
         if (!user) {
             return res.status(404).json({ error: "User not found" });
@@ -150,7 +150,7 @@ router.get("/org/all", authenticateToken, async (req, res) => {
 router.put(
     "/change-password",
     authenticateToken,
-    ChangePassword
+    changePassword
 );
 
 module.exports = router;

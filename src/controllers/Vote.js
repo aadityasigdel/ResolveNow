@@ -1,7 +1,7 @@
 const pool = require('../db.js');
 
 //vote or unvote complaints
-const ToggleVote = async (complaintId, userId) => {
+const toggleVote = async (complaintId, userId) => {
 
     const existing = await pool.query(
         "SELECT vote_id FROM vote WHERE user_id=$1 AND complaint_id=$2",
@@ -40,4 +40,4 @@ const ToggleVote = async (complaintId, userId) => {
 
 
 
-module.exports = { ToggleVote };
+module.exports = { toggleVote };

@@ -1,6 +1,6 @@
 const pool = require('../../db');
 
-const ResolveComplaint = async (complaintId, imgProof) => {
+const resolveComplaint = async (complaintId, imgProof) => {
     const client = await pool.connect();
 
     try {
@@ -84,4 +84,4 @@ const ResolveComplaint = async (complaintId, imgProof) => {
     }
 };
 
-module.exports = { ResolveComplaint };
+module.exports = { resolveComplaint };

@@ -27,7 +27,7 @@ const startHighUrgencyReminders = () => {
                 return;
             }
 
-            console.log(`Found ${alerts.length} high priority complaints for remidners.`);
+            console.log(`Found ${alerts.length} high priority complaints for reminders.`);
 
             // Insert notifications for each organization
             for (const alert of alerts) {

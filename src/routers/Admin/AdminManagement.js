@@ -34,6 +34,7 @@ router.get("/complaints", authenticateToken, requireAdmin, async (req, res) => {
         const limit = parseInt(req.query.limit) || 10;
         const { search, status, category, date } = req.query;
 
+        // Validate pagination parameters
         if (page < 1 || limit < 1 || limit > 100) {
             return res.status(400).json({
                 success: false,
@@ -59,8 +60,12 @@ router.get("/complaints", authenticateToken, requireAdmin, async (req, res) => {
             },
         });
     } catch (err) {
-        console.error(err);
-        res.status(500).json({ success: false, message: "Server error" });
+        console.error("Complaints fetch error:", err.stack);
+        res.status(500).json({ 
+            success: false, 
+            message: err.message || "Server error",
+            error: process.env.NODE_ENV === "development" ? err.stack : undefined
+        });
     }
 });
 
@@ -182,6 +187,14 @@ router.get("/user", authenticateToken, requireAdmin, async (req, res) => {
         const limit = parseInt(req.query.limit) || 10;
         const { search, role } = req.query;
 
+        // Validate pagination parameters
+        if (page < 1 || limit < 1 || limit > 100) {
+            return res.status(400).json({
+                success: false,
+                message: "Invalid pagination parameters",
+            });
+        }
+
         const { users, total } = await getAllUsers(page, limit, { search, role });
 
         res.json({
@@ -195,8 +208,12 @@ router.get("/user", authenticateToken, requireAdmin, async (req, res) => {
             },
         });
     } catch (err) {
-        console.error(err);
-        res.status(500).json({ success: false, message: "Server error" });
+        console.error("Users fetch error:", err.stack);
+        res.status(500).json({ 
+            success: false, 
+            message: err.message || "Server error",
+            error: process.env.NODE_ENV === "development" ? err.stack : undefined
+        });
     }
 });
 

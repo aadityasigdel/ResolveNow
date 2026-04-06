@@ -1,8 +1,14 @@
 const pool = require("../../db");
 
 //Search user to add friends
-const SearchUsers = async (query) => {
+const searchUsers = async (query) => {
     try {
+        // Validate query parameter
+        if (!query || typeof query !== "string" || query.trim().length === 0) {
+            return [];
+        }
+
+        const trimmedQuery = query.trim();
         const result = await pool.query(
             `
             SELECT
@@ -15,7 +21,7 @@ const SearchUsers = async (query) => {
                 OR email ILIKE $1
             LIMIT 10
             `,
-            [`%${query}%`],
+            [`%${trimmedQuery}%`],
         );
         return result.rows;
     } catch (err) {
@@ -24,4 +30,4 @@ const SearchUsers = async (query) => {
     }
 };
 
-module.exports = { SearchUsers };
+module.exports = { searchUsers };

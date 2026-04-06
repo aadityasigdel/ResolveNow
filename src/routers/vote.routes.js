@@ -1,12 +1,12 @@
 const express = require("express");
 const router = express.Router();
 const authenticateToken = require("../middleware/AuthMiddleware");
-const { ToggleVote } = require("../controllers/Vote");
+const { toggleVote } = require("../controllers/Vote");
 
 
 //Vote or unvote
 router.post("/", authenticateToken, async (req, res) => {
-  const data = await ToggleVote(
+  const data = await toggleVote(
     req.body.complaintId,
     req.user.user_id
   );

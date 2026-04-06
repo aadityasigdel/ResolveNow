@@ -1,5 +1,5 @@
 
-//Handel API errors
+//Handle API errors
 class ApiError extends Error {
     constructor(
         statusCode,

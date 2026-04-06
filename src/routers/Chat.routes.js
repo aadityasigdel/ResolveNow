@@ -2,11 +2,11 @@ const express = require("express");
 const router = express.Router();
 const authenticateToken = require("../middleware/AuthMiddleware");
 const {
-    CreateConversation,
-    GetConversations,
-    GetMessages,
-    SendMessage,
-    GetOrganizations,
+    createConversation,
+    getConversations,
+    getMessages,
+    sendMessage,
+    getOrganizations,
 } = require("../controllers/Chat");
 
 const { asyncHandler } = require("../utils/asyncHandler");
@@ -16,7 +16,7 @@ const { ApiError } = require("../utils/ApiError");
 // Get conversation
 router.get("/conversations", authenticateToken, asyncHandler(async (req, res) => {
     const userId = req.user.user_id || req.user.id;
-    const conversations = await GetConversations(userId);
+    const conversations = await getConversations(userId);
 
     return res.status(200).json(
         new ApiResponse(200, conversations, "Conversations fetched successfully")
@@ -31,7 +31,7 @@ router.post("/conversations", authenticateToken, asyncHandler(async (req, res) =
     }
 
     const senderId = req.user.user_id || req.user.id;
-    const conversation = await CreateConversation(senderId, receiverId);
+    const conversation = await createConversation(senderId, receiverId);
 
     return res.status(201).json(
         new ApiResponse(201, conversation, "Conversation established")
@@ -45,7 +45,7 @@ router.get("/messages/:conversationId", authenticateToken, asyncHandler(async (r
         throw new ApiError(400, "Conversation ID is required");
     }
 
-    const messages = await GetMessages(conversationId);
+    const messages = await getMessages(conversationId);
 
     return res.status(200).json(
         new ApiResponse(200, messages, "Messages fetched successfully")
@@ -70,7 +70,7 @@ router.post("/messages", authenticateToken, upload.single("image"), asyncHandler
 
     const senderId = req.user.user_id || req.user.id;
 
-    const message = await SendMessage(
+    const message = await sendMessage(
         {
             conversationId,
             senderId,
@@ -88,7 +88,7 @@ router.post("/messages", authenticateToken, upload.single("image"), asyncHandler
 
 // Get all organizations
 router.get("/organizations", authenticateToken, asyncHandler(async (req, res) => {
-    const organizations = await GetOrganizations();
+    const organizations = await getOrganizations();
 
     return res.status(200).json(
         new ApiResponse(200, organizations, "Organizations fetched successfully")

@@ -1,7 +1,7 @@
 const pool = require('../../db');
 const bcrypt = require('bcrypt');
 
-const ChangePassword = async (req, res) => {
+const changePassword = async (req, res) => {
     try {
         const userId = req.user.user_id;
         const { oldPassword, newPassword } = req.body;
@@ -75,4 +75,4 @@ const ChangePassword = async (req, res) => {
     }
 };
 
-module.exports = { ChangePassword };
+module.exports = { changePassword };

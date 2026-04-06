@@ -2,7 +2,7 @@ const pool = require('../db.js');
 const bcrypt = require('bcrypt');
 
 // Get all users
-const GetAllUsers = async () => {
+const getAllUsers = async () => {
     try {
         const result = await pool.query('SELECT user_id, name, email, role, contact_number, address, bio, created_at FROM users ORDER BY created_at DESC LIMIT 150');
         return result.rows;
@@ -13,7 +13,7 @@ const GetAllUsers = async () => {
 };
 
 // Get single user
-const GetUserByID = async (userid) => {
+const getUserById = async (userId) => {
     try {
         const result = await pool.query(
             `SELECT 
@@ -33,7 +33,7 @@ const GetUserByID = async (userid) => {
         (SELECT COUNT(*)::int FROM complaint c WHERE c.user_id = u.user_id AND c.status = 'Resolved') AS resolved_count
        FROM users u
        WHERE u.user_id = $1`,
-            [userid]
+            [userId]
         );
         return result.rows[0];
     } catch (err) {
@@ -43,7 +43,7 @@ const GetUserByID = async (userid) => {
 };
 
 // Create new user
-const CreateUser = async (email, password, name, verificationToken) => {
+const createUser = async (email, password, name, verificationToken) => {
     const passwordHash = await bcrypt.hash(password, 10);
     const result = await pool.query(
         `INSERT INTO users (email, password, name, role, istrackerverified, email_verification_token)
@@ -56,7 +56,7 @@ const CreateUser = async (email, password, name, verificationToken) => {
 
 
 // Get all organizations
-const GetAllOrganizations = async () => {
+const getAllOrganizations = async () => {
     try {
         const result = await pool.query(
             "SELECT user_id, name, email FROM users WHERE role = 'organization'"
@@ -69,8 +69,8 @@ const GetAllOrganizations = async () => {
 };
 
 module.exports = {
-    GetAllUsers,
-    GetUserByID,
-    CreateUser,
-    GetAllOrganizations
+    getAllUsers,
+    getUserById,
+    createUser,
+    getAllOrganizations,
 };

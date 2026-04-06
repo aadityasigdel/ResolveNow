@@ -5,8 +5,8 @@ const authenticateToken = require("../middleware/AuthMiddleware");
 const pool = require("../db");
 
 const {
-    GetAllComplaints,
-    GetComplaintsByUserId,
+    getAllComplaints,
+    getComplaintsByUserId,
 } = require("../controllers/ComplaintManagement/Complaint");
 
 const {
@@ -14,15 +14,15 @@ const {
 } = require("../controllers/ComplaintManagement/createComplaint");
 
 const {
-    ReportComplaint,
+    reportComplaint,
 } = require("../controllers/ComplaintManagement/ReportComplaint");
 
 const {
-    ResolveComplaint,
+    resolveComplaint,
 } = require("../controllers/ComplaintManagement/ResolveComplaint");
 
 const {
-    DeleteComplaint,
+    deleteComplaint,
 } = require("../controllers/ComplaintManagement/DeleteComplaint");
 
 
@@ -41,7 +41,7 @@ const upload = multer({
 // Get all complaints
 router.get("/all", authenticateToken, async (req, res) => {
     try {
-        const data = await GetAllComplaints();
+        const data = await getAllComplaints();
 
         res.status(200).json({
             success: true,
@@ -64,7 +64,7 @@ router.get("/user/:id", authenticateToken, async (req, res) => {
         const page = parseInt(req.query.page) || 1;
         const limit = parseInt(req.query.limit) || 10;
 
-        const data = await GetComplaintsByUserId(userId, page, limit);
+        const data = await getComplaintsByUserId(userId, page, limit);
 
         res.status(200).json({
             success: true,
@@ -167,7 +167,7 @@ router.post("/report", authenticateToken, async (req, res) => {
             });
         }
 
-        const data = await ReportComplaint(
+        const data = await reportComplaint(
             Number(complaintId),
             Number(organizationId),
             userId
@@ -214,7 +214,7 @@ router.post(
 
             const imgBuffer = req.file.buffer;
 
-            const data = await ResolveComplaint(
+            const data = await resolveComplaint(
                 Number(complaintId),
                 imgBuffer
             );
@@ -248,7 +248,7 @@ router.delete("/:complaintId", authenticateToken, async (req, res) => {
             });
         }
 
-        const data = await DeleteComplaint(complaintId, userId);
+        const data = await deleteComplaint(complaintId, userId);
 
         res.status(200).json({
             success: true,

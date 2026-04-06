@@ -1,4 +1,4 @@
-//Handle API respone 
+//Handle API response
 class ApiResponse {
     constructor(statusCode, data, message = "Success") {
         this.statusCode = statusCode;

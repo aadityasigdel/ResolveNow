@@ -17,15 +17,17 @@ const getAllUsers = async (page = 1, limit = 10, filters = {}) => {
   const values = [];
   let paramIndex = 1;
 
-  if (search) {
+  // Validate and sanitize search parameter
+  if (search && typeof search === "string" && search.trim().length > 0) {
     query += ` AND (name ILIKE $${paramIndex} OR email ILIKE $${paramIndex} OR username ILIKE $${paramIndex})`;
-    values.push(`%${search}%`);
+    values.push(`%${search.trim()}%`);
     paramIndex++;
   }
 
-  if (role) {
+  // Validate role parameter
+  if (role && typeof role === "string" && role.trim().length > 0) {
     query += ` AND role = $${paramIndex}`;
-    values.push(role);
+    values.push(role.trim().toLowerCase());
     paramIndex++;
   }
 
