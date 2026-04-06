@@ -85,7 +85,7 @@ export default function Support() {
             }
 
             await postData(
-                `${import.meta.env.VITE_API_BASE_URL}/api/support`,
+                `${import.meta.env.VITE_API_BASE_URL}/api/support/send`,
                 formDataToSend,
                 token
             );
