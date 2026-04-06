@@ -21,9 +21,9 @@ export default function FriendCard({ friend, onRemove, isRemoving, removeLoading
     };
 
     return (
-        <div onClick={() => navigate(`/chat`)} className="bg-white/5 rounded-xl p-4 border border-white/10 hover:bg-white/10 relative">
+        <div className="bg-white/5 rounded-xl p-4 border border-white/10 hover:bg-white/10 relative group">
             <div  className="flex items-center justify-between mb-3">
-                <div  className="flex items-center gap-3">
+                <div  className="flex items-center gap-3 flex-1 cursor-pointer" onClick={() => navigate(`/chat`)}>
                     <img
                         src={
                             friend.has_avatar
@@ -48,31 +48,33 @@ export default function FriendCard({ friend, onRemove, isRemoving, removeLoading
                     </div>
                 </div>
 
-                {/* Three Dots Menu */}
-                <button 
-                    onClick={handleMenuClick}
-                    className="text-white/50 hover:text-white p-1"
-                >
-                    <MoreVertical size={20} />
-                </button>
+                {/* Three Dots Menu Button */}
+                <div className="relative">
+                    <button 
+                        onClick={handleMenuClick}
+                        className="text-white/70 hover:text-white p-1 hover:bg-white/10 rounded transition-all opacity-0 group-hover:opacity-100"
+                    >
+                        <MoreVertical size={20} />
+                    </button>
+
+                    {/* Dropdown Menu */}
+                    {openMenu && (
+                        <div className="absolute right-0 top-8 bg-[#0F172A] border border-white/10 rounded-lg shadow-xl z-50 min-w-max">
+                            <button 
+                                onClick={handleRemove}
+                                disabled={removeLoading && isRemoving}
+                                className="w-full disabled:opacity-50 disabled:cursor-not-allowed text-red-400 hover:text-red-300 hover:bg-red-400/10 text-sm px-4 py-2 flex items-center gap-2 whitespace-nowrap rounded-lg transition-colors"
+                            >
+                                <Trash2 size={16} />
+                                {removeLoading && isRemoving ? "Removing..." : "Remove"}
+                            </button>
+                        </div>
+                    )}
+                </div>
             </div>
 
-            {/* Dropdown Menu */}
-            {openMenu && (
-                <div className="absolute right-2 top-12 bg-[#0F172A] border border-white/10 rounded-lg shadow-lg z-10">
-                    <button 
-                        onClick={handleRemove}
-                        disabled={removeLoading && isRemoving}
-                        className="w-full disabled:opacity-50 disabled:cursor-not-allowed text-red-400 hover:text-red-300 text-sm px-4 py-2 flex items-center gap-2 whitespace-nowrap"
-                    >
-                        <Trash2 size={16} />
-                        {removeLoading && isRemoving ? "Removing..." : "Remove"}
-                    </button>
-                </div>
-            )}
-
-            <div className="flex justify-between items-center gap-2">
-                <button className="text-blue-400 text-sm hover:text-blue-300">Message</button>
+            <div className="flex justify-start">
+                <button className="text-blue-400 text-sm hover:text-blue-300 cursor-pointer" onClick={() => navigate(`/chat`)}>Message</button>
             </div>
         </div>
     );
