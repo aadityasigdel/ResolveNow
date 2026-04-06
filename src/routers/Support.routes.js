@@ -3,11 +3,10 @@ const router = express.Router();
 const multer = require('multer');
 const { SendSupportRequest } = require('../controllers/Support');
 
-// Setup multer for file uploads (memory storage - max 5MB)
 const upload = multer({ 
     storage: multer.memoryStorage(),
     limits: {
-        fileSize: 5 * 1024 * 1024 // 5MB
+        fileSize: 5 * 1024 * 1024 
     }
 });
 

@@ -9,6 +9,7 @@ router.use("/vote", require("./vote.routes"));
 router.use("/notification", require("./notification.routes"));
 router.use("/trending", require("./Trending.routes"));
 router.use("/review", require("./review.routes"));
+router.use("/support", require("./Support.routes"));
 router.use("/", require("./Chat.routes"));
 
 
