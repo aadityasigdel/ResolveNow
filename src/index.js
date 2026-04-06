@@ -14,6 +14,7 @@ const orgRoutes = require("./routers/Organization/OrgManagement.js")
 
 
 const app = express();
+app.set('trust proxy', 1); // Trust first proxy (Render, etc.) for express-rate-limit
 const server = http.createServer(app);
 
 //Socket.IO connecion 
