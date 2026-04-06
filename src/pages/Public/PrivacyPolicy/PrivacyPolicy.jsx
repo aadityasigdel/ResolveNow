@@ -2,16 +2,11 @@ import React from "react";
 import { FaShieldAlt } from "react-icons/fa";
 import Navbar from "../../../features/landing/components/Landing/Navbar";
 import Footer from "../../../features/landing/components/Landing/Footer";
-import SEO from "../../../components/common/SEO";
 
 const PrivacyPolicy = () => {
     return (
         <div className="min-h-screen bg-gradient-to-br from-[#0F172A] via-[#1E1B4B] to-[#0F172A] flex flex-col">
-            <SEO 
-                title="Privacy Policy" 
-                description="Learn about how ResolveNow collects, uses, and protects your data. Your privacy is our priority." 
-                url="/privacypolicy"
-            />
+
             <Navbar />
             <main className="flex-grow container mx-auto px-4 py-12 sm:px-6 lg:px-8">
                 <div className="max-w-4xl mx-auto bg-[#1E1B4B]/50 backdrop-blur-md shadow-2xl rounded-3xl overflow-hidden border border-gray-700/50">
@@ -28,7 +23,7 @@ const PrivacyPolicy = () => {
                             </div>
                         </div>
                     </div>
-                    
+
                     <div className="px-8 py-10 space-y-10 text-gray-300">
                         <section className="space-y-4">
                             <h2 className="text-xl font-bold text-white flex items-center gap-2">
