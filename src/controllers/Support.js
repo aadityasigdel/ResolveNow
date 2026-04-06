@@ -5,7 +5,7 @@ const transporter = nodemailer.createTransport({
     service: 'gmail',
     auth: {
         user: process.env.EMAIL_USER,
-        pass: process.env.EMAIL_PASSWORD,
+        pass: process.env.EMAIL_PASS,
     },
 });
 
@@ -24,8 +24,8 @@ const SendSupportRequest = async (name, email, subject, message, attachment = nu
         throw new Error('All fields (name, email, subject, message) are required');
     }
 
-    if (!process.env.EMAIL_USER || !process.env.EMAIL_PASSWORD) {
-        throw new Error('Email service not configured. Missing EMAIL_USER or EMAIL_PASSWORD');
+    if (!process.env.EMAIL_USER || !process.env.EMAIL_PASS) {
+        throw new Error('Email service not configured. Missing EMAIL_USER or EMAIL_PASS');
     }
 
     // Validate email format
