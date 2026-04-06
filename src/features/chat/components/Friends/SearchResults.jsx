@@ -10,16 +10,23 @@ export default function SearchResults({
     return (
         <div className="bg-white/5 rounded-2xl border border-white/10 p-5">
             <h2 className="text-white text-lg font-semibold mb-4">
-                Search Results
+                Search Results ({results?.length || 0})
             </h2>
 
             {loading ? (
                 <div className="text-white/60">Searching users...</div>
+            ) : !Array.isArray(results) ? (
+                <div className="text-red-400">Error: Invalid search results format</div>
             ) : results.length === 0 ? (
                 <div className="text-white/60">No users found</div>
             ) : (
                 <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
                     {results.map((user) => {
+                        if (!user?.user_id) {
+                            console.warn("Invalid user object:", user);
+                            return null;
+                        }
+
                         const isAdding =
                             requestLoading && addingUserId === user.user_id;
 
@@ -36,6 +43,7 @@ export default function SearchResults({
                                                 : "/default-avatar.png"
                                         }
                                         className="w-14 h-14 rounded-full object-cover border border-white/10"
+                                        alt={user.name || "User"}
                                         onError={(e) => {
                                             e.target.onerror = null;
                                             e.target.src = "/default-avatar.png";
@@ -43,10 +51,10 @@ export default function SearchResults({
                                     />
                                     <div>
                                         <p className="text-white font-medium">
-                                            {user.name}
+                                            {user.name || "Unknown"}
                                         </p>
                                         <p className="text-white/60 text-sm">
-                                            {user.email}
+                                            {user.email || "No email"}
                                         </p>
                                     </div>
                                 </div>
@@ -64,7 +72,7 @@ export default function SearchResults({
                 </div>
             )}
 
-            {requestResult && (
+            {requestResult?.success && (
                 <p className="text-green-400 mt-4">Request sent successfully</p>
             )}
 

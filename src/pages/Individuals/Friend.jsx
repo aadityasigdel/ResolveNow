@@ -63,17 +63,19 @@ export default function Friends() {
 
     // Search users (debounced)
     useEffect(() => {
-        if (searchQuery.length < 2 || !token) return;
+        if (searchQuery.length < 2 || !token) {
+            searchUsersApi.fetchData("about:blank", token); // Clear results
+            return;
+        }
 
         const timeout = setTimeout(() => {
-            searchUsersApi.fetchData(
-                `${import.meta.env.VITE_API_BASE_URL}/api/friend/search?q=${searchQuery}`,
-                token,
-            );
+            const url = `${import.meta.env.VITE_API_BASE_URL}/api/friend/search?q=${encodeURIComponent(searchQuery)}`;
+            console.log("Search URL:", url); // Debug log
+            searchUsersApi.fetchData(url, token);
         }, 400);
 
         return () => clearTimeout(timeout);
-    }, [searchQuery]);
+    }, [searchQuery, token]);
 
     // Refresh after sending request
     useEffect(() => {
@@ -119,17 +121,30 @@ export default function Friends() {
     const friendsIds = friendsList.map((f) => f.user_id);
     const sentIds = sentList.map((s) => s.user_id);
 
-    const searchResults = (
-        Array.isArray(searchUsersApi.result)
-            ? searchUsersApi.result
-            : searchUsersApi.result?.data || []
-    ).filter(
-        (u) =>
-            u.user_id !== myId &&
-            !pendingIds.includes(u.user_id) &&
-            !friendsIds.includes(u.user_id) &&
-            !sentIds.includes(u.user_id),
-    );
+    const searchResults = (() => {
+        // Ensure we have a valid result object
+        if (!searchUsersApi.result) return [];
+        
+        // Extract data array from response
+        const data = Array.isArray(searchUsersApi.result) 
+            ? searchUsersApi.result 
+            : searchUsersApi.result?.data || [];
+        
+        // Validate data is an array
+        if (!Array.isArray(data)) {
+            console.warn("Search API returned non-array data:", searchUsersApi.result);
+            return [];
+        }
+        
+        // Filter out current user, pending, friends, and sent requests
+        return data.filter(
+            (u) =>
+                u.user_id !== myId &&
+                !pendingIds.includes(u.user_id) &&
+                !friendsIds.includes(u.user_id) &&
+                !sentIds.includes(u.user_id),
+        );
+    })();
 
     const sendFriendRequest = (receiverId) => {
         setAddingUserId(receiverId);
