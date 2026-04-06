@@ -4,7 +4,7 @@ import usePostData from "../../../hooks/PostData.js";
 
 export default function Vote({ complaintId, onVoteSuccess }) {
     const token = useSelector((state) => state.auth.token);
-    const { postData, result, loading } = usePostData();
+    const { postData, result, loading: voteLoading } = usePostData();
 
     useEffect(() => {
         if (result && onVoteSuccess) {
@@ -23,10 +23,10 @@ export default function Vote({ complaintId, onVoteSuccess }) {
     return (
         <button
             onClick={handleVote}
-            disabled={loading}
+            disabled={voteLoading}
             className="text-purple-400 font-bold"
         >
-            👍 {loading ? "Voting..." : "Vote"}
+            👍 {voteLoading ? "Voting..." : "Vote"}
         </button>
     );
 }
