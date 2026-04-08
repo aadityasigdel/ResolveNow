@@ -85,7 +85,7 @@ const ResetPasswordPage = () => {
             <Navbar />
             <div className="container mx-auto px-4 py-16">
                 <div className="flex flex-col lg:flex-row max-w-6xl mx-auto rounded-2xl overflow-hidden shadow-2xl">
-                    {/* LEFT */}
+                   
                     <div className="lg:w-1/2 bg-gradient-to-br from-[#1E1B4B] to-[#4F33B3] p-10 flex flex-col items-center justify-center gap-6">
                         <img
                             src={ResetImg}
@@ -133,7 +133,7 @@ const ResetPasswordPage = () => {
                             >
                                 {loading ? "Resetting..." : "Reset Password"}
                             </button>
-                            {/* Message handled by React Hot Toast */}
+            
                         </form>
                     </div>
                 </div>

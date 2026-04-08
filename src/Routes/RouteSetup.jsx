@@ -1,26 +1,27 @@
 import { lazy, Suspense } from "react";
 import { Route, Routes } from "react-router-dom";
 
-
 import AdminProtection from "./AdminProtection";
-import AuthRoutes from './AuthRoutes';
+import AuthRoutes from "./AuthRoutes";
 import OrganizationProtection from "./OrganizationProtection";
-
 
 const AdminDashboard = lazy(() => import("../pages/admin/AdminDash"));
 const AdminSettings = lazy(() => import("../pages/admin/AdminSettings"));
 const Analytics = lazy(() => import("../pages/admin/Analytics"));
 const ComplaintDetails = lazy(() => import("../pages/admin/ComplaintDetails"));
-const ComplaintManagement = lazy(() => import("../pages/admin/ComplaintManagement"));
+const ComplaintManagement = lazy(
+    () => import("../pages/admin/ComplaintManagement"),
+);
 const EditComplaint = lazy(() => import("../pages/admin/EditComplaints"));
 const EditUserAdmin = lazy(() => import("../pages/admin/EditUser"));
 const UserDetails = lazy(() => import("../pages/admin/UserDetails"));
 const UserManagement = lazy(() => import("../pages/admin/UserManagement"));
 const AdminLogs = lazy(() => import("../pages/admin/AdminLogs"));
 
-
 const Chat = lazy(() => import("../pages/Individuals/Chat"));
-const ComplaintSubmit = lazy(() => import("../pages/Individuals/ComplaintSubmit"));
+const ComplaintSubmit = lazy(
+    () => import("../pages/Individuals/ComplaintSubmit"),
+);
 const EditUser = lazy(() => import("../pages/Individuals/EditUser"));
 const Friends = lazy(() => import("../pages/Individuals/Friend"));
 const HomePage = lazy(() => import("../pages/Individuals/HomePage"));
@@ -32,19 +33,35 @@ const Announcement = lazy(() => import("../pages/Individuals/Announcement"));
 const ViewProfile = lazy(() => import("../pages/Individuals/ViewProfile"));
 const Support = lazy(() => import("../pages/Individuals/Support"));
 
-const OrganizationDashboard = lazy(() => import("../pages/Organization/OrganizationDashboard"));
+const OrganizationDashboard = lazy(
+    () => import("../pages/Organization/OrganizationDashboard"),
+);
 const OrgChat = lazy(() => import("../pages/Organization/OrgChat"));
-const OrgComplaintManagement = lazy(() => import("../pages/Organization/OrgComplaintManagement"));
+const OrgComplaintManagement = lazy(
+    () => import("../pages/Organization/OrgComplaintManagement"),
+);
 const OrgProfile = lazy(() => import("../pages/Organization/OrgProfile"));
-const OrgComplaintDetails = lazy(() => import("../pages/Organization/OrgComplaintDetails"));
+const OrgComplaintDetails = lazy(
+    () => import("../pages/Organization/OrgComplaintDetails"),
+);
 
-const Forgotpassword = lazy(() => import("../pages/Public/ForogotPassword/Forgotpassword"));
-const LandingPage = lazy(() => import("../pages/Public/Landingpage/LandingPage"));
+const Forgotpassword = lazy(
+    () => import("../pages/Public/ForogotPassword/Forgotpassword"),
+);
+const LandingPage = lazy(
+    () => import("../pages/Public/Landingpage/LandingPage"),
+);
 const LoginPage = lazy(() => import("../pages/Public/Login/Login"));
 const RegisterPage = lazy(() => import("../pages/Public/Register/Register"));
-const ResetPasswordPage = lazy(() => import("../pages/Public/ResetPassword/ResetPasswordPage"));
-const TermsOfService = lazy(() => import("../pages/Public/TermsOfService/TermsOfService"));
-const PrivacyPolicy = lazy(() => import("../pages/Public/PrivacyPolicy/PrivacyPolicy"));
+const ResetPasswordPage = lazy(
+    () => import("../pages/Public/ResetPassword/ResetPasswordPage"),
+);
+const TermsOfService = lazy(
+    () => import("../pages/Public/TermsOfService/TermsOfService"),
+);
+const PrivacyPolicy = lazy(
+    () => import("../pages/Public/PrivacyPolicy/PrivacyPolicy"),
+);
 const NotFound = lazy(() => import("../pages/Public/NotFound"));
 
 // Loading Fallback Component
@@ -66,6 +83,7 @@ export default function RouteSetup() {
                 <Route path="/termsservice" element={<TermsOfService />} />
                 <Route path="/privacypolicy" element={<PrivacyPolicy />} />
 
+
                 <Route element={<AuthRoutes />}>
                     <Route path="/notification" element={<Notification />} />
                     <Route path="/Home" element={<HomePage />} />
@@ -81,30 +99,58 @@ export default function RouteSetup() {
                     <Route path="/user/:userId" element={<ViewProfile />} />
                 </Route>
 
+
                 <Route element={<AdminProtection />}>
-                    <Route path="/admin/dashboard" element={<AdminDashboard />} />
+                    <Route
+                        path="/admin/dashboard"
+                        element={<AdminDashboard />}
+                    />
                     <Route path="/admin/setting" element={<AdminSettings />} />
                     <Route path="/admin/user" element={<UserManagement />} />
-                    <Route path="/admin/user/:userId" element={<UserDetails />} />
+                    <Route
+                        path="/admin/user/:userId"
+                        element={<UserDetails />}
+                    />
                     <Route path="/admin/analytics" element={<Analytics />} />
-                    <Route path="/admin/:role/user/edit/:userId" element={<EditUserAdmin />} />
-                    <Route path="/admin/complaint" element={<ComplaintManagement />} />
-                    <Route path="/admin/complaint/:complaintId" element={<ComplaintDetails />} />
+                    <Route
+                        path="/admin/:role/user/edit/:userId"
+                        element={<EditUserAdmin />}
+                    />
+                    <Route
+                        path="/admin/complaint"
+                        element={<ComplaintManagement />}
+                    />
+                    <Route
+                        path="/admin/complaint/:complaintId"
+                        element={<ComplaintDetails />}
+                    />
                     <Route path="/admin/logs" element={<AdminLogs />} />
-
                 </Route>
 
-                <Route path="/admin/complaints/edit/:complaintId" element={<EditComplaint />} />
-                
+                <Route
+                    path="/admin/complaints/edit/:complaintId"
+                    element={<EditComplaint />}
+                />
+
+
                 <Route element={<OrganizationProtection />}>
-                    <Route path="/org/dashboard" element={<OrganizationDashboard />} />
-                    <Route path="/org/complaint" element={<OrgComplaintManagement />} />
-                    <Route path="/org/complaint/:complaintId" element={<OrgComplaintDetails />} />
+                    <Route
+                        path="/org/dashboard"
+                        element={<OrganizationDashboard />}
+                    />
+                    <Route
+                        path="/org/complaint"
+                        element={<OrgComplaintManagement />}
+                    />
+                    <Route
+                        path="/org/complaint/:complaintId"
+                        element={<OrgComplaintDetails />}
+                    />
                     <Route path="/org/profile" element={<OrgProfile />} />
                     <Route path="/org/chat/" element={<OrgChat />} />
                 </Route>
 
-                {/* Catch-all 404 Route */}
+          
                 <Route path="*" element={<NotFound />} />
             </Routes>
         </Suspense>

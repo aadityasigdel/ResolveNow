@@ -19,7 +19,6 @@ export default function EditUserForm({
 
                 <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
 
-                    {/* Common fields */}
                     <EditUserField
                         label="Full Name"
                         name="name"

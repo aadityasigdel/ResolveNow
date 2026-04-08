@@ -58,7 +58,6 @@ const ChatSidebar = memo(function ChatSidebar({
     console.log("organizations:", organizations);
     return (
         <div className="w-full md:w-80 flex flex-col h-full border-r border-white/10 bg-[#0F172A]/60 backdrop-blur-md">
-            {/* Tab Navigation */}
             <div className="flex border-b border-white/10">
                 <button
                     onClick={() => setActiveTab("chats")}
@@ -94,7 +93,6 @@ const ChatSidebar = memo(function ChatSidebar({
                 </button>
             </div>
 
-            {/* Search Input */}
             <div className="p-4 border-b border-white/10">
                 <div className="relative">
                     <FaSearch className="absolute left-3 top-1/2 -translate-y-1/2 text-white/30 text-sm" />
@@ -109,7 +107,6 @@ const ChatSidebar = memo(function ChatSidebar({
                 </div>
             </div>
 
-            {/* Content List */}
             <div className="flex-1 overflow-y-auto">
                 {activeTab === "chats" ? (
                     filteredConversations.length > 0 ? (
@@ -164,7 +161,6 @@ const ChatSidebar = memo(function ChatSidebar({
                 ) : activeTab === "friends" ? (
                     friendsWithoutConv.length > 0 ? (
                         <>
-                            {/* Render friends without conversations */}
                             {friendsWithoutConv.map((friend, idx) => (
                                 <button
                                     key={`friend-${friend.user_id}-${idx}`}

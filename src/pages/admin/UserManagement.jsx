@@ -82,7 +82,7 @@ export default function UserManagement() {
             token,
         );
         
-        // Refetch current page
+      
         const queryParams = new URLSearchParams({
             page: currentPage,
             limit: 8,
@@ -159,14 +159,13 @@ export default function UserManagement() {
                         )}
                     </div>
 
-                    {/* Loading */}
+                
                     {loading && users.length === 0 && (
                         <p className="text-gray-400 text-center">
                             Loading users...
                         </p>
                     )}
 
-                    {/* Error */}
                     {error && (
                         <div className="text-center">
                             <p className="text-red-400">Error: {error}</p>
@@ -190,7 +189,7 @@ export default function UserManagement() {
                         </div>
                     )}
 
-                    {/* No Results */}
+                  
                     {!loading && !error && displayUsers.length === 0 && (
                         <div className="text-center py-8">
                             <p className="text-gray-400">No users found</p>
@@ -205,7 +204,7 @@ export default function UserManagement() {
                         </div>
                     )}
 
-                    {/* Table Wrapper */}
+                    
                     {!error && displayUsers.length > 0 && (
                         <div className="bg-[#0f142e] rounded-lg border border-white/10 p-4">
                             <div className="overflow-x-auto">
@@ -218,7 +217,6 @@ export default function UserManagement() {
                         </div>
                     )}
 
-                    {/* Pagination */}
                     {totalItems > 0 && (
                         <div className="mt-8 flex flex-col items-center gap-4">
                             <div className="flex items-center gap-2">

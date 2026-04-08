@@ -1,5 +1,6 @@
 import { useEffect } from "react";
 import { useSelector } from "react-redux";
+import { FaThumbsUp } from "react-icons/fa";
 import usePostData from "../../../hooks/PostData.js";
 
 export default function Vote({ complaintId, onVoteSuccess }) {
@@ -26,7 +27,7 @@ export default function Vote({ complaintId, onVoteSuccess }) {
             disabled={voteLoading}
             className="text-purple-400 font-bold"
         >
-            👍 {voteLoading ? "Voting..." : "Vote"}
+            <FaThumbsUp /> {voteLoading ? "Voting..." : "Vote"}
         </button>
     );
 }

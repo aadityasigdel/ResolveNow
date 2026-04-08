@@ -1,7 +1,9 @@
 import RegImg from "../../../../assets/Register/RegisterImg.png";
+import { FaBolt, FaLock } from "react-icons/fa";
+
 export default function WelcomePanel() {
     return (
-        <div className="hidden lg:flex flex-col items-center justify-center p-10 text-center text-white bg-gradient-to-br from-[#1E1B4B] to-[#4F33B3] ">
+        <div className="hidden lg:flex flex-col items-center justify-center p-10 text-center text-white bg-gradient-to-br from-[#1E1B4B] to-[#4F33B3]">
             <h2 className="text-4xl font-bold mb-3">
                 Welcome <span className="text-yellow-400">To</span>{" "}
                 <span className="text-blue-400">ResolveNow</span>
@@ -17,10 +19,13 @@ export default function WelcomePanel() {
 
             <div className="flex gap-16 text-lg font-medium">
                 <div className="flex items-center gap-2">
-                    ⚡ <span>Fast</span>
+                    <FaBolt className="text-yellow-400 text-xl" />
+                    <span>Fast</span>
                 </div>
+
                 <div className="flex items-center gap-2">
-                    🔒 <span>Secure</span>
+                    <FaLock className="text-green-400 text-xl" />
+                    <span>Secure</span>
                 </div>
             </div>
         </div>

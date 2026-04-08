@@ -50,7 +50,7 @@ export default function Analytics() {
         { value: "yearly", label: "Last Year" },
     ];
 
-    // fetch snapshots on mount
+   
     useEffect(() => {
         fetchData(import.meta.env.VITE_API_BASE_URL + "/admin/reports/snapshots", token);
     }, [token]);
@@ -61,7 +61,7 @@ export default function Analytics() {
         }
     }, [result]);
 
-    // generate report with date range
+    
     const generateReport = async ({ startDate, endDate }) => {
         try {
             await postData(

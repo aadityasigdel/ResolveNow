@@ -134,10 +134,10 @@ export default function ComplaintSubmit() {
         <div className="min-h-screen bg-[#0a0f1f] text-white">
             <Navbar />
 
-            {/* Notifications handled by React Hot Toast */}
+           
 
             <div className="max-w-5xl mx-auto px-4 py-8">
-                {/* HEADER */}
+       
                 <div className="mb-8">
                     <div className="flex items-center gap-4">
                         <div className="w-12 h-12 rounded-xl bg-gradient-to-br from-blue-500 to-purple-500 flex items-center justify-center shadow-lg">
@@ -157,11 +157,11 @@ export default function ComplaintSubmit() {
 
                 {!result?.success && (
                     <form onSubmit={handleSubmit} className="space-y-6">
-                        {/* TWO COLUMN LAYOUT */}
+            
                         <div className="grid grid-cols-1 lg:grid-cols-3 gap-6">
-                            {/* LEFT (2 columns) */}
+                         
                             <div className="lg:col-span-2 space-y-6">
-                                {/* BASIC INFO */}
+                               
                                 <div className="bg-[#14184B]/30 backdrop-blur-sm rounded-xl border border-[#2a3349] p-6">
                                     <h2 className="text-xs font-semibold text-gray-400 uppercase tracking-wider mb-4">
                                         Basic Information
@@ -231,9 +231,9 @@ export default function ComplaintSubmit() {
                                 </div>
                             </div>
 
-                            {/* RIGHT COLUMN */}
+                           
                             <div className="space-y-6">
-                                {/* PRIORITY */}
+                               
                                 <div className="bg-[#14184B]/30 backdrop-blur-sm rounded-xl border border-[#2a3349] p-6">
                                     <h2 className="text-xs font-semibold text-gray-400 uppercase tracking-wider mb-4">
                                         Priority Level
@@ -265,7 +265,7 @@ export default function ComplaintSubmit() {
                                     </div>
                                 </div>
 
-                                {/* IMAGE */}
+                                
                                 <div className="bg-[#14184B]/30 backdrop-blur-sm rounded-xl border border-[#2a3349] p-6">
                                     <h2 className="text-xs font-semibold text-gray-400 uppercase tracking-wider mb-4">
                                         Image (Optional)
@@ -279,12 +279,12 @@ export default function ComplaintSubmit() {
 
                                             if (!file) return;
 
-                                            // Preview
+                                            
                                             const previewUrl =
                                                 URL.createObjectURL(file);
                                             setImagePreview(previewUrl);
 
-                                            // Store file
+                                        
                                             setForm((prev) => ({
                                                 ...prev,
                                                 img_proof: file,
@@ -322,7 +322,7 @@ export default function ComplaintSubmit() {
                             </div>
                         </div>
 
-                        {/* CATEGORIES */}
+                        
                         <div className="bg-[#14184B]/30 backdrop-blur-sm rounded-xl border border-[#2a3349] p-6">
                             <h2 className="text-xs font-semibold text-gray-400 uppercase tracking-wider mb-4">
                                 Category{" "}
@@ -356,7 +356,6 @@ export default function ComplaintSubmit() {
                             </div>
                         </div>
 
-                        {/* SUBMIT */}
                         <div className="flex justify-center pt-4">
                             <button
                                 type="submit"
@@ -377,7 +376,7 @@ export default function ComplaintSubmit() {
                             </button>
                         </div>
 
-                        {/* DRAFT INDICATOR */}
+                      
                         <p className="text-center text-xs text-gray-600">
                             <span className="inline-block w-1.5 h-1.5 bg-green-500 rounded-full mr-1.5"></span>
                             Draft saved automatically

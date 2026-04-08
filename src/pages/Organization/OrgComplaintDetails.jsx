@@ -13,7 +13,7 @@ import usePostData from "../../hooks/PostData";
 
 const API_URL = import.meta.env.VITE_API_BASE_URL + "";
 
-// ─── Status Badge ─────────────────────────────────────────────────────────────
+
 function StatusBadge({ status }) {
     const styles = {
         Pending: "bg-yellow-500/20 text-yellow-300 border-yellow-500/30",
@@ -30,7 +30,6 @@ function StatusBadge({ status }) {
     );
 }
 
-// ─── Decline Modal ────────────────────────────────────────────────────────────
 function DeclineModal({ onConfirm, onCancel, loading }) {
     const [reason, setReason] = useState("");
     return (
@@ -79,7 +78,6 @@ function DeclineModal({ onConfirm, onCancel, loading }) {
     );
 }
 
-// ─── Confirm Modal ────────────────────────────────────────────────────────────
 function ConfirmModal({ message, onConfirm, onCancel, loading, confirmColor = "from-[#0EA5E9] to-[#6D28D9]" }) {
     return (
         <div className="fixed inset-0 bg-black/60 backdrop-blur-sm flex items-center justify-center z-50 p-4">
@@ -111,7 +109,6 @@ function ConfirmModal({ message, onConfirm, onCancel, loading, confirmColor = "f
     );
 }
 
-// ─── Main Component ───────────────────────────────────────────────────────────
 export default function OrgComplaintDetails() {
     const { complaintId } = useParams();
     const navigate = useNavigate();
@@ -124,10 +121,9 @@ export default function OrgComplaintDetails() {
     const [showMarkConfirm, setShowMarkConfirm] = useState(false);
     const [showDeclineModal, setShowDeclineModal] = useState(false);
     const [showResolveConfirm, setShowResolveConfirm] = useState(false);
-    const [actionFeedback, setActionFeedback] = useState(null); // { type: 'success'|'error', msg }
-    const [localStatus, setLocalStatus] = useState(null); // optimistic update
+    const [actionFeedback, setActionFeedback] = useState(null); 
+    const [localStatus, setLocalStatus] = useState(null); 
 
-    // Fetch complaint details via admin route (read-only info)
     useEffect(() => {
         if (token && complaintId) {
             fetchData(`${API_URL}/admin/complaints/${complaintId}`, token);
@@ -137,7 +133,7 @@ export default function OrgComplaintDetails() {
     const complaint = result?.complaint;
     const status = localStatus ?? complaint?.status;
 
-    // ── Actions ───────────────────────────────────────────────────────────────
+  
     const handleMarkConfirm = async () => {
         try {
             await postData(
@@ -210,7 +206,7 @@ export default function OrgComplaintDetails() {
     const canMarkOrDecline = status === "Posted" || status === "Pending" || status === "Reported";
     const canResolve = status === "Noticed";
 
-    // ─────────────────────────────────────────────────────────────────────────
+
     return (
         <div className="min-h-screen bg-gradient-to-b from-[#0B1026] via-[#0f142e] to-[#070a1a] text-white">
             <Navbar />
@@ -235,7 +231,7 @@ export default function OrgComplaintDetails() {
             )}
 
             <div className="max-w-3xl mx-auto p-6">
-                {/* Back button */}
+         
                 <button
                     onClick={() => navigate(-1)}
                     className="flex items-center gap-2 text-gray-400 hover:text-white mb-6 transition-colors group"
@@ -244,7 +240,6 @@ export default function OrgComplaintDetails() {
                     Back to Complaints
                 </button>
 
-                {/* Loading / Error */}
                 {loading && (
                     <div className="flex items-center justify-center py-24">
                         <div className="w-8 h-8 border-2 border-indigo-400 border-t-transparent rounded-full animate-spin" />
@@ -256,7 +251,6 @@ export default function OrgComplaintDetails() {
                     </div>
                 )}
 
-                {/* Action feedback banner */}
                 {actionFeedback && (
                     <div
                         className={`flex items-center gap-3 p-4 rounded-xl border mb-6
@@ -282,7 +276,7 @@ export default function OrgComplaintDetails() {
 
                 {complaint && (
                     <div className="space-y-6">
-                        {/* ── Title + Status + Actions ─────────────────────── */}
+               
                         <div className="bg-[#1B1C4A]/60 rounded-2xl border border-white/10 p-6">
                             <div className="flex flex-wrap items-start justify-between gap-4">
                                 <div>
@@ -307,7 +301,7 @@ export default function OrgComplaintDetails() {
                                     </div>
                                 </div>
 
-                                {/* Action buttons — only shown when status allows */}
+                              
                                 {canMarkOrDecline && (
                                     <div className="flex gap-3 shrink-0">
                                         <button
@@ -359,7 +353,7 @@ export default function OrgComplaintDetails() {
                             </div>
                         </div>
 
-                        {/* ── Description ──────────────────────────────────── */}
+                       
                         <div className="bg-[#1B1C4A]/60 rounded-2xl border border-white/10 p-6">
                             <h2 className="text-sm font-semibold text-gray-400 uppercase tracking-wide mb-3">
                                 Description
@@ -369,7 +363,6 @@ export default function OrgComplaintDetails() {
                             </p>
                         </div>
 
-                        {/* ── Location ─────────────────────────────────────── */}
                         {complaint.address && (
                             <div className="bg-[#1B1C4A]/60 rounded-2xl border border-white/10 p-6">
                                 <h2 className="text-sm font-semibold text-gray-400 uppercase tracking-wide mb-3">
@@ -381,7 +374,6 @@ export default function OrgComplaintDetails() {
                             </div>
                         )}
 
-                        {/* ── Reported By ───────────────────────────────────── */}
                         <div className="bg-[#1B1C4A]/60 rounded-2xl border border-white/10 p-6">
                             <h2 className="text-sm font-semibold text-gray-400 uppercase tracking-wide mb-4">
                                 Reported By
@@ -410,7 +402,6 @@ export default function OrgComplaintDetails() {
                             </div>
                         </div>
 
-                        {/* ── Organisation Info ─────────────────────────────── */}
                         {(complaint.org_type || complaint.org_description) && (
                             <div className="bg-[#1B1C4A]/60 rounded-2xl border border-white/10 p-6">
                                 <h2 className="text-sm font-semibold text-gray-400 uppercase tracking-wide mb-4">
@@ -437,7 +428,6 @@ export default function OrgComplaintDetails() {
                             </div>
                         )}
 
-                        {/* ── Submission Date ───────────────────────────────── */}
                         <p className="text-xs text-gray-500 text-right">
                             Submitted:{" "}
                             {complaint.submission_date

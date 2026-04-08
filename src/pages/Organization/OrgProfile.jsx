@@ -40,7 +40,7 @@ export default function OrgProfile() {
 
             <main className="flex-1 p-10 overflow-y-auto">
                 <div className="max-w-7xl mx-auto w-full space-y-10">
-                    {/* Header */}
+                    
                     <div>
                         <h1 className="text-4xl font-bold bg-gradient-to-r from-white to-gray-400 bg-clip-text text-transparent">
                             Organization Profile
@@ -56,14 +56,13 @@ export default function OrgProfile() {
                         </div>
                     )}
 
-                    {/* Error handled by React Hot Toast */}
 
                     {user && (
                         <>
-                            {/* Profile Overview */}
+              
                             <div className="bg-gradient-to-br from-[#1B1C4A]/60 to-[#14163a]/60 backdrop-blur-xl rounded-2xl border border-white/10 p-8 shadow-xl shadow-black/30">
                                 <div className="flex flex-col md:flex-row gap-8 items-center md:items-start">
-                                    {/* Avatar */}
+                                 
                                     <img
                                         src={
                                             user.avatar
@@ -74,7 +73,6 @@ export default function OrgProfile() {
                                         className="w-28 h-28 rounded-full object-cover border-4 border-blue-500/40"
                                     />
 
-                                    {/* Main Info */}
                                     <div className="flex-1 text-center md:text-left">
                                         <h2 className="text-2xl font-semibold">
                                             {user.name}
@@ -83,7 +81,6 @@ export default function OrgProfile() {
                                             {user.email}
                                         </p>
 
-                                        {/* Organization Type Badge */}
                                         {user.org_type && (
                                             <div className="mt-3 inline-block bg-blue-600/20 text-blue-400 px-4 py-1 rounded-full text-xs border border-blue-500/30">
                                                 {user.org_type}
@@ -103,7 +100,6 @@ export default function OrgProfile() {
                                         </div>
                                     </div>
 
-                                    {/* Edit Button */}
                                     <button
                                         onClick={() => navigate("/EditUser")}
                                         className="px-6 py-3 bg-gradient-to-r from-[#0EA5E9] to-[#6D28D9] rounded-xl font-medium hover:scale-105 transition"
@@ -113,9 +109,8 @@ export default function OrgProfile() {
                                 </div>
                             </div>
 
-                            {/* Organization Details Grid */}
                             <div className="grid grid-cols-1 lg:grid-cols-3 gap-8">
-                                {/* Organization Description */}
+                              
                                 <div className="lg:col-span-2 bg-[#1B1C4A]/40 backdrop-blur-md rounded-2xl border border-white/10 p-6">
                                     <h3 className="text-lg font-semibold mb-4">
                                         Organization Description

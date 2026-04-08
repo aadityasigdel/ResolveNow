@@ -12,7 +12,7 @@ export default function UserCard({ user, onEdit }) {
 
     return (
         <div className="bg-[#14184B]/50 rounded-xl p-6 border border-white/10">
-            {/* Header */}
+           
             <div className="flex items-center gap-4 mb-6 pb-4 border-b border-white/10">
                 <div className="w-16 h-16 rounded-full bg-gradient-to-r from-purple-600 to-indigo-500 flex items-center justify-center text-2xl font-bold">
                     {user.name?.charAt(0).toUpperCase() || "U"}
@@ -27,7 +27,6 @@ export default function UserCard({ user, onEdit }) {
                 </div>
             </div>
 
-            {/* Info */}
             <div className="space-y-1">
                 <UserInfoRow label="Full Name" value={user.name} isImportant />
                 <UserInfoRow label="Email" value={user.email} />
@@ -42,7 +41,7 @@ export default function UserCard({ user, onEdit }) {
                 />
             </div>
 
-            {/* Actions */}
+         
             <div className="mt-6 pt-4 border-t border-white/10 flex gap-3">
                 <button
                     onClick={onEdit}

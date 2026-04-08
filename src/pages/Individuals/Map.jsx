@@ -21,7 +21,7 @@ export default function MapPage() {
     const [showFilters, setShowFilters] = useState(false);
     const [showResultsList, setShowResultsList] = useState(false);
 
-    // Use refs to prevent unnecessary re-renders
+
     const prevSearchRef = useRef(search);
     const prevCategoryRef = useRef(category);
     const searchInputRef = useRef(null);
@@ -33,7 +33,7 @@ export default function MapPage() {
         }
     }, [token]);
 
-    // Memoize transformed complaints
+  
     const complaints = useMemo(() => {
         if (!Array.isArray(result?.data)) return [];
 
@@ -50,7 +50,7 @@ export default function MapPage() {
             }));
     }, [result]);
 
-    // Memoize filtered complaints
+   
     const filteredComplaints = useMemo(() => {
         if (!complaints.length) return [];
 
@@ -95,12 +95,12 @@ export default function MapPage() {
         }
     }, [filteredComplaints]);
 
-    // Memoize categories
+    
     const categories = useMemo(() => {
         return [...new Set(complaints.map((c) => c.category))];
     }, [complaints]);
 
-    // Memoize category counts
+  
     const categoryCounts = useMemo(() => {
         const counts = {};
         complaints.forEach((c) => {
@@ -109,7 +109,6 @@ export default function MapPage() {
         return counts;
     }, [complaints]);
 
-    // Memoize all handlers
     const handleSearchChange = useCallback((e) => {
         setSearch(e.target.value);
     }, []);
@@ -309,7 +308,7 @@ export default function MapPage() {
                     </div>
                 )}
 
-                {/* Error State */}
+          
                 {responseError && (
                     <div className="absolute inset-0 bg-[#0B1026]/80 backdrop-blur-sm z-30 flex items-center justify-center">
                         <div className="bg-red-600/10 border border-red-600/30 rounded-xl p-8 max-w-md text-center">
@@ -350,7 +349,6 @@ export default function MapPage() {
                     )}
                 </div>
 
-                {/* Navigation Controls */}
                 {!loading &&
                     !responseError &&
                     filteredComplaints.length > 0 &&
@@ -382,7 +380,6 @@ export default function MapPage() {
                         </div>
                     )}
 
-                {/* Results Side Panel */}
                 {showResultsList &&
                     !loading &&
                     !responseError &&
@@ -463,7 +460,6 @@ export default function MapPage() {
                         </div>
                     )}
 
-                {/* No Results Message */}
                 {!loading &&
                     !responseError &&
                     complaints.length > 0 &&
@@ -479,7 +475,6 @@ export default function MapPage() {
                     )}
             </div>
 
-            {/* Quick Stats Bar - Only show when not loading */}
             {!loading && !responseError && complaints.length > 0 && (
                 <div className="fixed bottom-0 left-0 right-0 bg-[#0f142e] border-t border-white/10 py-2 px-4 z-40">
                     <div className="max-w-7xl mx-auto flex items-center justify-between text-sm">

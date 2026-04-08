@@ -306,10 +306,9 @@ export default function OrgComplaintManagement() {
                         Organization Complaints
                     </h1>
 
-                    {/* 🔎 Search & Filter Bar */}
                     <div className="bg-[#0f142e] rounded-xl border border-white/10 p-5 mb-6">
                         <div className="flex flex-col md:flex-row md:items-center gap-4">
-                            {/* Search */}
+                          
                             <input
                                 type="text"
                                 placeholder="Search by title..."
@@ -321,7 +320,6 @@ export default function OrgComplaintManagement() {
                                 className="flex-1 px-4 py-2 bg-[#1B1C4A] border border-white/10 rounded-lg focus:outline-none focus:ring-2 focus:ring-blue-500"
                             />
 
-                            {/* Status Filter */}
                             <select
                                 value={statusFilter}
                                 onChange={(e) => {
@@ -338,7 +336,6 @@ export default function OrgComplaintManagement() {
                                 <option value="Resolved">Resolved</option>
                             </select>
 
-                            {/* Clear Button */}
                             <button
                                 onClick={clearFilters}
                                 className="px-4 py-2 bg-gray-700 hover:bg-gray-600 rounded-lg"
@@ -347,13 +344,11 @@ export default function OrgComplaintManagement() {
                             </button>
                         </div>
 
-                        {/* Result Count */}
                         <p className="text-gray-400 text-sm mt-4">
                             Showing {complaints.length} of {totalItems} total results
                         </p>
                     </div>
 
-                    {/* Table */}
                     {complaints.length > 0 ? (
                         <div className="bg-[#0f142e] rounded-lg border border-white/10 p-4">
                             <OrgComplaintTable
@@ -375,7 +370,6 @@ export default function OrgComplaintManagement() {
                         )
                     )}
 
-                    {/* Pagination */}
                     {totalItems > 0 && (
                         <div className="mt-8 flex flex-col items-center gap-4">
                             <div className="flex items-center gap-2">

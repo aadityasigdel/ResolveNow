@@ -5,11 +5,10 @@ export default function ComplaintTable({
     disabled,
     onComplaintClick,
 }) {
-    // Ensure complaints is an array and filter out invalid values
     const validComplaints = Array.isArray(complaints)
         ? complaints.filter(
-            (complaint) => complaint != null && typeof complaint === "object",
-        )
+              (complaint) => complaint != null && typeof complaint === "object",
+          )
         : [];
 
     if (validComplaints.length === 0) {
@@ -36,7 +35,11 @@ export default function ComplaintTable({
                 <tbody className="divide-y divide-gray-700">
                     {validComplaints.map((complaint, index) => (
                         <ComplaintRow
-                            key={complaint?.complaint_id ? `complaint-${complaint.complaint_id}` : `complaint-idx-${index}`}
+                            key={
+                                complaint?.complaint_id
+                                    ? `complaint-${complaint.complaint_id}`
+                                    : `complaint-idx-${index}`
+                            }
                             complaint={complaint}
                             onComplaintClick={onComplaintClick}
                             disabled={disabled}

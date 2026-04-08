@@ -6,6 +6,7 @@ import useFetchData from "../../hooks/FetchData.js";
 import PostCard from "../../features/complaints/components/PostCard";
 import { toast } from "react-hot-toast";
 import { timeAgo } from "../../utils/timeAgo";
+import { FaMapMarkerAlt, FaPhoneAlt, FaEnvelope } from "react-icons/fa";
 
 function ViewProfileHeader({ user, userId }) {
     if (!user) return null;
@@ -17,7 +18,7 @@ function ViewProfileHeader({ user, userId }) {
     return (
         <div className="bg-[#14184B] rounded-2xl p-6 shadow-xl">
             <div className="flex flex-col md:flex-row items-center md:items-start gap-6">
-                {/* Avatar */}
+                
                 <div className="relative">
                     <img
                         src={avatarSrc}
@@ -30,7 +31,6 @@ function ViewProfileHeader({ user, userId }) {
                     />
                 </div>
 
-                {/* User Info */}
                 <div className="flex-1 text-center md:text-left">
                     <h2 className="text-2xl font-semibold text-white">
                         {user.name || "Unknown User"}
@@ -44,7 +44,7 @@ function ViewProfileHeader({ user, userId }) {
 
                     {user.address && (
                         <div className="flex items-center gap-2 mt-2 text-sm text-gray-400 justify-center md:justify-start">
-                            📍 {user.address}
+                        <FaMapMarkerAlt/> {user.address}
                         </div>
                     )}
 
@@ -56,19 +56,17 @@ function ViewProfileHeader({ user, userId }) {
                 </div>
             </div>
 
-            {/* Contact Info */}
             <div className="grid grid-cols-1 md:grid-cols-2 gap-4 mt-6 text-sm text-gray-300">
                 {user.email && (
                     <div className="flex items-center gap-2">
-                        ✉️ {user.email}
+                        < FaEnvelope/> {user.email}
                     </div>
                 )}
                 <div className="flex items-center gap-2">
-                    📞 {user.contact_number || "Not provided"}
+                    <FaPhoneAlt/> {user.contact_number || "Not provided"}
                 </div>
             </div>
 
-            {/* Joined date */}
             {user.created_at && (
                 <p className="mt-4 text-xs text-gray-500">
                     Member since{" "}
@@ -171,7 +169,7 @@ export default function ViewProfile() {
                     <>
                         <ViewProfileHeader user={user} userId={userId} />
 
-                        {/* Account Info */}
+                    
                         <div className="bg-[#14184B]/60 backdrop-blur-md rounded-2xl border border-white/10 p-6">
                             <h3 className="text-xl font-semibold mb-4">Account Information</h3>
                             <div className="space-y-4 text-sm">

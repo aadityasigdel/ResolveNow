@@ -10,7 +10,7 @@ export default function RoleButton({ user, onSwitch, disabled }) {
     const [isOpen, setIsOpen] = useState(false);
     const menuRef = useRef(null);
 
-    // Close menu when clicking outside
+
     useEffect(() => {
         const handleClickOutside = (event) => {
             if (menuRef.current && !menuRef.current.contains(event.target)) {
@@ -30,7 +30,7 @@ export default function RoleButton({ user, onSwitch, disabled }) {
 
     return (
         <div className="relative" ref={menuRef}>
-            {/* Three dots button */}
+          
             <button
                 onClick={() => setIsOpen(!isOpen)}
                 disabled={disabled}
@@ -39,7 +39,7 @@ export default function RoleButton({ user, onSwitch, disabled }) {
                 ⋮
             </button>
 
-            {/* Dropdown menu */}
+           
             {isOpen && (
                 <div className="absolute right-0 mt-2 w-56 bg-gray-800 rounded-lg shadow-lg border border-gray-700 z-50">
                     <div className="py-1">

@@ -15,7 +15,6 @@ export default function FriendsHeader({ searchQuery, setSearchQuery }) {
                 </div>
             </div>
 
-            {/* Single Search */}
             <div className="relative">
                 <FaSearch className="absolute left-3 top-1/2 -translate-y-1/2 text-white/50" />
                 <input

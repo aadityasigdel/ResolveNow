@@ -36,7 +36,6 @@ export default function UserRow({ user, onSwitch, disabled }) {
                 {user.contact_number || <span className="text-gray-500">—</span>}
             </td>
             <td className="p-4">
-                {/* Prevent row click when clicking the RoleButton */}
                 <div onClick={(e) => e.stopPropagation()}>
                     <RoleButton user={user} onSwitch={onSwitch} disabled={disabled} />
                 </div>

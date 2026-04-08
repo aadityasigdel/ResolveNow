@@ -34,7 +34,7 @@ export default function Support() {
         const file = e.target.files?.[0];
         if (!file) return;
 
-        const maxSize = 5 * 1024 * 1024; // 5MB
+        const maxSize = 5 * 1024 * 1024; 
         if (file.size > maxSize) {
             toast.error("File size must be less than 5MB");
             return;
@@ -118,7 +118,7 @@ export default function Support() {
             <Navbar />
 
             <div className="max-w-4xl mx-auto px-4 md:px-6 py-12">
-                {/* Header Section */}
+               
                 <div className="mb-12 text-center">
                     <h1 className="text-4xl md:text-5xl font-bold mb-4 bg-gradient-to-r from-blue-400 to-purple-500 bg-clip-text text-transparent">
                         Support Center
@@ -128,9 +128,8 @@ export default function Support() {
                     </p>
                 </div>
 
-                {/* Contact Info Cards */}
                 <div className="grid grid-cols-1 md:grid-cols-3 gap-6 mb-12">
-                    {/* Email Card */}
+                
                     <div className="bg-[#14184B]/50 backdrop-blur-sm rounded-xl border border-white/10 p-6 text-center hover:border-blue-500/30 transition-all">
                         <div className="w-12 h-12 bg-blue-500/20 rounded-full flex items-center justify-center mx-auto mb-4">
                             <FaEnvelope className="text-blue-400 text-xl" />
@@ -141,18 +140,17 @@ export default function Support() {
                         </p>
                     </div>
 
-                    {/* Response Time Card */}
+                    
                     <div className="bg-[#14184B]/50 backdrop-blur-sm rounded-xl border border-white/10 p-6 text-center hover:border-purple-500/30 transition-all">
                         <div className="w-12 h-12 bg-purple-500/20 rounded-full flex items-center justify-center mx-auto mb-4">
                             <FaPhone className="text-purple-400 text-xl" />
                         </div>
                         <h3 className="font-semibold mb-2">Response Time</h3>
                         <p className="text-gray-400 text-sm">
-                            24 hours
+                            12 hours
                         </p>
                     </div>
 
-                    {/* Status Card */}
                     <div className="bg-[#14184B]/50 backdrop-blur-sm rounded-xl border border-white/10 p-6 text-center hover:border-green-500/30 transition-all">
                         <div className="w-12 h-12 bg-green-500/20 rounded-full flex items-center justify-center mx-auto mb-4">
                             <div className="w-3 h-3 bg-green-400 rounded-full animate-pulse"></div>
@@ -164,12 +162,11 @@ export default function Support() {
                     </div>
                 </div>
 
-                {/* Support Form */}
+                {/* form Card */}
                 <div className="bg-[#14184B]/60 backdrop-blur-md rounded-2xl border border-white/10 p-8 md:p-10">
                     <h2 className="text-2xl font-bold mb-8">Send us a Message</h2>
 
                     <form onSubmit={handleSubmit} className="space-y-6">
-                        {/* Name & Email Row */}
                         <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
                             <div>
                                 <label className="block text-sm font-medium mb-2 text-gray-300">
@@ -200,7 +197,6 @@ export default function Support() {
                             </div>
                         </div>
 
-                        {/* Subject */}
                         <div>
                             <label className="block text-sm font-medium mb-2 text-gray-300">
                                 Subject <span className="text-red-400">*</span>
@@ -215,7 +211,6 @@ export default function Support() {
                             />
                         </div>
 
-                        {/* Message */}
                         <div>
                             <label className="block text-sm font-medium mb-2 text-gray-300">
                                 Message <span className="text-red-400">*</span>
@@ -230,7 +225,6 @@ export default function Support() {
                             />
                         </div>
 
-                        {/* File Upload */}
                         <div>
                             <label className="block text-sm font-medium mb-2 text-gray-300">
                                 Attach File (Optional)
@@ -276,7 +270,6 @@ export default function Support() {
                             />
                         </div>
 
-                        {/* Submit Button */}
                         <div className="pt-4">
                             <button
                                 type="submit"
@@ -299,7 +292,6 @@ export default function Support() {
                     </form>
                 </div>
 
-                {/* FAQ Section */}
                 <div className="mt-16">
                     <h2 className="text-2xl font-bold mb-8 text-center">Frequently Asked Questions</h2>
                     

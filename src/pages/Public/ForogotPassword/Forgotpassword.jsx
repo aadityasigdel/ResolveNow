@@ -67,7 +67,6 @@ const ForgotPasswordPage = () => {
     );
 };
 
-// FeatureTag component (if not imported from elsewhere)
 const FeatureTag = ({ icon: Icon, text, colorClass }) => (
     <div className="flex items-center gap-2 bg-white/10 backdrop-blur-sm rounded-full px-4 py-2">
         <Icon className={`${colorClass}`} />

@@ -29,7 +29,7 @@ export default function SnapshotGrid({
                         key={`snapshot-${s.snapshot_id}`}
                         className="bg-[#1B1C4A]/40 rounded-xl border border-white/10 p-4"
                     >
-                        {/* Header */}
+                    
                         <div className="flex items-center justify-between mb-3">
                             <div className="flex items-center gap-3">
                                 <Icon className="h-4 w-4" />
@@ -50,25 +50,22 @@ export default function SnapshotGrid({
                                 <Trash2 className="h-4 w-4" />
                             </button>
                         </div>
-                        
-                        {/* Generated Date */}
+
                         <div className="flex items-center gap-2 text-xs text-gray-400 mb-2">
                             <Calendar className="h-3 w-3" />
                             Generated:{" "}
                             {new Date(s.generated_at).toLocaleString()}
                         </div>
 
-                        {/* ✅ Correct Period Display */}
                         <div className="text-xs text-gray-400 mb-3">
                             Period:{" "}
                             {s.period_start
                                 ? `${formatDate(s.period_start)} → ${formatDate(
-                                    s.period_end,
-                                )}`
+                                      s.period_end,
+                                  )}`
                                 : "All Time"}
                         </div>
 
-                        {/* Snapshot Data */}
                         <div className="bg-white/5 rounded-lg p-3 text-xs text-gray-300 mb-4 max-h-52 overflow-y-auto">
                             {Array.isArray(s.snapshot_data) ? (
                                 <div className="space-y-2">
@@ -78,9 +75,11 @@ export default function SnapshotGrid({
                                             className="bg-white/5 rounded-md p-2 flex justify-between items-start"
                                         >
                                             <div>
-                                                {(item.title || item.complaint_title) && (
+                                                {(item.title ||
+                                                    item.complaint_title) && (
                                                     <p className="font-semibold text-white text-sm">
-                                                        {item.title || item.complaint_title}
+                                                        {item.title ||
+                                                            item.complaint_title}
                                                     </p>
                                                 )}
 
@@ -111,25 +110,36 @@ export default function SnapshotGrid({
                                                 </div>
                                             )}
 
-                                            {item.resolve_hours !== undefined && (
+                                            {item.resolve_hours !==
+                                                undefined && (
                                                 <div className="bg-green-600/20 text-green-400 text-xs px-2 py-1 rounded-md">
-                                                    {Math.round(item.resolve_hours)} hrs
+                                                    {Math.round(
+                                                        item.resolve_hours,
+                                                    )}{" "}
+                                                    hrs
                                                 </div>
                                             )}
 
-                                            {item.solved_count !== undefined && (
+                                            {item.solved_count !==
+                                                undefined && (
                                                 <div className="bg-green-600/20 text-green-400 text-xs px-2 py-1 rounded-md">
                                                     {item.solved_count} solved
                                                 </div>
                                             )}
 
-                                            {item.decline_message !== undefined && (
+                                            {item.decline_message !==
+                                                undefined && (
                                                 <div className="mt-2 p-2 bg-red-600/10 border border-red-500/20 rounded-md text-[10px] text-red-300">
-                                                    <p className="font-bold mb-1">DECLINE REASON:</p>
+                                                    <p className="font-bold mb-1">
+                                                        DECLINE REASON:
+                                                    </p>
                                                     {item.decline_message}
                                                     {item.organization_name && (
                                                         <p className="mt-1 text-gray-500 italic">
-                                                            - {item.organization_name}
+                                                            -{" "}
+                                                            {
+                                                                item.organization_name
+                                                            }
                                                         </p>
                                                     )}
                                                 </div>
@@ -144,7 +154,6 @@ export default function SnapshotGrid({
                             )}
                         </div>
 
-                        {/* Download Button */}
                         <button
                             onClick={() => downloadSnapshot(s)}
                             className="w-full bg-white/5 hover:bg-white/10 rounded-lg text-xs py-2 flex items-center justify-center gap-2 transition"

@@ -48,7 +48,6 @@ export default function FriendCard({ friend, onRemove, isRemoving, removeLoading
                     </div>
                 </div>
 
-                {/* Three Dots Menu Button */}
                 <div className="relative">
                     <button 
                         onClick={handleMenuClick}
@@ -57,7 +56,6 @@ export default function FriendCard({ friend, onRemove, isRemoving, removeLoading
                         <MoreVertical size={20} />
                     </button>
 
-                    {/* Dropdown Menu */}
                     {openMenu && (
                         <div className="absolute right-0 top-8 bg-[#0F172A] border border-white/10 rounded-lg shadow-xl z-50 min-w-max">
                             <button 

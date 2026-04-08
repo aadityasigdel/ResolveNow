@@ -28,7 +28,6 @@ export default function RegisterForm() {
     };
 
     const handleSubmit = () => {
-        // Client-Side Validation
         if (!formData.name || !formData.email || !formData.password) {
             return toast.error("All fields are required!");
         }
@@ -46,7 +45,7 @@ export default function RegisterForm() {
             return toast.error("Passwords do not match!");
         }
 
-        setPasswordError(""); // clear previous error
+        setPasswordError(""); 
 
         postData(import.meta.env.VITE_API_BASE_URL + "/auth/register", {
             name: formData.name,

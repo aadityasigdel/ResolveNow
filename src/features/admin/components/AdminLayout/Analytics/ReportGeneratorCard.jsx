@@ -7,7 +7,7 @@ export default function ReportGeneratorCard({
     generateReport,
     generating,
     error,
-    reportTypes, 
+    reportTypes,
 }) {
     const [startDate, setStartDate] = useState("");
     const [endDate, setEndDate] = useState("");
@@ -35,7 +35,6 @@ export default function ReportGeneratorCard({
     return (
         <div className="bg-[#1B1C4A]/40 backdrop-blur-sm rounded-xl border border-white/10 p-6 mb-8">
             <div className="grid md:grid-cols-4 gap-4">
-
                 {/* Report Type */}
                 <select
                     value={reportType}
@@ -49,7 +48,6 @@ export default function ReportGeneratorCard({
                     ))}
                 </select>
 
-                {/* Start Date */}
                 <input
                     type="date"
                     value={startDate}
@@ -57,7 +55,6 @@ export default function ReportGeneratorCard({
                     className="bg-[#1B1C4A] border border-white/10 rounded-lg px-4 py-2.5 text-white"
                 />
 
-                {/* End Date */}
                 <input
                     type="date"
                     value={endDate}

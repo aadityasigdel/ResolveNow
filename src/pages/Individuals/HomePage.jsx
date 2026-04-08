@@ -24,7 +24,7 @@ export default function HomePage() {
 
     const observerRef = useRef();
 
-    //  GET USER LOCATION
+
     useEffect(() => {
         if (!navigator.geolocation) {
             setLocation({ lat: 0, lng: 0 });
@@ -55,7 +55,7 @@ export default function HomePage() {
         setHasMore(true);
     }, [token]);
 
-    //  FETCH FEED
+   
     useEffect(() => {
         if (!token || !location || !hasMore) return;
 
@@ -65,7 +65,7 @@ export default function HomePage() {
         });
     }, [token, location, page, hasMore, fetchData]);
 
-    //  HANDLE API RESPONSE
+    
     useEffect(() => {
         if (!result?.data) return;
 
@@ -88,7 +88,7 @@ export default function HomePage() {
         }
     }, [result, page]);
 
-    //feed scrolL
+ 
     const lastPostRef = useCallback(
         (node) => {
             if (loading) return;
@@ -105,7 +105,7 @@ export default function HomePage() {
         [loading, hasMore],
     );
 
-    //  NAVIGATION
+    
     const handleShareIssue = useCallback(() => {
         navigate("/Submit");
     }, [navigate]);

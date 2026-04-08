@@ -1,8 +1,5 @@
 import { useState, useCallback } from "react";
 
-/**
- * Custom Hook for standard API GET requests
- */
 export default function useFetchData() {
     const [result, setResult] = useState(null);
     const [responseError, setResponseError] = useState(null);

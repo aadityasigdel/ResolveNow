@@ -46,14 +46,14 @@ export default function AdminSettings() {
                         </div>
                     </div>
 
-                    {/* Loading */}
+                    
                     {loading && (
                         <div className="flex items-center justify-center py-20">
                             <div className="animate-spin rounded-full h-10 w-10 border-b-2 border-blue-500"></div>
                         </div>
                     )}
 
-                    {/* Error */}
+                    
                     {responseError && (
                         <div className="bg-red-500/10 border border-red-500/20 rounded-xl p-5 text-red-400">
                             {responseError}
@@ -62,7 +62,7 @@ export default function AdminSettings() {
 
                     {user && (
                         <>
-                            {/* Profile Overview Card */}
+                           
                             <div className="bg-gradient-to-br from-[#1B1C4A]/60 to-[#14163a]/60 backdrop-blur-xl rounded-2xl border border-white/10 p-8 shadow-xl shadow-black/30">
                                 <div className="flex flex-col md:flex-row items-center md:items-start gap-8">
                                     {/* Avatar */}
@@ -79,7 +79,7 @@ export default function AdminSettings() {
                                         <div className="absolute bottom-1 right-1 w-4 h-4 bg-green-500 rounded-full border-2 border-[#0B1026]"></div>
                                     </div>
 
-                                    {/* Basic Info */}
+                               
                                     <div className="flex-1 text-center md:text-left">
                                         <h2 className="text-2xl font-semibold">
                                             {user.name}
@@ -101,7 +101,7 @@ export default function AdminSettings() {
                                         </div>
                                     </div>
 
-                                    {/* Edit Button */}
+                                 
                                     <div>
                                         <button
                                             onClick={() =>
@@ -115,9 +115,9 @@ export default function AdminSettings() {
                                 </div>
                             </div>
 
-                            {/* Detailed Information */}
+                         
                             <div className="grid grid-cols-1 lg:grid-cols-3 gap-8">
-                                {/* Bio Card */}
+                               
                                 <div className="lg:col-span-2 bg-[#1B1C4A]/40 backdrop-blur-md rounded-2xl border border-white/10 p-6">
                                     <h3 className="text-lg font-semibold mb-4">
                                         About
@@ -127,7 +127,7 @@ export default function AdminSettings() {
                                     </p>
                                 </div>
 
-                                {/* Account Info */}
+                               
                                 <div className="bg-[#1B1C4A]/40 backdrop-blur-md rounded-2xl border border-white/10 p-6">
                                     <h3 className="text-lg font-semibold mb-4">
                                         Account Info

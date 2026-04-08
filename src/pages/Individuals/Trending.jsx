@@ -31,14 +31,13 @@ export default function Trending() {
     const [showFilters, setShowFilters] = useState(false);
     const [isRefreshing, setIsRefreshing] = useState(false);
 
-    // Fetch trending
     useEffect(() => {
         if (token && hasMore) {
             fetchData(`${import.meta.env.VITE_API_BASE_URL}/api/trending?page=${page}`, token);
         }
     }, [token, page, hasMore]);
 
-    // Append results
+  
     useEffect(() => {
         if (!response?.data) return;
 
@@ -63,7 +62,7 @@ export default function Trending() {
         }
     }, [responseError]);
 
-    // Refresh
+    
     const handleRefresh = useCallback(() => {
         setIsRefreshing(true);
         setAllPosts([]);
@@ -74,7 +73,6 @@ export default function Trending() {
         }
     }, [token]);
 
-    // Vote sync
     const handleVoteSuccess = useCallback((updatedData) => {
         setAllPosts((prev) =>
             prev.map((p) =>
@@ -85,7 +83,6 @@ export default function Trending() {
         );
     }, []);
 
-    // Filtering + sorting
     const filteredPosts = useMemo(() => {
         return allPosts
             .filter((post) => {
@@ -171,7 +168,6 @@ export default function Trending() {
                     </button>
                 </div>
 
-                {/* Search */}
                 <div className="relative max-w-2xl mb-6">
                     <InputField
                         placeholder="Search complaints..."
@@ -182,7 +178,6 @@ export default function Trending() {
                     />
                 </div>
 
-                {/* Filters */}
                 <div className="bg-[#14184B]/50 rounded-xl border border-[#2d3748] p-4 mb-8">
                     <div className="flex justify-between items-center mb-4">
                         <div className="flex items-center gap-2 text-white">
@@ -235,9 +230,7 @@ export default function Trending() {
                     )}
                 </div>
 
-                {/* Error handled by React Hot Toast */}
-
-                {/* Posts */}
+               
                 <div className="grid grid-cols-1 lg:grid-cols-2 gap-6">
                     {filteredPosts.map((c) => (
                         <PostCard
@@ -272,7 +265,6 @@ export default function Trending() {
                     ))}
                 </div>
 
-                {/* Load More */}
                 {hasMore && !loading && (
                     <div className="text-center mt-10">
                         <button

@@ -148,7 +148,6 @@ export default function EditComplaint() {
                         </select>
                     </div>
 
-                    {/* Error handled by React Hot Toast */}
 
                     <div className="flex justify-end gap-3">
                         <button

@@ -2,7 +2,6 @@ import React from "react";
 import UserRow from "./UserRow";
 
 export default function UserTable({ users, onSwitch, disabled }) {
-    // Ensure users is an array and filter out any undefined/null values
     const validUsers = Array.isArray(users)
         ? users.filter((user) => user != null && typeof user === "object")
         : [];

@@ -95,7 +95,7 @@ const Footer = () => {
                 </div>
             </div>
 
-            {/* Copyright */}
+          
             <div className="border-t border-gray-800 py-6 px-6 md:px-10">
                 <p className="text-gray-500 text-center text-sm">
                     © {currentYear} ResolveNow. All rights reserved. Making

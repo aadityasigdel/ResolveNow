@@ -47,11 +47,9 @@ export default function ComplaintDetails() {
                     </p>
                 )}
 
-                {/* Error handled by React Hot Toast */}
-
                 {complaint && (
                     <div className="bg-[#1B1C4A]/60 p-6 rounded-xl border border-white/10 space-y-8">
-                        {/* Title Section */}
+                       {/* Title Section */}
                         <div>
                             <h2 className="text-2xl font-bold">
                                 {complaint.title}
@@ -61,14 +59,13 @@ export default function ComplaintDetails() {
                             </p>
                         </div>
 
-                        {/* Status + Meta */}
                         <div className="flex flex-wrap gap-6 text-sm">
                             <span>Status: {complaint.status}</span>
                             <span>Priority: {complaint.priority}</span>
                             <span>Category: {complaint.category || "-"}</span>
                         </div>
 
-                        {/* Description */}
+                      
                         <div>
                             <p className="mb-2 font-semibold">Description</p>
                             <div className="bg-gray-900 p-4 rounded text-gray-300">
@@ -76,7 +73,6 @@ export default function ComplaintDetails() {
                             </div>
                         </div>
 
-                        {/* Location Info (if exists) */}
                         {complaint.address && (
                             <div>
                                 <p className="mb-2 font-semibold">Location</p>
@@ -86,9 +82,7 @@ export default function ComplaintDetails() {
                             </div>
                         )}
 
-                        {/* Evidence Image */}
-
-                        {/* Posted By Section */}
+                        
                         <div className="bg-gray-900 p-4 rounded space-y-2">
                             <h3 className="font-semibold text-lg">Posted By</h3>
                             <p>Name: {complaint.user_name}</p>
@@ -96,7 +90,6 @@ export default function ComplaintDetails() {
                             <p>Contact: {complaint.contact_number || "-"}</p>
                         </div>
 
-                        {/* Organization Section */}
                         <div className="bg-gray-900 p-4 rounded space-y-2">
                             <h3 className="font-semibold text-lg">
                                 Organization
@@ -107,7 +100,7 @@ export default function ComplaintDetails() {
                             </p>
                         </div>
 
-                        {/* Submission Date */}
+                       
                         <div className="text-gray-400 text-sm">
                             Submitted:{" "}
                             {complaint.submission_date

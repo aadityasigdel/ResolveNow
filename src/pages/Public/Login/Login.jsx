@@ -19,12 +19,12 @@ const FeatureTag = memo(function FeatureTag({ icon: Icon, text, colorClass }) {
 const LoginPage = () => {
     return (
         <div className="min-h-screen bg-gradient-to-br from-[#0F172A] via-[#1E1B4B] to-[#0F172A]">
-            {/* Navbar */}
+           
             <Navbar />
 
             <div className="container mx-auto px-4 py-6 sm:py-8 md:py-12 lg:py-16">
                 <div className="flex flex-col lg:flex-row max-w-6xl mx-auto rounded-2xl overflow-hidden shadow-2xl">
-                    {/* Left */}
+                    
                     <div className="lg:w-1/2 flex flex-col bg-gradient-to-br from-[#1E1B4B] to-[#4F33B3] p-6 sm:p-8 md:p-10">
                         <div className="flex flex-col items-center justify-center h-full gap-6">
                             <img
@@ -56,7 +56,7 @@ const LoginPage = () => {
                         </div>
                     </div>
 
-                    {/* Right */}
+                   
                     <div className="lg:w-1/2 flex bg-gradient-to-br from-[#1E1B4B] to-[#4F33B3] p-6 sm:p-8 md:p-10">
                         <div className="w-full flex items-center justify-center">
                             <LoginForm />

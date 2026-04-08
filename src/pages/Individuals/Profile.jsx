@@ -48,12 +48,11 @@ export default function Profile() {
             </div>
 
             <div className="max-w-5xl mx-auto px-6 py-10 text-white space-y-8">
-                {/* Profile Header */}
+     
                 <ProfileHeader user={user} />
 
-                {/* Details Grid */}
                 <div className="grid grid-cols-1 md:grid-cols-2 gap-8">
-                    {/* About Section */}
+                   
                     <div className="bg-[#14184B]/60 backdrop-blur-md rounded-2xl border border-white/10 p-6">
                         <h3 className="text-xl font-semibold mb-4 flex items-center gap-2">
                             About Me
@@ -64,7 +63,6 @@ export default function Profile() {
                         </p>
                     </div>
 
-                    {/* Account Info Section */}
                     <div className="bg-[#14184B]/60 backdrop-blur-md rounded-2xl border border-white/10 p-6">
                         <h3 className="text-xl font-semibold mb-4">
                             Account Information
@@ -108,7 +106,7 @@ export default function Profile() {
                     </div>
                 </div>
 
-                {/* My Complaints Section */}
+              
                 <UserComplaints userId={userId} />
             </div>
         </div>

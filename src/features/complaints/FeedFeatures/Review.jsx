@@ -24,7 +24,7 @@ export default function Review({ complaintId }) {
     const [comment, setComment] = useState("");
     const [report, setReport] = useState(null);
 
-    /* ---------------- Reset on complaint change ---------------- */
+   
     useEffect(() => {
         if (!complaintId) return;
         setReviews([]);
@@ -33,7 +33,7 @@ export default function Review({ complaintId }) {
         setReport(null);
     }, [complaintId]);
 
-    /* ---------------- Fetch Reviews ---------------- */
+  
     useEffect(() => {
         if (!complaintId || !hasMore) return;
 
@@ -43,7 +43,7 @@ export default function Review({ complaintId }) {
         );
     }, [complaintId, page]);
 
-    /* ---------------- Handle Response ---------------- */
+
     useEffect(() => {
         if (!result?.success) return;
 
@@ -63,7 +63,7 @@ export default function Review({ complaintId }) {
         if (result.data.length < LIMIT) setHasMore(false);
     }, [result]);
 
-    /* ---------------- Submit Review (Optimistic) ---------------- */
+    
     const handleSubmit = async (e) => {
         e.preventDefault();
         if (!comment.trim()) return;
@@ -115,7 +115,7 @@ export default function Review({ complaintId }) {
 
     return (
         <div className="space-y-6">
-            {/* Header */}
+
             <div className="flex items-center justify-between">
                 <h3 className="text-transparent bg-clip-text bg-gradient-to-r from-blue-400 to-purple-400 text-lg font-bold">
                     Community Reviews
@@ -126,7 +126,7 @@ export default function Review({ complaintId }) {
                 </span>
             </div>
 
-            {/* Official Report Section */}
+        
             {report && (
                 <div className="bg-gradient-to-br from-[#1B1C4A] to-[#252a6b] p-6 rounded-2xl shadow-xl border border-white/10 animate-in fade-in slide-in-from-top-4 duration-500">
                     <div className="flex items-center justify-between mb-4">
@@ -196,7 +196,7 @@ export default function Review({ complaintId }) {
                 </div>
             )}
 
-            {/* Errors */}
+       
             {(responseError || postError) && (
                 <div className="bg-red-900/20 border-l-4 border-red-500 text-red-400 p-4 rounded-lg flex gap-3">
                     <span>⚠️</span>
@@ -206,13 +206,12 @@ export default function Review({ complaintId }) {
                 </div>
             )}
 
-            {/* Submit Form */}
             <form
                 ref={formRef}
                 onSubmit={handleSubmit}
                 className="bg-gradient-to-br from-[#1B1C4A] to-[#25267a] p-6 rounded-2xl shadow-xl border border-[#2A2B6B]"
             >
-                {/* Rating */}
+             
                 <label className="block text-gray-300 text-sm font-medium mb-2">
                     Your Rating
                 </label>
@@ -236,7 +235,7 @@ export default function Review({ complaintId }) {
                     </span>
                 </div>
 
-                {/* Comment */}
+               
                 <div className="relative">
                     <textarea
                         value={comment}
@@ -263,7 +262,7 @@ export default function Review({ complaintId }) {
                 </div>
             </form>
 
-            {/* Empty State */}
+       
             {reviews.length === 0 && !loading && (
                 <div className="text-center py-12 text-gray-400">
                     <div className="text-6xl mb-4">💬</div>
@@ -271,7 +270,7 @@ export default function Review({ complaintId }) {
                 </div>
             )}
 
-            {/* Reviews List */}
+           
             <div className="space-y-4">
                 {reviews.map((r, index) => (
                     <div
@@ -321,14 +320,13 @@ export default function Review({ complaintId }) {
                 ))}
             </div>
 
-            {/* Loading */}
+    
             {loading && (
                 <div className="text-center py-6 text-gray-400">
                     Loading reviews...
                 </div>
             )}
 
-            {/* Load More */}
             {hasMore && !loading && reviews.length > 0 && (
                 <div className="text-center pt-2">
                     <button

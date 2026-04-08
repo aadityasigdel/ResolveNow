@@ -41,7 +41,6 @@ const LoginForm = () => {
         }
     }, [error]);
 
-    // Handle email verification from URL
     useEffect(() => {
         const queryParams = new URLSearchParams(location.search);
         const verified = queryParams.get("verified");
@@ -67,12 +66,10 @@ const LoginForm = () => {
         }
     }, [verifyResult, verifyError, navigate]);
 
-    // Handle input change
     const handleChange = (e) => {
         setFormData({ ...formData, [e.target.name]: e.target.value });
     };
 
-    // Handle form submit
     const handleSubmit = async (e) => {
         e.preventDefault();
         dispatch(loginStart());
@@ -82,7 +79,6 @@ const LoginForm = () => {
         );
     };
 
-    // Handle login result
     useEffect(() => {
         if (result?.success && result.token) {
             setIsUnverified(false);
@@ -125,7 +121,6 @@ const LoginForm = () => {
     const handeleNavigation = () => {
         navigate("/forgotpassword");
     };
-    // Redirect based on role safely
     useEffect(() => {
         if (isAuthenticated && user) {
             switch (user.role) {
@@ -197,7 +192,6 @@ const LoginForm = () => {
                     {loading ? "Signing in..." : "Sign In"}
                 </Button>
 
-                {/* Unverified email banner */}
                 {isUnverified && (
                     <div className="mt-4 p-4 bg-yellow-500/10 border border-yellow-500/30 rounded-xl text-center">
                         <p className="text-yellow-300 text-sm mb-3">

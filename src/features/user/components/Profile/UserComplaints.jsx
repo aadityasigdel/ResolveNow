@@ -13,7 +13,10 @@ export default function UserComplaints({ userId }) {
 
     useEffect(() => {
         if (token && userId) {
-            fetchData(`${import.meta.env.VITE_API_BASE_URL}/api/complaint/user/${userId}?page=${page}&limit=5`, token);
+            fetchData(
+                `${import.meta.env.VITE_API_BASE_URL}/api/complaint/user/${userId}?page=${page}&limit=5`,
+                token,
+            );
         }
     }, [token, userId, page]);
 
@@ -35,7 +38,7 @@ export default function UserComplaints({ userId }) {
 
     const handleDeleteSuccess = useCallback((deletedId) => {
         setComplaints((prev) =>
-            prev.filter((post) => post.complaint_id !== deletedId)
+            prev.filter((post) => post.complaint_id !== deletedId),
         );
     }, []);
 
@@ -45,13 +48,18 @@ export default function UserComplaints({ userId }) {
         }
     }, [responseError]);
 
-    if (loading) return <p className="text-gray-400">Loading your complaints...</p>;
-    if (responseError) return <p className="text-gray-400">Unable to load complaints.</p>;
-    if (!loading && complaints.length === 0) return (
-        <div className="bg-[#14184B]/40 backdrop-blur-md rounded-2xl p-8 text-center border border-white/10">
-            <p className="text-gray-400">You haven't posted any complaints yet.</p>
-        </div>
-    );
+    if (loading)
+        return <p className="text-gray-400">Loading your complaints...</p>;
+    if (responseError)
+        return <p className="text-gray-400">Unable to load complaints.</p>;
+    if (!loading && complaints.length === 0)
+        return (
+            <div className="bg-[#14184B]/40 backdrop-blur-md rounded-2xl p-8 text-center border border-white/10">
+                <p className="text-gray-400">
+                    You haven't posted any complaints yet.
+                </p>
+            </div>
+        );
 
     return (
         <div className="space-y-6">
@@ -72,14 +80,13 @@ export default function UserComplaints({ userId }) {
                         reviews={complaint.feedback_count || 0}
                         status={complaint.status}
                         hasImage={complaint.img_proof !== null}
-                        onVoteSuccess={handleVoteSuccess} 
+                        onVoteSuccess={handleVoteSuccess}
                         showMenuOption={true}
                         onDeleteSuccess={handleDeleteSuccess}
                     />
                 ))}
             </div>
 
-            {/* Pagination */}
             {result?.total > 0 && (
                 <div className="mt-10 flex flex-col items-center gap-4 py-6 border-t border-white/5">
                     <div className="flex items-center gap-2">
@@ -92,7 +99,10 @@ export default function UserComplaints({ userId }) {
                         </button>
 
                         <div className="flex items-center gap-1">
-                            {Array.from({ length: result?.totalPages || 1 }, (_, i) => i + 1).map((p) => (
+                            {Array.from(
+                                { length: result?.totalPages || 1 },
+                                (_, i) => i + 1,
+                            ).map((p) => (
                                 <button
                                     key={p}
                                     onClick={() => setPage(p)}
@@ -108,8 +118,14 @@ export default function UserComplaints({ userId }) {
                         </div>
 
                         <button
-                            onClick={() => setPage((p) => Math.min(result?.totalPages || 1, p + 1))}
-                            disabled={page >= (result?.totalPages || 1) || loading}
+                            onClick={() =>
+                                setPage((p) =>
+                                    Math.min(result?.totalPages || 1, p + 1),
+                                )
+                            }
+                            disabled={
+                                page >= (result?.totalPages || 1) || loading
+                            }
                             className="flex items-center gap-1 px-4 py-2 bg-white/5 border border-white/10 rounded-xl text-sm font-medium hover:bg-white/10 transition-all disabled:opacity-30 disabled:cursor-not-allowed"
                         >
                             Next

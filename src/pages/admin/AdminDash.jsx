@@ -84,7 +84,7 @@ export default function AdminDashboard() {
         [result],
     );
 
-    // Calculate summary metrics
+    
     const summaryMetrics = useMemo(() => {
         if (!statsData.length) return null;
 
@@ -109,7 +109,7 @@ export default function AdminDashboard() {
                 />
 
                 <main className="flex-1 p-6 lg:p-8">
-                    {/* HEADER WITH GLASS EFFECT */}
+                   
                     <header className="flex flex-col sm:flex-row justify-between items-start sm:items-center gap-4 mb-8">
                         <div>
                             <h1 className="text-3xl lg:text-4xl font-bold ">
@@ -122,7 +122,7 @@ export default function AdminDashboard() {
                         </div>
 
                         <div className="flex items-center gap-4">
-                            {/* Summary Pill */}
+                         
                             {summaryMetrics && (
                                 <div className="hidden md:flex items-center gap-3 px-4 py-2 bg-gray-800/50 rounded-full border border-gray-700/50">
                                     <div className="flex items-center gap-1">
@@ -156,7 +156,6 @@ export default function AdminDashboard() {
                         </div>
                     </header>
 
-                    {/* STATS GRID */}
                     <section className="mb-8">
                         <div className="flex items-center gap-3 mb-6">
                             <div className="p-2 bg-indigo-500/10 rounded-lg">
@@ -204,7 +203,7 @@ export default function AdminDashboard() {
                         )}
                     </section>
 
-                    {/* RECENT ACTIVITY WITH GLASS EFFECT */}
+                 
                     <section>
                         <div className="p-6 rounded-2xl bg-[#1B1C4A]/40 backdrop-blur-sm border border-gray-700/50">
                             <div className="flex items-center justify-between mb-6">

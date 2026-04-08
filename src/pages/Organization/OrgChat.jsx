@@ -18,12 +18,12 @@ export default function Chat() {
     const { postData: createConversation, result: convResult } = usePostData();
     const { postData: sendMessage, result: messageResult } = usePostData();
 
-    // STATES
+    
     const [activeConversation, setActiveConversation] = useState(null);
     const [activeTab, setActiveTab] = useState("friends");
     const [newMessage, setNewMessage] = useState("");
 
-    // HOOKS
+    
     const { conversations } = useChatConversations(token);
     const { messages, setMessages } = useChatMessages(
         token,
@@ -112,7 +112,7 @@ export default function Chat() {
 
             <div className="flex-1 max-w-7xl mx-auto w-full p-4">
                 <div className="h-[calc(100vh-120px)] bg-[#14184B]/30 backdrop-blur-sm rounded-2xl border border-white/10 flex overflow-hidden">
-                    {/* Sidebar */}
+                  
                     <div className={`${activeConversation ? "hidden md:flex" : "flex"} w-full md:w-80 h-full border-r border-white/10`}>
                         <ChatSidebar
                             conversations={conversations || []}
@@ -125,11 +125,10 @@ export default function Chat() {
                         />
                     </div>
 
-                    {/* Chat Area */}
                     <div className={`${activeConversation ? "flex" : "hidden md:flex"} flex-1 flex flex-col bg-[#0F172A]/60`}>
                         {activeConversation ? (
                             <div className="flex-1 flex flex-col overflow-hidden h-full">
-                                {/* Chat Header - Mobile Back Button */}
+                               
                                 <div className="p-4 border-b border-white/10 flex items-center gap-3">
                                     <button 
                                         onClick={() => setActiveConversation(null)}

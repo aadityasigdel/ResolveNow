@@ -11,12 +11,12 @@ import { toast } from "react-hot-toast";
 const API_URL = import.meta.env.VITE_API_BASE_URL + "";
 const PAGE_SIZE = 8;
 
-// ─── Pagination Controls Component ────────────────────────────────────────────
+
 function Pagination({ currentPage, totalPages, onPageChange }) {
     if (totalPages <= 1) return null;
 
     const pages = [];
-    const delta = 1; // pages to show around current
+    const delta = 1; 
     const left = Math.max(2, currentPage - delta);
     const right = Math.min(totalPages - 1, currentPage + delta);
 
@@ -28,7 +28,7 @@ function Pagination({ currentPage, totalPages, onPageChange }) {
 
     return (
         <div className="flex items-center justify-center gap-1 mt-8 flex-wrap">
-            {/* Prev */}
+           
             <button
                 onClick={() => onPageChange(currentPage - 1)}
                 disabled={currentPage === 1}
@@ -60,7 +60,7 @@ function Pagination({ currentPage, totalPages, onPageChange }) {
                 )
             )}
 
-            {/* Next */}
+           
             <button
                 onClick={() => onPageChange(currentPage + 1)}
                 disabled={currentPage === totalPages}
@@ -75,7 +75,7 @@ function Pagination({ currentPage, totalPages, onPageChange }) {
     );
 }
 
-// ─── Main Component ────────────────────────────────────────────────────────────
+
 export default function Notification() {
     const { fetchData, result, loading, responseError } = useFetchData();
     const { patchData } = usePatchData();
@@ -88,7 +88,7 @@ export default function Notification() {
     const [totalPages, setTotalPages] = useState(1);
     const [totalCount, setTotalCount] = useState(0);
 
-    // ── Socket – prepend live notifications ──────────────────────────────────
+    
     useEffect(() => {
         if (!token) return;
         const socket = io(API_URL, { auth: { token } });
@@ -99,7 +99,7 @@ export default function Notification() {
         return () => socket.disconnect();
     }, [token]);
 
-    // ── Fetch page from API ───────────────────────────────────────────────────
+  
     const loadPage = useCallback(
         (page) => {
             if (token) {
@@ -112,7 +112,7 @@ export default function Notification() {
         [token, fetchData],
     );
 
-    useEffect(() => { loadPage(1); }, [token]);         // initial load
+    useEffect(() => { loadPage(1); }, [token]);         
 
     useEffect(() => {
         if (responseError) {
@@ -129,14 +129,12 @@ export default function Notification() {
         }
     }, [result]);
 
-    // ── Handle page change ────────────────────────────────────────────────────
     const handlePageChange = (page) => {
         if (page < 1 || page > totalPages) return;
         window.scrollTo({ top: 0, behavior: "smooth" });
         loadPage(page);
     };
 
-    // ── Counts (from current page; filter also client-side) ───────────────────
     const { unreadCount, readCount, filteredItems } = useMemo(() => {
         const unread = items.filter((n) => !n.is_read).length;
         const read = items.filter((n) => n.is_read).length;
@@ -148,7 +146,6 @@ export default function Notification() {
         return { unreadCount: unread, readCount: read, filteredItems: filtered };
     }, [items, filter]);
 
-    // ── Mark as read ──────────────────────────────────────────────────────────
     const handleMarkAsRead = useCallback(
         async (id) => {
             const target = items.find((i) => i.notification_id === id);
@@ -180,7 +177,7 @@ export default function Notification() {
         [items, markingAsRead, patchData, token],
     );
 
-    // ── Date formatter ────────────────────────────────────────────────────────
+   
     const formatDate = (dateString) => {
         const date = new Date(dateString);
         const diffMs = Date.now() - date;
@@ -195,10 +192,6 @@ export default function Notification() {
         return date.toLocaleDateString();
     };
 
-    // ── When filter changes, reset to page 1 ─────────────────────────────────
-    // (filter is client-side within the fetched page)
-
-    // ── Skeleton loader rows ──────────────────────────────────────────────────
     const SkeletonRows = () => (
         <div className="space-y-3">
             {[...Array(4)].map((_, i) => (
@@ -213,7 +206,7 @@ export default function Notification() {
 
             <div className="max-w-4xl mx-auto w-full p-4 md:p-6">
 
-                {/* ── HEADER ─────────────────────────────────────────────── */}
+             
                 <div className="bg-[#14184B]/50 backdrop-blur-sm rounded-2xl p-6 mb-8 border border-white/10">
                     <div className="flex flex-col md:flex-row md:items-center justify-between gap-4">
                         <div className="flex items-center gap-3">
@@ -233,7 +226,7 @@ export default function Notification() {
                             </div>
                         </div>
 
-                        {/* Filter tabs */}
+                       
                         <div className="flex gap-1 p-1 bg-white/5 rounded-xl w-fit">
                             {[
                                 { key: "all", label: "All", count: items.length },
@@ -257,9 +250,7 @@ export default function Notification() {
                     </div>
                 </div>
 
-                {/* Error handled by React Hot Toast */}
-
-                {/* ── LIST ───────────────────────────────────────────────── */}
+                
                 {loading ? (
                     <SkeletonRows />
                 ) : (
@@ -330,7 +321,6 @@ export default function Notification() {
                     </div>
                 )}
 
-                {/* ── EMPTY STATE ─────────────────────────────────────────── */}
                 {!loading && filteredItems.length === 0 && (
                     <div className="text-center py-16">
                         <FaBell className="text-white/30 text-3xl mx-auto mb-4" />
@@ -341,7 +331,6 @@ export default function Notification() {
                     </div>
                 )}
 
-                {/* ── PAGINATION ──────────────────────────────────────────── */}
                 {!loading && (
                     <Pagination
                         currentPage={currentPage}
@@ -350,7 +339,6 @@ export default function Notification() {
                     />
                 )}
 
-                {/* Page info label */}
                 {!loading && totalPages > 1 && (
                     <p className="text-center text-white/40 text-xs mt-3">
                         Page {currentPage} of {totalPages} · {totalCount} total notifications

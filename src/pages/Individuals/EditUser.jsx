@@ -32,7 +32,6 @@ export default function EditUser() {
 
     const [avatarPreview, setAvatarPreview] = useState("");
 
-    // Fetch user data
     useEffect(() => {
         if (!token || !userId) return;
         fetchData(
@@ -41,7 +40,7 @@ export default function EditUser() {
         );
     }, [userId, token]);
 
-    // Fill form when data arrives
+   
     useEffect(() => {
         if (userData?.data) {
             const data = userData.data;
@@ -71,7 +70,7 @@ export default function EditUser() {
         setFormData((prev) => ({ ...prev, [name]: value }));
     };
 
-    // Handle file selection
+  
     const handleFileChange = (e) => {
         const file = e.target.files[0];
         if (!file) return;
@@ -124,7 +123,7 @@ export default function EditUser() {
             dispatch(loginSuccess({ token, user: updateResult.user }));
             navigate("/profile");
         } else if (responseError) {
-            // Error is already displayed from hook
+            
         }
     }, [updateResult, responseError, dispatch, navigate, token]);
 

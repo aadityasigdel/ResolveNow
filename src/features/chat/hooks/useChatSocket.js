@@ -12,12 +12,11 @@ export function useChatSocket(
     const [socket, setSocket] = useState(null);
     const onMessageRef = useRef(onMessage);
 
-    // Update the ref to the latest callback without triggering re-renders
     useEffect(() => {
         onMessageRef.current = onMessage;
     }, [onMessage]);
 
-    // Connect and disconnect socket only when token or user changes
+
     useEffect(() => {
         if (!token) return;
 
@@ -38,7 +37,6 @@ export function useChatSocket(
         };
     }, [token, currentUserId]);
 
-    // Handle conversation joining and message listening
     useEffect(() => {
         if (!socket || !activeConversation?.id) return;
 

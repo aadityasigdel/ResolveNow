@@ -126,7 +126,7 @@ export default function ComplaintManagement() {
                         Complaint Management
                     </h1>
 
-                    {/* Search & Filter Card */}
+                
                     <div className="bg-[#0f142e] rounded-lg border border-white/10 p-4 mb-6">
                         <div className="flex flex-wrap gap-3">
                             <input
@@ -196,14 +196,14 @@ export default function ComplaintManagement() {
                         )}
                     </div>
 
-                    {/* Loading */}
+                   
                     {loading && complaints.length === 0 && (
                         <p className="text-gray-400 text-center">
                             Loading complaints...
                         </p>
                     )}
 
-                    {/* Error */}
+                    
                     {error && (
                         <div className="text-center">
                             <p className="text-red-400">Error: {error}</p>
@@ -216,7 +216,7 @@ export default function ComplaintManagement() {
                         </div>
                     )}
 
-                    {/* No Results */}
+              
                     {!loading && !error && displayComplaints.length === 0 && (
                         <div className="text-center py-8">
                             <p className="text-gray-400">No complaints found</p>
@@ -231,7 +231,6 @@ export default function ComplaintManagement() {
                         </div>
                     )}
 
-                    {/* Table */}
                     {!error && displayComplaints.length > 0 && (
                         <div className="bg-[#0f142e] rounded-lg border border-white/10 p-4">
                             <ComplaintTable
@@ -242,7 +241,6 @@ export default function ComplaintManagement() {
                         </div>
                     )}
 
-                    {/* Pagination */}
                     {totalItems > 0 && (
                         <div className="mt-8 flex flex-col items-center gap-4">
                             <div className="flex items-center gap-2">
@@ -283,7 +281,6 @@ export default function ComplaintManagement() {
                         </div>
                     )}
 
-                    {/* Error handled by React Hot Toast */}
                 </div>
             </main>
         </div>

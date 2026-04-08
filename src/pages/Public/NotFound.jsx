@@ -7,7 +7,7 @@ export default function NotFound() {
     return (
         <div className="min-h-screen bg-gradient-to-b from-[#0B1026] via-[#0f142e] to-[#070a1a] flex flex-col justify-center items-center px-4 text-center">
             
-            {/* Animated SVG/Icon */}
+          
             <div className="relative mb-8">
                 <div className="absolute inset-0 bg-purple-500 blur-[80px] opacity-20 rounded-full"></div>
                 <FaExclamationTriangle className="text-8xl text-purple-400 relative z-10 animate-bounce" />

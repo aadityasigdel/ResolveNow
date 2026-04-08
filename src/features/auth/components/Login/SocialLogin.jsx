@@ -13,7 +13,6 @@ const SocialLogin = () => {
     const handleSuccess = async (credentialResponse) => {
         const { credential } = credentialResponse;
         
-        // Send the ID token to our backend
         await postData(
             import.meta.env.VITE_API_BASE_URL + "/auth/google",
             { token: credential }
@@ -24,8 +23,7 @@ const SocialLogin = () => {
         if (result?.success) {
             const { token, user } = result;
             dispatch(loginSuccess({ token, user }));
-            
-            // Redirect based on role
+          
             if (user.role === "admin") {
                 navigate("/admin/dashboard");
             } else {

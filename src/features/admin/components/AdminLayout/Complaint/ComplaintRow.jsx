@@ -8,7 +8,7 @@ export default function ComplaintRow({
     const { complaint_id, title, category, priority, status, submission_date } =
         complaint;
 
-    // Priority color styling
+
     const priorityColor =
         priority === "High"
             ? "text-red-400"
@@ -16,7 +16,7 @@ export default function ComplaintRow({
                 ? "text-yellow-400"
                 : "text-green-400";
 
-    // Status badge styling
+   
     const statusColor =
         status === "Resolved"
             ? "bg-green-600"

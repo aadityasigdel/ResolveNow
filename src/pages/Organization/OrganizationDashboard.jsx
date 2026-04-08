@@ -67,7 +67,6 @@ const STAT_CARDS = (data) => [
 ];
 
 
-//  Pagination Bar 
 function PaginationBar({ page, totalPages, onChange }) {
     if (totalPages <= 1) return null;
     return (
@@ -119,7 +118,7 @@ function PaginationBar({ page, totalPages, onChange }) {
     );
 }
 
-//  Main Component 
+
 export default function OrganizationDashboard() {
     const dispatch = useDispatch();
     const navigate = useNavigate();
@@ -135,14 +134,12 @@ export default function OrganizationDashboard() {
         useFetchData();
     const { patchData } = usePatchData();
 
-    //  Fetch on mount 
     useEffect(() => {
         if (!token) return;
         fetchNotifications(`${API_URL}/api/notification/list`, token);
         fetchStats(`${API_URL}/org/dashboard/stats`, token);
     }, [token]);
 
-    //  Notification state 
     const [notifications, setNotifications] = useState([]);
     const [activeMenu, setActiveMenu] = useState("Dashboard");
     const [activeFilter, setActiveFilter] = useState("all");
@@ -235,7 +232,7 @@ export default function OrganizationDashboard() {
 
             <main className="flex-1 p-6 lg:p-8 overflow-y-auto">
                 <div className="max-w-7xl mx-auto">
-                    {/*  HEADER  */}
+            
                     <header className="mb-8">
                         <h1 className="text-3xl lg:text-4xl font-bold">
                             Complaint Dashboard
@@ -246,7 +243,6 @@ export default function OrganizationDashboard() {
                         </p>
                     </header>
 
-                    {/*  STATS  */}
                     <section className="mb-8">
                         <div className="flex items-center gap-3 mb-6">
                             <div className="p-2 bg-indigo-500/10 rounded-lg">
@@ -296,10 +292,9 @@ export default function OrganizationDashboard() {
                         )}
                     </section>
 
-                    {/*  FILTERS  */}
                     <section className="mb-8 p-6 rounded-2xl bg-[#1B1C4A]/40 backdrop-blur-sm border border-gray-700/50">
                         <div className="flex flex-col md:flex-row md:items-center gap-4">
-                            {/* Filter buttons */}
+                        
                             <div className="flex flex-wrap gap-2">
                                 {FILTER_OPTIONS.map((f) => (
                                     <button
@@ -317,7 +312,7 @@ export default function OrganizationDashboard() {
                                 ))}
                             </div>
 
-                            {/* Search */}
+                           
                             <input
                                 type="text"
                                 placeholder="Search notifications..."
@@ -329,7 +324,6 @@ export default function OrganizationDashboard() {
                         </div>
                     </section>
 
-                    {/*  NOTIFICATIONS LIST  */}
                     <section className="p-6 rounded-2xl bg-[#1B1C4A]/40 backdrop-blur-sm border border-gray-700/50">
                         <div className="flex items-center justify-between mb-6">
                             <h3 className="text-lg font-semibold">

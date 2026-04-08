@@ -1,5 +1,15 @@
 import React, { useEffect, useRef, useState } from "react";
-import { FaCloudUploadAlt, FaEllipsisV } from "react-icons/fa";
+import {
+    FaCloudUploadAlt,
+    FaEllipsisV,
+    FaCommentDots,
+    FaCheckCircle,
+    FaClock,
+    FaRegEdit,
+    FaExclamationTriangle,
+    FaTimes,
+} from "react-icons/fa";
+
 import { MdDeleteForever } from "react-icons/md";
 import { TbFileReport } from "react-icons/tb";
 import { TiTick } from "react-icons/ti";
@@ -32,9 +42,18 @@ const PostCard = React.memo(function PostCard({
     const token = useSelector((state) => state.auth.token);
     const currentUser = useSelector((state) => state.auth.user);
     const isOwner = currentUser && currentUser.user_id === userId;
-    
-    const { deleteData: deleteComplaint, loading: deleteLoading, responseError: deleteError } = useDeleteData();
-    const { postData: postResolve, loading: resolveLoading, responseError: resolveError, result: resolveResult } = usePostData();
+
+    const {
+        deleteData: deleteComplaint,
+        loading: deleteLoading,
+        responseError: deleteError,
+    } = useDeleteData();
+    const {
+        postData: postResolve,
+        loading: resolveLoading,
+        responseError: resolveError,
+        result: resolveResult,
+    } = usePostData();
 
     const [showResolveModal, setShowResolveModal] = useState(false);
     const [showComments, setShowComments] = useState(false);
@@ -64,7 +83,7 @@ const PostCard = React.memo(function PostCard({
             setActionLoading("delete");
             await deleteComplaint(
                 `${import.meta.env.VITE_API_BASE_URL}/api/complaint/${complaintId}`,
-                token
+                token,
             );
 
             if (!deleteError) {
@@ -91,14 +110,13 @@ const PostCard = React.memo(function PostCard({
             const res = await postResolve(
                 `${import.meta.env.VITE_API_BASE_URL}/api/complaint/report/resolve`,
                 { complaintId },
-                token
+                token,
             );
-            
+
             if (res) {
                 setShowMenu(false);
                 showToast("Complaint marked as resolved!", "success");
             }
-            // Error handling is managed by the postResolve hook's state and our use of its return value
         } catch (err) {
             showToast(err.message || "Failed to resolve complaint");
         } finally {
@@ -205,7 +223,6 @@ const PostCard = React.memo(function PostCard({
                 ref={cardRef}
                 className="bg-[#1B1C4A] rounded-2xl overflow-hidden shadow-lg mb-8 border border-white/5"
             >
-                {/* HEADER */}
                 <div className="p-5 border-b border-[#2A2B6B] flex justify-between items-start">
                     <button
                         onClick={() => userId && navigate(`/user/${userId}`)}
@@ -235,74 +252,69 @@ const PostCard = React.memo(function PostCard({
                         <div className="relative" ref={menuRef}>
                             <button
                                 onClick={() => setShowMenu(!showMenu)}
-                                    className="text-gray-400 hover:text-white p-2 rounded-full hover:bg-white/5 transition-colors"
-                                >
-                                    <FaEllipsisV />
-                                </button>
+                                className="text-gray-400 hover:text-white p-2 rounded-full hover:bg-white/5 transition-colors"
+                            >
+                                <FaEllipsisV />
+                            </button>
 
-                                {showMenu && (
-                                    <div className="absolute right-0 mt-2 w-52 bg-[#2A2B6B] rounded-xl shadow-2xl border border-white/10 overflow-hidden z-[70] animate-in fade-in slide-in-from-top-2 duration-200">
-                                        {isOwner && (
-                                            <>
-                                                <button
-                                                    onClick={() =>
-                                                        setShowResolveModal(
-                                                            true,
-                                                        )
-                                                    }
-                                                    disabled={
-                                                        actionLoading ===
-                                                        "resolve"
-                                                    }
-                                                    className="w-full text-left px-4 py-3 text-sm text-green-400 hover:bg-white/5 transition-colors flex items-center gap-2 disabled:opacity-50"
-                                                >
-                                                    <TiTick />{" "}
-                                                    {actionLoading === "resolve"
-                                                        ? "Resolving..."
-                                                        : "Mark as Resolved"}
-                                                </button>
-
-                                                <div className="border-t border-white/10" />
-                                            </>
-                                        )}
-                                        {isOwner &&
-                                            ![
-                                                "Reported",
-                                                "Noticed",
-                                                "Resolved",
-                                                "Declined",
-                                            ].includes(status) && (
-                                                <button
-                                                    onClick={handleDelete}
-                                                    disabled={
-                                                        actionLoading ===
-                                                        "delete"
-                                                    }
-                                                    className="w-full text-left px-4 py-3 text-sm text-red-400 hover:bg-white/5 transition-colors flex items-center gap-2 disabled:opacity-50"
-                                                >
-                                                    <MdDeleteForever />
-                                                    {actionLoading === "delete"
-                                                        ? "Deleting..."
-                                                        : "Delete Post"}
-                                                </button>
-                                            )}
-
-                                        {isOwner && (
+                            {showMenu && (
+                                <div className="absolute right-0 mt-2 w-52 bg-[#2A2B6B] rounded-xl shadow-2xl border border-white/10 overflow-hidden z-[70] animate-in fade-in slide-in-from-top-2 duration-200">
+                                    {isOwner && (
+                                        <>
                                             <button
-                                                onClick={() => {
-                                                    setShowMenu(false);
-                                                    setShowReportModal(true);
-                                                }}
-                                                className="w-full text-left px-4 py-3 text-sm text-purple-400 hover:bg-white/5 transition-colors flex items-center gap-2"
+                                                onClick={() =>
+                                                    setShowResolveModal(true)
+                                                }
+                                                disabled={
+                                                    actionLoading === "resolve"
+                                                }
+                                                className="w-full text-left px-4 py-3 text-sm text-green-400 hover:bg-white/5 transition-colors flex items-center gap-2 disabled:opacity-50"
                                             >
-                                                <TbFileReport /> Report
-                                                Complaint
+                                                <TiTick />{" "}
+                                                {actionLoading === "resolve"
+                                                    ? "Resolving..."
+                                                    : "Mark as Resolved"}
+                                            </button>
+
+                                            <div className="border-t border-white/10" />
+                                        </>
+                                    )}
+                                    {isOwner &&
+                                        ![
+                                            "Reported",
+                                            "Noticed",
+                                            "Resolved",
+                                            "Declined",
+                                        ].includes(status) && (
+                                            <button
+                                                onClick={handleDelete}
+                                                disabled={
+                                                    actionLoading === "delete"
+                                                }
+                                                className="w-full text-left px-4 py-3 text-sm text-red-400 hover:bg-white/5 transition-colors flex items-center gap-2 disabled:opacity-50"
+                                            >
+                                                <MdDeleteForever />
+                                                {actionLoading === "delete"
+                                                    ? "Deleting..."
+                                                    : "Delete Post"}
                                             </button>
                                         )}
-                                    </div>
-                                )}
-                            </div>
-                        )}
+
+                                    {isOwner && (
+                                        <button
+                                            onClick={() => {
+                                                setShowMenu(false);
+                                                setShowReportModal(true);
+                                            }}
+                                            className="w-full text-left px-4 py-3 text-sm text-purple-400 hover:bg-white/5 transition-colors flex items-center gap-2"
+                                        >
+                                            <TbFileReport /> Report Complaint
+                                        </button>
+                                    )}
+                                </div>
+                            )}
+                        </div>
+                    )}
                 </div>
 
                 <div className="px-5 pb-5">
@@ -353,26 +365,26 @@ const PostCard = React.memo(function PostCard({
                             onClick={() => setShowComments(true)}
                             className="text-sm transition flex items-center gap-1 text-gray-300 hover:text-white"
                         >
-                            💬 {reviews || 0}
+                            <FaCommentDots /> {reviews || 0}
                         </button>
                     </div>
 
-                    {/* Status replacing Location */}
                     <span
-                        className={`text-xs px-2.5 py-1 rounded-full font-medium max-w-[150px] truncate border ${
+                        className={`text-xs px-2.5 py-1 rounded-full font-medium max-w-[150px] truncate border flex items-center gap-1 ${
                             status === "Resolved"
                                 ? "bg-green-500/10 text-green-400 border-green-500/20"
                                 : status === "In Progress"
                                   ? "bg-yellow-500/10 text-yellow-400 border-yellow-500/20"
                                   : "bg-blue-500/10 text-blue-400 border-blue-500/20"
                         }`}
-                        title={`Status: ${status || "Posted"}`}
                     >
-                        {status === "Resolved"
-                            ? "✅"
-                            : status === "In Progress"
-                              ? "⏳"
-                              : "📝"}{" "}
+                        {status === "Resolved" ? (
+                            <FaCheckCircle />
+                        ) : status === "In Progress" ? (
+                            <FaClock />
+                        ) : (
+                            <FaRegEdit />
+                        )}
                         {status || "Posted"}
                     </span>
                 </div>
@@ -387,14 +399,18 @@ const PostCard = React.memo(function PostCard({
                     }`}
                 >
                     <span className="text-lg">
-                        {toast.type === "success" ? "✅" : "⚠️"}
+                        {toast.type === "success" ? (
+                            <FaCheckCircle />
+                        ) : (
+                            <FaExclamationTriangle />
+                        )}
                     </span>
                     <p className="text-sm font-medium">{toast.message}</p>
                     <button
                         onClick={() => setToast(null)}
                         className="ml-2 opacity-60 hover:opacity-100 transition-opacity text-xs"
                     >
-                        ✕
+                        <FaTimes />
                     </button>
                 </div>
             )}
@@ -409,7 +425,7 @@ const PostCard = React.memo(function PostCard({
                     <div className="relative bg-[#14184B] w-full max-w-2xl max-h-[90vh] rounded-2xl shadow-2xl flex flex-col border border-white/10 animate-in fade-in zoom-in duration-200">
                         <div className="flex justify-between items-center px-6 py-4 border-b border-white/10">
                             <h3 className="text-white font-semibold text-lg flex items-center gap-2">
-                                💬 Comments & Reviews
+                                <FaCommentDots /> Comments & Reviews
                             </h3>
                             <button
                                 onClick={() => setShowComments(false)}
@@ -428,7 +444,6 @@ const PostCard = React.memo(function PostCard({
 
             {showResolveModal && (
                 <div className="fixed inset-0 z-[100] flex items-center justify-center p-4">
-                    {/* Backdrop */}
                     <div
                         className="absolute inset-0 bg-slate-950/80 backdrop-blur-md transition-opacity"
                         onClick={() => {
@@ -438,7 +453,6 @@ const PostCard = React.memo(function PostCard({
                     />
 
                     <div className="relative bg-[#1B1C4A] rounded-2xl p-6 w-full max-w-md shadow-2xl border border-white/10 overflow-hidden">
-                        {/* Header */}
                         <div className="mb-6">
                             <h2 className="text-white text-xl font-bold flex items-center gap-2">
                                 Resolution Proof
@@ -521,7 +535,7 @@ const PostCard = React.memo(function PostCard({
                                         const res = await postResolve(
                                             `${import.meta.env.VITE_API_BASE_URL}/api/complaint/report/resolve`,
                                             formData,
-                                            token
+                                            token,
                                         );
 
                                         if (res) {
@@ -532,10 +546,9 @@ const PostCard = React.memo(function PostCard({
                                             setShowResolveModal(false);
                                             setResolveImage(null);
                                         } else {
-                                            // Error message is already set in resolveError state, 
-                                            // but we'll show it from the hook's state to be consistent.
                                             showToast(
-                                                resolveError || "Failed to resolve"
+                                                resolveError ||
+                                                    "Failed to resolve",
                                             );
                                         }
                                     } catch (err) {
@@ -564,7 +577,6 @@ const PostCard = React.memo(function PostCard({
                 </div>
             )}
 
-            {/* REPORT MODAL */}
             {showReportModal && (
                 <ReportModal
                     isOpen={true}

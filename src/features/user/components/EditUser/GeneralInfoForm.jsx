@@ -11,7 +11,7 @@ export default function GeneralInfoForm({
 }) {
     return (
         <form onSubmit={handleSubmit} className="p-8">
-            {/* Fields */}
+
             <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
                 <InputField
                     label="Full Name"
