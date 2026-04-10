@@ -1,6 +1,28 @@
 const PDFDocument = require('pdfkit');
 const pool = require('../db');
 
+const normalizeSnapshotData = (snapshotData) => {
+    if (snapshotData == null) return [];
+
+    // PostgreSQL JSON/JSONB can already arrive as a JS object.
+    if (typeof snapshotData === 'object') {
+        return snapshotData;
+    }
+
+    if (typeof snapshotData === 'string') {
+        const trimmed = snapshotData.trim();
+        if (!trimmed) return [];
+
+        try {
+            return JSON.parse(trimmed);
+        } catch (error) {
+            throw new Error('Invalid snapshot data format for PDF generation');
+        }
+    }
+
+    return [];
+};
+
 const generateReportPDF = async (reportId) => {
     try {
         const reportResult = await pool.query(
@@ -13,7 +35,7 @@ const generateReportPDF = async (reportId) => {
         }
 
         const report = reportResult.rows[0];
-        const reportData = JSON.parse(report.snapshot_data);
+    const reportData = normalizeSnapshotData(report.snapshot_data);
 
         const doc = new PDFDocument({
             size: 'A4',

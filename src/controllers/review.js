@@ -17,6 +17,11 @@ const getComplaintReviewsByComplaintId = async (req, res) => {
     }
 
     try {
+        const totalResult = await pool.query(
+            `SELECT COUNT(*)::int AS total FROM feedback WHERE complaint_id = $1`,
+            [complaintId]
+        );
+
         const reportResult = await pool.query(
             `
             SELECT 
@@ -55,6 +60,7 @@ const getComplaintReviewsByComplaintId = async (req, res) => {
 
         return res.status(200).json({
             success: true,
+            total: totalResult.rows[0]?.total || 0,
             count: result.rowCount,
             data: result.rows,
             report: reportResult.rows[0] || null,
@@ -111,9 +117,22 @@ const createReview = async (req, res) => {
 
         const result = await pool.query(
             `
-            INSERT INTO feedback (complaint_id, user_id, rating, comment)
-            VALUES ($1, $2, $3, $4)
-            RETURNING *
+            WITH inserted AS (
+                INSERT INTO feedback (complaint_id, user_id, rating, comment)
+                VALUES ($1, $2, $3, $4)
+                RETURNING feedback_id, complaint_id, user_id, rating, comment, created_at
+            )
+            SELECT
+                i.feedback_id,
+                i.complaint_id,
+                i.user_id,
+                i.rating,
+                i.comment,
+                i.created_at,
+                u.name,
+                CASE WHEN u.avatar IS NOT NULL THEN encode(u.avatar, 'base64') ELSE NULL END AS avatar
+            FROM inserted i
+            JOIN users u ON u.user_id = i.user_id
             `,
             [complaintId, userId, rating, comment]
         );
