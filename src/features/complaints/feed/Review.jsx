@@ -103,8 +103,8 @@ export default function Review({ complaintId, onReviewSuccess, onLoadReviewCount
                     r.feedback_id === tempId
                         ? {
                               ...response.data,
-                              name: "You",
-                              avatar: "/default-avatar.png",
+                              name: response.data.name || "You",
+                              avatar: response.data.avatar || "/default-avatar.png",
                           }
                         : r,
                 ),
@@ -113,6 +113,14 @@ export default function Review({ complaintId, onReviewSuccess, onLoadReviewCount
             if (onReviewSuccess) {
                 onReviewSuccess(complaintId);
             }
+
+            // Refresh first page so UI reflects latest reviewer avatar/name and canonical ordering immediately.
+            setHasMore(true);
+            setPage(1);
+            fetchData(
+                `${API}/api/review/${complaintId}?page=1&limit=${LIMIT}`,
+                token,
+            );
             return;
         }
 
