@@ -11,6 +11,7 @@ import { useNavigate, useParams } from "react-router-dom";
 import useFetchData from "../../../hooks/FetchData";
 import usePostData from "../../../hooks/PostData";
 import Navbar from "../../../widgets/navigation/Navbar";
+import ComplaintTimeline from "../../complaints/ui/ComplaintTimeline";
 
 const API_URL = import.meta.env.VITE_API_BASE_URL + "";
 
@@ -353,6 +354,11 @@ export default function OrgComplaintDetails() {
                                 )}
                             </div>
                         </div>
+
+                        <ComplaintTimeline
+                            complaint={complaint}
+                            statusOverride={status}
+                        />
 
                        
                         <div className="bg-[#1B1C4A]/60 rounded-2xl border border-white/10 p-6">

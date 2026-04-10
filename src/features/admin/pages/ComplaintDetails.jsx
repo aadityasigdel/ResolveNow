@@ -3,6 +3,7 @@ import { toast } from "react-hot-toast";
 import { useSelector } from "react-redux";
 import { useNavigate, useParams } from "react-router-dom";
 import useFetchData from "../../../hooks/FetchData";
+import ComplaintTimeline from "../../complaints/ui/ComplaintTimeline";
 
 export default function ComplaintDetails() {
     const { complaintId } = useParams();
@@ -64,6 +65,8 @@ export default function ComplaintDetails() {
                             <span>Priority: {complaint.priority}</span>
                             <span>Category: {complaint.category || "-"}</span>
                         </div>
+
+                        <ComplaintTimeline complaint={complaint} />
 
                       
                         <div>
