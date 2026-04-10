@@ -1,13 +1,11 @@
 import { useCallback, useEffect, useMemo, useState } from "react";
+import { toast } from "react-hot-toast";
 import { FaFilter, FaSearch, FaSpinner, FaSync } from "react-icons/fa";
-import { FiAlertCircle } from "react-icons/fi";
 import { useSelector } from "react-redux";
 import Navbar from "../../components/layout/Navbar";
-import PostCard from "../../features/complaints/components/PostCard";
 import InputField from "../../components/ui/InputField";
-import Vote from "../../features/complaints/FeedFeatures/Vote";
+import PostCard from "../../features/complaints/components/PostCard";
 import useFetchData from "../../hooks/FetchData.js";
-import { toast } from "react-hot-toast";
 
 export default function Trending() {
     const token = useSelector((state) => state.auth.token);
@@ -236,6 +234,7 @@ export default function Trending() {
                         <PostCard
                             key={c.complaint_id}
                             complaintId={c.complaint_id}
+                            userId={c.user_id}
                             user={c.name || "Anonymous"}
                             avatar={c.user_avatar}
                             timeAgo={formatDate(c.submission_date)}
@@ -246,6 +245,8 @@ export default function Trending() {
                             votes={c.vote_count || 0}
                             reviews={c.feedback_count || 0}
                             status={c.status}
+                            onVoteSuccess={handleVoteSuccess}
+                            showMenuOption={false}
                             additionalInfo={
                                 <div
                                     className={`text-sm ${getPriorityColor(
@@ -255,12 +256,6 @@ export default function Trending() {
                                     {c.priority} Priority
                                 </div>
                             }
-                            VoteComponent={() => (
-                                <Vote
-                                    complaintId={c.complaint_id}
-                                    onVoteSuccess={handleVoteSuccess}
-                                />
-                            )}
                         />
                     ))}
                 </div>
