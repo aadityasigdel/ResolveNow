@@ -257,15 +257,28 @@ export default function Trending() {
                         className="bg-[#1a2036]"
                     />
                     <div className="mt-3">
-                        <label className="inline-flex items-center gap-2 text-sm text-gray-300">
-                            <input
-                                type="checkbox"
-                                checked={searchAllComplaints}
-                                onChange={(e) =>
-                                    setSearchAllComplaints(e.target.checked)
+                        <label className="inline-flex items-center gap-3 text-sm text-gray-300">
+                            <button
+                                type="button"
+                                role="switch"
+                                aria-checked={searchAllComplaints}
+                                onClick={() =>
+                                    setSearchAllComplaints((prev) => !prev)
                                 }
-                                className="h-4 w-4 accent-blue-500"
-                            />
+                                className={`relative h-6 w-11 rounded-full border transition-colors duration-200 focus:outline-none focus:ring-2 focus:ring-blue-400/60 ${
+                                    searchAllComplaints
+                                        ? "bg-blue-600 border-blue-500"
+                                        : "bg-slate-700 border-slate-600"
+                                }`}
+                            >
+                                <span
+                                    className={`absolute top-0.5 h-5 w-5 rounded-full bg-white shadow transition-transform duration-200 ${
+                                        searchAllComplaints
+                                            ? "translate-x-5"
+                                            : "translate-x-1"
+                                    }`}
+                                />
+                            </button>
                             Search in all posted complaints
                         </label>
                     </div>
