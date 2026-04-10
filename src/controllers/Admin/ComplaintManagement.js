@@ -71,6 +71,7 @@ const getComplaintById = async (id) => {
     const query = `
         SELECT 
             c.*,
+            (CASE WHEN c.img_proof IS NOT NULL THEN encode(c.img_proof, 'base64') ELSE NULL END) AS img_proof_base64,
             u.name AS user_name,
             u.email AS user_email,
             u.contact_number,
