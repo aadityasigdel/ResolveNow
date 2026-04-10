@@ -25,16 +25,15 @@ const {
     generateReportSnapshot, getAllReports, deleteReportSnapshot
 } = require("../../controllers/Admin/ReportGeneration");
 
-// COMPLAINT MANAGEMENT
+// Complaint manageemnt
 
-// Get all complaints with filters and pagination
+// Get all complaints 
 router.get("/complaints", authenticateToken, requireAdmin, async (req, res) => {
     try {
         const page = parseInt(req.query.page) || 1;
         const limit = parseInt(req.query.limit) || 10;
         const { search, status, category, date } = req.query;
 
-        // Validate pagination parameters
         if (page < 1 || limit < 1 || limit > 100) {
             return res.status(400).json({
                 success: false,
@@ -150,7 +149,7 @@ router.delete(
     },
 );
 
-// USER MANAGEMENT
+// User management
 
 // Create user
 router.post("/user", authenticateToken, requireAdmin, async (req, res) => {
@@ -165,6 +164,7 @@ router.post("/user", authenticateToken, requireAdmin, async (req, res) => {
     }
 });
 
+//update user
 router.put("/user/:id", authenticateToken, async (req, res) => {
     try {
         if (req.user.user_id != req.params.id && req.user.role !== "admin")
@@ -180,14 +180,12 @@ router.put("/user/:id", authenticateToken, async (req, res) => {
     }
 });
 
-// Get all users with filters and pagination
+// Get all users 
 router.get("/user", authenticateToken, requireAdmin, async (req, res) => {
     try {
         const page = parseInt(req.query.page) || 1;
         const limit = parseInt(req.query.limit) || 10;
         const { search, role } = req.query;
-
-        // Validate pagination parameters
         if (page < 1 || limit < 1 || limit > 100) {
             return res.status(400).json({
                 success: false,
@@ -429,6 +427,43 @@ router.get(
         } catch (err) {
             console.error(err);
             res.status(500).json({ success: false, message: "Server error" });
+        }
+    }
+);
+
+// Export report as PDF
+router.get(
+    "/reports/snapshots/:id/pdf",
+    authenticateToken,
+    requireAdmin,
+    async (req, res) => {
+        try {
+            const reportId = req.params.id;
+            
+            if (!reportId) {
+                return res.status(400).json({
+                    success: false,
+                    message: "Report ID is required"
+                });
+            }
+
+            const { generateReportPDF } = require("../../utils/pdfGenerator");
+            const pdfDoc = await generateReportPDF(reportId);
+
+            // Set response headers for PDF download
+            res.setHeader('Content-Type', 'application/pdf');
+            res.setHeader('Content-Disposition', `attachment; filename="report-${reportId}-${new Date().getTime()}.pdf"`);
+
+            // Pipe PDF to response
+            pdfDoc.pipe(res);
+            pdfDoc.end();
+
+        } catch (err) {
+            console.error("PDF generation error:", err);
+            res.status(500).json({
+                success: false,
+                message: err.message || "Failed to generate PDF"
+            });
         }
     }
 );
