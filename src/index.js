@@ -14,7 +14,7 @@ const orgRoutes = require("./routers/Organization/OrgManagement.js")
 
 
 const app = express();
-app.set('trust proxy', 1); // Trust first proxy (Render, etc.) for express-rate-limit
+app.set('trust proxy', 1); 
 const server = http.createServer(app);
 
 //Socket.IO connecion 
@@ -74,7 +74,6 @@ app.use('/auth', authRoutes);
 app.use('/admin', adminRoutes);
 app.use('/org', orgRoutes)
 
-// Initializing cron jobs
 startHighUrgencyReminders();
 
 
@@ -105,5 +104,4 @@ app.use((err, req, res, next) => {
 const PORT = process.env.PORT || 3000;
 server.listen(PORT, () => {
 
-  // Test SendGrid API configuration
 });

@@ -63,7 +63,6 @@ router.post("/messages", authenticateToken, upload.single("image"), asyncHandler
         throw new ApiError(400, "Conversation ID is required");
     }
 
-    // Allow content to be optional if an image is sent
     if (!content && !req.file) {
         throw new ApiError(400, "Message content or image is required");
     }

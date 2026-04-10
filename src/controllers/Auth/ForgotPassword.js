@@ -10,20 +10,19 @@ const forgotPassword = async (email) => {
     );
 
     if (user.rows.length === 0) {
-        console.log("⚠️ Password reset requested for non-existent email:", email);
+        console.log(" Password reset requested for non-existent email:", email);
         return null;
     }
 
     const token = crypto.randomBytes(32).toString("hex");
-    const expires = new Date(Date.now() + 15 * 60 * 1000); // 15 minutes
+    const expires = new Date(Date.now() + 15 * 60 * 1000); 
 
-    // Delete any existing tokens for this user
     await pool.query(
         "DELETE FROM password_reset WHERE user_id=$1",
         [user.rows[0].user_id]
     );
 
-    // Insert new token
+   
     await pool.query(
         "INSERT INTO password_reset (user_id, token, expires) VALUES ($1,$2,$3)",
         [user.rows[0].user_id, token, expires]
@@ -49,10 +48,10 @@ const forgotPassword = async (email) => {
                 </div>
             `
         });
-        console.log("✅ Password reset email sent to:", email);
+        console.log("Password reset email sent to:", email);
     } catch (error) {
-        console.error("❌ Failed to send password reset email:", error);
-        throw error; // Re-throw to be handled by the router
+        console.error("Failed to send password reset email:", error);
+        throw error; 
     }
 
     return token;

@@ -38,7 +38,7 @@ router.post("/accept", authenticateToken, async (req, res) => {
     res.json(result);
 });
 
-// DECLINE
+// Decline
 router.post("/decline", authenticateToken, async (req, res) => {
     const result = await declineFriendRequest(
         req.body.senderId,
@@ -47,7 +47,7 @@ router.post("/decline", authenticateToken, async (req, res) => {
     res.json(result);
 });
 
-// REMOVE FRIEND
+// Remove
 router.post("/remove", authenticateToken, async (req, res) => {
     const result = await removeFriend(
         req.user.user_id,
@@ -56,24 +56,22 @@ router.post("/remove", authenticateToken, async (req, res) => {
     res.json(result);
 });
 
-// PENDING (Received)
+// Pending
 router.get("/pending", authenticateToken, async (req, res) => {
     const data = await getPendingRequests(req.user.user_id);
     res.json(data);
 });
 
-// SENT
+// Sent
 router.get("/sent", authenticateToken, async (req, res) => {
     const data = await getSentRequests(req.user.user_id);
     res.json(data);
 });
 
-// SEARCH
+// Search
 router.get("/search", authenticateToken, async (req, res) => {
     try {
         const searchQuery = req.query.q;
-        
-        // Validate query parameter
         if (!searchQuery || typeof searchQuery !== "string" || searchQuery.trim().length < 2) {
             return res.status(400).json({ 
                 success: false, 

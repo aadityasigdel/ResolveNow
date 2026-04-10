@@ -1,11 +1,6 @@
 const pool = require("../db");
 
-/**
- * Logs an administrative action to the admin_log table.
- * @param {number} adminId - The ID of the admin performing the action.
- * @param {string} action - The type of action (e.g., 'UPDATE_COMPLAINT', 'DELETE_USER').
- * @param {string} details - Detailed description of the action.
- */
+
 const logAdminAction = async (adminId, action, details) => {
   try {
     if (!adminId) {
@@ -18,8 +13,7 @@ const logAdminAction = async (adminId, action, details) => {
       [adminId, action, details]
     );
   } catch (err) {
-    console.error("CRITICAL ERROR: Failed to log admin action:", err);
-    // In production, you might want to log this to an external service or a flat file.
+    console.error(" Failed to log admin action:", err);
   }
 };
 

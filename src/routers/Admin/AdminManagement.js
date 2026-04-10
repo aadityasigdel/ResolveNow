@@ -435,11 +435,11 @@ router.get(
             const { generateReportPDF } = require("../../utils/pdfGenerator");
             const pdfDoc = await generateReportPDF(reportId);
 
-            // Set response headers for PDF download
+            
             res.setHeader('Content-Type', 'application/pdf');
             res.setHeader('Content-Disposition', `attachment; filename="report-${reportId}-${new Date().getTime()}.pdf"`);
 
-            // Pipe PDF to response
+       
             pdfDoc.pipe(res);
             pdfDoc.end();
 

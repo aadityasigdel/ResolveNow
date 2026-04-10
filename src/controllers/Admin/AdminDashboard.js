@@ -108,7 +108,6 @@ const adminData = async () => {
     const { rows } = await pool.query(query);
     const result = rows[0];
 
-    // Fetch recent notifications
     const notificationsQuery = `
         SELECT 
             n.notification_id as id,
@@ -124,7 +123,6 @@ const adminData = async () => {
     const notificationsResult = await pool.query(notificationsQuery);
 
     const recentNotifications = notificationsResult.rows.map(n => {
-        // Simple human readable time difference
         const diffMs = new Date() - new Date(n.time);
         const diffMins = Math.floor(diffMs / 60000);
         const diffHours = Math.floor(diffMins / 60);
@@ -158,7 +156,7 @@ const adminData = async () => {
         return Number((((curr - prev) / prev) * 100).toFixed(1));
     };
 
-    // Extract just the count values from trend data for sparklines
+
     const extractTrendValues = (trendData) => {
         if (!trendData) return [];
         return trendData.map(item => item.count);

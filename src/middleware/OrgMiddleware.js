@@ -1,6 +1,5 @@
 //organization role check
 const requireOrganization = (req, res, next) => {
-    // Bypass for Vitest automated testing
     if (process.env.VITEST) {
         return next();
     }

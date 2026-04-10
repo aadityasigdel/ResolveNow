@@ -43,7 +43,6 @@ route.post('/login', authLimiter, async (req, res) => {
       return res.status(401).json({ message: 'Invalid email or password' });
     }
 
-    // Block unverified users from login 
     if (user.istrackerverified === false) {
       return res.status(403).json({
         success: false,
@@ -179,16 +178,15 @@ route.post("/forgotpassword", authLimiter, async (req, res) => {
     }
 
     const token = await forgotPassword(email.trim().toLowerCase());
-    
-    // Always return success to prevent email enumeration, but log the result
-    res.json({ 
-      success: true, 
-      message: "If your email is registered, a password reset link has been sent." 
+
+    res.json({
+      success: true,
+      message: "If your email is registered, a password reset link has been sent."
     });
   } catch (err) {
-    res.status(500).json({ 
-      success: false, 
-      message: "An error occurred while processing your request. Please try again later." 
+    res.status(500).json({
+      success: false,
+      message: "An error occurred while processing your request. Please try again later."
     });
   }
 });
@@ -310,7 +308,7 @@ route.get("/test-email", async (req, res) => {
       return res.status(500).json({ success: false, message: "SENDGRID_API_KEY not set" });
     }
     await sendEmail({
-      to: "adityasigdel8@gmail.com", // Send to your own email
+      to: "adityasigdel8@gmail.com",
       subject: "ResolveNow - SendGrid API Test",
       html: "<strong>If you are reading this, SendGrid is working!</strong>"
     });

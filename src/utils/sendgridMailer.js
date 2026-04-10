@@ -1,4 +1,4 @@
-// In test mode, skip real SendGrid calls
+
 if (process.env.VITEST === 'true') {
   module.exports = { sendEmail: async () => ({ success: true }) };
   return;

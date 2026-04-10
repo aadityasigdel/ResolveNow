@@ -82,7 +82,7 @@ router.get("/user/:id", authenticateToken, async (req, res) => {
 // Decline complaint
 router.post("/report/decline", authenticateToken, async (req, res) => {
     try {
-        const { reportId, reason } = req.body; // reportId is actually complaintId from frontend
+        const { reportId, reason } = req.body; 
         const organizationId = req.user.user_id;
 
         if (!Number.isInteger(Number(reportId))) {
@@ -119,7 +119,7 @@ router.post("/report/decline", authenticateToken, async (req, res) => {
 //Mark Complaints as Noticed
 router.post("/report/mark", authenticateToken, async (req, res) => {
     try {
-        const { reportId, userId } = req.body; // reportId is actually complaintId from frontend
+        const { reportId, userId } = req.body; 
         const organizationId = req.user.user_id;
 
         if (!Number.isInteger(Number(reportId))) {

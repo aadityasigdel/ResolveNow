@@ -39,7 +39,6 @@ const sendFriendRequest = async (senderId, receiverId) => {
             [senderId, receiverId]
         );
     } else {
-        // Insert a new friend request
         await pool.query(
             `INSERT INTO user_friend (sender_id, receiver_id, status)
              VALUES ($1, $2, 'pending')`,

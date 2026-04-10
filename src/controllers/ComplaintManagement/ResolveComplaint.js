@@ -1,5 +1,6 @@
 const pool = require('../../db');
 
+//resolve complaint
 const resolveComplaint = async (complaintId, imgProof) => {
     const client = await pool.connect();
 
@@ -41,7 +42,7 @@ const resolveComplaint = async (complaintId, imgProof) => {
 
         const reportId = approvedReport.rows[0].report_id;
 
-        // ✅ Save image proof in complaint_report
+  
         if (!imgProof) {
             throw new Error("Image proof is required to resolve the complaint.");
         }
@@ -53,7 +54,7 @@ const resolveComplaint = async (complaintId, imgProof) => {
             [imgProof, reportId]
         );
 
-        // ✅ Resolve complaint
+
         const result = await client.query(
             `UPDATE complaint 
              SET status = 'Resolved',
@@ -63,7 +64,6 @@ const resolveComplaint = async (complaintId, imgProof) => {
             [complaintId]
         );
 
-        // ✅ Notification
         await client.query(
             `INSERT INTO notification 
              (user_id, complaint_id, type, message)

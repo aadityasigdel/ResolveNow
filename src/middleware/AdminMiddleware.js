@@ -1,6 +1,5 @@
 // Admin role check
 const requireAdmin = (req, res, next) => {
-    // Bypass for Vitest automated testing
     if (process.env.VITEST) {
         return next();
     }

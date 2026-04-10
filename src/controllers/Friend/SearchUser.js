@@ -3,7 +3,6 @@ const pool = require("../../db");
 //Search user to add friends
 const searchUsers = async (query) => {
     try {
-        // Validate query parameter
         if (!query || typeof query !== "string" || query.trim().length === 0) {
             return [];
         }

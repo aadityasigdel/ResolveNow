@@ -1,7 +1,7 @@
 const pool = require('../../db.js');
 
 
-// Get all organization complaints with filters and pagination
+// Get all organization complaints 
 const getAllOrgComplaints = async (organizationId, page = 1, limit = 10, filters = {}) => {
     try {
         const { search, status } = filters;
@@ -44,7 +44,7 @@ const getAllOrgComplaints = async (organizationId, page = 1, limit = 10, filters
 
         const { rows } = await pool.query(query, values);
 
-        // Count query for pagination
+       
         let countQuery = `
             SELECT COUNT(DISTINCT c.complaint_id) AS total
             FROM complaint c

@@ -86,7 +86,7 @@ const generateReportSnapshot = async (
             }
             break;
 
-        case 3: // Most Declined Complaints (listing them individually as per user's request for message/org)
+        case 3: // Most Declined Complaints 
             {
                 const { rows } = await pool.query(
                     `

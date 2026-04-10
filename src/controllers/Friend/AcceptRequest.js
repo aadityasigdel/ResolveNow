@@ -1,7 +1,5 @@
 const pool = require('../../db');
 
-
-
 // Accept friends request
 const acceptFriendRequest = async (senderId, receiverId) => {
     const result = await pool.query(
