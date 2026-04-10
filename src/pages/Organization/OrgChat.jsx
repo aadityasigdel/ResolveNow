@@ -16,7 +16,7 @@ export default function Chat() {
     const { fetchData, result, loading, responseError } = useFetchData();
     const friendsApi = useFetchData();
     const { postData: createConversation, result: convResult } = usePostData();
-    const { postData: sendMessage, result: messageResult } = usePostData();
+    const { postData: sendMessage, result: messageResult, loading: isSending } = usePostData();
 
     
     const [activeConversation, setActiveConversation] = useState(null);
