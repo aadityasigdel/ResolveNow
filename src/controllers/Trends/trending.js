@@ -1,12 +1,47 @@
 const pool = require("../../db");
 
 //Trending logic
-const trending = async () => {
+const trending = async ({ page = 1, limit = 20, searchQuery = "", searchAll = false } = {}) => {
+  const safePage = Number.isFinite(Number(page)) ? Math.max(1, Number(page)) : 1;
+  const safeLimit = Number.isFinite(Number(limit))
+    ? Math.min(100, Math.max(1, Number(limit)))
+    : 20;
+  const offset = (safePage - 1) * safeLimit;
+
+  const conditions = [];
+  const values = [];
+
+  if (!searchAll) {
+    conditions.push(
+      "c.submission_date >= CURRENT_DATE AND c.submission_date < CURRENT_DATE + INTERVAL '1 day'",
+    );
+  }
+
+  const trimmedQuery = searchQuery?.trim();
+  if (trimmedQuery) {
+    values.push(`%${trimmedQuery}%`);
+    const queryParam = `$${values.length}`;
+    conditions.push(`(
+      c.title ILIKE ${queryParam}
+      OR c.description ILIKE ${queryParam}
+      OR c.address ILIKE ${queryParam}
+      OR u.name ILIKE ${queryParam}
+    )`);
+  }
+
+  const whereClause = conditions.length > 0 ? `WHERE ${conditions.join(" AND ")}` : "";
+
+  values.push(safeLimit);
+  const limitParam = `$${values.length}`;
+  values.push(offset);
+  const offsetParam = `$${values.length}`;
+
   const query = `
   SELECT
     c.complaint_id,
     c.user_id,
 
+    u.name   AS name,
     u.name   AS user_name,
       CASE
           WHEN u.avatar IS NOT NULL
@@ -36,14 +71,14 @@ const trending = async () => {
     GROUP BY complaint_id
   ) v ON v.complaint_id = c.complaint_id
 
-  WHERE c.submission_date >= CURRENT_DATE
-    AND c.submission_date < CURRENT_DATE + INTERVAL '1 day'
+  ${whereClause}
 
-  ORDER BY v.vote_count DESC, c.submission_date DESC
-  LIMIT 20;
+  ORDER BY COALESCE(v.vote_count, 0) DESC, c.submission_date DESC
+  LIMIT ${limitParam}
+  OFFSET ${offsetParam};
 `;
 
-  const { rows } = await pool.query(query);
+  const { rows } = await pool.query(query, values);
   return rows;
 };
 
