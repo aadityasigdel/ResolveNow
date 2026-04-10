@@ -257,7 +257,7 @@ export default function Trending() {
                         className="bg-[#1a2036]"
                     />
                     <div className="mt-3">
-                        <label className="inline-flex items-center gap-3 text-sm text-gray-300 translate-x-15 ">
+                        <label className="inline-flex items-center gap-3 text-sm text-gray-300">
                             <button
                                 type="button"
                                 role="switch"
@@ -265,7 +265,7 @@ export default function Trending() {
                                 onClick={() =>
                                     setSearchAllComplaints((prev) => !prev)
                                 }
-                                className={`relative h-6 w-11 rounded-full border transition-colors duration-200 focus:outline-none focus:ring-2 focus:ring-blue-400/60 translate-x-15 ${
+                                className={`relative h-6 w-11 overflow-hidden rounded-full border transition-colors duration-200 focus:outline-none focus:ring-2 focus:ring-blue-400/60 ${
                                     searchAllComplaints
                                         ? "bg-blue-600 border-blue-500"
                                         : "bg-slate-700 border-slate-600"
@@ -279,7 +279,7 @@ export default function Trending() {
                                     }`}
                                 />
                             </button>
-                            Search in all posted complaints
+                            Search in all complaints
                         </label>
                     </div>
                 </div>
