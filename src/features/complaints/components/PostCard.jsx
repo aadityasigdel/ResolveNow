@@ -38,6 +38,7 @@ const PostCard = React.memo(function PostCard({
     userId,
     onDeleteSuccess,
     onReviewSuccess,
+    onLoadReviewCount,
 }) {
     const navigate = useNavigate();
     const token = useSelector((state) => state.auth.token);
@@ -437,7 +438,7 @@ const PostCard = React.memo(function PostCard({
                         </div>
 
                         <div className="flex-1 overflow-y-auto px-6 py-4 custom-scrollbar">
-                            <Review complaintId={complaintId} onReviewSuccess={onReviewSuccess} />
+                            <Review complaintId={complaintId} onReviewSuccess={onReviewSuccess} onLoadReviewCount={onLoadReviewCount} />
                         </div>
                     </div>
                 </div>

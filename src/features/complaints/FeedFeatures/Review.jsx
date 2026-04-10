@@ -1,12 +1,12 @@
 import { useEffect, useRef, useState } from "react";
+import { FaCheck } from "react-icons/fa";
+import { IoIosWarning } from "react-icons/io";
+import { IoStar, IoStarOutline } from "react-icons/io5";
 import { useSelector } from "react-redux";
 import useFetchData from "../../../hooks/FetchData";
 import usePostData from "../../../hooks/PostData";
-import { FaCheck } from "react-icons/fa";
-import { IoIosWarning } from "react-icons/io";
-import { IoStarOutline, IoStar } from "react-icons/io5";
 
-export default function Review({ complaintId, onReviewSuccess }) {
+export default function Review({ complaintId, onReviewSuccess, onLoadReviewCount }) {
     const token = useSelector((state) => state.auth.token);
     const API = import.meta.env.VITE_API_BASE_URL + "";
     const formRef = useRef(null);
@@ -51,7 +51,14 @@ export default function Review({ complaintId, onReviewSuccess }) {
         if (!Array.isArray(result.data)) return;
 
         setReviews((prev) => {
-            if (page === 1) return result.data;
+            if (page === 1) {
+                // Call callback with actual review count when first loading
+                if (onLoadReviewCount && result.data.length > 0) {
+                    const totalCount = result.total || result.data.length;
+                    onLoadReviewCount(complaintId, totalCount);
+                }
+                return result.data;
+            }
 
             const newData = result.data.filter(
                 (r) => !prev.some((p) => p.feedback_id === r.feedback_id),
@@ -61,7 +68,7 @@ export default function Review({ complaintId, onReviewSuccess }) {
         });
 
         if (result.data.length < LIMIT) setHasMore(false);
-    }, [result]);
+    }, [result, page, complaintId, onLoadReviewCount]);
 
     const handleSubmit = async (e) => {
         e.preventDefault();

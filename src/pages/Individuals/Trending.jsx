@@ -91,6 +91,16 @@ export default function Trending() {
         );
     }, []);
 
+    const handleLoadReviewCount = useCallback((complaintId, totalCount) => {
+        setAllPosts((prev) =>
+            prev.map((p) =>
+                p.complaint_id === complaintId
+                    ? { ...p, feedback_count: totalCount }
+                    : p,
+            ),
+        );
+    }, []);
+
     const filteredPosts = useMemo(() => {
         return allPosts
             .filter((post) => {
@@ -257,6 +267,7 @@ export default function Trending() {
                             status={c.status}
                             onVoteSuccess={handleVoteSuccess}
                             onReviewSuccess={handleReviewSuccess}
+                            onLoadReviewCount={handleLoadReviewCount}
                             showMenuOption={false}
                             additionalInfo={
                                 <div
