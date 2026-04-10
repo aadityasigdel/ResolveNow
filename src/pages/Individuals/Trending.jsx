@@ -81,6 +81,16 @@ export default function Trending() {
         );
     }, []);
 
+    const handleReviewSuccess = useCallback((complaintId) => {
+        setAllPosts((prev) =>
+            prev.map((p) =>
+                p.complaint_id === complaintId
+                    ? { ...p, feedback_count: (p.feedback_count || 0) + 1 }
+                    : p,
+            ),
+        );
+    }, []);
+
     const filteredPosts = useMemo(() => {
         return allPosts
             .filter((post) => {
@@ -246,6 +256,7 @@ export default function Trending() {
                             reviews={c.feedback_count || 0}
                             status={c.status}
                             onVoteSuccess={handleVoteSuccess}
+                            onReviewSuccess={handleReviewSuccess}
                             showMenuOption={false}
                             additionalInfo={
                                 <div

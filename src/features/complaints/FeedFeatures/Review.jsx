@@ -1,9 +1,9 @@
-import React, { useEffect, useState, useRef } from "react";
+import { useEffect, useRef, useState } from "react";
 import { useSelector } from "react-redux";
 import useFetchData from "../../../hooks/FetchData";
 import usePostData from "../../../hooks/PostData";
 
-export default function Review({ complaintId }) {
+export default function Review({ complaintId, onReviewSuccess }) {
     const token = useSelector((state) => state.auth.token);
     const API = import.meta.env.VITE_API_BASE_URL + "";
     const formRef = useRef(null);
@@ -101,6 +101,9 @@ export default function Review({ complaintId }) {
                                 : r,
                         ),
                     );
+                    if (onReviewSuccess) {
+                        onReviewSuccess(complaintId);
+                    }
                 },
                 onError: () => {
                     setReviews((prev) =>
