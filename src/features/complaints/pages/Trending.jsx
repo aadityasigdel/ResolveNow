@@ -274,8 +274,8 @@ export default function Trending() {
                                 <span
                                     className={`absolute top-0.5 h-5 w-5 rounded-full bg-white shadow transition-transform duration-200 ${
                                         searchAllComplaints
-                                            ? "translate-x-5"
-                                            : "translate-x-1"
+                                            ? "translate-x-10"
+                                            : "translate-x-5"
                                     }`}
                                 />
                             </button>
