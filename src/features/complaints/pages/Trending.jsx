@@ -2,10 +2,10 @@ import { useCallback, useEffect, useMemo, useState } from "react";
 import { toast } from "react-hot-toast";
 import { FaFilter, FaSearch, FaSpinner, FaSync } from "react-icons/fa";
 import { useSelector } from "react-redux";
-import Navbar from "../../../widgets/navigation/Navbar";
-import InputField from "../../../shared/ui/InputField";
-import PostCard from "../ui/PostCard";
 import useFetchData from "../../../hooks/FetchData.js";
+import InputField from "../../../shared/ui/InputField";
+import Navbar from "../../../widgets/navigation/Navbar";
+import PostCard from "../ui/PostCard";
 
 export default function Trending() {
     const token = useSelector((state) => state.auth.token);
@@ -307,7 +307,7 @@ export default function Trending() {
                             key={c.complaint_id}
                             complaintId={c.complaint_id}
                             userId={c.user_id}
-                            user={c.name || "Anonymous"}
+                            user={c.name }
                             avatar={c.user_avatar}
                             timeAgo={formatDate(c.submission_date)}
                             title={c.title}
