@@ -25,7 +25,7 @@ export default function Vote({ complaintId, onVoteSuccess }) {
         <button
             onClick={handleVote}
             disabled={voteLoading}
-            className="text-purple-400 font-bold"
+            className="text-purple-400 font-bold flex"
         >
             <FaThumbsUp /> {voteLoading ? "Voting..." : "Vote"}
         </button>
