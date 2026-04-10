@@ -71,7 +71,6 @@ route.post('/login', authLimiter, async (req, res) => {
     });
 
   } catch (err) {
-    console.error('Login error:', err);
     res.status(500).json({ message: 'Server error' });
   }
 });
@@ -118,7 +117,6 @@ route.post('/register', authLimiter, async (req, res) => {
     const verificationLink = `${baseUrl}/login?verified=true&token=${verificationToken}`;
 
     if (!process.env.SENDGRID_API_KEY) {
-      console.error("Critical Error: SENDGRID_API_KEY environment variable is not set.");
       return res.status(500).json({
         success: false,
         message: "Email service is not configured. Please contact support."
@@ -138,7 +136,6 @@ route.post('/register', authLimiter, async (req, res) => {
         `
       });
     } catch (err) {
-      console.error("Detailed Register failure (SendGrid):", err);
       return res.status(500).json({
         success: false,
         message: "Could not send verification email. " + (err.message || "Please check server logs.")
@@ -152,8 +149,6 @@ route.post('/register', authLimiter, async (req, res) => {
     });
 
   } catch (err) {
-    console.error("Register error:", err);
-
     if (err.code === "23505") {
       return res.status(409).json({
         success: false,
@@ -191,7 +186,6 @@ route.post("/forgotpassword", authLimiter, async (req, res) => {
       message: "If your email is registered, a password reset link has been sent." 
     });
   } catch (err) {
-    console.error("Forgot password error:", err);
     res.status(500).json({ 
       success: false, 
       message: "An error occurred while processing your request. Please try again later." 
@@ -220,7 +214,6 @@ route.get("/verify-email/:token", async (req, res) => {
 
     res.status(200).json({ success: true, message: "Email verified successfully! You can now log in." });
   } catch (error) {
-    console.error("Email verification error:", error);
     res.status(500).json({ success: false, message: "Internal server error" });
   }
 });
@@ -254,7 +247,6 @@ route.post("/resend-verification", authLimiter, async (req, res) => {
     );
 
     if (!process.env.SENDGRID_API_KEY) {
-      console.error("Critical Error: SENDGRID_API_KEY environment variable is not set.");
       return res.status(500).json({ success: false, message: "Email service is not configured." });
     }
 
@@ -278,7 +270,6 @@ route.post("/resend-verification", authLimiter, async (req, res) => {
                 `,
       });
     } catch (err) {
-      console.error("Resend Verification failure (SendGrid):", err);
       return res.status(500).json({
         success: false,
         message: "Could not resend email. " + (err.message || "Please check server logs.")
@@ -290,7 +281,6 @@ route.post("/resend-verification", authLimiter, async (req, res) => {
       message: "If your email is registered and unverified, a new verification link has been sent."
     });
   } catch (error) {
-    console.error("Resend verification error:", error);
     res.status(500).json({ success: false, message: "Internal server error." });
   }
 });
@@ -311,9 +301,6 @@ route.post("/resetpassword", async (req, res) => {
 
 
 const { OAuth2Client } = require('google-auth-library');
-if (!process.env.GOOGLE_CLIENT_ID) {
-  console.error("WARNING: GOOGLE_CLIENT_ID environment variable is missing!");
-}
 const googleClient = new OAuth2Client(process.env.GOOGLE_CLIENT_ID);
 
 // Test Email Route
@@ -329,7 +316,6 @@ route.get("/test-email", async (req, res) => {
     });
     res.json({ success: true, message: "Test email sent via SendGrid API" });
   } catch (err) {
-    console.error("Test email failed (SendGrid):", err);
     res.status(500).json({ success: false, message: err.message });
   }
 });
@@ -409,7 +395,6 @@ route.post('/google', async (req, res) => {
     });
 
   } catch (err) {
-    console.error('Google Login error:', err);
     res.status(500).json({ message: 'Google authentication failed' });
   }
 });

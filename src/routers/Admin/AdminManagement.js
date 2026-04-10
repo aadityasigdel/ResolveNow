@@ -59,7 +59,6 @@ router.get("/complaints", authenticateToken, requireAdmin, async (req, res) => {
             },
         });
     } catch (err) {
-        console.error("Complaints fetch error:", err.stack);
         res.status(500).json({ 
             success: false, 
             message: err.message || "Server error",
@@ -90,7 +89,6 @@ router.get(
 
             res.json({ success: true, complaint });
         } catch (err) {
-            console.error(err);
             res.status(500).json({ success: false, message: "Server error" });
         }
     },
@@ -115,7 +113,6 @@ router.put(
 
             res.json({ success: true, complaint: updatedComplaint });
         } catch (err) {
-            console.error(err);
             res.status(500).json({ success: false, message: "Server error" });
         }
     },
@@ -143,7 +140,6 @@ router.delete(
                 message: "Complaint deleted successfully",
             });
         } catch (err) {
-            console.error(err);
             res.status(500).json({ success: false, message: "Server error" });
         }
     },
@@ -159,7 +155,6 @@ router.post("/user", authenticateToken, requireAdmin, async (req, res) => {
 
         res.json({ success: true, user });
     } catch (err) {
-        console.error(err);
         res.status(500).json({ success: false, message: "Server error" });
     }
 });
@@ -175,7 +170,6 @@ router.put("/user/:id", authenticateToken, async (req, res) => {
 
         res.json({ success: true, user: updated });
     } catch (err) {
-        console.error(err);
         res.status(500).json({ success: false, message: "Server error" });
     }
 });
@@ -206,7 +200,6 @@ router.get("/user", authenticateToken, requireAdmin, async (req, res) => {
             },
         });
     } catch (err) {
-        console.error("Users fetch error:", err.stack);
         res.status(500).json({ 
             success: false, 
             message: err.message || "Server error",
@@ -234,7 +227,6 @@ router.get("/user/:id", authenticateToken, requireAdmin, async (req, res) => {
 
         res.json({ success: true, user });
     } catch (err) {
-        console.error(err);
         res.status(500).json({ success: false, message: "Server error" });
     }
 });
@@ -254,7 +246,6 @@ router.put("/:id/role", authenticateToken, requireAdmin, async (req, res) => {
 
         res.json({ success: true, user });
     } catch (err) {
-        console.error(err);
         res.status(500).json({ success: false, message: "Server error" });
     }
 });
@@ -279,7 +270,6 @@ router.put("/:id/password", authenticateToken, async (req, res) => {
 
         res.json({ success: true, message: "Password updated successfully" });
     } catch (err) {
-        console.error(err);
         res.status(500).json({ success: false, message: "Server error" });
     }
 });
@@ -326,7 +316,6 @@ router.post(
                 snapshot,
             });
         } catch (err) {
-            console.error("Report generation error:", err);
             res.status(500).json({
                 success: false,
                 message: "Server error",
@@ -346,7 +335,6 @@ router.get(
             const reports = await getAllReports();
             res.json({ success: true, snapshots: reports });
         } catch (err) {
-            console.error(err);
             res.status(500).json({ success: false, message: "Server error" });
         }
     }
@@ -374,7 +362,6 @@ router.delete(
                 message: "Report snapshot deleted successfully",
             });
         } catch (err) {
-            console.error(err);
             res.status(500).json({ success: false, message: "Server error" });
         }
     }
@@ -394,7 +381,6 @@ router.get(
                 ...data,
             });
         } catch (err) {
-            console.error(err);
             res.status(500).json({
                 success: false,
                 message: "Server error",
@@ -425,7 +411,6 @@ router.get(
                 },
             });
         } catch (err) {
-            console.error(err);
             res.status(500).json({ success: false, message: "Server error" });
         }
     }
@@ -459,7 +444,6 @@ router.get(
             pdfDoc.end();
 
         } catch (err) {
-            console.error("PDF generation error:", err);
             res.status(500).json({
                 success: false,
                 message: err.message || "Failed to generate PDF"

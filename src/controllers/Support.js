@@ -1,21 +1,17 @@
 const { sendEmail } = require('../utils/sendgridMailer');
 
-// Send support request
 const sendSupportRequest = async (name, email, subject, message, attachment = null) => {
     if (!name || !email || !subject || !message) {
         throw new Error('All fields (name, email, subject, message) are required');
     }
 
-    // Validate email format
     const emailRegex = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
     if (!emailRegex.test(email)) {
         throw new Error('Invalid email format');
     }
 
     try {
-        console.log('Attempting to send email to support team via SendGrid...');
-        
-        // Send email to support team
+
         const supportEmailHtml = `
             <h2>New Support Request</h2>
             <p><strong>Name:</strong> ${name}</p>
@@ -31,11 +27,7 @@ const sendSupportRequest = async (name, email, subject, message, attachment = nu
             html: supportEmailHtml,
         });
         
-        console.log('Support email sent successfully');
-
-        console.log('Attempting to send confirmation email to user...');
         
-        // Send confirmation email to user
         const userEmailHtml = `
             <h2>Your support request has been received</h2>
             <p>Hi ${name},</p>

@@ -49,7 +49,6 @@ router.get("/all", authenticateToken, async (req, res) => {
         });
 
     } catch (err) {
-        console.error("GetAllComplaints error:", err);
         res.status(500).json({
             success: false,
             error: "Failed to fetch complaints",
@@ -71,7 +70,6 @@ router.get("/user/:id", authenticateToken, async (req, res) => {
             ...data,
         });
     } catch (err) {
-        console.error("GetComplaintsByUserId error:", err);
         res.status(500).json({
             success: false,
             error: "Failed to fetch user complaints",
@@ -139,7 +137,6 @@ router.post(
             });
 
         } catch (err) {
-            console.error("CreateComplaint error:", err);
             res.status(500).json({
                 success: false,
                 error: "Failed to create complaint",
@@ -179,7 +176,6 @@ router.post("/report", authenticateToken, async (req, res) => {
         });
 
     } catch (err) {
-        console.error("ReportComplaint error:", err.message);
         res.status(400).json({
             success: false,
             error: err.message,
@@ -225,7 +221,6 @@ router.post(
             });
 
         } catch (err) {
-            console.error("ResolveComplaint error:", err.message);
             res.status(400).json({
                 success: false,
                 error: err.message,
@@ -256,7 +251,6 @@ router.delete("/:complaintId", authenticateToken, async (req, res) => {
         });
 
     } catch (err) {
-        console.error("DeleteComplaint error:", err.message);
         const status = err.message.includes("not authorized") ? 403
             : err.message.includes("not found") ? 404
                 : 400;

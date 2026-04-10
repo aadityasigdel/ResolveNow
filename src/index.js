@@ -29,12 +29,8 @@ const io = new Server(server, {
 app.set("io", io);
 
 io.on("connection", (socket) => {
-  console.log("User connected:", socket.id);
-
 
   socket.on("join", (userId) => {
-    socket.join(userId);
-    console.log("User joined room:", userId);
   });
 
   socket.on("join-conversation", (conversationId) => {
@@ -57,7 +53,6 @@ io.on("connection", (socket) => {
 
 
   socket.on("disconnect", () => {
-    console.log("User disconnected:", socket.id);
   });
 });
 
@@ -99,8 +94,6 @@ app.use((err, req, res, next) => {
     });
   }
 
- 
-  console.error("Internal Server Error:", err);
   return res.status(500).json({
     success: false,
     message: "An internal server error occurred",
@@ -111,12 +104,6 @@ app.use((err, req, res, next) => {
 
 const PORT = process.env.PORT || 3000;
 server.listen(PORT, () => {
-  console.log(`Server running on port ${PORT}`);
 
   // Test SendGrid API configuration
-  if (process.env.SENDGRID_API_KEY) {
-    console.log("SendGrid API Key is configured");
-  } else {
-    console.error("WARNING: SENDGRID_API_KEY is missing!");
-  }
 });
