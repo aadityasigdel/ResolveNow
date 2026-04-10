@@ -1,9 +1,10 @@
-import React, { useState, useRef, useEffect } from "react";
+import { useEffect, useRef, useState } from "react";
+import { FaBuilding, FaCrown, FaEllipsisV, FaUser } from "react-icons/fa";
 
 const ROLES = [
-    { key: "admin", label: "Admin", icon: "👑", desc: "Full system access", color: "purple" },
-    { key: "organization", label: "Organization", icon: "🏢", desc: "Post and manage events", color: "green" },
-    { key: "user", label: "User", icon: "👤", desc: "Browse and attend events", color: "blue" },
+    { key: "admin", label: "Admin", icon: FaCrown, desc: "Full system access", color: "purple" },
+    { key: "organization", label: "Organization", icon: FaBuilding, desc: "Post and manage events", color: "green" },
+    { key: "user", label: "User", icon: FaUser, desc: "Browse and attend events", color: "blue" },
 ];
 
 export default function RoleButton({ user, onSwitch, disabled }) {
@@ -36,7 +37,7 @@ export default function RoleButton({ user, onSwitch, disabled }) {
                 disabled={disabled}
                 className="p-2 bg-gray-700 text-white rounded-full hover:bg-gray-600 disabled:opacity-50 transition-colors w-10 h-10 flex items-center justify-center"
             >
-                ⋮
+                <FaEllipsisV />
             </button>
 
            
@@ -58,7 +59,9 @@ export default function RoleButton({ user, onSwitch, disabled }) {
                                         isCurrent ? `bg-${role.color}-900/30` : ""
                                     }`}
                                 >
-                                    <span className="text-lg">{role.icon}</span>
+                                    <span className="text-lg">
+                                        <role.icon />
+                                    </span>
                                     <div className="flex-1">
                                         <div className={`font-medium ${isCurrent ? `text-${role.color}-300` : "text-gray-200"}`}>
                                             {role.label}

@@ -2,13 +2,13 @@ import { Image, Send, X } from "lucide-react";
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { FaComments } from "react-icons/fa";
 import { useSelector } from "react-redux";
+import useFetchData from "../../../hooks/FetchData";
+import usePostData from "../../../hooks/PostData";
 import Navbar from "../../../widgets/navigation/Navbar";
-import ChatSidebar from "../ui/ChatSidebar";
 import { useChatConversations } from "../hooks/useChatConversations";
 import { useChatMessages } from "../hooks/useChatMessages";
 import { useChatSocket } from "../hooks/useChatSocket";
-import useFetchData from "../../../hooks/FetchData";
-import usePostData from "../../../hooks/PostData";
+import ChatSidebar from "../ui/ChatSidebar";
 
 export default function Chat() {
     const token = useSelector((s) => s.auth.token);

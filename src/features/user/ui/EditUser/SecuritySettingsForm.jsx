@@ -1,9 +1,9 @@
 import { Eye, EyeOff, Save } from "lucide-react";
 import { useEffect, useState } from "react";
 import { toast } from "react-hot-toast";
+import usePutData from "../../../../hooks/PutData.js";
 import Button from "../../../../shared/ui/Button";
 import InputField from "../../../../shared/ui/InputField";
-import usePutData from "../../../../hooks/PutData.js";
 
 export default function SecuritySettingsForm({ token }) {
     const { putData, loading: passwordLoading, responseError, result: updateResult } = usePutData();

@@ -7,9 +7,9 @@ import {
     FiX,
 } from "react-icons/fi";
 import { useSelector } from "react-redux";
+import useFetchData from "../../../hooks/FetchData.js";
 import Navbar from "../../../widgets/navigation/Navbar";
 import MapContainer from "../ui/Map/MapContainer";
-import useFetchData from "../../../hooks/FetchData.js";
 
 export default function MapPage() {
     const token = useSelector((state) => state.auth.token);

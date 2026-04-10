@@ -1,6 +1,6 @@
 import { Save } from "lucide-react";
-import InputField from "../../../../shared/ui/InputField";
 import Button from "../../../../shared/ui/Button";
+import InputField from "../../../../shared/ui/InputField";
 
 export default function GeneralInfoForm({ 
     formData, 

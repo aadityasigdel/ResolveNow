@@ -1,4 +1,5 @@
 import { useEffect, useState } from "react";
+import { FaCheckCircle } from "react-icons/fa";
 import { useSelector } from "react-redux";
 import useFetchData from "../../../hooks/FetchData";
 import usePostData from "../../../hooks/PostData";
@@ -75,7 +76,7 @@ export default function ReportModal({ isOpen, onClose, complaintId }) {
                 {success ? (
                     <div className="text-center py-6">
                         <div className="w-16 h-16 bg-green-500/20 rounded-full flex items-center justify-center mx-auto mb-4">
-                            <span className="text-green-500 text-3xl">✓</span>
+                            <FaCheckCircle className="text-green-500 text-3xl" />
                         </div>
                         <p className="text-green-400 font-semibold">
                             Reported successfully!

@@ -8,11 +8,11 @@ import {
 import { useEffect, useState } from "react";
 import { toast } from "react-hot-toast";
 import { useSelector } from "react-redux";
-import Sidebar from "../../../shared/ui/Sidebar";
 import SIDEBAR_MENU from "../../../constants/AdminMenu";
 import useDeleteData from "../../../hooks/DeleteData";
 import useFetchData from "../../../hooks/FetchData";
 import usePostData from "../../../hooks/PostData";
+import Sidebar from "../../../shared/ui/Sidebar";
 
 import ReportGeneratorCard from "../ui/AdminLayout/Analytics/ReportGeneratorCard";
 import SnapshotGrid from "../ui/AdminLayout/Analytics/SnapshotGrid";
@@ -75,7 +75,7 @@ export default function Analytics() {
                 token,
             );
 
-            setSuccessMessage("Report generated successfully ✅");
+            setSuccessMessage("Report generated successfully");
             setTimeout(() => setSuccessMessage(""), 3000);
         } catch (err) {
             console.error("Generate failed:", err);

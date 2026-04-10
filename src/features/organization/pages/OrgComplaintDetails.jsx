@@ -3,13 +3,14 @@ import {
     FiAlertCircle,
     FiArrowLeft,
     FiCheckCircle,
+    FiX,
     FiXCircle,
 } from "react-icons/fi";
 import { useSelector } from "react-redux";
 import { useNavigate, useParams } from "react-router-dom";
-import Navbar from "../../../widgets/navigation/Navbar";
 import useFetchData from "../../../hooks/FetchData";
 import usePostData from "../../../hooks/PostData";
+import Navbar from "../../../widgets/navigation/Navbar";
 
 const API_URL = import.meta.env.VITE_API_BASE_URL + "";
 
@@ -269,7 +270,7 @@ export default function OrgComplaintDetails() {
                             onClick={() => setActionFeedback(null)}
                             className="ml-auto text-xs opacity-60 hover:opacity-100"
                         >
-                            ✕
+                            <FiX />
                         </button>
                     </div>
                 )}

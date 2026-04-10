@@ -433,7 +433,7 @@ const PostCard = React.memo(function PostCard({
                                 onClick={() => setShowComments(false)}
                                 className="w-8 h-8 flex items-center justify-center rounded-full hover:bg-white/10 text-gray-400 hover:text-white transition-colors"
                             >
-                                ✕
+                                <FaTimes />
                             </button>
                         </div>
 

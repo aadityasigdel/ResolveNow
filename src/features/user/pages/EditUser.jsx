@@ -2,12 +2,12 @@ import { UserCircle } from "lucide-react";
 import { useEffect, useState } from "react";
 import { useDispatch, useSelector } from "react-redux";
 import { useNavigate } from "react-router-dom";
+import { loginSuccess } from "../../../app/store/AuthSlice";
+import useFetchData from "../../../hooks/FetchData.js";
+import usePutData from "../../../hooks/PutData.js";
 import AvatarUpload from "../ui/EditUser/AvatarUpload";
 import GeneralInfoForm from "../ui/EditUser/GeneralInfoForm";
 import SecuritySettingsForm from "../ui/EditUser/SecuritySettingsForm";
-import useFetchData from "../../../hooks/FetchData.js";
-import usePutData from "../../../hooks/PutData.js";
-import { loginSuccess } from "../../../app/store/AuthSlice";
 
 export default function EditUser() {
     const token = useSelector((state) => state.auth.token);

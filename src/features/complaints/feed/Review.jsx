@@ -1,5 +1,5 @@
 import { useEffect, useRef, useState } from "react";
-import { FaCheck } from "react-icons/fa";
+import { FaBuilding, FaCheck, FaCheckCircle, FaComments } from "react-icons/fa";
 import { IoIosWarning } from "react-icons/io";
 import { IoStar, IoStarOutline } from "react-icons/io5";
 import { useSelector } from "react-redux";
@@ -140,7 +140,7 @@ export default function Review({ complaintId, onReviewSuccess, onLoadReviewCount
                     <div className="flex items-center justify-between mb-4">
                         <div className="flex items-center gap-3">
                             <span className="p-2 bg-blue-500/20 rounded-lg">
-                                🏢
+                                <FaBuilding />
                             </span>
                             <div>
                                 <h4 className="text-white font-bold">
@@ -196,7 +196,7 @@ export default function Review({ complaintId, onReviewSuccess, onLoadReviewCount
                             </div>
                             <div className="bg-emerald-500/10 border border-emerald-500/20 p-4 rounded-xl">
                                 <p className="text-emerald-300 text-sm font-medium flex items-center gap-2">
-                                    ✓ This complaint has been officially
+                                    <FaCheckCircle /> This complaint has been officially
                                     resolved with visual proof.
                                 </p>
                             </div>
@@ -244,7 +244,7 @@ export default function Review({ complaintId, onReviewSuccess, onLoadReviewCount
                                     : "text-gray-500 hover:text-gray-400"
                             }`}
                         >
-                            ★
+                            {rating >= star ? <IoStar /> : <IoStarOutline />}
                         </button>
                     ))}
                     <span className="ml-2 text-white font-medium">
@@ -280,7 +280,9 @@ export default function Review({ complaintId, onReviewSuccess, onLoadReviewCount
 
             {reviews.length === 0 && !loading && (
                 <div className="text-center py-12 text-gray-400">
-                    <div className="text-6xl mb-4">💬</div>
+                    <div className="text-6xl mb-4 flex justify-center">
+                        <FaComments />
+                    </div>
                     No reviews yet
                 </div>
             )}

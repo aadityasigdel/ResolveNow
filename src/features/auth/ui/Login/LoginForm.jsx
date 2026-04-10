@@ -3,17 +3,17 @@ import { toast } from "react-hot-toast";
 import { FaEnvelope, FaLock } from "react-icons/fa";
 import { useDispatch, useSelector } from "react-redux";
 import { useLocation, useNavigate } from "react-router-dom";
-import Button from "../../../../shared/ui/Button";
-import Checkbox from "../../../../shared/ui/Checkbox";
-import Divider from "../../../../shared/ui/Divider";
-import InputField from "../../../../shared/ui/InputField";
-import useDynamicFetchData from "../../../../hooks/DynamicFetchData.js";
-import usePostData from "../../../../hooks/PostData.js";
 import {
     loginFailure,
     loginStart,
     loginSuccess,
 } from "../../../../app/store/AuthSlice";
+import useDynamicFetchData from "../../../../hooks/DynamicFetchData.js";
+import usePostData from "../../../../hooks/PostData.js";
+import Button from "../../../../shared/ui/Button";
+import Checkbox from "../../../../shared/ui/Checkbox";
+import Divider from "../../../../shared/ui/Divider";
+import InputField from "../../../../shared/ui/InputField";
 import AuthHeader from "./AuthHeader";
 import SocialLogin from "./SocialLogin";
 
@@ -195,7 +195,10 @@ const LoginForm = () => {
                 {isUnverified && (
                     <div className="mt-4 p-4 bg-yellow-500/10 border border-yellow-500/30 rounded-xl text-center">
                         <p className="text-yellow-300 text-sm mb-3">
-                            📧 Please verify your email before logging in.
+                            <span className="inline-flex items-center gap-2">
+                                <FaEnvelope />
+                                Please verify your email before logging in.
+                            </span>
                         </p>
                         <button
                             type="button"
