@@ -36,7 +36,7 @@ export default function Trending() {
                 token,
             );
         }
-    }, [token, page, hasMore]);
+    }, [token, page, hasMore, fetchData]);
 
     useEffect(() => {
         if (!response?.data) return;
@@ -108,7 +108,7 @@ export default function Trending() {
     useEffect(() => {
         if (!token || allPosts.length === 0) return;
 
-        const postsToFetch = allPosts.filter((p) => p.feedback_count === 0);
+        const postsToFetch = allPosts.filter((p) => !p.feedback_count || p.feedback_count === 0);
         if (postsToFetch.length === 0) return;
 
         const fetchReviewCounts = async () => {
@@ -118,16 +118,15 @@ export default function Trending() {
                 await Promise.all(
                     postsToFetch.map((post) =>
                         fetch(
-                            `${import.meta.env.VITE_API_BASE_URL}/api/review/${post.complaint_id}?page=1&limit=1`,
+                            `${import.meta.env.VITE_API_BASE_URL}/api/review/${post.complaint_id}?page=1&limit=100`,
                             {
                                 headers: { Authorization: `Bearer ${token}` },
                             },
                         )
                             .then((res) => res.json())
                             .then((data) => {
-                                if (data.success) {
-                                    const totalCount =
-                                        data.total || data.data?.length || 0;
+                                if (data.success && Array.isArray(data.data)) {
+                                    const totalCount = data.total ?? data.data.length ?? 0;
                                     countMap[post.complaint_id] = totalCount;
                                 }
                             })
@@ -135,17 +134,19 @@ export default function Trending() {
                     ),
                 );
 
-                setAllPosts((prev) =>
-                    prev.map((post) => {
-                        if (post.complaint_id in countMap) {
-                            return {
-                                ...post,
-                                feedback_count: countMap[post.complaint_id],
-                            };
-                        }
-                        return post;
-                    }),
-                );
+                if (Object.keys(countMap).length > 0) {
+                    setAllPosts((prev) =>
+                        prev.map((post) => {
+                            if (post.complaint_id in countMap) {
+                                return {
+                                    ...post,
+                                    feedback_count: countMap[post.complaint_id],
+                                };
+                            }
+                            return post;
+                        }),
+                    );
+                }
             } catch (error) {}
         };
 
