@@ -96,6 +96,36 @@ export default function Analytics() {
         URL.revokeObjectURL(url);
     };
 
+    const downloadPDFSnapshot = async (snapshot) => {
+        try {
+            const response = await fetch(
+                `${import.meta.env.VITE_API_BASE_URL}/admin/reports/snapshots/${snapshot.snapshot_id}/pdf`,
+                {
+                    method: 'GET',
+                    headers: {
+                        'Authorization': `Bearer ${token}`
+                    }
+                }
+            );
+
+            if (!response.ok) {
+                throw new Error('Failed to download PDF');
+            }
+
+            const blob = await response.blob();
+            const url = URL.createObjectURL(blob);
+            const a = document.createElement("a");
+            a.href = url;
+            a.download = `report_${snapshot.snapshot_id}_${new Date().getTime()}.pdf`;
+            a.click();
+            URL.revokeObjectURL(url);
+            toast.success("PDF downloaded successfully!");
+        } catch (error) {
+            console.error('PDF download error:', error);
+            toast.error("Failed to download PDF");
+        }
+    };
+
     const deleteSnapshot = async (id) => {
         if (!window.confirm("Are you sure you want to delete this report snapshot?")) {
             return;
@@ -162,6 +192,7 @@ export default function Analytics() {
                             reportTypes={reportTypes}
                             setSelectedReport={setSelectedReport}
                             downloadSnapshot={downloadSnapshot}
+                            downloadPDFSnapshot={downloadPDFSnapshot}
                             onDelete={deleteSnapshot}
                         />
                     )}

@@ -1,9 +1,10 @@
-import { FileText, Download, Calendar, Trash2 } from "lucide-react";
+import { Calendar, Download, FileText, Trash2 } from "lucide-react";
 
 export default function SnapshotGrid({
     snapshots,
     reportTypes,
     downloadSnapshot,
+    downloadPDFSnapshot,
     onDelete,
 }) {
     if (!snapshots.length) {
@@ -154,13 +155,22 @@ export default function SnapshotGrid({
                             )}
                         </div>
 
-                        <button
-                            onClick={() => downloadSnapshot(s)}
-                            className="w-full bg-white/5 hover:bg-white/10 rounded-lg text-xs py-2 flex items-center justify-center gap-2 transition"
-                        >
-                            <Download className="h-3 w-3" />
-                            Download
-                        </button>
+                        <div className="flex gap-2">
+                            <button
+                                onClick={() => downloadSnapshot(s)}
+                                className="flex-1 bg-white/5 hover:bg-white/10 rounded-lg text-xs py-2 flex items-center justify-center gap-2 transition"
+                            >
+                                <Download className="h-3 w-3" />
+                                JSON
+                            </button>
+                            <button
+                                onClick={() => downloadPDFSnapshot(s)}
+                                className="flex-1 bg-blue-500/20 hover:bg-blue-500/30 rounded-lg text-xs py-2 flex items-center justify-center gap-2 transition text-blue-400"
+                            >
+                                <Download className="h-3 w-3" />
+                                PDF
+                            </button>
+                        </div>
                     </div>
                 );
             })}
