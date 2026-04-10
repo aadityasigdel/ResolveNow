@@ -265,7 +265,7 @@ export default function Trending() {
                                 onClick={() =>
                                     setSearchAllComplaints((prev) => !prev)
                                 }
-                                className={`relative h-6 w-11 rounded-full border transition-colors duration-200 focus:outline-none focus:ring-2 focus:ring-blue-400/60 ${
+                                className={`relative h-6 w-11 rounded-full border transition-colors duration-200 focus:outline-none focus:ring-2 focus:ring-blue-400/60 translate-x-10 ${
                                     searchAllComplaints
                                         ? "bg-blue-600 border-blue-500"
                                         : "bg-slate-700 border-slate-600"
@@ -274,8 +274,8 @@ export default function Trending() {
                                 <span
                                     className={`absolute top-0.5 h-5 w-5 rounded-full bg-white shadow transition-transform duration-200 ${
                                         searchAllComplaints
-                                            ? "translate-x-10"
-                                            : "translate-x-5"
+                                            ? "translate-x-5"
+                                            : "translate-x-1"
                                     }`}
                                 />
                             </button>
