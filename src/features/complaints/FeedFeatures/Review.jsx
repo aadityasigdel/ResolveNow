@@ -2,6 +2,9 @@ import { useEffect, useRef, useState } from "react";
 import { useSelector } from "react-redux";
 import useFetchData from "../../../hooks/FetchData";
 import usePostData from "../../../hooks/PostData";
+import { FaCheck } from "react-icons/fa";
+import { IoIosWarning } from "react-icons/io";
+import { IoStarOutline, IoStar } from "react-icons/io5";
 
 export default function Review({ complaintId, onReviewSuccess }) {
     const token = useSelector((state) => state.auth.token);
@@ -24,7 +27,6 @@ export default function Review({ complaintId, onReviewSuccess }) {
     const [comment, setComment] = useState("");
     const [report, setReport] = useState(null);
 
-   
     useEffect(() => {
         if (!complaintId) return;
         setReviews([]);
@@ -33,7 +35,6 @@ export default function Review({ complaintId, onReviewSuccess }) {
         setReport(null);
     }, [complaintId]);
 
-  
     useEffect(() => {
         if (!complaintId || !hasMore) return;
 
@@ -42,7 +43,6 @@ export default function Review({ complaintId, onReviewSuccess }) {
             token,
         );
     }, [complaintId, page]);
-
 
     useEffect(() => {
         if (!result?.success) return;
@@ -63,7 +63,6 @@ export default function Review({ complaintId, onReviewSuccess }) {
         if (result.data.length < LIMIT) setHasMore(false);
     }, [result]);
 
-    
     const handleSubmit = async (e) => {
         e.preventDefault();
         if (!comment.trim()) return;
@@ -94,10 +93,10 @@ export default function Review({ complaintId, onReviewSuccess }) {
                         prev.map((r) =>
                             r.feedback_id === tempId
                                 ? {
-                                    ...data,
-                                    name: "You",
-                                    avatar: "/default-avatar.png",
-                                }
+                                      ...data,
+                                      name: "You",
+                                      avatar: "/default-avatar.png",
+                                  }
                                 : r,
                         ),
                     );
@@ -118,7 +117,6 @@ export default function Review({ complaintId, onReviewSuccess }) {
 
     return (
         <div className="space-y-6">
-
             <div className="flex items-center justify-between">
                 <h3 className="text-transparent bg-clip-text bg-gradient-to-r from-blue-400 to-purple-400 text-lg font-bold">
                     Community Reviews
@@ -129,7 +127,6 @@ export default function Review({ complaintId, onReviewSuccess }) {
                 </span>
             </div>
 
-        
             {report && (
                 <div className="bg-gradient-to-br from-[#1B1C4A] to-[#252a6b] p-6 rounded-2xl shadow-xl border border-white/10 animate-in fade-in slide-in-from-top-4 duration-500">
                     <div className="flex items-center justify-between mb-4">
@@ -151,12 +148,15 @@ export default function Review({ complaintId, onReviewSuccess }) {
                             className={`text-xs px-3 py-1 rounded-full font-bold uppercase tracking-wider ${
                                 report.report_status === "Declined"
                                     ? "bg-red-500/10 text-red-400 border border-red-500/20"
-                                    : report.report_status === "Resolved" || report.img_proof
+                                    : report.report_status === "Resolved" ||
+                                        report.img_proof
                                       ? "bg-emerald-500/10 text-emerald-400 border border-emerald-500/20"
                                       : "bg-blue-500/10 text-blue-400 border border-blue-500/20"
                             }`}
                         >
-                            {report.img_proof ? "Resolved" : report.report_status}
+                            {report.img_proof
+                                ? "Resolved"
+                                : report.report_status}
                         </span>
                     </div>
 
@@ -166,7 +166,10 @@ export default function Review({ complaintId, onReviewSuccess }) {
                                 <span className="font-bold text-red-400 not-italic block mb-1">
                                     Decline Message:
                                 </span>
-                                "{report.decline_message || "No reason provided."}"
+                                "
+                                {report.decline_message ||
+                                    "No reason provided."}
+                                "
                             </p>
                         </div>
                     ) : report.img_proof ? (
@@ -185,24 +188,27 @@ export default function Review({ complaintId, onReviewSuccess }) {
                             </div>
                             <div className="bg-emerald-500/10 border border-emerald-500/20 p-4 rounded-xl">
                                 <p className="text-emerald-300 text-sm font-medium flex items-center gap-2">
-                                    ✓ This complaint has been officially resolved with visual proof.
+                                    ✓ This complaint has been officially
+                                    resolved with visual proof.
                                 </p>
                             </div>
                         </div>
                     ) : (
                         <div className="bg-blue-500/10 border border-blue-500/20 p-4 rounded-xl">
-                             <p className="text-blue-300 text-sm font-medium italic">
-                                This complaint is currently being looked into by the organization.
+                            <p className="text-blue-300 text-sm font-medium italic">
+                                <FaCheck /> This complaint is currently being
+                                looked into by the organization.
                             </p>
                         </div>
                     )}
                 </div>
             )}
 
-       
             {(responseError || postError) && (
                 <div className="bg-red-900/20 border-l-4 border-red-500 text-red-400 p-4 rounded-lg flex gap-3">
-                    <span>⚠️</span>
+                    <span>
+                        <IoIosWarning />
+                    </span>
                     <p className="text-sm flex-1">
                         {responseError || postError}
                     </p>
@@ -214,7 +220,6 @@ export default function Review({ complaintId, onReviewSuccess }) {
                 onSubmit={handleSubmit}
                 className="bg-gradient-to-br from-[#1B1C4A] to-[#25267a] p-6 rounded-2xl shadow-xl border border-[#2A2B6B]"
             >
-             
                 <label className="block text-gray-300 text-sm font-medium mb-2">
                     Your Rating
                 </label>
@@ -225,10 +230,11 @@ export default function Review({ complaintId, onReviewSuccess }) {
                             type="button"
                             onClick={() => setRating(star)}
                             disabled={posting}
-                            className={`p-2 rounded-lg transition-all ${rating >= star
+                            className={`p-2 rounded-lg transition-all ${
+                                rating >= star
                                     ? "text-yellow-400 scale-110"
                                     : "text-gray-500 hover:text-gray-400"
-                                }`}
+                            }`}
                         >
                             ★
                         </button>
@@ -238,7 +244,6 @@ export default function Review({ complaintId, onReviewSuccess }) {
                     </span>
                 </div>
 
-               
                 <div className="relative">
                     <textarea
                         value={comment}
@@ -265,7 +270,6 @@ export default function Review({ complaintId, onReviewSuccess }) {
                 </div>
             </form>
 
-       
             {reviews.length === 0 && !loading && (
                 <div className="text-center py-12 text-gray-400">
                     <div className="text-6xl mb-4">💬</div>
@@ -273,13 +277,13 @@ export default function Review({ complaintId, onReviewSuccess }) {
                 </div>
             )}
 
-           
             <div className="space-y-4">
                 {reviews.map((r, index) => (
                     <div
                         key={r.feedback_id}
-                        className={`bg-[#1B1C4A] p-5 rounded-xl border border-[#2A2B6B] transition-all ${r.isTemp ? "opacity-60" : ""
-                            }`}
+                        className={`bg-[#1B1C4A] p-5 rounded-xl border border-[#2A2B6B] transition-all ${
+                            r.isTemp ? "opacity-60" : ""
+                        }`}
                         style={{
                             animationDelay: `${index * 100}ms`,
                             animation: "fadeIn 0.5s ease-out forwards",
@@ -287,7 +291,13 @@ export default function Review({ complaintId, onReviewSuccess }) {
                     >
                         <div className="flex gap-4">
                             <img
-                                src={r.avatar ? (r.avatar.startsWith('data:') ? r.avatar : `data:image/png;base64,${r.avatar}`) : "/default-avatar.png"}
+                                src={
+                                    r.avatar
+                                        ? r.avatar.startsWith("data:")
+                                            ? r.avatar
+                                            : `data:image/png;base64,${r.avatar}`
+                                        : "/default-avatar.png"
+                                }
                                 alt={r.name}
                                 className="w-10 h-10 rounded-full border-2 border-[#2A2B6B]"
                             />
@@ -305,9 +315,19 @@ export default function Review({ complaintId, onReviewSuccess }) {
                                 </div>
 
                                 {r.rating && (
-                                    <div className="text-yellow-400 text-sm mb-2">
-                                        {"★".repeat(r.rating)}
-                                        {"☆".repeat(5 - r.rating)}
+                                    <div className="text-yellow-400 text-sm mb-2 flex items-center">
+                                        {[...Array(r.rating)].map((_, i) => (
+                                            <IoStar key={`filled-${i}`} />
+                                        ))}
+
+                                        {[...Array(5 - r.rating)].map(
+                                            (_, i) => (
+                                                <IoStarOutline
+                                                    key={`empty-${i}`}
+                                                />
+                                            ),
+                                        )}
+
                                         <span className="ml-1 text-gray-400 text-xs">
                                             ({r.rating}/5)
                                         </span>
@@ -323,7 +343,6 @@ export default function Review({ complaintId, onReviewSuccess }) {
                 ))}
             </div>
 
-    
             {loading && (
                 <div className="text-center py-6 text-gray-400">
                     Loading reviews...
