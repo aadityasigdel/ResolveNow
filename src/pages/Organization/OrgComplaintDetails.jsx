@@ -1,12 +1,12 @@
 import { useEffect, useState } from "react";
-import { useParams, useNavigate } from "react-router-dom";
-import { useSelector } from "react-redux";
 import {
+    FiAlertCircle,
     FiArrowLeft,
     FiCheckCircle,
     FiXCircle,
-    FiAlertCircle,
 } from "react-icons/fi";
+import { useSelector } from "react-redux";
+import { useNavigate, useParams } from "react-router-dom";
 import Navbar from "../../components/layout/Navbar";
 import useFetchData from "../../hooks/FetchData";
 import usePostData from "../../hooks/PostData";
@@ -362,6 +362,21 @@ export default function OrgComplaintDetails() {
                                 {complaint.description}
                             </p>
                         </div>
+
+                        {complaint.img_proof_base64 && (
+                            <div className="bg-[#1B1C4A]/60 rounded-2xl border border-white/10 p-6">
+                                <h2 className="text-sm font-semibold text-gray-400 uppercase tracking-wide mb-4">
+                                    Image Evidence
+                                </h2>
+                                <div className="flex justify-center">
+                                    <img 
+                                        src={`data:image/jpeg;base64,${complaint.img_proof_base64}`}
+                                        alt="Complaint Evidence"
+                                        className="max-w-full max-h-96 rounded-lg object-cover border border-white/10"
+                                    />
+                                </div>
+                            </div>
+                        )}
 
                         {complaint.address && (
                             <div className="bg-[#1B1C4A]/60 rounded-2xl border border-white/10 p-6">
