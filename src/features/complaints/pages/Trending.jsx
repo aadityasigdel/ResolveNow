@@ -265,19 +265,13 @@ export default function Trending() {
                                 onClick={() =>
                                     setSearchAllComplaints((prev) => !prev)
                                 }
-                                className={`relative h-6 w-11 overflow-hidden rounded-full border transition-colors duration-200 focus:outline-none focus:ring-2 focus:ring-blue-400/60 ${
+                                className={`flex h-6 w-11 items-center rounded-full border p-0.5 transition-colors duration-200 focus:outline-none focus:ring-2 focus:ring-blue-400/60 ${
                                     searchAllComplaints
-                                        ? "bg-blue-600 border-blue-500"
-                                        : "bg-slate-700 border-slate-600"
+                                        ? "justify-end bg-blue-600 border-blue-500"
+                                        : "justify-start bg-slate-700 border-slate-600"
                                 }`}
                             >
-                                <span
-                                    className={`absolute top-0.5 h-5 w-5 rounded-full bg-white shadow transition-transform duration-200 ${
-                                        searchAllComplaints
-                                            ? "translate-x-5"
-                                            : "translate-x-1"
-                                    }`}
-                                />
+                                <span className="h-5 w-5 rounded-full bg-white shadow" />
                             </button>
                             Search in all complaints
                         </label>
