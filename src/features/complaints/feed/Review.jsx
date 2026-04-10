@@ -66,7 +66,7 @@ export default function Review({ complaintId, onReviewSuccess, onLoadReviewCount
         
         // Always call callback with actual review count
         if (onLoadReviewCount && page === 1) {
-            const totalCount = result.total || result.data.length;
+            const totalCount = result.total ?? result.count ?? result.data.length;
             onLoadReviewCount(complaintId, totalCount);
         }
     }, [result, page, complaintId, onLoadReviewCount]);
@@ -91,34 +91,32 @@ export default function Review({ complaintId, onReviewSuccess, onLoadReviewCount
         setComment("");
         setRating(5);
 
-        await postData(
+        const response = await postData(
             `${API}/api/review/${complaintId}`,
             { rating, comment },
             token,
-            {
-                onSuccess: (data) => {
-                    setReviews((prev) =>
-                        prev.map((r) =>
-                            r.feedback_id === tempId
-                                ? {
-                                      ...data,
-                                      name: "You",
-                                      avatar: "/default-avatar.png",
-                                  }
-                                : r,
-                        ),
-                    );
-                    if (onReviewSuccess) {
-                        onReviewSuccess(complaintId);
-                    }
-                },
-                onError: () => {
-                    setReviews((prev) =>
-                        prev.filter((r) => r.feedback_id !== tempId),
-                    );
-                },
-            },
         );
+
+        if (response?.success && response?.data) {
+            setReviews((prev) =>
+                prev.map((r) =>
+                    r.feedback_id === tempId
+                        ? {
+                              ...response.data,
+                              name: "You",
+                              avatar: "/default-avatar.png",
+                          }
+                        : r,
+                ),
+            );
+
+            if (onReviewSuccess) {
+                onReviewSuccess(complaintId);
+            }
+            return;
+        }
+
+        setReviews((prev) => prev.filter((r) => r.feedback_id !== tempId));
     };
 
     const handleLoadMore = () => setPage((p) => p + 1);

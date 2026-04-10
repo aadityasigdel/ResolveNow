@@ -3,12 +3,12 @@ import { CiShare2 } from "react-icons/ci";
 import { FaPlus } from "react-icons/fa";
 import { useSelector } from "react-redux";
 import { useNavigate } from "react-router-dom";
-import Navbar from "../../../widgets/navigation/Navbar";
+import useFetchData from "../../../hooks/DynamicFetchData.js";
 import SkeletonLoader from "../../../shared/ui/SkeletonLoader";
+import { timeAgo } from "../../../utils/timeAgo";
+import Navbar from "../../../widgets/navigation/Navbar";
 import Sidebar from "../ui/Homepage/FriendsSidebar";
 import PostCard from "../ui/PostCard";
-import useFetchData from "../../../hooks/DynamicFetchData.js";
-import { timeAgo } from "../../../utils/timeAgo";
 
 export default function HomePage() {
     const navigate = useNavigate();
@@ -135,6 +135,26 @@ export default function HomePage() {
         );
     }, []);
 
+    const handleReviewSuccess = useCallback((complaintId) => {
+        setAllPosts((prev) =>
+            prev.map((post) =>
+                post.complaint_id === complaintId
+                    ? { ...post, feedback_count: (post.feedback_count || 0) + 1 }
+                    : post,
+            ),
+        );
+    }, []);
+
+    const handleLoadReviewCount = useCallback((complaintId, totalCount) => {
+        setAllPosts((prev) =>
+            prev.map((post) =>
+                post.complaint_id === complaintId
+                    ? { ...post, feedback_count: totalCount }
+                    : post,
+            ),
+        );
+    }, []);
+
     return (
         <div className="flex flex-col min-h-screen bg-gradient-to-b from-[#0B1026] via-[#0f142e] to-[#070a1a] text-white">
             <Navbar />
@@ -234,6 +254,8 @@ export default function HomePage() {
                                     status={complaint.status}
                                     hasImage={complaint.has_image}
                                     onVoteSuccess={handleVoteSuccess}
+                                    onReviewSuccess={handleReviewSuccess}
+                                    onLoadReviewCount={handleLoadReviewCount}
                                     showMenuOption={true}
                                     onDeleteSuccess={handleDeleteSuccess}
                                 />
