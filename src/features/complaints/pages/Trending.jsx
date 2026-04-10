@@ -21,6 +21,7 @@ export default function Trending() {
     const [allPosts, setAllPosts] = useState([]);
     const [hasMore, setHasMore] = useState(true);
     const [searchQuery, setSearchQuery] = useState("");
+    const [searchAllComplaints, setSearchAllComplaints] = useState(false);
 
     const [priority, setPriority] = useState("all");
     const [sortBy, setSortBy] = useState("none");
@@ -29,14 +30,34 @@ export default function Trending() {
     const [showFilters, setShowFilters] = useState(false);
     const [isRefreshing, setIsRefreshing] = useState(false);
 
+    const buildTrendingUrl = useCallback(
+        (currentPage) => {
+            const params = new URLSearchParams({
+                page: String(currentPage),
+                searchAll: String(searchAllComplaints),
+            });
+
+            const trimmedQuery = searchQuery.trim();
+            if (trimmedQuery) {
+                params.set("q", trimmedQuery);
+            }
+
+            return `${import.meta.env.VITE_API_BASE_URL}/api/trending?${params.toString()}`;
+        },
+        [searchQuery, searchAllComplaints],
+    );
+
+    useEffect(() => {
+        setAllPosts([]);
+        setPage(1);
+        setHasMore(true);
+    }, [searchQuery, searchAllComplaints]);
+
     useEffect(() => {
         if (token && hasMore) {
-            fetchData(
-                `${import.meta.env.VITE_API_BASE_URL}/api/trending?page=${page}`,
-                token,
-            );
+            fetchData(buildTrendingUrl(page), token);
         }
-    }, [token, page, hasMore, fetchData]);
+    }, [token, page, hasMore, fetchData, buildTrendingUrl]);
 
     useEffect(() => {
         if (!response?.data) return;
@@ -68,12 +89,9 @@ export default function Trending() {
         setPage(1);
         setHasMore(true);
         if (token) {
-            fetchData(
-                `${import.meta.env.VITE_API_BASE_URL}/api/trending?page=1`,
-                token,
-            );
+            fetchData(buildTrendingUrl(1), token);
         }
-    }, [token]);
+    }, [token, fetchData, buildTrendingUrl]);
 
     const handleVoteSuccess = useCallback((updatedData) => {
         setAllPosts((prev) =>
@@ -157,15 +175,6 @@ export default function Trending() {
     const filteredPosts = useMemo(() => {
         return allPosts
             .filter((post) => {
-                if (searchQuery.trim()) {
-                    const q = searchQuery.toLowerCase();
-                    const match =
-                        post.title?.toLowerCase().includes(q) ||
-                        post.description?.toLowerCase().includes(q) ||
-                        post.address?.toLowerCase().includes(q);
-                    if (!match) return false;
-                }
-
                 if (priority !== "all" && post.priority !== priority)
                     return false;
 
@@ -185,7 +194,7 @@ export default function Trending() {
                 }
                 return 0;
             });
-    }, [allPosts, searchQuery, priority, onlyCritical, sortBy]);
+    }, [allPosts, priority, onlyCritical, sortBy]);
 
     const formatDate = (d) => {
         const date = new Date(d);
@@ -247,6 +256,19 @@ export default function Trending() {
                         onChange={(e) => setSearchQuery(e.target.value)}
                         className="bg-[#1a2036]"
                     />
+                    <div className="mt-3">
+                        <label className="inline-flex items-center gap-2 text-sm text-gray-300">
+                            <input
+                                type="checkbox"
+                                checked={searchAllComplaints}
+                                onChange={(e) =>
+                                    setSearchAllComplaints(e.target.checked)
+                                }
+                                className="h-4 w-4 accent-blue-500"
+                            />
+                            Search in all posted complaints
+                        </label>
+                    </div>
                 </div>
 
                 <div className="bg-[#14184B]/50 rounded-xl border border-[#2d3748] p-4 mb-8">
@@ -292,6 +314,7 @@ export default function Trending() {
                                     setSortBy("none");
                                     setOnlyCritical(false);
                                     setSearchQuery("");
+                                    setSearchAllComplaints(false);
                                 }}
                                 className="border border-gray-500 text-gray-300 rounded-lg"
                             >
