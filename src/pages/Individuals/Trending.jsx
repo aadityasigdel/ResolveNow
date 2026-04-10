@@ -31,11 +31,13 @@ export default function Trending() {
 
     useEffect(() => {
         if (token && hasMore) {
-            fetchData(`${import.meta.env.VITE_API_BASE_URL}/api/trending?page=${page}`, token);
+            fetchData(
+                `${import.meta.env.VITE_API_BASE_URL}/api/trending?page=${page}`,
+                token,
+            );
         }
     }, [token, page, hasMore]);
 
-  
     useEffect(() => {
         if (!response?.data) return;
 
@@ -60,14 +62,16 @@ export default function Trending() {
         }
     }, [responseError]);
 
-    
     const handleRefresh = useCallback(() => {
         setIsRefreshing(true);
         setAllPosts([]);
         setPage(1);
         setHasMore(true);
         if (token) {
-            fetchData(`${import.meta.env.VITE_API_BASE_URL}/api/trending?page=1`, token);
+            fetchData(
+                `${import.meta.env.VITE_API_BASE_URL}/api/trending?page=1`,
+                token,
+            );
         }
     }, [token]);
 
@@ -100,6 +104,54 @@ export default function Trending() {
             ),
         );
     }, []);
+
+    useEffect(() => {
+        if (!token || allPosts.length === 0) return;
+
+        const postsToFetch = allPosts.filter((p) => p.feedback_count === 0);
+        if (postsToFetch.length === 0) return;
+
+        const fetchReviewCounts = async () => {
+            const countMap = {};
+
+            try {
+                await Promise.all(
+                    postsToFetch.map((post) =>
+                        fetch(
+                            `${import.meta.env.VITE_API_BASE_URL}/api/review/${post.complaint_id}?page=1&limit=1`,
+                            {
+                                headers: { Authorization: `Bearer ${token}` },
+                            },
+                        )
+                            .then((res) => res.json())
+                            .then((data) => {
+                                if (data.success) {
+                                    const totalCount =
+                                        data.total || data.data?.length || 0;
+                                    countMap[post.complaint_id] = totalCount;
+                                }
+                            })
+                            .catch(() => {}),
+                    ),
+                );
+
+                setAllPosts((prev) =>
+                    prev.map((post) => {
+                        if (post.complaint_id in countMap) {
+                            return {
+                                ...post,
+                                feedback_count: countMap[post.complaint_id],
+                            };
+                        }
+                        return post;
+                    }),
+                );
+            } catch (error) {}
+        };
+
+        const timer = setTimeout(fetchReviewCounts, 800);
+        return () => clearTimeout(timer);
+    }, [token, allPosts.length]);
 
     const filteredPosts = useMemo(() => {
         return allPosts
@@ -248,7 +300,6 @@ export default function Trending() {
                     )}
                 </div>
 
-               
                 <div className="grid grid-cols-1 lg:grid-cols-2 gap-6">
                     {filteredPosts.map((c) => (
                         <PostCard

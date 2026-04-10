@@ -52,11 +52,6 @@ export default function Review({ complaintId, onReviewSuccess, onLoadReviewCount
 
         setReviews((prev) => {
             if (page === 1) {
-                // Call callback with actual review count when first loading
-                if (onLoadReviewCount && result.data.length > 0) {
-                    const totalCount = result.total || result.data.length;
-                    onLoadReviewCount(complaintId, totalCount);
-                }
                 return result.data;
             }
 
@@ -68,6 +63,12 @@ export default function Review({ complaintId, onReviewSuccess, onLoadReviewCount
         });
 
         if (result.data.length < LIMIT) setHasMore(false);
+        
+        // Always call callback with actual review count
+        if (onLoadReviewCount && page === 1) {
+            const totalCount = result.total || result.data.length;
+            onLoadReviewCount(complaintId, totalCount);
+        }
     }, [result, page, complaintId, onLoadReviewCount]);
 
     const handleSubmit = async (e) => {
