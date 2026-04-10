@@ -1,24 +1,23 @@
 import { useEffect, useState } from "react";
+import { toast } from "react-hot-toast";
 import { useSelector } from "react-redux";
 import { useNavigate } from "react-router-dom";
 import usePostData from "../../../hooks/PostData.js";
 import Navbar from "../../../widgets/navigation/Navbar";
-import { toast } from "react-hot-toast";
 
 import {
-    FaCheckCircle,
-    FaExclamationTriangle,
-    FaSpinner,
-    FaUpload,
-    FaTimes,
-    FaCrosshairs,
-    FaRoad,
     FaBus,
-    FaLeaf,
-    FaShieldAlt,
-    FaStar,
-    FaHeartbeat,
+    FaCrosshairs,
+    FaExclamationTriangle,
     FaGraduationCap,
+    FaHeartbeat,
+    FaLeaf,
+    FaRoad,
+    FaShieldAlt,
+    FaSpinner,
+    FaStar,
+    FaTimes,
+    FaUpload
 } from "react-icons/fa";
 import { GiWaterTank } from "react-icons/gi";
 import { MdCleanHands } from "react-icons/md";
@@ -113,6 +112,10 @@ export default function ComplaintSubmit() {
             return toast.error("Please enter an address!");
         }
 
+        if (!form.img_proof) {
+            return toast.error("Please upload an image proof!");
+        }
+
         const formData = new FormData();
 
         formData.append("title", form.title.trim());
@@ -125,7 +128,7 @@ export default function ComplaintSubmit() {
 
         if (form.longitude) formData.append("longitude", form.longitude);
 
-        if (form.img_proof) formData.append("img_proof", form.img_proof);
+        formData.append("img_proof", form.img_proof);
 
         postData(import.meta.env.VITE_API_BASE_URL + "/api/complaint/create", formData, token);
     };
@@ -268,12 +271,16 @@ export default function ComplaintSubmit() {
                                 
                                 <div className="bg-[#14184B]/30 backdrop-blur-sm rounded-xl border border-[#2a3349] p-6">
                                     <h2 className="text-xs font-semibold text-gray-400 uppercase tracking-wider mb-4">
-                                        Image (Optional)
+                                        Image
+                                        <span className="text-red-400 ml-1">
+                                            *
+                                        </span>
                                     </h2>
 
                                     <input
                                         type="file"
                                         accept="image/*"
+                                        required
                                         onChange={(e) => {
                                             const file = e.target.files[0];
 
