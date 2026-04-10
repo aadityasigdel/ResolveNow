@@ -1,6 +1,13 @@
 const PDFDocument = require('pdfkit');
 const pool = require('../db');
 
+const PAGE = {
+    margin: 40,
+    width: 515,
+    minY: 40,
+    maxY: 770,
+};
+
 const normalizeSnapshotData = (snapshotData) => {
     if (snapshotData == null) return [];
 
@@ -23,6 +30,188 @@ const normalizeSnapshotData = (snapshotData) => {
     return [];
 };
 
+const formatDateValue = (value) => {
+    if (!value) return 'N/A';
+    const d = new Date(value);
+    if (Number.isNaN(d.getTime())) return String(value);
+    return d.toLocaleDateString();
+};
+
+const toLabel = (key) =>
+    String(key)
+        .replace(/_/g, ' ')
+        .replace(/\b\w/g, (ch) => ch.toUpperCase());
+
+const normalizeCellValue = (value) => {
+    if (value === null || value === undefined || value === '') return 'N/A';
+    if (typeof value === 'boolean') return value ? 'Yes' : 'No';
+    if (value instanceof Date) return formatDateValue(value);
+    if (typeof value === 'number') return Number.isInteger(value) ? String(value) : value.toFixed(2);
+    if (typeof value === 'object') {
+        try {
+            return JSON.stringify(value);
+        } catch {
+            return 'N/A';
+        }
+    }
+    return String(value);
+};
+
+const drawPageHeader = (doc, report) => {
+    const x = PAGE.margin;
+    const y = PAGE.margin;
+
+    doc.rect(x, y, PAGE.width, 70).fill('#0F1A49');
+
+    doc.fillColor('#FFFFFF')
+        .font('Helvetica-Bold')
+        .fontSize(21)
+        .text('ResolveNow Analytics Report', x + 16, y + 15, { width: PAGE.width - 32 });
+
+    doc.fillColor('#C7D2FE')
+        .font('Helvetica')
+        .fontSize(10)
+        .text(`Generated: ${formatDateValue(report.generated_at)}`, x + 16, y + 44, {
+            width: PAGE.width - 32,
+            align: 'left',
+        });
+};
+
+const drawMetaSection = (doc, report, rowCount) => {
+    const startX = PAGE.margin;
+    const startY = 126;
+    const cardGap = 12;
+    const cardWidth = (PAGE.width - cardGap * 2) / 3;
+    const cardHeight = 62;
+
+    const items = [
+        { label: 'Report Type', value: getReportTypeLabel(report.report_type_id) },
+        {
+            label: 'Period',
+            value:
+                report.period_start && report.period_end
+                    ? `${formatDateValue(report.period_start)} - ${formatDateValue(report.period_end)}`
+                    : 'Not specified',
+        },
+        { label: 'Rows', value: String(rowCount) },
+    ];
+
+    items.forEach((item, index) => {
+        const cardX = startX + index * (cardWidth + cardGap);
+        doc.roundedRect(cardX, startY, cardWidth, cardHeight, 8).fill('#EEF2FF');
+
+        doc.fillColor('#475569')
+            .font('Helvetica-Bold')
+            .fontSize(9)
+            .text(item.label, cardX + 10, startY + 10, { width: cardWidth - 20 });
+
+        doc.fillColor('#0F172A')
+            .font('Helvetica')
+            .fontSize(10)
+            .text(item.value, cardX + 10, startY + 27, {
+                width: cardWidth - 20,
+                height: 24,
+                ellipsis: true,
+            });
+    });
+
+    return startY + cardHeight + 20;
+};
+
+const drawTableHeader = (doc, columns, widths, y) => {
+    let x = PAGE.margin;
+    const rowHeight = 24;
+
+    doc.rect(PAGE.margin, y, PAGE.width, rowHeight).fill('#1E3A8A');
+
+    columns.forEach((column, idx) => {
+        doc.fillColor('#FFFFFF')
+            .font('Helvetica-Bold')
+            .fontSize(9)
+            .text(toLabel(column), x + 6, y + 7, {
+                width: widths[idx] - 12,
+                align: 'left',
+                ellipsis: true,
+            });
+        x += widths[idx];
+    });
+
+    return y + rowHeight;
+};
+
+const drawDataTable = (doc, rows, startY) => {
+    if (!rows.length) {
+        doc.fillColor('#334155')
+            .font('Helvetica')
+            .fontSize(11)
+            .text('No data available for this report.', PAGE.margin, startY + 10, { align: 'center', width: PAGE.width });
+        return;
+    }
+
+    const allColumns = Object.keys(rows[0]);
+    const maxColumns = 6;
+    const columns = allColumns.slice(0, maxColumns);
+    const widths = Array(columns.length).fill(PAGE.width / columns.length);
+    const rowHeight = 22;
+
+    let y = drawTableHeader(doc, columns, widths, startY);
+
+    rows.forEach((row, rowIndex) => {
+        if (y + rowHeight > PAGE.maxY) {
+            doc.addPage();
+            drawPageFooter(doc);
+            y = PAGE.minY;
+            y = drawTableHeader(doc, columns, widths, y);
+        }
+
+        if (rowIndex % 2 === 0) {
+            doc.rect(PAGE.margin, y, PAGE.width, rowHeight).fill('#F8FAFC');
+        }
+
+        let x = PAGE.margin;
+        columns.forEach((column, idx) => {
+            const value = normalizeCellValue(row[column]);
+
+            doc.fillColor('#0F172A')
+                .font('Helvetica')
+                .fontSize(8.5)
+                .text(value, x + 6, y + 6, {
+                    width: widths[idx] - 12,
+                    align: 'left',
+                    ellipsis: true,
+                });
+
+            x += widths[idx];
+        });
+
+        y += rowHeight;
+    });
+
+    if (allColumns.length > maxColumns) {
+        doc.fillColor('#64748B')
+            .font('Helvetica-Oblique')
+            .fontSize(8)
+            .text(
+                `Note: Showing first ${maxColumns} columns out of ${allColumns.length}.`,
+                PAGE.margin,
+                Math.min(y + 10, PAGE.maxY),
+                { width: PAGE.width },
+            );
+    }
+};
+
+const drawPageFooter = (doc) => {
+    doc.fillColor('#94A3B8')
+        .font('Helvetica')
+        .fontSize(8)
+        .text(
+            'Automatically generated by ResolveNow',
+            PAGE.margin,
+            805,
+            { width: PAGE.width, align: 'center' },
+        );
+};
+
 const generateReportPDF = async (reportId) => {
     try {
         const reportResult = await pool.query(
@@ -35,62 +224,23 @@ const generateReportPDF = async (reportId) => {
         }
 
         const report = reportResult.rows[0];
-    const reportData = normalizeSnapshotData(report.snapshot_data);
+        const normalizedData = normalizeSnapshotData(report.snapshot_data);
+
+        const reportData = Array.isArray(normalizedData)
+            ? normalizedData
+            : normalizedData && typeof normalizedData === 'object'
+                ? [normalizedData]
+                : [];
 
         const doc = new PDFDocument({
             size: 'A4',
-            margin: 40
+            margin: PAGE.margin
         });
 
-        doc.fontSize(20).font('Helvetica-Bold').text('ResolveNow Report', { align: 'center' });
-        doc.fontSize(12).font('Helvetica').text(`Generated on: ${new Date(report.generated_at).toLocaleDateString()}`, { align: 'center' });
-        doc.fontSize(10).font('Helvetica').text(`Report Type: ${getReportTypeLabel(report.report_type_id)}`, { align: 'center' });
-        
-        if (report.period_start && report.period_end) {
-            doc.text(`Period: ${new Date(report.period_start).toLocaleDateString()} - ${new Date(report.period_end).toLocaleDateString()}`, { align: 'center' });
-        }
-
-        doc.moveDown();
-        doc.moveTo(40, doc.y).lineTo(555, doc.y).stroke();
-        doc.moveDown();
-
-        if (Array.isArray(reportData) && reportData.length > 0) {
-            const columns = Object.keys(reportData[0]);
-            const columnWidth = 450 / columns.length;
-
-            doc.rect(40, doc.y, 515, 25).fillAndStroke('lightblue', 'black');
-            doc.fillColor('white').font('Helvetica-Bold').fontSize(10);
-
-            let x = 40;
-            columns.forEach(col => {
-                doc.text(col, x, doc.y + 5, { width: columnWidth, align: 'center' });
-                x += columnWidth;
-            });
-
-            doc.fillColor('black').font('Helvetica').fontSize(9);
-            doc.moveDown(1.5);
-
-            reportData.forEach((row, idx) => {
-                if (doc.y > 700) {
-                    doc.addPage();
-                }
-
-                x = 40;
-                columns.forEach(col => {
-                    const value = row[col] || 'N/A';
-                    doc.text(String(value).substring(0, 30), x, doc.y, { 
-                        width: columnWidth, 
-                        align: 'left' 
-                    });
-                    x += columnWidth;
-                });
-
-                doc.moveDown(1);
-            });
-        }
-
-        doc.moveDown();
-        doc.fontSize(9).fillColor('gray').text('This document was automatically generated by ResolveNow System', { align: 'center' });
+        drawPageHeader(doc, report);
+        const tableStartY = drawMetaSection(doc, report, reportData.length);
+        drawDataTable(doc, reportData, tableStartY);
+        drawPageFooter(doc);
 
         return doc;
 
