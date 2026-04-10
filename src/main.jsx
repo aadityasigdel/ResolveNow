@@ -5,7 +5,7 @@ import { Provider } from "react-redux";
 import { LoadScript } from "@react-google-maps/api";
 import { GoogleOAuthProvider } from "@react-oauth/google";
 import App from "./App";
-import { store } from "./Store/Store";
+import { store } from "./app/store/Store";
 
 createRoot(document.getElementById("root")).render(
     <StrictMode>
