@@ -241,7 +241,7 @@ const PostCard = React.memo(function PostCard({
                         />
                         <div>
                             <p className="font-semibold text-white hover:underline">
-                                {user || "Anonymous"}
+                                {user}
                             </p>
                             <p className="text-sm text-gray-400">
                                 {timeAgo || "Just now"}
@@ -438,7 +438,11 @@ const PostCard = React.memo(function PostCard({
                         </div>
 
                         <div className="flex-1 overflow-y-auto px-6 py-4 custom-scrollbar">
-                            <Review complaintId={complaintId} onReviewSuccess={onReviewSuccess} onLoadReviewCount={onLoadReviewCount} />
+                            <Review
+                                complaintId={complaintId}
+                                onReviewSuccess={onReviewSuccess}
+                                onLoadReviewCount={onLoadReviewCount}
+                            />
                         </div>
                     </div>
                 </div>
