@@ -77,9 +77,9 @@ export default function FriendCard({ friend, onRemove, isRemoving, removeLoading
                             <button 
                                 onClick={handleRemove}
                                 disabled={removeLoading && isRemoving}
-                                className="w-full disabled:opacity-50 disabled:cursor-not-allowed text-red-400 hover:text-red-300 hover:bg-red-400/10 text-sm px-4 py-2 flex items-center gap-2 whitespace-nowrap rounded-lg transition-colors"
+                                className="w-full disabled:opacity-50 disabled:cursor-not-allowed text-red-400 hover:text-red-300 hover:bg-red-400/10 text-base px-5 py-2.5 flex items-center gap-2.5 whitespace-nowrap rounded-lg transition-colors"
                             >
-                                <Trash2 size={16} />
+                                <Trash2 size={18} />
                                 {removeLoading && isRemoving ? "Removing..." : "Remove"}
                             </button>
                         </div>

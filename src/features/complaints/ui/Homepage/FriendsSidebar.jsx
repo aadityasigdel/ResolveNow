@@ -78,7 +78,7 @@ export default function FriendsSidebar() {
                         <button
                             type="button"
                             onClick={() => navigate("/chat")}
-                            className="px-3 py-1.5 rounded-lg bg-blue-600 text-white text-xs hover:bg-blue-500 transition-colors"
+                            className="px-4 py-2 rounded-lg bg-gradient-to-r from-[#0EA5E9] to-[#6D28D9] text-white text-sm font-medium hover:opacity-90 transition-all"
                         >
                             Go to Chat
                         </button>

@@ -11,7 +11,7 @@ export default function FriendsList({ friends, onRemove, removingUserId, removeL
                 <button
                     type="button"
                     onClick={() => navigate("/chat")}
-                    className="px-4 py-2 rounded-lg bg-blue-600 text-white text-sm hover:bg-blue-500 transition-colors"
+                    className="px-5 py-2.5 rounded-lg bg-gradient-to-r from-[#0EA5E9] to-[#6D28D9] text-white text-base font-medium hover:opacity-90 transition-all"
                 >
                     Go to Chat
                 </button>
