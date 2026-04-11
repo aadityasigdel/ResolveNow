@@ -22,7 +22,7 @@ export default function Friends() {
     const [addingUserId, setAddingUserId] = useState(null);
     const [removingUserId, setRemovingUserId] = useState(null);
 
-    // Load friends + pending + sent
+    // Load friends 
     useEffect(() => {
         if (token) {
             friendsApi.fetchData(
@@ -61,47 +61,45 @@ export default function Friends() {
         );
     };
 
-    // Search users (debounced)
+   
     useEffect(() => {
         if (searchQuery.length < 2 || !token) {
-            searchUsersApi.fetchData("about:blank", token); // Clear results
+            searchUsersApi.fetchData("about:blank", token); 
             return;
         }
 
         const timeout = setTimeout(() => {
             const url = `${import.meta.env.VITE_API_BASE_URL}/api/friend/search?q=${encodeURIComponent(searchQuery)}`;
-            console.log("Search URL:", url); // Debug log
+            console.log("Search URL:", url); 
             searchUsersApi.fetchData(url, token);
         }, 400);
 
         return () => clearTimeout(timeout);
     }, [searchQuery, token]);
 
-    // Refresh after sending request
     useEffect(() => {
         if (requestApi.result?.success) {
             refreshSent();
-            setAddingUserId(null); // Reset after success
+            setAddingUserId(null); 
         }
     }, [requestApi.result]);
 
     useEffect(() => {
         if (requestApi.responseError) {
-            setAddingUserId(null); // Reset on error
+            setAddingUserId(null); 
         }
     }, [requestApi.responseError]);
 
-    // Refresh after removing friend
     useEffect(() => {
         if (removeApi.result?.success) {
             refreshFriends();
-            setRemovingUserId(null); // Reset after success
+            setRemovingUserId(null); 
         }
     }, [removeApi.result]);
 
     useEffect(() => {
         if (removeApi.responseError) {
-            setRemovingUserId(null); // Reset on error
+            setRemovingUserId(null);
         }
     }, [removeApi.responseError]);
 
@@ -122,21 +120,17 @@ export default function Friends() {
     const sentIds = sentList.map((s) => s.user_id);
 
     const searchResults = (() => {
-        // Ensure we have a valid result object
         if (!searchUsersApi.result) return [];
         
-        // Extract data array from response
         const data = Array.isArray(searchUsersApi.result) 
             ? searchUsersApi.result 
             : searchUsersApi.result?.data || [];
         
-        // Validate data is an array
         if (!Array.isArray(data)) {
             console.warn("Search API returned non-array data:", searchUsersApi.result);
             return [];
         }
         
-        // Filter out current user, pending, friends, and sent requests
         return data.filter(
             (u) =>
                 u.user_id !== myId &&

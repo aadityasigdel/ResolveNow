@@ -1,3 +1,5 @@
+import { useNavigate } from "react-router-dom";
+
 export default function SearchResults({
     loading,
     results,
@@ -7,6 +9,8 @@ export default function SearchResults({
     requestResult,
     requestError,
 }) {
+    const navigate = useNavigate();
+
     return (
         <div className="bg-white/5 rounded-2xl border border-white/10 p-5">
             <h2 className="text-white text-lg font-semibold mb-4">
@@ -50,9 +54,13 @@ export default function SearchResults({
                                         }}
                                     />
                                     <div>
-                                        <p className="text-white font-medium">
+                                        <button
+                                            type="button"
+                                            onClick={() => navigate(`/user/${user.user_id}`)}
+                                            className="text-white font-medium hover:text-blue-300 transition-colors"
+                                        >
                                             {user.name || "Unknown"}
-                                        </p>
+                                        </button>
                                         <p className="text-white/60 text-sm">
                                             {user.email || "No email"}
                                         </p>
