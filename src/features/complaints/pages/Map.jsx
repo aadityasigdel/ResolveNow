@@ -21,7 +21,6 @@ export default function MapPage() {
     const [showFilters, setShowFilters] = useState(false);
     const [showResultsList, setShowResultsList] = useState(false);
 
-
     const prevSearchRef = useRef(search);
     const prevCategoryRef = useRef(category);
     const searchInputRef = useRef(null);
@@ -29,11 +28,13 @@ export default function MapPage() {
 
     useEffect(() => {
         if (token) {
-            fetchData(import.meta.env.VITE_API_BASE_URL + "/api/complaint/all", token);
+            fetchData(
+                import.meta.env.VITE_API_BASE_URL + "/api/complaint/all",
+                token,
+            );
         }
     }, [token]);
 
-  
     const complaints = useMemo(() => {
         if (!Array.isArray(result?.data)) return [];
 
@@ -50,7 +51,6 @@ export default function MapPage() {
             }));
     }, [result]);
 
-   
     const filteredComplaints = useMemo(() => {
         if (!complaints.length) return [];
 
@@ -84,7 +84,6 @@ export default function MapPage() {
         }
     }, [search, category, filteredComplaints]);
 
-
     useEffect(() => {
         if (
             (search || category) &&
@@ -95,12 +94,10 @@ export default function MapPage() {
         }
     }, [filteredComplaints]);
 
-    
     const categories = useMemo(() => {
         return [...new Set(complaints.map((c) => c.category))];
     }, [complaints]);
 
-  
     const categoryCounts = useMemo(() => {
         const counts = {};
         complaints.forEach((c) => {
@@ -156,7 +153,6 @@ export default function MapPage() {
     const toggleResultsList = useCallback(() => {
         setShowResultsList((prev) => !prev);
     }, []);
-
 
     const hasActiveFilters = search || category;
 
@@ -256,7 +252,7 @@ export default function MapPage() {
                             <select
                                 value={category}
                                 onChange={handleCategoryChange}
-                                className="w-full px-4 py-2.5 rounded-lg bg-white/5 border border-white/10 text-white"
+                                className="w-full px-4 py-2.5 rounded-lg bg-[#1a2036] border border-white/10 text-white"
                             >
                                 <option value="">
                                     All Categories ({complaints.length})
@@ -269,7 +265,6 @@ export default function MapPage() {
                             </select>
                         </div>
                     )}
-
 
                     {hasActiveFilters && !loading && (
                         <div className="flex flex-wrap items-center gap-2 mt-3">
@@ -293,7 +288,6 @@ export default function MapPage() {
             </div>
 
             <div className="relative">
-
                 {loading && (
                     <div className="absolute inset-0 bg-[#0B1026]/80 backdrop-blur-sm z-30 flex items-center justify-center">
                         <div className="text-white text-center">
@@ -308,7 +302,6 @@ export default function MapPage() {
                     </div>
                 )}
 
-          
                 {responseError && (
                     <div className="absolute inset-0 bg-[#0B1026]/80 backdrop-blur-sm z-30 flex items-center justify-center">
                         <div className="bg-red-600/10 border border-red-600/30 rounded-xl p-8 max-w-md text-center">
@@ -322,7 +315,8 @@ export default function MapPage() {
                             <button
                                 onClick={() =>
                                     fetchData(
-                                        import.meta.env.VITE_API_BASE_URL + "/api/complaint/all",
+                                        import.meta.env.VITE_API_BASE_URL +
+                                            "/api/complaint/all",
                                         token,
                                     )
                                 }

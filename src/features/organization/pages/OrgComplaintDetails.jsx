@@ -122,7 +122,6 @@ export default function OrgComplaintDetails() {
 
     const [showMarkConfirm, setShowMarkConfirm] = useState(false);
     const [showDeclineModal, setShowDeclineModal] = useState(false);
-    const [showResolveConfirm, setShowResolveConfirm] = useState(false);
     const [actionFeedback, setActionFeedback] = useState(null); 
     const [localStatus, setLocalStatus] = useState(null); 
 
@@ -183,30 +182,7 @@ export default function OrgComplaintDetails() {
         }
     };
 
-    const handleResolveConfirm = async () => {
-        try {
-            await postData(
-                `${API_URL}/api/complaint/report/resolve`,
-                { complaintId: Number(complaintId) },
-                token,
-            );
-            setLocalStatus("Resolved");
-            setActionFeedback({
-                type: "success",
-                msg: "Complaint successfully marked as Resolved.",
-            });
-        } catch {
-            setActionFeedback({
-                type: "error",
-                msg: "Failed to resolve complaint. Please try again.",
-            });
-        } finally {
-            setShowResolveConfirm(false);
-        }
-    };
-
     const canMarkOrDecline = status === "Posted" || status === "Pending" || status === "Reported";
-    const canResolve = status === "Noticed";
 
 
     return (
@@ -220,15 +196,6 @@ export default function OrgComplaintDetails() {
                     onConfirm={handleMarkConfirm}
                     onCancel={() => setShowMarkConfirm(false)}
                     loading={actionLoading}
-                />
-            )}
-            {showResolveConfirm && (
-                <ConfirmModal
-                    message="Are you sure you want to mark this complaint as Resolved? This action signifies the issue has been addressed."
-                    onConfirm={handleResolveConfirm}
-                    onCancel={() => setShowResolveConfirm(false)}
-                    loading={actionLoading}
-                    confirmColor="from-green-600 to-green-500"
                 />
             )}
 
@@ -331,23 +298,7 @@ export default function OrgComplaintDetails() {
                                     </div>
                                 )}
 
-                                {canResolve && (
-                                    <div className="flex gap-3 shrink-0">
-                                        <button
-                                            onClick={() =>
-                                                setShowResolveConfirm(true)
-                                            }
-                                            disabled={actionLoading}
-                                            className="flex items-center gap-2 px-6 py-2 rounded-xl text-sm font-bold
-                                                bg-green-500/20 border border-green-500/40 text-green-300
-                                                hover:bg-green-500/30 transition-all disabled:opacity-40 disabled:cursor-not-allowed cursor-pointer"
-                                        >
-                                            <FiCheckCircle /> Resolve Complaint
-                                        </button>
-                                    </div>
-                                )}
-
-                                {!canMarkOrDecline && !canResolve && (
+                                {!canMarkOrDecline && (
                                     <span className="text-xs text-gray-500 italic self-end bg-gray-800/40 px-3 py-1 rounded-full border border-white/5">
                                         No actions available for this status
                                     </span>
