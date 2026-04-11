@@ -6,6 +6,10 @@ export default function FriendCard({ friend, onRemove, isRemoving, removeLoading
     const navigate = useNavigate();
     const [openMenu, setOpenMenu] = useState(false);
     console.log(friend);
+
+    const handleOpenChat = () => {
+        navigate("/chat");
+    };
     
     const handleRemove = (e) => {
         e.stopPropagation();
@@ -20,10 +24,18 @@ export default function FriendCard({ friend, onRemove, isRemoving, removeLoading
         setOpenMenu(!openMenu);
     };
 
+    const handleOpenProfile = (e) => {
+        e.stopPropagation();
+        navigate(`/user/${friend.user_id}`);
+    };
+
     return (
-        <div className="bg-white/5 rounded-xl p-4 border border-white/10 hover:bg-white/10 relative group">
+        <div
+            className="bg-white/5 rounded-xl p-4 border border-white/10 hover:bg-white/10 relative group cursor-pointer"
+            onClick={handleOpenChat}
+        >
             <div  className="flex items-center justify-between mb-3">
-                <div  className="flex items-center gap-3 flex-1 cursor-pointer" onClick={() => navigate(`/chat`)}>
+                <div className="flex items-center gap-3 flex-1">
                     <img
                         src={
                             friend.has_avatar
@@ -39,9 +51,13 @@ export default function FriendCard({ friend, onRemove, isRemoving, removeLoading
                     />
 
                     <div >
-                        <h3 className="text-white font-medium">
+                        <button
+                            type="button"
+                            onClick={handleOpenProfile}
+                            className="text-white font-medium hover:text-blue-300 transition-colors"
+                        >
                             {friend.name}
-                        </h3>
+                        </button>
                         <h1 className="text-white font-light text-sm">
                             {friend.email}
                         </h1>
@@ -72,7 +88,15 @@ export default function FriendCard({ friend, onRemove, isRemoving, removeLoading
             </div>
 
             <div className="flex justify-start">
-                <button className="text-blue-400 text-sm hover:text-blue-300 cursor-pointer" onClick={() => navigate(`/chat`)}>Message</button>
+                <button
+                    className="text-blue-400 text-sm hover:text-blue-300 cursor-pointer"
+                    onClick={(e) => {
+                        e.stopPropagation();
+                        navigate("/chat");
+                    }}
+                >
+                    Message
+                </button>
             </div>
         </div>
     );
