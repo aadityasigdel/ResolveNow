@@ -1,14 +1,15 @@
-import { useEffect, useState } from "react";
+import { Image, Send, X } from "lucide-react";
+import { useEffect, useRef, useState } from "react";
 import { FaComments } from "react-icons/fa";
 import { useSelector } from "react-redux";
-import Sidebar from "../../../shared/ui/Sidebar";
 import SIDEBAR_MENU from "../../../constants/OrganizationMenu";
-import ChatSidebar from "../../chat/ui/ChatSidebar";
+import useFetchData from "../../../hooks/FetchData";
+import usePostData from "../../../hooks/PostData";
+import Sidebar from "../../../shared/ui/Sidebar";
 import { useChatConversations } from "../../chat/hooks/useChatConversations";
 import { useChatMessages } from "../../chat/hooks/useChatMessages";
 import { useChatSocket } from "../../chat/hooks/useChatSocket";
-import useFetchData from "../../../hooks/FetchData";
-import usePostData from "../../../hooks/PostData";
+import ChatSidebar from "../../chat/ui/ChatSidebar";
 export default function Chat() {
     const token = useSelector((s) => s.auth.token);
     const currentUser = useSelector((s) => s.auth.user);
@@ -22,6 +23,9 @@ export default function Chat() {
     const [activeConversation, setActiveConversation] = useState(null);
     const [activeTab, setActiveTab] = useState("friends");
     const [newMessage, setNewMessage] = useState("");
+    const [selectedImage, setSelectedImage] = useState(null);
+    const [imagePreview, setImagePreview] = useState(null);
+    const fileInputRef = useRef(null);
 
     
     const { conversations } = useChatConversations(token);
@@ -84,25 +88,67 @@ export default function Chat() {
         );
     };
 
+    const handleImageChange = (e) => {
+        const file = e.target.files[0];
+        if (file) {
+            setSelectedImage(file);
+            const reader = new FileReader();
+            reader.onloadend = () => {
+                setImagePreview(reader.result);
+            };
+            reader.readAsDataURL(file);
+        }
+    };
+
+    const handleRemoveImage = () => {
+        setSelectedImage(null);
+        setImagePreview(null);
+        if (fileInputRef.current) {
+            fileInputRef.current.value = "";
+        }
+    };
+
+    const getImageSrc = (msg) => {
+        const candidate =
+            msg?.image_data ||
+            msg?.image ||
+            msg?.image_url ||
+            msg?.media_url ||
+            null;
+
+        if (!candidate) return null;
+        if (candidate.startsWith("http://") || candidate.startsWith("https://") || candidate.startsWith("data:")) {
+            return candidate;
+        }
+        if (candidate.startsWith("/")) {
+            return `${import.meta.env.VITE_API_BASE_URL}${candidate}`;
+        }
+
+        return `data:image/jpeg;base64,${candidate}`;
+    };
+
     const handleSendMessage = async (e) => {
         e.preventDefault();
-        if (!newMessage.trim() || !activeConversation) return;
+        if ((!newMessage.trim() && !selectedImage) || !activeConversation) return;
+
+        const formData = new FormData();
+        formData.append("conversationId", activeConversation.id);
+        if (newMessage.trim()) formData.append("content", newMessage);
+        if (selectedImage) formData.append("image", selectedImage);
+        formData.append("type", selectedImage ? "image" : "text");
 
         await sendMessage(
             import.meta.env.VITE_API_BASE_URL + "/api/messages",
-            {
-                conversationId: activeConversation.id,
-                content: newMessage,
-                type: "text",
-            },
+            formData,
             token
         );
     };
 
     useEffect(() => {
         
-         if (messageResult?.success) {
+            if (messageResult?.success) {
             setNewMessage("");
+                handleRemoveImage();
         }
     }, [messageResult]);
 
@@ -170,16 +216,58 @@ export default function Chat() {
                                                     : "mr-auto bg-white/10 text-white rounded-bl-none"
                                                     }`}
                                             >
+                                                {getImageSrc(msg) && (
+                                                    <img
+                                                        src={getImageSrc(msg)}
+                                                        alt="Sent"
+                                                        className="max-w-full rounded-lg mb-2 cursor-pointer hover:opacity-90 transition-opacity"
+                                                        onError={(e) => {
+                                                            e.currentTarget.style.display = "none";
+                                                        }}
+                                                    />
+                                                )}
                                                 {msg.content}
                                             </div>
                                         ))
                                     )}
                                 </div>
                                 <div className="p-4 border-t border-white/10 mt-auto bg-[#0F172A]/80">
+                                    {imagePreview && (
+                                        <div className="relative inline-block mb-3">
+                                            <img
+                                                src={imagePreview}
+                                                alt="Preview"
+                                                className="h-20 w-20 object-cover rounded-lg border border-white/20"
+                                            />
+                                            <button
+                                                onClick={handleRemoveImage}
+                                                className="absolute -top-2 -right-2 bg-red-500 rounded-full p-1 shadow-lg"
+                                            >
+                                                <X size={12} />
+                                            </button>
+                                        </div>
+                                    )}
                                     <form
                                         onSubmit={handleSendMessage}
-                                        className="flex gap-2"
+                                        className="flex items-center gap-2"
                                     >
+                                        <input
+                                            type="file"
+                                            ref={fileInputRef}
+                                            onChange={handleImageChange}
+                                            accept="image/*"
+                                            className="hidden"
+                                        />
+                                        <button
+                                            type="button"
+                                            onClick={() =>
+                                                fileInputRef.current?.click()
+                                            }
+                                            className="p-2 text-white/60 hover:text-white hover:bg-white/10 rounded-xl transition-all"
+                                            disabled={isSending}
+                                        >
+                                            <Image size={24} />
+                                        </button>
                                         <input
                                             type="text"
                                             value={newMessage}
@@ -193,11 +281,23 @@ export default function Chat() {
                                         <button
                                             type="submit"
                                             disabled={
-                                                !newMessage.trim() || isSending
+                                                (!newMessage.trim() && !selectedImage) || isSending
                                             }
-                                            className="bg-blue-600 hover:bg-blue-700 text-white px-4 sm:px-6 py-2 rounded-xl transition-colors disabled:opacity-50 disabled:cursor-not-allowed"
+                                            className="bg-blue-600 hover:bg-blue-700 text-white p-2 sm:px-5 sm:py-2 rounded-xl transition-all disabled:opacity-50 disabled:cursor-not-allowed flex items-center justify-center gap-2"
                                         >
-                                            {isSending ? "..." : "Send"}
+                                            <Send
+                                                size={18}
+                                                className={
+                                                    isSending
+                                                        ? "animate-pulse"
+                                                        : ""
+                                                }
+                                            />
+                                            <span className="hidden sm:inline">
+                                                {isSending
+                                                    ? "Sending..."
+                                                    : "Send"}
+                                            </span>
                                         </button>
                                     </form>
                                 </div>
