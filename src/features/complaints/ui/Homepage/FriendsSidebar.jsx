@@ -71,9 +71,18 @@ export default function FriendsSidebar() {
                 ))}
 
                 {!loading && friends.length === 0 && (
-                    <p className="text-gray-400 text-sm text-center mt-4">
-                        No friends found
-                    </p>
+                    <div className="text-center mt-4 space-y-3">
+                        <p className="text-gray-400 text-sm">
+                            No friends found
+                        </p>
+                        <button
+                            type="button"
+                            onClick={() => navigate("/chat")}
+                            className="px-3 py-1.5 rounded-lg bg-blue-600 text-white text-xs hover:bg-blue-500 transition-colors"
+                        >
+                            Go to Chat
+                        </button>
+                    </div>
                 )}
             </div>
         </aside>
