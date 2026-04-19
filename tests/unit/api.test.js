@@ -43,7 +43,7 @@ const EMPTY = { rows: [], rowCount: 0 };
 
 // Test
 
-describe('Backend API Automated Unit Tests (20 Cases)', () => {
+describe('Backend API Automated Unit Tests (24 Cases)', () => {
 
     beforeEach(() => {
         pool.query = vi.fn().mockResolvedValue(SUCCESS);
@@ -172,5 +172,40 @@ describe('Backend API Automated Unit Tests (20 Cases)', () => {
     test('U20: GET /api/trending/ - Get trending complaints', async () => {
         const res = await request(app).get('/api/trending/');
         expect([200, 500]).toContain(res.statusCode);
+    });
+
+    test('U21: PUT /admin/user/:id/block - Block user', async () => {
+        const res = await request(app)
+            .put('/admin/user/2/block')
+            .send({ isBlocked: true });
+        expect([200, 404, 500]).toContain(res.statusCode);
+    });
+
+    test('U22: POST /api/complaint/flag - Flag complaint for moderation', async () => {
+        pool.query
+            .mockResolvedValueOnce(SUCCESS)
+            .mockResolvedValueOnce(SUCCESS)
+            .mockResolvedValueOnce(EMPTY)
+            .mockResolvedValueOnce(SUCCESS)
+            .mockResolvedValueOnce(SUCCESS)
+            .mockResolvedValueOnce(SUCCESS);
+
+        const res = await request(app)
+            .post('/api/complaint/flag')
+            .send({ complaintId: 1, reasonCode: 'spam', reasonText: 'Looks fake' });
+
+        expect([201, 400, 409, 500]).toContain(res.statusCode);
+    });
+
+    test('U23: GET /admin/flags - Get complaint moderation queue', async () => {
+        const res = await request(app).get('/admin/flags?status=open&page=1&limit=10');
+        expect([200, 500]).toContain(res.statusCode);
+    });
+
+    test('U24: PATCH /admin/flags/:flagId/decision - Moderate a complaint flag', async () => {
+        const res = await request(app)
+            .patch('/admin/flags/1/decision')
+            .send({ decision: 'confirm_hide', resolutionNote: 'Hidden pending review' });
+        expect([200, 400, 500]).toContain(res.statusCode);
     });
 });

@@ -27,7 +27,7 @@ route.post('/login', authLimiter, async (req, res) => {
     }
 
     const result = await pool.query(
-      `SELECT user_id, name, email, role, password, istrackerverified,
+      `SELECT user_id, name, email, role, password, istrackerverified, is_blocked,
        (CASE WHEN avatar IS NOT NULL THEN encode(avatar, 'base64') ELSE NULL END) AS avatar 
        FROM users WHERE email = $1`,
       [email]
@@ -41,6 +41,13 @@ route.post('/login', authLimiter, async (req, res) => {
     const isMatch = await bcrypt.compare(password, user.password);
     if (!isMatch) {
       return res.status(401).json({ message: 'Invalid email or password' });
+    }
+
+    if (user.is_blocked === true) {
+      return res.status(403).json({
+        success: false,
+        message: 'Your account has been blocked. Please contact support.'
+      });
     }
 
     if (user.istrackerverified === false) {
@@ -338,7 +345,7 @@ route.post('/google', async (req, res) => {
 
 
     let result = await pool.query(
-      `SELECT user_id, name, email, role, 
+      `SELECT user_id, name, email, role, is_blocked,
        (CASE WHEN avatar IS NOT NULL THEN encode(avatar, 'base64') ELSE NULL END) AS avatar 
        FROM users WHERE google_id = $1`,
       [google_id]
@@ -349,7 +356,7 @@ route.post('/google', async (req, res) => {
 
     if (!user) {
       result = await pool.query(
-        `SELECT user_id, name, email, role, google_id,
+        `SELECT user_id, name, email, role, google_id, is_blocked,
          (CASE WHEN avatar IS NOT NULL THEN encode(avatar, 'base64') ELSE NULL END) AS avatar 
          FROM users WHERE email = $1`,
         [email]
@@ -373,6 +380,13 @@ route.post('/google', async (req, res) => {
         );
         user = newUserResult.rows[0];
       }
+    }
+
+    if (user.is_blocked === true) {
+      return res.status(403).json({
+        success: false,
+        message: 'Your account has been blocked. Please contact support.'
+      });
     }
 
 

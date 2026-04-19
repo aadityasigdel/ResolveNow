@@ -12,6 +12,7 @@ const {
     updateUser,
     switchRole,
     changePassword,
+    setUserBlockStatus,
 } = require("../../controllers/Admin/UserManagement");
 
 const {
@@ -24,6 +25,12 @@ const {
 const {
     generateReportSnapshot, getAllReports, deleteReportSnapshot
 } = require("../../controllers/Admin/ReportGeneration");
+
+const {
+    listComplaintFlags,
+    getComplaintFlagById,
+    decideComplaintFlag,
+} = require("../../controllers/Admin/ComplaintModeration");
 
 // Complaint manageemnt
 
@@ -274,6 +281,48 @@ router.put("/:id/password", authenticateToken, async (req, res) => {
     }
 });
 
+// Block or unblock user
+router.put("/user/:id/block", authenticateToken, requireAdmin, async (req, res) => {
+    try {
+        const id = parseInt(req.params.id, 10);
+        const { isBlocked } = req.body;
+
+        if (isNaN(id)) {
+            return res
+                .status(400)
+                .json({ success: false, message: "Invalid user ID" });
+        }
+
+        if (typeof isBlocked !== "boolean") {
+            return res
+                .status(400)
+                .json({ success: false, message: "isBlocked must be a boolean" });
+        }
+
+        if (req.user.user_id === id && isBlocked) {
+            return res
+                .status(400)
+                .json({ success: false, message: "You cannot block your own account" });
+        }
+
+        const user = await setUserBlockStatus(id, isBlocked, req.user.user_id);
+
+        if (!user) {
+            return res
+                .status(404)
+                .json({ success: false, message: "User not found" });
+        }
+
+        return res.json({
+            success: true,
+            message: isBlocked ? "User blocked successfully" : "User unblocked successfully",
+            user,
+        });
+    } catch (err) {
+        return res.status(500).json({ success: false, message: "Server error" });
+    }
+});
+
 // Report generation 
 router.post(
     "/reports/generate/:reportTypeId",
@@ -448,6 +497,102 @@ router.get(
                 success: false,
                 message: err.message || "Failed to generate PDF"
             });
+        }
+    }
+);
+
+// List complaint flags for moderation queue
+router.get(
+    "/flags",
+    authenticateToken,
+    requireAdmin,
+    async (req, res) => {
+        try {
+            const page = parseInt(req.query.page, 10) || 1;
+            const limit = parseInt(req.query.limit, 10) || 20;
+            const status = (req.query.status || "open").toString();
+
+            if (page < 1 || limit < 1 || limit > 100) {
+                return res.status(400).json({
+                    success: false,
+                    message: "Invalid pagination parameters",
+                });
+            }
+
+            const { flags, total } = await listComplaintFlags(page, limit, status);
+
+            return res.json({
+                success: true,
+                flags,
+                pagination: {
+                    currentPage: page,
+                    totalPages: Math.ceil(total / limit),
+                    totalItems: total,
+                    itemsPerPage: limit,
+                },
+            });
+        } catch (err) {
+            return res.status(500).json({ success: false, message: "Server error" });
+        }
+    }
+);
+
+// Get single complaint flag details
+router.get(
+    "/flags/:flagId",
+    authenticateToken,
+    requireAdmin,
+    async (req, res) => {
+        try {
+            const flagId = parseInt(req.params.flagId, 10);
+            if (isNaN(flagId)) {
+                return res.status(400).json({ success: false, message: "Invalid flag ID" });
+            }
+
+            const flag = await getComplaintFlagById(flagId);
+            if (!flag) {
+                return res.status(404).json({ success: false, message: "Flag not found" });
+            }
+
+            return res.json({ success: true, flag });
+        } catch (err) {
+            return res.status(500).json({ success: false, message: "Server error" });
+        }
+    }
+);
+
+// Decide moderation action on complaint flag
+router.patch(
+    "/flags/:flagId/decision",
+    authenticateToken,
+    requireAdmin,
+    async (req, res) => {
+        try {
+            const flagId = parseInt(req.params.flagId, 10);
+            const { decision, resolutionNote } = req.body;
+
+            if (isNaN(flagId)) {
+                return res.status(400).json({ success: false, message: "Invalid flag ID" });
+            }
+
+            if (!decision || typeof decision !== "string") {
+                return res.status(400).json({ success: false, message: "decision is required" });
+            }
+
+            const result = await decideComplaintFlag(
+                flagId,
+                decision,
+                typeof resolutionNote === "string" ? resolutionNote.trim() : "",
+                req.user.user_id
+            );
+
+            return res.json({ success: true, data: result });
+        } catch (err) {
+            if (err.message.includes("Invalid") || err.message.includes("already") || err.message.includes("not found")) {
+                return res.status(400).json({ success: false, message: err.message });
+            }
+
+            return res.status(500).json({ success: false, message: "Server error" });
         }
     }
 );

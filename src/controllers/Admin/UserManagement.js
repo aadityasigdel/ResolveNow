@@ -120,6 +120,29 @@ const switchRole = async (user_id, role, adminId) => {
 };
 
 
+// Block or unblock user
+const setUserBlockStatus = async (user_id, isBlocked, adminId) => {
+  const res = await pool.query(
+    `UPDATE users
+     SET is_blocked = $1,
+         is_active = CASE WHEN $1 = true THEN false ELSE is_active END
+     WHERE user_id = $2
+     RETURNING user_id, name, email, role, is_blocked, is_active`,
+    [isBlocked, user_id]
+  );
+
+  if (res.rows[0] && adminId) {
+    await logAdminAction(
+      adminId,
+      isBlocked ? 'BLOCK_USER' : 'UNBLOCK_USER',
+      `${isBlocked ? 'Blocked' : 'Unblocked'} user: ${res.rows[0].email} (#${user_id})`
+    );
+  }
+
+  return res.rows[0];
+};
+
+
 // Change password
 const changePassword = async (user_id, newPassword, adminId) => {
   const hash = await bcrypt.hash(newPassword, 10);
@@ -138,4 +161,5 @@ module.exports = {
   updateUser,
   switchRole,
   changePassword,
+  setUserBlockStatus,
 };

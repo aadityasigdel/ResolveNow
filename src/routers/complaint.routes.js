@@ -25,6 +25,10 @@ const {
     deleteComplaint,
 } = require("../controllers/ComplaintManagement/DeleteComplaint");
 
+const {
+    submitComplaintFlag,
+} = require("../controllers/ComplaintManagement/FlagComplaint");
+
 
 
 
@@ -180,6 +184,56 @@ router.post("/report", authenticateToken, async (req, res) => {
             success: false,
             error: err.message,
         });
+    }
+});
+
+// Flag complaint for moderation
+router.post("/flag", authenticateToken, async (req, res) => {
+    try {
+        const { complaintId, reasonCode, reasonText } = req.body;
+        const parsedComplaintId = Number(complaintId);
+
+        if (!Number.isInteger(parsedComplaintId)) {
+            return res.status(400).json({
+                success: false,
+                error: "Invalid complaint ID",
+            });
+        }
+
+        if (!reasonCode || typeof reasonCode !== "string") {
+            return res.status(400).json({
+                success: false,
+                error: "reasonCode is required",
+            });
+        }
+
+        const result = await submitComplaintFlag(
+            parsedComplaintId,
+            req.user.user_id,
+            reasonCode.trim(),
+            typeof reasonText === "string" ? reasonText.trim() : ""
+        );
+
+        return res.status(201).json({
+            success: true,
+            data: result,
+        });
+    } catch (err) {
+        if (
+            err.message.includes("already flagged") ||
+            err.message.includes("cannot flag")
+        ) {
+            return res.status(409).json({ success: false, error: err.message });
+        }
+
+        if (
+            err.message.includes("Invalid") ||
+            err.message.includes("not found")
+        ) {
+            return res.status(400).json({ success: false, error: err.message });
+        }
+
+        return res.status(500).json({ success: false, error: "Failed to flag complaint" });
     }
 });
 

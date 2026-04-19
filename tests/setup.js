@@ -12,24 +12,24 @@ process.env.SENDGRID_API_KEY = 'SG.test_key';
 
 
 
-// Mock rate limit
+//  rate limit
 vi.mock('express-rate-limit', () => ({
     default: () => (req, res, next) => next(),
 }));
 
-// Mock SendGrid
+//  SendGrid
 vi.mock('../src/utils/sendgridMailer', () => ({
     sendEmail: vi.fn(() => Promise.resolve({ success: true })),
 }));
 
-// Mock nodemailer
+//  nodemailer
 vi.mock('nodemailer', () => ({
     createTransport: vi.fn(() => ({
         sendMail: vi.fn(() => Promise.resolve({ messageId: 'test-id' })),
     })),
 }));
 
-// Mock socket.io
+//  socket.io
 vi.mock('socket.io', () => ({
     Server: vi.fn(() => ({
         on: vi.fn(),

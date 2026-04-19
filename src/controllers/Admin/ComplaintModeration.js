@@ -1,0 +1,145 @@
+const pool = require("../../db");
+const logAdminAction = require("../../utils/adminLogger");
+
+const ALLOWED_DECISIONS = new Set([
+  "dismiss",
+  "confirm_hide",
+  "confirm_remove",
+  "warning_only",
+]);
+
+const listComplaintFlags = async (page = 1, limit = 20, status = "open") => {
+  const offset = (page - 1) * limit;
+
+  const baseParams = [];
+  let whereClause = "";
+
+  if (status && status !== "all") {
+    whereClause = "WHERE cf.status = $1";
+    baseParams.push(status);
+  }
+
+  const listParams = [...baseParams, limit, offset];
+
+  const listQuery = `
+    SELECT
+      cf.flag_id,
+      cf.complaint_id,
+      cf.flagger_user_id,
+      cf.reason_code,
+      cf.reason_text,
+      cf.severity_score,
+      cf.status,
+      cf.created_at,
+      c.title AS complaint_title,
+      c.moderation_status,
+      u.name AS flagged_by_name,
+      owner.user_id AS owner_user_id,
+      owner.name AS owner_name
+    FROM complaint_flag cf
+    INNER JOIN complaint c ON c.complaint_id = cf.complaint_id
+    INNER JOIN users u ON u.user_id = cf.flagger_user_id
+    INNER JOIN users owner ON owner.user_id = c.user_id
+    ${whereClause}
+    ORDER BY cf.created_at DESC
+    LIMIT $${baseParams.length + 1} OFFSET $${baseParams.length + 2}
+  `;
+
+  const countQuery = `SELECT COUNT(*)::int AS total FROM complaint_flag cf ${whereClause}`;
+
+  const [listRes, countRes] = await Promise.all([
+    pool.query(listQuery, listParams),
+    pool.query(countQuery, baseParams),
+  ]);
+
+  return {
+    flags: listRes.rows,
+    total: countRes.rows[0]?.total || 0,
+  };
+};
+
+const getComplaintFlagById = async (flagId) => {
+  const res = await pool.query(
+    `SELECT
+      cf.*, 
+      c.title AS complaint_title,
+      c.description AS complaint_description,
+      c.moderation_status,
+      u.name AS flagged_by_name,
+      owner.user_id AS owner_user_id,
+      owner.name AS owner_name
+     FROM complaint_flag cf
+     INNER JOIN complaint c ON c.complaint_id = cf.complaint_id
+     INNER JOIN users u ON u.user_id = cf.flagger_user_id
+     INNER JOIN users owner ON owner.user_id = c.user_id
+     WHERE cf.flag_id = $1`,
+    [flagId]
+  );
+
+  return res.rows[0] || null;
+};
+
+const decideComplaintFlag = async (flagId, decision, resolutionNote, adminId) => {
+  if (!ALLOWED_DECISIONS.has(decision)) {
+    throw new Error("Invalid moderation decision");
+  }
+
+  const flagRes = await pool.query(
+    `SELECT flag_id, complaint_id, status
+     FROM complaint_flag
+     WHERE flag_id = $1`,
+    [flagId]
+  );
+
+  if (flagRes.rows.length === 0) {
+    throw new Error("Flag not found");
+  }
+
+  const flag = flagRes.rows[0];
+  if (flag.status === "dismissed" || flag.status === "confirmed") {
+    throw new Error("This flag has already been resolved");
+  }
+
+  const resolvedStatus = decision === "dismiss" ? "dismissed" : "confirmed";
+  const moderationStatus =
+    decision === "confirm_hide" ? "hidden"
+      : decision === "confirm_remove" ? "removed"
+        : decision === "warning_only" ? "under_review"
+          : "normal";
+
+  await pool.query(
+    `UPDATE complaint_flag
+     SET status = $1,
+         resolved_at = NOW(),
+         resolved_by = $2,
+         resolution_note = $3
+     WHERE flag_id = $4`,
+    [resolvedStatus, adminId, resolutionNote || null, flagId]
+  );
+
+  await pool.query(
+    `UPDATE complaint
+     SET moderation_status = $1
+     WHERE complaint_id = $2`,
+    [moderationStatus, flag.complaint_id]
+  );
+
+  await logAdminAction(
+    adminId,
+    "MODERATE_COMPLAINT_FLAG",
+    `Decision ${decision} on flag #${flagId} for complaint #${flag.complaint_id}`
+  );
+
+  return {
+    flagId,
+    complaintId: flag.complaint_id,
+    decision,
+    moderationStatus,
+  };
+};
+
+module.exports = {
+  listComplaintFlags,
+  getComplaintFlagById,
+  decideComplaintFlag,
+};
