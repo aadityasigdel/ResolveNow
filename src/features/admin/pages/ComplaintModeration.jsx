@@ -181,14 +181,7 @@ export default function ComplaintModeration() {
                                         className="w-full h-24 mt-2 resize-none bg-white/5 border border-white/10 rounded-lg px-3 py-2 text-white placeholder-gray-500"
                                     />
 
-                                    <div className="grid grid-cols-2 gap-2 pt-2">
-                                        <button
-                                            onClick={() => handleDecision("dismiss")}
-                                            disabled={deciding}
-                                            className="px-3 py-2 rounded-md bg-gray-700/70 hover:bg-gray-600/70 disabled:opacity-50"
-                                        >
-                                            Dismiss
-                                        </button>
+                                    <div className="grid grid-cols-1 gap-2 pt-2">
                                         <button
                                             onClick={() => handleDecision("warning_only")}
                                             disabled={deciding}
