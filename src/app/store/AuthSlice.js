@@ -1,16 +1,32 @@
 import { createSlice } from "@reduxjs/toolkit";
 
-const tokenFromStorage = localStorage.getItem("token");
-let userFromStorage = null;
+const readStoredAuth = () => {
+    const localToken = localStorage.getItem("token");
+    const sessionToken = sessionStorage.getItem("token");
+    const token = localToken || sessionToken;
 
-try {
-    const item = localStorage.getItem("user");
-    if (item && item !== "undefined") {
-        userFromStorage = JSON.parse(item);
+    const rawUser = localStorage.getItem("user") || sessionStorage.getItem("user");
+    let user = null;
+
+    try {
+        if (rawUser && rawUser !== "undefined") {
+            user = JSON.parse(rawUser);
+        }
+    } catch (err) {
+        user = null;
     }
-} catch (err) {
-    userFromStorage = null;
-}
+
+    return { token, user };
+};
+
+const clearStoredAuth = () => {
+    localStorage.removeItem("token");
+    localStorage.removeItem("user");
+    sessionStorage.removeItem("token");
+    sessionStorage.removeItem("user");
+};
+
+const { token: tokenFromStorage, user: userFromStorage } = readStoredAuth();
 
 const initialState = {
     token: tokenFromStorage || null,
@@ -35,8 +51,17 @@ const authSlice = createSlice({
             state.isAuthenticated = true;
             state.error = null;
 
-            localStorage.setItem("token", action.payload.token);
-            localStorage.setItem("user", JSON.stringify(action.payload.user));
+            const shouldRemember = action.payload.rememberMe !== false;
+
+            clearStoredAuth();
+
+            if (shouldRemember) {
+                localStorage.setItem("token", action.payload.token);
+                localStorage.setItem("user", JSON.stringify(action.payload.user));
+            } else {
+                sessionStorage.setItem("token", action.payload.token);
+                sessionStorage.setItem("user", JSON.stringify(action.payload.user));
+            }
         },
         loginFailure: (state, action) => {
             state.loading = false;
@@ -44,8 +69,7 @@ const authSlice = createSlice({
             state.token = null;
             state.user = null;
             state.isAuthenticated = false;
-            localStorage.removeItem("token");
-            localStorage.removeItem("user");
+            clearStoredAuth();
         },
         logout: (state) => {
             state.token = null;
@@ -53,8 +77,7 @@ const authSlice = createSlice({
             state.isAuthenticated = false;
             state.loading = false;
             state.error = null;
-            localStorage.removeItem("token");
-            localStorage.removeItem("user");
+            clearStoredAuth();
         },
     },
 });

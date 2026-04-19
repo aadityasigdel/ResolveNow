@@ -21,6 +21,7 @@ const LoginForm = () => {
     const [formData, setFormData] = useState({
         email: "",
         password: "",
+        rememberMe: false,
     });
 
     const dispatch = useDispatch();
@@ -86,6 +87,7 @@ const LoginForm = () => {
                 loginSuccess({
                     token: result.token,
                     user: result.user,
+                    rememberMe: formData.rememberMe,
                 }),
             );
         } else if (responseError) {
@@ -174,7 +176,17 @@ const LoginForm = () => {
                 </div>
 
                 <div className="flex items-center justify-between mb-6 mt-6 text-sm">
-                    <Checkbox label="Remember me" />
+                    <Checkbox
+                        label="Remember me"
+                        name="rememberMe"
+                        checked={formData.rememberMe}
+                        onChange={(e) =>
+                            setFormData((prev) => ({
+                                ...prev,
+                                rememberMe: e.target.checked,
+                            }))
+                        }
+                    />
                     <a
                         onClick={handeleNavigation}
                         className="text-blue-400 hover:text-blue-300 cursor-pointer"
