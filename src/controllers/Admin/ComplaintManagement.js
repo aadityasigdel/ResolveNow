@@ -13,7 +13,7 @@ const getAllComplaints = async (page = 1, limit = 10, filters = {}) => {
             priority, status, submission_date, latitude, longitude, address,
             (img_proof IS NOT NULL) AS has_image
         FROM complaint
-        WHERE 1=1
+        WHERE status <> 'Removed'
     `;
     const values = [];
     let paramIndex = 1;
