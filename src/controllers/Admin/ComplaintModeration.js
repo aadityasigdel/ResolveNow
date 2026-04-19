@@ -83,24 +83,6 @@ const decideComplaintFlag = async (flagId, decision, resolutionNote, adminId) =>
   if (!ALLOWED_DECISIONS.has(decision)) {
     throw new Error("Invalid moderation decision");
   }
-
-  const flagRes = await pool.query(
-    `SELECT cf.flag_id, cf.complaint_id, cf.status, c.user_id AS complaint_owner_id, c.title
-     FROM complaint_flag cf
-     INNER JOIN complaint c ON c.complaint_id = cf.complaint_id
-     WHERE cf.flag_id = $1`,
-    [flagId]
-  );
-
-  if (flagRes.rows.length === 0) {
-    throw new Error("Flag not found");
-  }
-
-  const flag = flagRes.rows[0];
-  if (flag.status === "dismissed" || flag.status === "confirmed") {
-    throw new Error("This flag has already been resolved");
-  }
-
   const resolvedStatus = decision === "dismiss" ? "dismissed" : "confirmed";
   const moderationStatus =
     decision === "confirm_hide" ? "hidden"
@@ -108,34 +90,73 @@ const decideComplaintFlag = async (flagId, decision, resolutionNote, adminId) =>
         : decision === "warning_only" ? "under_review"
           : "normal";
 
-  await pool.query(
-    `UPDATE complaint_flag
-     SET status = $1,
-         resolved_at = NOW(),
-         resolved_by = $2,
-         resolution_note = $3
-     WHERE flag_id = $4`,
-    [resolvedStatus, adminId, resolutionNote || null, flagId]
-  );
+  const client = await pool.connect();
+  let flag;
 
-  await pool.query(
-    `UPDATE complaint
-     SET moderation_status = $1,
-         status = CASE WHEN $1 = 'removed' THEN 'Removed' ELSE status END
-     WHERE complaint_id = $2`,
-    [moderationStatus, flag.complaint_id]
-  );
+  try {
+    await client.query("BEGIN");
 
-  if (decision === "warning_only") {
-    const warningMessage = resolutionNote && resolutionNote.trim().length > 0
-      ? `Moderation warning: ${resolutionNote.trim()}`
-      : "Your complaint received a moderation warning. Please review community rules.";
-
-    await pool.query(
-      `INSERT INTO notification (user_id, complaint_id, type, message)
-       VALUES ($1, $2, 'complaint_warning', $3)`,
-      [flag.complaint_owner_id, flag.complaint_id, warningMessage]
+    const flagRes = await client.query(
+      `SELECT cf.flag_id, cf.complaint_id, cf.status, c.user_id AS complaint_owner_id, c.title, c.moderation_status
+       FROM complaint_flag cf
+       INNER JOIN complaint c ON c.complaint_id = cf.complaint_id
+       WHERE cf.flag_id = $1
+       FOR UPDATE`,
+      [flagId]
     );
+
+    if (flagRes.rows.length === 0) {
+      throw new Error("Flag not found");
+    }
+
+    flag = flagRes.rows[0];
+    if (flag.status === "dismissed" || flag.status === "confirmed") {
+      await client.query("COMMIT");
+      return {
+        flagId,
+        complaintId: flag.complaint_id,
+        decision,
+        moderationStatus: flag.moderation_status,
+        alreadyResolved: true,
+      };
+    }
+
+    await client.query(
+      `UPDATE complaint_flag
+       SET status = $1,
+           resolved_at = NOW(),
+           resolved_by = $2,
+           resolution_note = $3
+       WHERE flag_id = $4`,
+      [resolvedStatus, adminId, resolutionNote || null, flagId]
+    );
+
+    await client.query(
+      `UPDATE complaint
+       SET moderation_status = $1,
+           status = CASE WHEN $1 = 'removed' THEN 'Removed' ELSE status END
+       WHERE complaint_id = $2`,
+      [moderationStatus, flag.complaint_id]
+    );
+
+    if (decision === "warning_only") {
+      const warningMessage = resolutionNote && resolutionNote.trim().length > 0
+        ? `Moderation warning: ${resolutionNote.trim()}`
+        : "Your complaint received a moderation warning. Please review community rules.";
+
+      await client.query(
+        `INSERT INTO notification (user_id, complaint_id, type, message)
+         VALUES ($1, $2, 'complaint_warning', $3)`,
+        [flag.complaint_owner_id, flag.complaint_id, warningMessage]
+      );
+    }
+
+    await client.query("COMMIT");
+  } catch (err) {
+    await client.query("ROLLBACK");
+    throw err;
+  } finally {
+    client.release();
   }
 
   await logAdminAction(
@@ -149,6 +170,7 @@ const decideComplaintFlag = async (flagId, decision, resolutionNote, adminId) =>
     complaintId: flag.complaint_id,
     decision,
     moderationStatus,
+    alreadyResolved: false,
   };
 };
 
