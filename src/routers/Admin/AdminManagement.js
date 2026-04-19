@@ -588,11 +588,23 @@ router.patch(
 
             return res.json({ success: true, data: result });
         } catch (err) {
+            console.error("Flag moderation decision failed", {
+                flagId: req.params.flagId,
+                decision: req.body?.decision,
+                adminId: req.user?.user_id,
+                error: err.message,
+                stack: process.env.NODE_ENV === "development" ? err.stack : undefined,
+            });
+
             if (err.message.includes("Invalid") || err.message.includes("already") || err.message.includes("not found")) {
                 return res.status(400).json({ success: false, message: err.message });
             }
 
-            return res.status(500).json({ success: false, message: "Server error" });
+            return res.status(500).json({
+                success: false,
+                message: "Server error",
+                error: process.env.NODE_ENV === "development" ? err.message : undefined,
+            });
         }
     }
 );
