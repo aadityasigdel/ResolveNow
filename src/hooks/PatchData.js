@@ -7,6 +7,7 @@ export default function usePatchData() {
     const patchData = async (url, body = {}, token) => {
         setLoading(true);
         setResponseError(null);
+        setResult(null);
 
         try {
             const headers = {
@@ -28,12 +29,14 @@ export default function usePatchData() {
             if (!response.ok) {
                 const message = data?.message || "Update failed";
                 setResponseError(message);
-                throw new Error(message);
+                return null;
             }
 
             setResult(data);
+            return data;
         } catch (error) {
-            setResponseError("Network error");
+            setResponseError(error.message || "Network error");
+            return null;
         } finally {
             setLoading(false);
         }

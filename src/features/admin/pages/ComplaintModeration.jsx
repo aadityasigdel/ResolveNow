@@ -71,7 +71,7 @@ export default function ComplaintModeration() {
     const handleDecision = async (decision) => {
         if (!selectedFlagId) return;
 
-        await patchData(
+        const res = await patchData(
             `${import.meta.env.VITE_API_BASE_URL}/admin/flags/${selectedFlagId}/decision`,
             {
                 decision,
@@ -79,6 +79,8 @@ export default function ComplaintModeration() {
             },
             token,
         );
+
+        if (!res?.success) return;
 
         toast.success("Moderation action applied");
         setResolutionNote("");
