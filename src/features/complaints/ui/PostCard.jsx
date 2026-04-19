@@ -252,7 +252,7 @@ const PostCard = React.memo(function PostCard({
                         </div>
                     </button>
 
-                    {showMenuOption && isOwner && (
+                    {showMenuOption && (
                         <div className="relative" ref={menuRef}>
                             <button
                                 onClick={() => setShowMenu(!showMenu)}
@@ -313,6 +313,18 @@ const PostCard = React.memo(function PostCard({
                                             className="w-full text-left px-4 py-3 text-sm text-purple-400 hover:bg-white/5 transition-colors flex items-center gap-2"
                                         >
                                             <TbFileReport /> Report Complaint
+                                        </button>
+                                    )}
+
+                                    {!isOwner && (
+                                        <button
+                                            onClick={() => {
+                                                setShowMenu(false);
+                                                setShowFlagModal(true);
+                                            }}
+                                            className="w-full text-left px-4 py-3 text-sm text-rose-400 hover:bg-white/5 transition-colors flex items-center gap-2"
+                                        >
+                                            <TbFileReport /> Flag Complaint
                                         </button>
                                     )}
                                 </div>

@@ -1,13 +1,14 @@
 import { useEffect, useState } from "react";
 import { useSelector } from "react-redux";
-import Sidebar from "../../../shared/ui/Sidebar.jsx";
 import SIDEBAR_MENU from "../../../constants/AdminMenu";
-import UserTable from "../ui/AdminLayout/User/UserTable.jsx";
 import useDynamicFetchData from "../../../hooks/DynamicFetchData.js";
 import usePutData from "../../../hooks/PutData.js";
+import Sidebar from "../../../shared/ui/Sidebar.jsx";
+import UserTable from "../ui/AdminLayout/User/UserTable.jsx";
 
 export default function UserManagement() {
     const token = useSelector((state) => state.auth.token);
+    const currentUser = useSelector((state) => state.auth.user);
 
     const [users, setUsers] = useState([]);
     const [error, setError] = useState(null);
@@ -21,20 +22,24 @@ export default function UserManagement() {
     const { putData, loading: saving } = usePutData();
     const { fetchData: fetchUsers, result: usersData, loading, responseError } = useDynamicFetchData();
 
+    const loadUsers = (pageToLoad = 1) => {
+        const queryParams = new URLSearchParams({
+            page: pageToLoad,
+            limit: 8,
+        });
+
+        if (search) queryParams.append("search", search);
+        if (roleFilter) queryParams.append("role", roleFilter);
+
+        fetchUsers({
+            url: `${import.meta.env.VITE_API_BASE_URL}/admin/user?${queryParams.toString()}`,
+            token: token,
+        });
+    };
+
     useEffect(() => {
         const timeoutId = setTimeout(() => {
-            const queryParams = new URLSearchParams({
-                page: 1,
-                limit: 8,
-            });
-
-            if (search) queryParams.append("search", search);
-            if (roleFilter) queryParams.append("role", roleFilter);
-
-            fetchUsers({
-                url: `${import.meta.env.VITE_API_BASE_URL}/admin/user?${queryParams.toString()}`,
-                token: token
-            });
+            loadUsers(1);
         }, 300);
         return () => clearTimeout(timeoutId);
     }, [search, roleFilter, fetchUsers, token]);
@@ -60,18 +65,7 @@ export default function UserManagement() {
 
     const handlePageChange = (page) => {
         if (page >= 1 && page <= totalPages) {
-            const queryParams = new URLSearchParams({
-                page: page,
-                limit: 8,
-            });
-
-            if (search) queryParams.append("search", search);
-            if (roleFilter) queryParams.append("role", roleFilter);
-
-            fetchUsers({
-                url: `${import.meta.env.VITE_API_BASE_URL}/admin/user?${queryParams.toString()}`,
-                token: token
-            });
+            loadUsers(page);
         }
     };
 
@@ -81,20 +75,18 @@ export default function UserManagement() {
             { role: newRole },
             token,
         );
-        
-      
-        const queryParams = new URLSearchParams({
-            page: currentPage,
-            limit: 8,
-        });
 
-        if (search) queryParams.append("search", search);
-        if (roleFilter) queryParams.append("role", roleFilter);
+        loadUsers(currentPage);
+    };
 
-        fetchUsers({
-            url: `${import.meta.env.VITE_API_BASE_URL}/admin/user?${queryParams.toString()}`,
-            token: token
-        });
+    const handleToggleBlock = async (id, shouldBlock) => {
+        await putData(
+            `${import.meta.env.VITE_API_BASE_URL}/admin/user/${id}/block`,
+            { isBlocked: shouldBlock },
+            token,
+        );
+
+        loadUsers(currentPage);
     };
 
     const clearFilters = () => {
@@ -211,6 +203,8 @@ export default function UserManagement() {
                                 <UserTable
                                     users={displayUsers}
                                     onSwitch={handleRoleChange}
+                                    onToggleBlock={handleToggleBlock}
+                                    currentUserId={currentUser?.user_id}
                                     disabled={saving}
                                 />
                             </div>

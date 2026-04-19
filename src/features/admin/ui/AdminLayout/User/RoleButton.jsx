@@ -7,7 +7,7 @@ const ROLES = [
     { key: "user", label: "User", icon: FaUser, desc: "Browse and attend events", color: "blue" },
 ];
 
-export default function RoleButton({ user, onSwitch, disabled }) {
+export default function RoleButton({ user, onSwitch, onToggleBlock, currentUserId, disabled }) {
     const [isOpen, setIsOpen] = useState(false);
     const menuRef = useRef(null);
 
@@ -26,6 +26,15 @@ export default function RoleButton({ user, onSwitch, disabled }) {
         if (roleKey !== user.role) {
             onSwitch(user.user_id, roleKey); 
         }
+        setIsOpen(false);
+    };
+
+    const canToggleBlock = user.user_id !== currentUserId;
+    const isBlocked = user.is_blocked === true;
+
+    const handleToggleBlock = () => {
+        if (!canToggleBlock || !onToggleBlock) return;
+        onToggleBlock(user.user_id, !isBlocked);
         setIsOpen(false);
     };
 
@@ -76,6 +85,36 @@ export default function RoleButton({ user, onSwitch, disabled }) {
                                 </button>
                             );
                         })}
+
+                        <div className="border-t border-gray-700 mt-1" />
+                        <button
+                            onClick={handleToggleBlock}
+                            disabled={disabled || !canToggleBlock}
+                            className={`w-full text-left px-4 py-3 text-sm transition-colors flex items-center gap-3 ${
+                                disabled || !canToggleBlock
+                                    ? "text-gray-500 cursor-not-allowed"
+                                    : isBlocked
+                                        ? "text-green-300 hover:bg-gray-700"
+                                        : "text-red-300 hover:bg-gray-700"
+                            }`}
+                        >
+                            <span className="text-lg">{isBlocked ? "✓" : "!"}</span>
+                            <div className="flex-1">
+                                <div className="font-medium">
+                                    {isBlocked ? "Unblock User" : "Block User"}
+                                </div>
+                                <div className="text-xs text-gray-400">
+                                    {canToggleBlock
+                                        ? (isBlocked
+                                            ? "Allow login and account access"
+                                            : "Prevent user from logging in")
+                                        : "You cannot block your own account"}
+                                </div>
+                            </div>
+                            <span className={`text-xs px-2 py-1 rounded text-white ${isBlocked ? "bg-green-700" : "bg-red-700"}`}>
+                                {isBlocked ? "Blocked" : "Active"}
+                            </span>
+                        </button>
                     </div>
                 </div>
             )}

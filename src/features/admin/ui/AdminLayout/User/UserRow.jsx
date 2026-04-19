@@ -1,8 +1,7 @@
-import React from "react"; 
-import { useNavigate } from "react-router-dom"; 
+import { useNavigate } from "react-router-dom";
 import RoleButton from "./RoleButton";
 
-export default function UserRow({ user, onSwitch, disabled }) {
+export default function UserRow({ user, onSwitch, onToggleBlock, currentUserId, disabled }) {
     const navigate = useNavigate();
 
     if (!user || typeof user !== "object") return null;
@@ -37,7 +36,13 @@ export default function UserRow({ user, onSwitch, disabled }) {
             </td>
             <td className="p-4">
                 <div onClick={(e) => e.stopPropagation()}>
-                    <RoleButton user={user} onSwitch={onSwitch} disabled={disabled} />
+                    <RoleButton
+                        user={user}
+                        onSwitch={onSwitch}
+                        onToggleBlock={onToggleBlock}
+                        currentUserId={currentUserId}
+                        disabled={disabled}
+                    />
                 </div>
             </td>
         </tr>

@@ -1,7 +1,6 @@
-import React from "react";
 import UserRow from "./UserRow";
 
-export default function UserTable({ users, onSwitch, disabled }) {
+export default function UserTable({ users, onSwitch, onToggleBlock, currentUserId, disabled }) {
     const validUsers = Array.isArray(users)
         ? users.filter((user) => user != null && typeof user === "object")
         : [];
@@ -33,6 +32,8 @@ export default function UserTable({ users, onSwitch, disabled }) {
                             key={user?.user_id ? `user-${user.user_id}` : `user-idx-${index}`}
                             user={user}
                             onSwitch={onSwitch}
+                            onToggleBlock={onToggleBlock}
+                            currentUserId={currentUserId}
                             disabled={disabled}
                         />
                     ))}
