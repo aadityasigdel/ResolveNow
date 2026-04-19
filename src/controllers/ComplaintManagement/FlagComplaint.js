@@ -26,12 +26,17 @@ const submitComplaintFlag = async (complaintId, flaggerUserId, reasonCode, reaso
   }
 
   const complaintRes = await pool.query(
-    "SELECT complaint_id FROM complaint WHERE complaint_id = $1",
+    "SELECT complaint_id, status, moderation_status FROM complaint WHERE complaint_id = $1",
     [complaintId]
   );
 
   if (complaintRes.rows.length === 0) {
     throw new Error("Complaint not found");
+  }
+
+  const complaint = complaintRes.rows[0];
+  if (complaint.status === "Removed" || complaint.moderation_status === "removed") {
+    throw new Error("Removed complaints cannot be flagged");
   }
 
   const userRes = await pool.query(

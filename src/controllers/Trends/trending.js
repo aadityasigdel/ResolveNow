@@ -11,6 +11,8 @@ const trending = async ({ page = 1, limit = 20, searchQuery = "", searchAll = fa
   const conditions = [];
   const values = [];
 
+  conditions.push("c.status <> 'Removed'");
+
   if (!searchAll) {
     conditions.push(
       "c.submission_date >= CURRENT_DATE AND c.submission_date < CURRENT_DATE + INTERVAL '1 day'",

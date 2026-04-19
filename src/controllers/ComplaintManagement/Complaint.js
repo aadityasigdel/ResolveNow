@@ -7,6 +7,7 @@ const getAllComplaints = async () => {
             status, address, submission_date, latitude, longitude, 
             user_id, (img_proof IS NOT NULL) AS has_image
         FROM complaint
+        WHERE status <> 'Removed'
         ORDER BY submission_date DESC
         LIMIT 300
     `;
@@ -26,12 +27,13 @@ const getComplaintsByUserId = async (userId, page = 1, limit = 10) => {
             (SELECT COUNT(*)::int FROM feedback f WHERE f.complaint_id = c.complaint_id) AS feedback_count
         FROM complaint c
         LEFT JOIN users u ON u.user_id = c.user_id
-        WHERE c.user_id = $1
+                WHERE c.user_id = $1
+                    AND c.status <> 'Removed'
         ORDER BY c.submission_date DESC
         LIMIT $2 OFFSET $3
     `;
 
-    const countQuery = `SELECT COUNT(*) FROM complaint WHERE user_id = $1`;
+        const countQuery = `SELECT COUNT(*) FROM complaint WHERE user_id = $1 AND status <> 'Removed'`;
 
     const { rows } = await pool.query(query, [userId, limit, offset]);
     const { rows: countRows } = await pool.query(countQuery, [userId]);

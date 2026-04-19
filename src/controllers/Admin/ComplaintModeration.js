@@ -85,9 +85,10 @@ const decideComplaintFlag = async (flagId, decision, resolutionNote, adminId) =>
   }
 
   const flagRes = await pool.query(
-    `SELECT flag_id, complaint_id, status
-     FROM complaint_flag
-     WHERE flag_id = $1`,
+    `SELECT cf.flag_id, cf.complaint_id, cf.status, c.user_id AS complaint_owner_id, c.title
+     FROM complaint_flag cf
+     INNER JOIN complaint c ON c.complaint_id = cf.complaint_id
+     WHERE cf.flag_id = $1`,
     [flagId]
   );
 
@@ -119,15 +120,28 @@ const decideComplaintFlag = async (flagId, decision, resolutionNote, adminId) =>
 
   await pool.query(
     `UPDATE complaint
-     SET moderation_status = $1
+     SET moderation_status = $1,
+         status = CASE WHEN $1 = 'removed' THEN 'Removed' ELSE status END
      WHERE complaint_id = $2`,
     [moderationStatus, flag.complaint_id]
   );
 
+  if (decision === "warning_only") {
+    const warningMessage = resolutionNote && resolutionNote.trim().length > 0
+      ? `Moderation warning: ${resolutionNote.trim()}`
+      : "Your complaint received a moderation warning. Please review community rules.";
+
+    await pool.query(
+      `INSERT INTO notification (user_id, complaint_id, type, message)
+       VALUES ($1, $2, 'complaint_warning', $3)`,
+      [flag.complaint_owner_id, flag.complaint_id, warningMessage]
+    );
+  }
+
   await logAdminAction(
     adminId,
     "MODERATE_COMPLAINT_FLAG",
-    `Decision ${decision} on flag #${flagId} for complaint #${flag.complaint_id}`
+    `Decision ${decision} on flag #${flagId} for complaint #${flag.complaint_id} (${flag.title || 'untitled'})`
   );
 
   return {
