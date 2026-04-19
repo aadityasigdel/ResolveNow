@@ -17,6 +17,7 @@ const EditUserAdmin = lazy(() => import("../../features/admin/pages/EditUser"));
 const UserDetails = lazy(() => import("../../features/admin/pages/UserDetails"));
 const UserManagement = lazy(() => import("../../features/admin/pages/UserManagement"));
 const AdminLogs = lazy(() => import("../../features/admin/pages/AdminLogs"));
+const ComplaintModeration = lazy(() => import("../../features/admin/pages/ComplaintModeration"));
 
 const Chat = lazy(() => import("../../features/chat/pages/Chat"));
 const ComplaintSubmit = lazy(
@@ -125,6 +126,7 @@ export default function RouteSetup() {
                         element={<ComplaintDetails />}
                     />
                     <Route path="/admin/logs" element={<AdminLogs />} />
+                    <Route path="/admin/flags" element={<ComplaintModeration />} />
                 </Route>
 
                 <Route

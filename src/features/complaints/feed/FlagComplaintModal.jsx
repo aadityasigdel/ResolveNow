@@ -1,0 +1,130 @@
+import { useState } from "react";
+import { FaCheckCircle, FaFlag } from "react-icons/fa";
+import { useSelector } from "react-redux";
+import usePostData from "../../../hooks/PostData";
+
+const REASON_OPTIONS = [
+    { value: "spam", label: "Spam or Misleading" },
+    { value: "false_information", label: "False Information" },
+    { value: "abusive_language", label: "Abusive Language" },
+    { value: "hate_or_harassment", label: "Hate or Harassment" },
+    { value: "sexual_content", label: "Sexual Content" },
+    { value: "violence", label: "Violence" },
+    { value: "other", label: "Other" },
+];
+
+export default function FlagComplaintModal({ isOpen, onClose, complaintId, onSuccess }) {
+    const token = useSelector((state) => state.auth.token);
+    const { postData, responseError } = usePostData();
+
+    const [reasonCode, setReasonCode] = useState("spam");
+    const [reasonText, setReasonText] = useState("");
+    const [error, setError] = useState("");
+    const [success, setSuccess] = useState(false);
+    const [submitting, setSubmitting] = useState(false);
+
+    const handleSubmit = async (e) => {
+        e.preventDefault();
+
+        try {
+            setError("");
+            setSubmitting(true);
+
+            const response = await postData(
+                `${import.meta.env.VITE_API_BASE_URL}/api/complaint/flag`,
+                {
+                    complaintId,
+                    reasonCode,
+                    reasonText: reasonText.trim(),
+                },
+                token,
+            );
+
+            if (!response) {
+                setError(responseError || "Failed to submit flag");
+                return;
+            }
+
+            setSuccess(true);
+            if (onSuccess) onSuccess();
+
+            setTimeout(() => {
+                setSuccess(false);
+                onClose();
+            }, 1300);
+        } catch (err) {
+            setError(err.message || "Failed to submit flag");
+        } finally {
+            setSubmitting(false);
+        }
+    };
+
+    if (!isOpen) return null;
+
+    return (
+        <div className="fixed inset-0 z-[120] flex items-center justify-center p-4">
+            <div className="absolute inset-0 bg-black/75 backdrop-blur-sm" onClick={onClose} />
+
+            <div className="relative bg-[#1B1C4A] w-full max-w-md rounded-2xl shadow-2xl border border-white/10 p-6">
+                <h3 className="text-xl font-bold text-white mb-4 flex items-center gap-2">
+                    <FaFlag className="text-rose-400" /> Flag Complaint
+                </h3>
+
+                {success ? (
+                    <div className="text-center py-6">
+                        <div className="w-16 h-16 bg-green-500/20 rounded-full flex items-center justify-center mx-auto mb-4">
+                            <FaCheckCircle className="text-green-500 text-3xl" />
+                        </div>
+                        <p className="text-green-400 font-semibold">Flag submitted for moderation</p>
+                    </div>
+                ) : (
+                    <form className="space-y-4" onSubmit={handleSubmit}>
+                        <div>
+                            <label className="block text-sm text-gray-400 mb-2">Reason</label>
+                            <select
+                                value={reasonCode}
+                                onChange={(e) => setReasonCode(e.target.value)}
+                                className="w-full bg-white/5 border border-white/10 rounded-lg px-4 py-2.5 text-white focus:outline-none focus:ring-2 focus:ring-rose-400 appearance-none"
+                            >
+                                {REASON_OPTIONS.map((opt) => (
+                                    <option key={opt.value} value={opt.value} className="bg-[#1B1C4A]">
+                                        {opt.label}
+                                    </option>
+                                ))}
+                            </select>
+                        </div>
+
+                        <div>
+                            <label className="block text-sm text-gray-400 mb-2">Details (optional)</label>
+                            <textarea
+                                value={reasonText}
+                                onChange={(e) => setReasonText(e.target.value)}
+                                placeholder="Add more context for moderators"
+                                className="w-full h-28 resize-none bg-white/5 border border-white/10 rounded-lg px-4 py-2.5 text-white placeholder-gray-500 focus:outline-none focus:ring-2 focus:ring-rose-400"
+                            />
+                        </div>
+
+                        {error && <p className="text-red-400 text-sm">{error}</p>}
+
+                        <div className="flex gap-3 pt-2">
+                            <button
+                                type="button"
+                                onClick={onClose}
+                                className="flex-1 px-4 py-2.5 rounded-lg bg-white/5 text-gray-300 hover:bg-white/10 transition-colors"
+                            >
+                                Cancel
+                            </button>
+                            <button
+                                type="submit"
+                                disabled={submitting}
+                                className="flex-1 px-4 py-2.5 rounded-lg bg-rose-600 text-white font-semibold hover:bg-rose-500 disabled:opacity-50 transition-colors"
+                            >
+                                {submitting ? "Submitting..." : "Submit Flag"}
+                            </button>
+                        </div>
+                    </form>
+                )}
+            </div>
+        </div>
+    );
+}

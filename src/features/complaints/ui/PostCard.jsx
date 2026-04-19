@@ -17,6 +17,7 @@ import { useSelector } from "react-redux";
 import { useNavigate } from "react-router-dom";
 import useDeleteData from "../../../hooks/DeleteData";
 import usePostData from "../../../hooks/PostData";
+import FlagComplaintModal from "../feed/FlagComplaintModal";
 import ReportModal from "../feed/ReportModal";
 import Review from "../feed/Review";
 import Vote from "../feed/Vote";
@@ -60,6 +61,7 @@ const PostCard = React.memo(function PostCard({
     const [showResolveModal, setShowResolveModal] = useState(false);
     const [showComments, setShowComments] = useState(false);
     const [showReportModal, setShowReportModal] = useState(false);
+    const [showFlagModal, setShowFlagModal] = useState(false);
     const [showMenu, setShowMenu] = useState(false);
     const [imageSrc, setImageSrc] = useState(null);
     const [imageLoading, setImageLoading] = useState(false);
@@ -369,6 +371,16 @@ const PostCard = React.memo(function PostCard({
                         >
                             <FaCommentDots /> {reviews || 0}
                         </button>
+
+                        {!isOwner && (
+                            <button
+                                onClick={() => setShowFlagModal(true)}
+                                className="text-sm transition flex items-center gap-1 text-rose-300 hover:text-rose-200"
+                                title="Flag complaint"
+                            >
+                                <TbFileReport /> Flag
+                            </button>
+                        )}
                     </div>
 
                     <span
@@ -591,6 +603,18 @@ const PostCard = React.memo(function PostCard({
                     onSuccess={() => {
                         setShowReportModal(false);
                         showToast("Complaint reported successfully", "success");
+                    }}
+                />
+            )}
+
+            {showFlagModal && (
+                <FlagComplaintModal
+                    isOpen={true}
+                    complaintId={complaintId}
+                    onClose={() => setShowFlagModal(false)}
+                    onSuccess={() => {
+                        setShowFlagModal(false);
+                        showToast("Flag submitted for moderation", "success");
                     }}
                 />
             )}
