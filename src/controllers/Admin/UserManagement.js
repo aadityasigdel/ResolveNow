@@ -10,7 +10,7 @@ const getAllUsers = async (page = 1, limit = 10, filters = {}) => {
 
   let query = `
     SELECT 
-      user_id, name, email, role, contact_number, address, org_type, org_description, bio, created_at 
+      user_id, name, email, role, is_blocked, is_active, contact_number, address, org_type, org_description, bio, created_at 
       FROM users
       WHERE 1=1
   `;
@@ -50,7 +50,7 @@ const getAllUsers = async (page = 1, limit = 10, filters = {}) => {
 const getUserById = async (user_id) => {
   const res = await pool.query(
     `SELECT 
-      user_id, name, email, role, contact_number, address, org_type, org_description, bio, 
+      user_id, name, email, role, is_blocked, is_active, contact_number, address, org_type, org_description, bio, 
       CASE WHEN avatar IS NOT NULL THEN encode(avatar, 'base64') ELSE NULL END AS avatar, created_at
       FROM users
       WHERE user_id = $1`,
