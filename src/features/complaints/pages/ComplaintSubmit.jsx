@@ -104,11 +104,23 @@ export default function ComplaintSubmit() {
     const handleSubmit = (e) => {
         e.preventDefault();
 
+        const trimmedTitle = form.title.trim();
+        const trimmedDescription = form.description.trim();
+        const trimmedAddress = form.address.trim();
+
+        if (!trimmedTitle || trimmedTitle.length < 5) {
+            return toast.error("Title must be at least 5 characters!");
+        }
+
+        if (!trimmedDescription || trimmedDescription.length < 10) {
+            return toast.error("Description must be at least 10 characters!");
+        }
+
         if (!form.category) {
             return toast.error("Please select a category!");
         }
 
-        if (!form.address) {
+        if (!trimmedAddress) {
             return toast.error("Please enter an address!");
         }
 
@@ -118,11 +130,11 @@ export default function ComplaintSubmit() {
 
         const formData = new FormData();
 
-        formData.append("title", form.title.trim());
-        formData.append("description", form.description.trim());
+        formData.append("title", trimmedTitle);
+        formData.append("description", trimmedDescription);
         formData.append("category", form.category);
         formData.append("priority", form.priority);
-        formData.append("address", form.address.trim());
+        formData.append("address", trimmedAddress);
 
         if (form.latitude) formData.append("latitude", form.latitude);
 
