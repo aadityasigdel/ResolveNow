@@ -63,7 +63,7 @@ The system provides the following key functionalities:
 The following steps describe the process required to run the system locally:
 
 ### 6.1 Step 1: Clone the Repository
-git clone https://github.com/username/projectname.git
+git clone https://github.com/aadityasigdel/ResolveNow_Frontend-
 
 
 ### 6.2 Step 2: Navigate to the Project Directory
