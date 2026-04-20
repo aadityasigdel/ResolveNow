@@ -114,12 +114,7 @@ ResolveNowBackend/
     `-- README.md
    ```
 ## 11. Screenshots
-Landing page and login interface
-User dashboard and complaint feed
-Complaint submission interface
-Map-based visualization and trending view
-Organization dashboard
-Administrative dashboard and analytics
+Screenshot for the system are given below: https://collection.cloudinary.com/diiqum0zv/aa43d1459e6831d33c50e8c3ce6a993e
 
 ## 12. Future Enhancements
 The following improvements can be considered for future development:
