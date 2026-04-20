@@ -19,7 +19,7 @@ router.get("/all-orgs", authenticateToken, async (req, res) => {
         const orgs = await getAllOrganizations();
         res.json({ success: true, data: orgs });
     } catch (err) {
-        res.status(500).json({ success: false, message: "Failed to fetch organizations" });
+        res.status(500).json({ success: false, message: "Unable to load organizations right now. Please try again." });
     }
 });
 
@@ -74,7 +74,7 @@ router.get("/user/:id", authenticateToken, async (req, res) => {
         res.json({ success: true, user });
     } catch (err) {
         console.error(err);
-        res.status(500).json({ success: false, message: "Server error" });
+        res.status(500).json({ success: false, message: "Unable to load organization profile right now. Please try again." });
     }
 });
 

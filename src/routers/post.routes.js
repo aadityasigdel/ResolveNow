@@ -31,7 +31,8 @@ router.get("/feed", authenticateToken, async (req, res) => {
     console.error("Feed error:", err);
     res.status(500).json({
       success: false,
-      error: "Failed to fetch feed",
+      message: "Unable to load feed right now. Please try again.",
+      error: "Unable to load feed right now. Please try again.",
     });
   }
 });
@@ -63,7 +64,8 @@ router.get("/:id/image", authenticateToken, async (req, res) => {
     console.error("Image fetch error:", err);
     res.status(500).json({
       success: false,
-      error: "Error loading image",
+      message: "Unable to load complaint image right now. Please try again.",
+      error: "Unable to load complaint image right now. Please try again.",
     });
   }
 });

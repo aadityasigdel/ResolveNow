@@ -55,7 +55,8 @@ router.get("/all", authenticateToken, async (req, res) => {
     } catch (err) {
         res.status(500).json({
             success: false,
-            error: "Failed to fetch complaints",
+            message: "Unable to load complaints right now. Please try again.",
+            error: "Unable to load complaints right now. Please try again.",
         });
     }
 });
@@ -76,7 +77,8 @@ router.get("/user/:id", authenticateToken, async (req, res) => {
     } catch (err) {
         res.status(500).json({
             success: false,
-            error: "Failed to fetch user complaints",
+            message: "Unable to load this user's complaints right now. Please try again.",
+            error: "Unable to load this user's complaints right now. Please try again.",
         });
     }
 });
@@ -160,7 +162,8 @@ router.post(
         } catch (err) {
             res.status(500).json({
                 success: false,
-                error: "Failed to create complaint",
+                message: "Unable to create complaint right now. Please try again.",
+                error: "Unable to create complaint right now. Please try again.",
             });
         }
     }
@@ -181,7 +184,8 @@ router.post("/report", authenticateToken, async (req, res) => {
         ) {
             return res.status(400).json({
                 success: false,
-                error: "Invalid input",
+                message: "Complaint ID and organization ID must be valid numbers.",
+                error: "Complaint ID and organization ID must be valid numbers.",
             });
         }
 
@@ -250,7 +254,11 @@ router.post("/flag", authenticateToken, async (req, res) => {
             return res.status(400).json({ success: false, error: err.message });
         }
 
-        return res.status(500).json({ success: false, error: "Failed to flag complaint" });
+        return res.status(500).json({
+            success: false,
+            message: "Unable to submit complaint flag right now. Please try again.",
+            error: "Unable to submit complaint flag right now. Please try again.",
+        });
     }
 });
 

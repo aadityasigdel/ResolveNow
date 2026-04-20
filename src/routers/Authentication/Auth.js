@@ -77,7 +77,7 @@ route.post('/login', authLimiter, async (req, res) => {
     });
 
   } catch (err) {
-    res.status(500).json({ message: 'Server error' });
+    res.status(500).json({ message: 'Unable to process login right now. Please try again later.' });
   }
 });
 
@@ -171,7 +171,7 @@ route.post('/register', authLimiter, async (req, res) => {
 
     return res.status(500).json({
       success: false,
-      message: "Internal server error"
+      message: "Unable to complete registration right now. Please try again later."
     });
   }
 });
@@ -219,7 +219,7 @@ route.get("/verify-email/:token", async (req, res) => {
 
     res.status(200).json({ success: true, message: "Email verified successfully! You can now log in." });
   } catch (error) {
-    res.status(500).json({ success: false, message: "Internal server error" });
+    res.status(500).json({ success: false, message: "Unable to verify email right now. Please try again later." });
   }
 });
 
@@ -286,7 +286,7 @@ route.post("/resend-verification", authLimiter, async (req, res) => {
       message: "If your email is registered and unverified, a new verification link has been sent."
     });
   } catch (error) {
-    res.status(500).json({ success: false, message: "Internal server error." });
+    res.status(500).json({ success: false, message: "Unable to resend verification email right now. Please try again later." });
   }
 });
 

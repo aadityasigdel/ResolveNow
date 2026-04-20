@@ -25,7 +25,10 @@ router.get("/all", authenticateToken, async (req, res) => {
         const users = await getAllUsers();
         res.json({ success: true, data: users });
     } catch (err) {
-        res.status(500).json({ error: "Database error" });
+        res.status(500).json({
+            success: false,
+            error: "Unable to load users right now. Please try again later.",
+        });
     }
 });
 // Get all reports
@@ -35,7 +38,11 @@ router.get("/reports", authenticateToken, async (req, res) => {
         res.json({ success: true, snapshots: reports });
     } catch (err) {
         console.error(err);
-        res.status(500).json({ error: "Failed to fetch reports" });
+        res.status(500).json({
+            success: false,
+            message: "Unable to load report snapshots right now. Please try again.",
+            error: "Unable to load report snapshots right now. Please try again.",
+        });
     }
 });
 
@@ -45,13 +52,19 @@ router.get("/:id", authenticateToken, async (req, res) => {
         const userId = Number(req.params.id);
 
         if (isNaN(userId)) {
-            return res.status(400).json({ error: "Invalid ID" });
+            return res.status(400).json({
+                success: false,
+                error: "Invalid user ID. Please provide a valid numeric ID.",
+            });
         }
 
         const user = await getUserById(userId);
 
         if (!user) {
-            return res.status(404).json({ error: "User not found" });
+            return res.status(404).json({
+                success: false,
+                error: "User not found.",
+            });
         }
 
         if (user.avatar) {
@@ -66,7 +79,10 @@ router.get("/:id", authenticateToken, async (req, res) => {
 
     } catch (err) {
         console.error(err);
-        res.status(500).json({ error: "Failed to fetch user" });
+        res.status(500).json({
+            success: false,
+            error: "Unable to fetch user details right now. Please try again later.",
+        });
     }
 });
 
@@ -80,7 +96,7 @@ router.get("/:id/avatar", async (req, res) => {
         );
 
         if (result.rows.length === 0 || !result.rows[0].avatar) {
-            return res.status(404).send("Not found");
+            return res.status(404).send("Avatar not found.");
         }
 
         const avatar = result.rows[0].avatar;
@@ -88,7 +104,7 @@ router.get("/:id/avatar", async (req, res) => {
         res.set("Content-Type", "image/jpeg"); 
         res.send(avatar);
     } catch (err) {
-        res.status(500).send("Error");
+        res.status(500).send("Unable to load avatar right now. Please try again later.");
     }
 });
 
@@ -111,6 +127,7 @@ router.put(
                 if (!phoneRegex.test(contactNumber)) {
                     return res.status(400).json({
                         success: false,
+                        message: "Contact number cannot contain letters. Use only numbers and +, -, spaces, or parentheses.",
                         error: "Please enter a valid contact number",
                     });
                 }
@@ -143,9 +160,19 @@ router.put(
 
         } catch (err) {
             console.error(err);
+
+            if (err.code === "LIMIT_FILE_SIZE") {
+                return res.status(400).json({
+                    success: false,
+                    message: "Avatar image is too large. Maximum file size is 5MB.",
+                    error: "Avatar image is too large. Maximum file size is 5MB.",
+                });
+            }
+
             res.status(500).json({
                 success: false,
-                error: "Update failed"
+                message: "Unable to update profile right now. Please try again later.",
+                error: "Unable to update profile right now. Please try again later.",
             });
         }
     }
@@ -156,7 +183,10 @@ router.get("/org/all", authenticateToken, async (req, res) => {
         const users = await getAllOrganizations();
         res.json({ success: true, data: users });
     } catch (err) {
-        res.status(500).json({ error: "Database error" });
+        res.status(500).json({
+            success: false,
+            error: "Unable to load organizations right now. Please try again later.",
+        });
     }
 });
 

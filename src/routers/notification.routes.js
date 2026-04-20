@@ -29,7 +29,7 @@ router.get("/list", authenticateToken, async (req, res) => {
         console.error(error);
         res.status(500).json({
             success: false,
-            message: "Server error",
+            message: "Unable to load notifications right now. Please try again.",
         });
     }
 });
@@ -62,7 +62,7 @@ router.patch("/:id/read", authenticateToken, async (req, res) => {
         console.error(error);
         res.status(500).json({
             success: false,
-            message: "Server error",
+            message: "Unable to update notification status right now. Please try again.",
         });
     }
 });

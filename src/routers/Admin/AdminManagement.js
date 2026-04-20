@@ -68,7 +68,7 @@ router.get("/complaints", authenticateToken, requireAdmin, async (req, res) => {
     } catch (err) {
         res.status(500).json({ 
             success: false, 
-            message: err.message || "Server error",
+            message: err.message || "Unable to load complaints right now. Please try again.",
             error: process.env.NODE_ENV === "development" ? err.stack : undefined
         });
     }
@@ -96,7 +96,7 @@ router.get(
 
             res.json({ success: true, complaint });
         } catch (err) {
-            res.status(500).json({ success: false, message: "Server error" });
+            res.status(500).json({ success: false, message: "Unable to load complaint details right now. Please try again." });
         }
     },
 );
@@ -120,7 +120,7 @@ router.put(
 
             res.json({ success: true, complaint: updatedComplaint });
         } catch (err) {
-            res.status(500).json({ success: false, message: "Server error" });
+            res.status(500).json({ success: false, message: "Unable to update complaint right now. Please try again." });
         }
     },
 );
@@ -147,7 +147,7 @@ router.delete(
                 message: "Complaint deleted successfully",
             });
         } catch (err) {
-            res.status(500).json({ success: false, message: "Server error" });
+            res.status(500).json({ success: false, message: "Unable to delete complaint right now. Please try again." });
         }
     },
 );
@@ -162,7 +162,7 @@ router.post("/user", authenticateToken, requireAdmin, async (req, res) => {
 
         res.json({ success: true, user });
     } catch (err) {
-        res.status(500).json({ success: false, message: "Server error" });
+        res.status(500).json({ success: false, message: "Unable to create user right now. Please try again." });
     }
 });
 
@@ -172,7 +172,7 @@ router.put("/user/:id", authenticateToken, async (req, res) => {
         if (req.user.user_id != req.params.id && req.user.role !== "admin")
             return res
                 .status(403)
-                .json({ success: false, message: "Unauthorized" });
+                .json({ success: false, message: "You are not authorized to update this user." });
 
         const contactNumber = typeof req.body.contact_number === "string"
             ? req.body.contact_number.trim()
@@ -195,7 +195,7 @@ router.put("/user/:id", authenticateToken, async (req, res) => {
 
         res.json({ success: true, user: updated });
     } catch (err) {
-        res.status(500).json({ success: false, message: "Server error" });
+        res.status(500).json({ success: false, message: "Unable to update user right now. Please try again." });
     }
 });
 
@@ -227,7 +227,7 @@ router.get("/user", authenticateToken, requireAdmin, async (req, res) => {
     } catch (err) {
         res.status(500).json({ 
             success: false, 
-            message: err.message || "Server error",
+            message: err.message || "Unable to load users right now. Please try again.",
             error: process.env.NODE_ENV === "development" ? err.stack : undefined
         });
     }
@@ -252,7 +252,7 @@ router.get("/user/:id", authenticateToken, requireAdmin, async (req, res) => {
 
         res.json({ success: true, user });
     } catch (err) {
-        res.status(500).json({ success: false, message: "Server error" });
+        res.status(500).json({ success: false, message: "Unable to load user details right now. Please try again." });
     }
 });
 
@@ -271,7 +271,7 @@ router.put("/:id/role", authenticateToken, requireAdmin, async (req, res) => {
 
         res.json({ success: true, user });
     } catch (err) {
-        res.status(500).json({ success: false, message: "Server error" });
+        res.status(500).json({ success: false, message: "Unable to update user role right now. Please try again." });
     }
 });
 
@@ -288,14 +288,14 @@ router.put("/:id/password", authenticateToken, async (req, res) => {
         if (req.user.user_id != id && req.user.role !== "admin")
             return res
                 .status(403)
-                .json({ success: false, message: "Unauthorized" });
+                .json({ success: false, message: "You are not authorized to change this user's password." });
 
         await changePassword(id, req.body.newPassword, req.user.user_id);
 
 
         res.json({ success: true, message: "Password updated successfully" });
     } catch (err) {
-        res.status(500).json({ success: false, message: "Server error" });
+        res.status(500).json({ success: false, message: "Unable to change password right now. Please try again." });
     }
 });
 
@@ -337,7 +337,7 @@ router.put("/user/:id/block", authenticateToken, requireAdmin, async (req, res) 
             user,
         });
     } catch (err) {
-        return res.status(500).json({ success: false, message: "Server error" });
+        return res.status(500).json({ success: false, message: "Unable to update block status right now. Please try again." });
     }
 });
 
@@ -385,7 +385,7 @@ router.post(
         } catch (err) {
             res.status(500).json({
                 success: false,
-                message: "Server error",
+                message: "Unable to generate report right now. Please try again.",
             });
         }
     }
@@ -402,7 +402,7 @@ router.get(
             const reports = await getAllReports();
             res.json({ success: true, snapshots: reports });
         } catch (err) {
-            res.status(500).json({ success: false, message: "Server error" });
+            res.status(500).json({ success: false, message: "Unable to load report snapshots right now. Please try again." });
         }
     }
 );
@@ -429,7 +429,7 @@ router.delete(
                 message: "Report snapshot deleted successfully",
             });
         } catch (err) {
-            res.status(500).json({ success: false, message: "Server error" });
+            res.status(500).json({ success: false, message: "Unable to delete report snapshot right now. Please try again." });
         }
     }
 );
@@ -450,7 +450,7 @@ router.get(
         } catch (err) {
             res.status(500).json({
                 success: false,
-                message: "Server error",
+                message: "Unable to load admin dashboard right now. Please try again.",
             });
         }
     }
@@ -478,7 +478,7 @@ router.get(
                 },
             });
         } catch (err) {
-            res.status(500).json({ success: false, message: "Server error" });
+            res.status(500).json({ success: false, message: "Unable to load admin logs right now. Please try again." });
         }
     }
 );
@@ -550,7 +550,7 @@ router.get(
                 },
             });
         } catch (err) {
-            return res.status(500).json({ success: false, message: "Server error" });
+            return res.status(500).json({ success: false, message: "Unable to load moderation flags right now. Please try again." });
         }
     }
 );
@@ -574,7 +574,7 @@ router.get(
 
             return res.json({ success: true, flag });
         } catch (err) {
-            return res.status(500).json({ success: false, message: "Server error" });
+            return res.status(500).json({ success: false, message: "Unable to load moderation flag details right now. Please try again." });
         }
     }
 );
@@ -620,7 +620,7 @@ router.patch(
 
             return res.status(500).json({
                 success: false,
-                message: "Server error",
+                message: "Unable to process moderation decision right now. Please try again.",
                 error: process.env.NODE_ENV === "development" ? err.message : undefined,
             });
         }
