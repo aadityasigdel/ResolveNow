@@ -104,8 +104,7 @@ Email service configuration:
 ## 7. Live Project
 Add the live project links here:
 
-- Frontend URL:
-- Backend URL:
+- Frontend URL:https://resolvenowfyp.netlify.app/
 
 ## System Architecture Overview
 The system follows a client-server architecture, where the frontend communicates with the backend through RESTful APIs and real-time sockets.
