@@ -107,6 +107,9 @@ router.post(
                 [req.user.user_id]
             );
 
+            const trimmedTitle = typeof title === "string" ? title.trim() : "";
+            const trimmedDescription = typeof description === "string" ? description.trim() : "";
+
             if (userCheck.rows.length > 0 && userCheck.rows[0].istrackerverified === false) {
                 return res.status(403).json({
                     success: false,
@@ -114,24 +117,38 @@ router.post(
                 });
             }
 
-            if (!title || !description) {
+            if (!trimmedTitle || !trimmedDescription) {
                 return res.status(400).json({
                     success: false,
                     error: "Title and description are required",
                 });
             }
 
+            if (trimmedTitle.length < 5) {
+                return res.status(400).json({
+                    success: false,
+                    error: "Title must be at least 5 characters",
+                });
+            }
+
+            if (trimmedDescription.length < 10) {
+                return res.status(400).json({
+                    success: false,
+                    error: "Description must be at least 10 characters",
+                });
+            }
+
             const imgBuffer = req.file ? req.file.buffer : null;
 
             const data = await createComplaint({
-                title,
-                description,
+                title: trimmedTitle,
+                description: trimmedDescription,
                 category,
                 priority,
-                address,
+                address: typeof address === "string" ? address.trim() : address,
                 latitude: latitude ? Number(latitude) : null,
                 longitude: longitude ? Number(longitude) : null,
-                img_proof: imgBuffer, // BYTEA
+                img_proof: imgBuffer, 
                 user_id: req.user.user_id,
             });
 
