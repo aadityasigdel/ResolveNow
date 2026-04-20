@@ -18,7 +18,7 @@ const getAllUsers = async (page = 1, limit = 10, filters = {}) => {
   let paramIndex = 1;
 
   if (search && typeof search === "string" && search.trim().length > 0) {
-    query += ` AND (name ILIKE $${paramIndex} OR email ILIKE $${paramIndex} OR username ILIKE $${paramIndex})`;
+    query += ` AND (name ILIKE $${paramIndex} OR email ILIKE $${paramIndex})`;
     values.push(`%${search.trim()}%`);
     paramIndex++;
   }
