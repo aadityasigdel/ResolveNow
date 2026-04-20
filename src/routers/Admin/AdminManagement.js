@@ -173,7 +173,25 @@ router.put("/user/:id", authenticateToken, async (req, res) => {
             return res
                 .status(403)
                 .json({ success: false, message: "Unauthorized" });
-        const updated = await updateUser(req.params.id, req.body, req.user.user_id);
+
+        const contactNumber = typeof req.body.contact_number === "string"
+            ? req.body.contact_number.trim()
+            : "";
+
+        if (contactNumber) {
+            const phoneRegex = /^[0-9+()\-\s]{7,20}$/;
+            if (!phoneRegex.test(contactNumber)) {
+                return res
+                    .status(400)
+                    .json({ success: false, message: "Please enter a valid contact number" });
+            }
+        }
+
+        const payload = {
+            ...req.body,
+            contact_number: contactNumber,
+        };
+        const updated = await updateUser(req.params.id, payload, req.user.user_id);
 
         res.json({ success: true, user: updated });
     } catch (err) {

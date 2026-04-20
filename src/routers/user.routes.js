@@ -102,9 +102,23 @@ router.put(
         try {
             const userId = req.user.user_id;
 
+            const contactNumber = typeof req.body.contactNumber === "string"
+                ? req.body.contactNumber.trim()
+                : "";
+
+            if (contactNumber) {
+                const phoneRegex = /^[0-9+()\-\s]{7,20}$/;
+                if (!phoneRegex.test(contactNumber)) {
+                    return res.status(400).json({
+                        success: false,
+                        error: "Please enter a valid contact number",
+                    });
+                }
+            }
+
             const result = await editProfile(userId, {
                 name: req.body.name,
-                contactNumber: req.body.contactNumber,
+                contactNumber,
                 address: req.body.address,
                 bio: req.body.bio,
                 orgType: req.body.orgType,
