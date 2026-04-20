@@ -42,7 +42,7 @@ export default function usePutData() {
 
             if (!response.ok) {
                 setErrorCode(response.status);
-                setResponseError(data?.message || "Failed to update");
+                setResponseError(data?.message || data?.error || "Unable to save changes right now. Please try again.");
                 return;
             }
 

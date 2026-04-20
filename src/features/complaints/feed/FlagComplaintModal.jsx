@@ -41,7 +41,7 @@ export default function FlagComplaintModal({ isOpen, onClose, complaintId, onSuc
             );
 
             if (!response) {
-                setError(responseError || "Failed to submit flag");
+                setError(responseError || "Unable to submit flag right now. Please try again.");
                 return;
             }
 
@@ -53,7 +53,7 @@ export default function FlagComplaintModal({ isOpen, onClose, complaintId, onSuc
                 onClose();
             }, 1300);
         } catch (err) {
-            setError(err.message || "Failed to submit flag");
+            setError(err.message || "Unable to submit flag right now. Please try again.");
         } finally {
             setSubmitting(false);
         }

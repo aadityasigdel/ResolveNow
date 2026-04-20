@@ -79,7 +79,7 @@ export default function Trending() {
 
     useEffect(() => {
         if (responseError) {
-            toast.error("Failed to load complaints. Please refresh.");
+            toast.error("Unable to load complaints right now. Please refresh or try again shortly.");
         }
     }, [responseError]);
 

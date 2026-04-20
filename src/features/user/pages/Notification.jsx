@@ -1,12 +1,12 @@
-import { useEffect, useState, useMemo, useCallback } from "react";
-import { FaBell, FaCircle, FaChevronLeft, FaChevronRight } from "react-icons/fa";
+import { useCallback, useEffect, useMemo, useState } from "react";
+import { toast } from "react-hot-toast";
+import { FaBell, FaChevronLeft, FaChevronRight, FaCircle } from "react-icons/fa";
 import { IoMdCheckmarkCircle } from "react-icons/io";
 import { useSelector } from "react-redux";
 import { io } from "socket.io-client";
-import Navbar from "../../../widgets/navigation/Navbar";
 import useFetchData from "../../../hooks/FetchData";
 import usePatchData from "../../../hooks/PatchData";
-import { toast } from "react-hot-toast";
+import Navbar from "../../../widgets/navigation/Navbar";
 
 const API_URL = import.meta.env.VITE_API_BASE_URL + "";
 const PAGE_SIZE = 8;
@@ -116,7 +116,7 @@ export default function Notification() {
 
     useEffect(() => {
         if (responseError) {
-            toast.error("Failed to load notifications. Please try again.");
+            toast.error("Unable to load notifications right now. Please try again shortly.");
         }
     }, [responseError]);
 

@@ -1,4 +1,4 @@
-import { useState, useCallback } from "react";
+import { useCallback, useState } from "react";
 
 export default function useFetchData() {
     const [result, setResult] = useState(null);
@@ -36,7 +36,7 @@ export default function useFetchData() {
                 if (response.status === 401) {
                     setResponseError("Session expired. Please login again.");
                 } else {
-                    setResponseError(data.message || data.error || "An error occurred");
+                    setResponseError(data.message || data.error || "Unable to load data right now. Please try again.");
                 }
                 return null;
             }

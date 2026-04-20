@@ -50,10 +50,10 @@ export default function ReportModal({ isOpen, onClose, complaintId }) {
                 }, 2000);
             } else {
         
-                setError(postError || "Report failed");
+                setError(postError || "Unable to submit report right now. Please try again.");
             }
         } catch (err) {
-            setError(err.message || "Report failed");
+            setError(err.message || "Unable to submit report right now. Please try again.");
         } finally {
             setSubmitting(false);
         }
