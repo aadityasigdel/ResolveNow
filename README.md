@@ -71,35 +71,44 @@ Create .env files for both frontend and backend components and include the follo
 
 ## 8. Database structure
 ### Enums
--- User roles
+#### User roles
+```text
 CREATE TYPE user_role AS ENUM ('user', 'admin', 'organization');
-
--- Complaint priority levels
+```
+#### Complaint priority levels
+```text
 CREATE TYPE priority_enum AS ENUM ('Low', 'Medium', 'High');
-
--- Complaint lifecycle status
+```
+#### Complaint lifecycle status
+```text
 CREATE TYPE complaint_status_enum AS ENUM 
 ('Posted', 'Noticed', 'In Progress', 'Resolved', 'Rejected');
-
+```
 -- Complaint report status
+```text
 CREATE TYPE report_status_enum AS ENUM 
 ('Pending', 'Noticed', 'Resolved', 'Declined');
-
--- Message types for chat
+```
+#### Message types for chat
+```text
 CREATE TYPE message_type_enum AS ENUM ('text', 'image');
-
--- Friend request status
+```
+#### Friend request status
+```text
 CREATE TYPE friend_status AS ENUM ('pending', 'accepted', 'rejected');
-
--- Notification types
+```
+#### Notification types
+```text
 CREATE TYPE notification_type_enum AS ENUM 
 ('NEW_COMPLAINT', 'STATUS_UPDATE', 'NEW_MESSAGE', 'REPORT_UPDATE');
-
--- Reporting timeframe categories
+```
+#### Reporting timeframe categories
+```text
 CREATE TYPE timeframe_enum AS ENUM ('daily', 'weekly', 'monthly', 'yearly');
-
+```
 ### tables
---user
+#### user
+```text
 CREATE TABLE users (
     user_id SERIAL PRIMARY KEY,
     name VARCHAR(100) NOT NULL,
@@ -120,8 +129,9 @@ CREATE TABLE users (
     is_active BOOLEAN DEFAULT TRUE,
     is_blocked BOOLEAN DEFAULT FALSE
 );
-
---complaint
+```
+#### complaint
+```text
 CREATE TABLE complaint (
     complaint_id SERIAL PRIMARY KEY,
     user_id INTEGER REFERENCES users(user_id) ON DELETE CASCADE,
@@ -137,8 +147,9 @@ CREATE TABLE complaint (
     submission_date TIMESTAMP DEFAULT CURRENT_TIMESTAMP,
     resolution_date TIMESTAMP
 );
-
---complaint_report
+```
+#### complaint_report
+```text
 CREATE TABLE complaint_report (
     report_id SERIAL PRIMARY KEY,
     complaint_id INTEGER REFERENCES complaint(complaint_id) ON DELETE CASCADE,
@@ -149,8 +160,10 @@ CREATE TABLE complaint_report (
     decline_reason TEXT,
     img_proof BYTEA
 );
+```
 
---feedback
+#### feedback
+```text
 CREATE TABLE feedback (
     feedback_id SERIAL PRIMARY KEY,
     user_id INTEGER REFERENCES users(user_id) ON DELETE CASCADE,
@@ -160,8 +173,10 @@ CREATE TABLE feedback (
     created_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP,
     UNIQUE (user_id, complaint_id)
 );
+```
 
---vote
+#### vote
+```text
 CREATE TABLE vote (
     vote_id SERIAL PRIMARY KEY,
     user_id INTEGER REFERENCES users(user_id) ON DELETE CASCADE,
@@ -169,8 +184,9 @@ CREATE TABLE vote (
     created_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP,
     UNIQUE (user_id, complaint_id)
 );
-
---conversations
+```
+#### conversations
+```text
 CREATE TABLE conversations (
     conversation_id SERIAL PRIMARY KEY,
     user1_id INTEGER REFERENCES users(user_id) ON DELETE CASCADE,
@@ -179,8 +195,9 @@ CREATE TABLE conversations (
     CHECK (user1_id < user2_id),
     UNIQUE (user1_id, user2_id)
 );
-
---messages
+```
+#### messages
+```text
 CREATE TABLE messages (
     message_id SERIAL PRIMARY KEY,
     conversation_id INTEGER REFERENCES conversations(conversation_id) ON DELETE CASCADE,
@@ -194,8 +211,10 @@ CREATE TABLE messages (
         (message_type = 'image' AND image_data IS NOT NULL)
     )
 );
+```
 
---notification
+#### notification
+```
 CREATE TABLE notification (
     notification_id SERIAL PRIMARY KEY,
     user_id INTEGER REFERENCES users(user_id) ON DELETE CASCADE,
@@ -205,8 +224,9 @@ CREATE TABLE notification (
     created_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP,
     is_read BOOLEAN DEFAULT FALSE
 );
-
---complaint
+```
+#### complaint
+```text
 CREATE TABLE user_friend (
     id SERIAL PRIMARY KEY,
     sender_id INTEGER REFERENCES users(user_id) ON DELETE CASCADE,
@@ -215,8 +235,9 @@ CREATE TABLE user_friend (
     created_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP,
     UNIQUE (sender_id, receiver_id)
 );
-
---admin_log
+```
+#### admin_log
+```text
 CREATE TABLE admin_log (
     log_id SERIAL PRIMARY KEY,
     admin_id INTEGER REFERENCES users(user_id) ON DELETE CASCADE,
@@ -224,8 +245,9 @@ CREATE TABLE admin_log (
     details TEXT,
     created_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP
 );
-
---report_definition
+```
+#### report_definition
+```text
 CREATE TABLE report_definition (
     report_type_id SERIAL PRIMARY KEY,
     name VARCHAR(255) UNIQUE NOT NULL,
@@ -233,8 +255,9 @@ CREATE TABLE report_definition (
     created_by INTEGER REFERENCES users(user_id) ON DELETE SET NULL,
     created_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP
 );
-
---report_snapshot
+```
+#### report_snapshot
+```text
 CREATE TABLE report_snapshot (
     snapshot_id SERIAL PRIMARY KEY,
     report_type_id INTEGER REFERENCES report_definition(report_type_id) ON DELETE CASCADE,
@@ -247,6 +270,7 @@ CREATE TABLE report_snapshot (
     period_end TIMESTAMP,
     CHECK (period_start <= period_end)
 );
+```
 
 ## 9.env configuration:
 
