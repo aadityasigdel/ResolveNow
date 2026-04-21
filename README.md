@@ -69,7 +69,186 @@ Open terminal window: cd ResolveNow_Backend npm install npm run dev
 ### 6.3 Step 3: Configure Environment Variables
 Create .env files for both frontend and backend components and include the following variables.
 
-## 8. env configuration:
+## 8. Database structure
+### Enums
+-- User roles
+CREATE TYPE user_role AS ENUM ('user', 'admin', 'organization');
+
+-- Complaint priority levels
+CREATE TYPE priority_enum AS ENUM ('Low', 'Medium', 'High');
+
+-- Complaint lifecycle status
+CREATE TYPE complaint_status_enum AS ENUM 
+('Posted', 'Noticed', 'In Progress', 'Resolved', 'Rejected');
+
+-- Complaint report status
+CREATE TYPE report_status_enum AS ENUM 
+('Pending', 'Noticed', 'Resolved', 'Declined');
+
+-- Message types for chat
+CREATE TYPE message_type_enum AS ENUM ('text', 'image');
+
+-- Friend request status
+CREATE TYPE friend_status AS ENUM ('pending', 'accepted', 'rejected');
+
+-- Notification types
+CREATE TYPE notification_type_enum AS ENUM 
+('NEW_COMPLAINT', 'STATUS_UPDATE', 'NEW_MESSAGE', 'REPORT_UPDATE');
+
+-- Reporting timeframe categories
+CREATE TYPE timeframe_enum AS ENUM ('daily', 'weekly', 'monthly', 'yearly');
+
+### tables
+--user
+CREATE TABLE users (
+    user_id SERIAL PRIMARY KEY,
+    name VARCHAR(100) NOT NULL,
+    email VARCHAR(100) UNIQUE NOT NULL,
+    password VARCHAR(255) NOT NULL,
+    role user_role NOT NULL,
+    contact_number VARCHAR(20),
+    address VARCHAR(255),
+    org_type VARCHAR(50),
+    org_description TEXT,
+    bio TEXT,
+    created_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP,
+    avatar BYTEA,
+    google_id VARCHAR(255),
+    auth_provider VARCHAR(50),
+    istrackerverified BOOLEAN,
+    email_verification_token VARCHAR(255),
+    is_active BOOLEAN DEFAULT TRUE,
+    is_blocked BOOLEAN DEFAULT FALSE
+);
+
+--complaint
+CREATE TABLE complaint (
+    complaint_id SERIAL PRIMARY KEY,
+    user_id INTEGER REFERENCES users(user_id) ON DELETE CASCADE,
+    title VARCHAR(255) NOT NULL,
+    description TEXT NOT NULL,
+    category VARCHAR(100),
+    priority priority_enum DEFAULT 'Medium',
+    status complaint_status_enum DEFAULT 'Posted',
+    latitude DOUBLE PRECISION,
+    longitude DOUBLE PRECISION,
+    address VARCHAR(255),
+    img_proof TEXT,
+    submission_date TIMESTAMP DEFAULT CURRENT_TIMESTAMP,
+    resolution_date TIMESTAMP
+);
+
+--complaint_report
+CREATE TABLE complaint_report (
+    report_id SERIAL PRIMARY KEY,
+    complaint_id INTEGER REFERENCES complaint(complaint_id) ON DELETE CASCADE,
+    organization_id INTEGER REFERENCES users(user_id) ON DELETE CASCADE,
+    reported_by INTEGER REFERENCES users(user_id) ON DELETE CASCADE,
+    created_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP,
+    report_status report_status_enum,
+    decline_reason TEXT,
+    img_proof BYTEA
+);
+
+--feedback
+CREATE TABLE feedback (
+    feedback_id SERIAL PRIMARY KEY,
+    user_id INTEGER REFERENCES users(user_id) ON DELETE CASCADE,
+    complaint_id INTEGER REFERENCES complaint(complaint_id) ON DELETE CASCADE,
+    rating INTEGER CHECK (rating BETWEEN 1 AND 5),
+    comment TEXT,
+    created_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP,
+    UNIQUE (user_id, complaint_id)
+);
+
+--vote
+CREATE TABLE vote (
+    vote_id SERIAL PRIMARY KEY,
+    user_id INTEGER REFERENCES users(user_id) ON DELETE CASCADE,
+    complaint_id INTEGER REFERENCES complaint(complaint_id) ON DELETE CASCADE,
+    created_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP,
+    UNIQUE (user_id, complaint_id)
+);
+
+--conversations
+CREATE TABLE conversations (
+    conversation_id SERIAL PRIMARY KEY,
+    user1_id INTEGER REFERENCES users(user_id) ON DELETE CASCADE,
+    user2_id INTEGER REFERENCES users(user_id) ON DELETE CASCADE,
+    created_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP,
+    CHECK (user1_id < user2_id),
+    UNIQUE (user1_id, user2_id)
+);
+
+--messages
+CREATE TABLE messages (
+    message_id SERIAL PRIMARY KEY,
+    conversation_id INTEGER REFERENCES conversations(conversation_id) ON DELETE CASCADE,
+    sender_id INTEGER REFERENCES users(user_id) ON DELETE CASCADE,
+    message_type message_type_enum,
+    content TEXT,
+    image_data BYTEA,
+    created_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP,
+    CHECK (
+        (message_type = 'text' AND content IS NOT NULL) OR
+        (message_type = 'image' AND image_data IS NOT NULL)
+    )
+);
+
+--notification
+CREATE TABLE notification (
+    notification_id SERIAL PRIMARY KEY,
+    user_id INTEGER REFERENCES users(user_id) ON DELETE CASCADE,
+    complaint_id INTEGER REFERENCES complaint(complaint_id) ON DELETE CASCADE,
+    type notification_type_enum,
+    message TEXT,
+    created_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP,
+    is_read BOOLEAN DEFAULT FALSE
+);
+
+--complaint
+CREATE TABLE user_friend (
+    id SERIAL PRIMARY KEY,
+    sender_id INTEGER REFERENCES users(user_id) ON DELETE CASCADE,
+    receiver_id INTEGER REFERENCES users(user_id) ON DELETE CASCADE,
+    status friend_status,
+    created_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP,
+    UNIQUE (sender_id, receiver_id)
+);
+
+--admin_log
+CREATE TABLE admin_log (
+    log_id SERIAL PRIMARY KEY,
+    admin_id INTEGER REFERENCES users(user_id) ON DELETE CASCADE,
+    action VARCHAR(100),
+    details TEXT,
+    created_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP
+);
+
+--report_definition
+CREATE TABLE report_definition (
+    report_type_id SERIAL PRIMARY KEY,
+    name VARCHAR(255) UNIQUE NOT NULL,
+    description TEXT,
+    created_by INTEGER REFERENCES users(user_id) ON DELETE SET NULL,
+    created_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP
+);
+
+--report_snapshot
+CREATE TABLE report_snapshot (
+    snapshot_id SERIAL PRIMARY KEY,
+    report_type_id INTEGER REFERENCES report_definition(report_type_id) ON DELETE CASCADE,
+    organization_id INTEGER REFERENCES users(user_id) ON DELETE CASCADE,
+    generated_by INTEGER REFERENCES users(user_id) ON DELETE CASCADE,
+    generated_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP,
+    snapshot_data JSONB,
+    timeframe timeframe_enum,
+    period_start TIMESTAMP,
+    period_end TIMESTAMP,
+    CHECK (period_start <= period_end)
+);
+
+## 9.env configuration:
 
 DB_HOST=
 DB_NAME=
@@ -91,7 +270,7 @@ Email service configuration:
 
 SENDGRID_API_KEY=
 
-## 9. Live Project
+## 10. Live Project
 Add the live project links here:
 
 Frontend URL:https://resolvenowfyp.netlify.app/
@@ -102,7 +281,7 @@ The frontend handles the user interaction.
 The backend handles business logic and authentication.
 The database stores the user data.
 
-## 10. Project Structure
+## 11. Project Structure
 ```text
 ResolveNowBackend/
 |
@@ -113,10 +292,10 @@ ResolveNowBackend/
     |-- utils/           
     `-- README.md
    ```
-## 11. Screenshots
+## 12. Screenshots
 Screenshot for the system are given below: https://collection.cloudinary.com/diiqum0zv/aa43d1459e6831d33c50e8c3ce6a993e
 
-## 12. Future Enhancements
+## 13. Future Enhancements
 The following improvements can be considered for future development:
 
 Development of mobile application
@@ -124,10 +303,10 @@ Enhanced security features such as two factor authentication.
 AI-based complaint classification and prioritization
 Advanced reporting capabilites.
 
-## 13. Authors
+## 14. Authors
 Student Name: Aaditya Sigdel
 Program: BSc (Hons) Computing
 Institution: Itahari International College
 
-## 14. License
+## 15. License
 This project has been developed for academic purposes as part of a Final Year Project.
