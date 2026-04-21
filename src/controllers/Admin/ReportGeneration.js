@@ -1,6 +1,6 @@
 const pool = require("../../db");
 
-// Generate report snapshots
+// Generate report 
 const generateReportSnapshot = async (
     reportTypeId,
     generatedBy,

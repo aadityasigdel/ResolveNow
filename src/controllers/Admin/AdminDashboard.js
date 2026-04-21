@@ -1,5 +1,6 @@
 const pool = require("../../db");
 
+// get admin dashboard data
 const adminData = async () => {
     const query = `
         WITH current_month_complaints AS (
@@ -195,6 +196,7 @@ const adminData = async () => {
     };
 };
 
+// get admin log
 const getAdminLogs = async (page = 1, limit = 20) => {
     const offset = (page - 1) * limit;
 

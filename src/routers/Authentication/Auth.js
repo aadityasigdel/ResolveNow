@@ -10,7 +10,7 @@ const { forgotPassword } = require('../../controllers/Auth/ForgotPassword');
 const { sendEmail } = require("../../utils/sendgridMailer");
 const rateLimit = require('express-rate-limit');
 
-//stop attacks 
+//limit 
 const authLimiter = rateLimit({
   windowMs: 15 * 60 * 1000,
   max: 20,
@@ -255,7 +255,7 @@ route.post("/resend-verification", authLimiter, async (req, res) => {
       return res.status(500).json({ success: false, message: "Email service is not configured." });
     }
 
-    const baseUrl = process.env.FRONTEND_URL || "http://localhost:5173";
+    const baseUrl = process.env.FRONTEND_URL;
     const verifyUrl = `${baseUrl}/login?verified=true&token=${newToken}`;
     try {
       await sendEmail({
@@ -341,7 +341,20 @@ route.post('/google', async (req, res) => {
     });
 
     const payload = ticket.getPayload();
-    const { sub: google_id, email, name, picture: avatar } = payload;
+    const {
+      sub: google_id,
+      email,
+      name,
+      picture: avatar,
+      email_verified,
+    } = payload;
+
+    if (!email_verified) {
+      return res.status(403).json({
+        success: false,
+        message: 'Google account email is not verified.'
+      });
+    }
 
 
     let result = await pool.query(
@@ -352,6 +365,13 @@ route.post('/google', async (req, res) => {
     );
 
     let user = result.rows[0];
+
+    if (user) {
+      await pool.query(
+        'UPDATE users SET istrackerverified = TRUE WHERE user_id = $1',
+        [user.user_id]
+      );
+    }
 
 
     if (!user) {
@@ -366,14 +386,14 @@ route.post('/google', async (req, res) => {
       if (user) {
 
         await pool.query(
-          'UPDATE users SET google_id = $1, auth_provider = $2 WHERE user_id = $3',
+          'UPDATE users SET google_id = $1, auth_provider = $2, istrackerverified = TRUE WHERE user_id = $3',
           [google_id, 'google', user.user_id]
         );
       } else {
 
         const newUserResult = await pool.query(
-          `INSERT INTO users (name, email, google_id, avatar, role, auth_provider) 
-           VALUES ($1, $2, $3, $4, $5, $6) 
+          `INSERT INTO users (name, email, google_id, avatar, role, auth_provider, istrackerverified) 
+           VALUES ($1, $2, $3, $4, $5, $6, TRUE) 
            RETURNING user_id, name, email, role,
            (CASE WHEN avatar IS NOT NULL THEN encode(avatar, 'base64') ELSE NULL END) AS avatar`,
           [name, email, google_id, avatar, 'user', 'google']

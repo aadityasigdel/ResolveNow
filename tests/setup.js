@@ -1,4 +1,4 @@
-// ── Environment (must be first so db.js VITEST guard fires before any require) ──
+
 process.env.VITEST = 'true';
 process.env.JWT_SECRET = 'test-secret';
 process.env.PORT = '3001';

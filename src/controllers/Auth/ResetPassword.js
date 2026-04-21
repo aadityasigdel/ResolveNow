@@ -1,4 +1,3 @@
-// controllers/Auth/ResetPassword.js
 const pool = require("../../db");
 const bcrypt = require("bcrypt");
 

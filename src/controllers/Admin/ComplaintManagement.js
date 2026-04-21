@@ -2,7 +2,7 @@ const pool = require("../../db");
 const logAdminAction = require("../../utils/adminLogger");
 
 
-// Get all complaints with filters and pagination
+// Get all complaints 
 const getAllComplaints = async (page = 1, limit = 10, filters = {}) => {
     const { search, status, category, date } = filters;
     const offset = (page - 1) * limit;
@@ -18,21 +18,20 @@ const getAllComplaints = async (page = 1, limit = 10, filters = {}) => {
     const values = [];
     let paramIndex = 1;
 
-    // Validate and sanitize search parameter
     if (search && typeof search === "string" && search.trim().length > 0) {
         query += ` AND (title ILIKE $${paramIndex} OR description ILIKE $${paramIndex})`;
         values.push(`%${search.trim()}%`);
         paramIndex++;
     }
 
-    // Validate status parameter
+    
     if (status && typeof status === "string" && status.trim().length > 0) {
         query += ` AND status = $${paramIndex}`;
         values.push(status.trim().toLowerCase());
         paramIndex++;
     }
 
-    // Validate category parameter
+    
     if (category && typeof category === "string" && category.trim().length > 0) {
         query += ` AND category = $${paramIndex}`;
         values.push(category.trim());

@@ -28,7 +28,7 @@ const forgotPassword = async (email) => {
         [user.rows[0].user_id, token, expires]
     );
 
-    const baseUrl = process.env.FRONTEND_URL || "http://localhost:5173";
+    const baseUrl = process.env.FRONTEND_URL ;
     const resetLink = `${baseUrl}/resetpassword?token=${token}`;
 
     try {

@@ -1,6 +1,5 @@
 require('dotenv').config();
 
-// In test mode, export a stub pool so no real DB connection is ever attempted.
 if (process.env.VITEST === 'true') {
     module.exports = {
         query:   function() { return Promise.resolve({ rows: [], rowCount: 0 }); },

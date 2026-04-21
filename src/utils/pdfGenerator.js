@@ -11,7 +11,7 @@ const PAGE = {
 const normalizeSnapshotData = (snapshotData) => {
     if (snapshotData == null) return [];
 
-    // PostgreSQL JSON/JSONB can already arrive as a JS object.
+
     if (typeof snapshotData === 'object') {
         return snapshotData;
     }

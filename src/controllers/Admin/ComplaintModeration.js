@@ -8,6 +8,7 @@ const ALLOWED_DECISIONS = new Set([
   "warning_only",
 ]);
 
+//get all complaint flag
 const listComplaintFlags = async (page = 1, limit = 20, status = "open") => {
   const offset = (page - 1) * limit;
 
@@ -58,6 +59,7 @@ const listComplaintFlags = async (page = 1, limit = 20, status = "open") => {
   };
 };
 
+//get comlaint flag
 const getComplaintFlagById = async (flagId) => {
   const res = await pool.query(
     `SELECT
@@ -79,6 +81,7 @@ const getComplaintFlagById = async (flagId) => {
   return res.rows[0] || null;
 };
 
+//decline flag
 const decideComplaintFlag = async (flagId, decision, resolutionNote, adminId) => {
   if (!ALLOWED_DECISIONS.has(decision)) {
     throw new Error("Invalid moderation decision");

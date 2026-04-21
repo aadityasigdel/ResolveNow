@@ -32,7 +32,7 @@ const {
     decideComplaintFlag,
 } = require("../../controllers/Admin/ComplaintModeration");
 
-// Complaint manageemnt
+
 
 // Get all complaints 
 router.get("/complaints", authenticateToken, requireAdmin, async (req, res) => {
@@ -152,7 +152,7 @@ router.delete(
     },
 );
 
-// User management
+
 
 // Create user
 router.post("/user", authenticateToken, requireAdmin, async (req, res) => {
@@ -519,7 +519,7 @@ router.get(
     }
 );
 
-// List complaint flags for moderation queue
+// List complaint flags 
 router.get(
     "/flags",
     authenticateToken,
@@ -555,7 +555,7 @@ router.get(
     }
 );
 
-// Get single complaint flag details
+// Get single complaint flag 
 router.get(
     "/flags/:flagId",
     authenticateToken,
@@ -579,7 +579,7 @@ router.get(
     }
 );
 
-// Decide moderation action on complaint flag
+// Decide moderation
 router.patch(
     "/flags/:flagId/decision",
     authenticateToken,
