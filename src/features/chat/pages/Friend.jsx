@@ -22,7 +22,7 @@ export default function Friends() {
     const [addingUserId, setAddingUserId] = useState(null);
     const [removingUserId, setRemovingUserId] = useState(null);
 
-    // Load friends 
+  
     useEffect(() => {
         if (token) {
             friendsApi.fetchData(

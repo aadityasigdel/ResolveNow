@@ -162,7 +162,7 @@ export default function Support() {
                     </div>
                 </div>
 
-                {/* form Card */}
+            
                 <div className="bg-[#14184B]/60 backdrop-blur-md rounded-2xl border border-white/10 p-8 md:p-10">
                     <h2 className="text-2xl font-bold mb-8">Send us a Message</h2>
 

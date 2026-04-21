@@ -30,7 +30,7 @@ const Navbar = () => {
         navigate("/login");
     };
 
-    //navigation links
+
     const navLinks = [
         { name: "Home", path: "/Home", icon: <FaHome /> },
         { name: "Trending", path: "/Trending", icon: <FaChartLine /> },

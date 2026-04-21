@@ -121,7 +121,7 @@ export default function OrgProfile() {
                                     </p>
                                 </div>
 
-                                {/* Account Info */}
+          
                                 <div className="bg-[#1B1C4A]/40 backdrop-blur-md rounded-2xl border border-white/10 p-6">
                                     <h3 className="text-lg font-semibold mb-4">
                                         Account Information

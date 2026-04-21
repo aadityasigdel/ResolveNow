@@ -5,19 +5,33 @@ import AdminProtection from "./AdminProtection";
 import AuthRoutes from "./AuthRoutes";
 import OrganizationProtection from "./OrganizationProtection";
 
-const AdminDashboard = lazy(() => import("../../features/admin/pages/AdminDash"));
-const AdminSettings = lazy(() => import("../../features/admin/pages/AdminSettings"));
+const AdminDashboard = lazy(
+    () => import("../../features/admin/pages/AdminDash"),
+);
+const AdminSettings = lazy(
+    () => import("../../features/admin/pages/AdminSettings"),
+);
 const Analytics = lazy(() => import("../../features/admin/pages/Analytics"));
-const ComplaintDetails = lazy(() => import("../../features/admin/pages/ComplaintDetails"));
+const ComplaintDetails = lazy(
+    () => import("../../features/admin/pages/ComplaintDetails"),
+);
 const ComplaintManagement = lazy(
     () => import("../../features/admin/pages/ComplaintManagement"),
 );
-const EditComplaint = lazy(() => import("../../features/admin/pages/EditComplaints"));
+const EditComplaint = lazy(
+    () => import("../../features/admin/pages/EditComplaints"),
+);
 const EditUserAdmin = lazy(() => import("../../features/admin/pages/EditUser"));
-const UserDetails = lazy(() => import("../../features/admin/pages/UserDetails"));
-const UserManagement = lazy(() => import("../../features/admin/pages/UserManagement"));
+const UserDetails = lazy(
+    () => import("../../features/admin/pages/UserDetails"),
+);
+const UserManagement = lazy(
+    () => import("../../features/admin/pages/UserManagement"),
+);
 const AdminLogs = lazy(() => import("../../features/admin/pages/AdminLogs"));
-const ComplaintModeration = lazy(() => import("../../features/admin/pages/ComplaintModeration"));
+const ComplaintModeration = lazy(
+    () => import("../../features/admin/pages/ComplaintModeration"),
+);
 
 const Chat = lazy(() => import("../../features/chat/pages/Chat"));
 const ComplaintSubmit = lazy(
@@ -27,10 +41,14 @@ const EditUser = lazy(() => import("../../features/user/pages/EditUser"));
 const Friends = lazy(() => import("../../features/chat/pages/Friend"));
 const HomePage = lazy(() => import("../../features/complaints/pages/HomePage"));
 const Map = lazy(() => import("../../features/complaints/pages/Map"));
-const Notification = lazy(() => import("../../features/user/pages/Notification"));
+const Notification = lazy(
+    () => import("../../features/user/pages/Notification"),
+);
 const Profile = lazy(() => import("../../features/user/pages/Profile"));
 const Trending = lazy(() => import("../../features/complaints/pages/Trending"));
-const Announcement = lazy(() => import("../../features/user/pages/Announcement"));
+const Announcement = lazy(
+    () => import("../../features/user/pages/Announcement"),
+);
 const ViewProfile = lazy(() => import("../../features/user/pages/ViewProfile"));
 const Support = lazy(() => import("../../features/user/pages/Support"));
 
@@ -41,7 +59,9 @@ const OrgChat = lazy(() => import("../../features/organization/pages/OrgChat"));
 const OrgComplaintManagement = lazy(
     () => import("../../features/organization/pages/OrgComplaintManagement"),
 );
-const OrgProfile = lazy(() => import("../../features/organization/pages/OrgProfile"));
+const OrgProfile = lazy(
+    () => import("../../features/organization/pages/OrgProfile"),
+);
 const OrgComplaintDetails = lazy(
     () => import("../../features/organization/pages/OrgComplaintDetails"),
 );
@@ -65,7 +85,6 @@ const PrivacyPolicy = lazy(
 );
 const NotFound = lazy(() => import("../../features/landing/pages/NotFound"));
 
-// Loading Fallback Component
 const PageSuspenseFallback = () => (
     <div className="flex items-center justify-center min-h-screen bg-gray-50">
         <div className="animate-spin rounded-full h-12 w-12 border-b-2 border-blue-600"></div>
@@ -84,7 +103,6 @@ export default function RouteSetup() {
                 <Route path="/termsservice" element={<TermsOfService />} />
                 <Route path="/privacypolicy" element={<PrivacyPolicy />} />
 
-
                 <Route element={<AuthRoutes />}>
                     <Route path="/notification" element={<Notification />} />
                     <Route path="/Home" element={<HomePage />} />
@@ -99,7 +117,6 @@ export default function RouteSetup() {
                     <Route path="/support" element={<Support />} />
                     <Route path="/user/:userId" element={<ViewProfile />} />
                 </Route>
-
 
                 <Route element={<AdminProtection />}>
                     <Route
@@ -126,14 +143,16 @@ export default function RouteSetup() {
                         element={<ComplaintDetails />}
                     />
                     <Route path="/admin/logs" element={<AdminLogs />} />
-                    <Route path="/admin/flags" element={<ComplaintModeration />} />
+                    <Route
+                        path="/admin/flags"
+                        element={<ComplaintModeration />}
+                    />
                 </Route>
 
                 <Route
                     path="/admin/complaints/edit/:complaintId"
                     element={<EditComplaint />}
                 />
-
 
                 <Route element={<OrganizationProtection />}>
                     <Route
@@ -152,7 +171,6 @@ export default function RouteSetup() {
                     <Route path="/org/chat/" element={<OrgChat />} />
                 </Route>
 
-          
                 <Route path="*" element={<NotFound />} />
             </Routes>
         </Suspense>

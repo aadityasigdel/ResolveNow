@@ -5,7 +5,7 @@ import {
     FiCheckCircle,
     FiClock,
     FiTrendingUp,
-    FiUsers
+    FiUsers,
 } from "react-icons/fi";
 import { useSelector } from "react-redux";
 
@@ -23,7 +23,10 @@ export default function AdminDashboard() {
 
     useEffect(() => {
         if (token) {
-            fetchData(import.meta.env.VITE_API_BASE_URL + "/admin/dashboard", token);
+            fetchData(
+                import.meta.env.VITE_API_BASE_URL + "/admin/dashboard",
+                token,
+            );
         }
     }, [token]);
 
@@ -84,7 +87,6 @@ export default function AdminDashboard() {
         [result],
     );
 
-    
     const summaryMetrics = useMemo(() => {
         if (!statsData.length) return null;
 
@@ -109,7 +111,6 @@ export default function AdminDashboard() {
                 />
 
                 <main className="flex-1 p-6 lg:p-8">
-                   
                     <header className="flex flex-col sm:flex-row justify-between items-start sm:items-center gap-4 mb-8">
                         <div>
                             <h1 className="text-3xl lg:text-4xl font-bold ">
@@ -122,7 +123,6 @@ export default function AdminDashboard() {
                         </div>
 
                         <div className="flex items-center gap-4">
-                         
                             {summaryMetrics && (
                                 <div className="hidden md:flex items-center gap-3 px-4 py-2 bg-gray-800/50 rounded-full border border-gray-700/50">
                                     <div className="flex items-center gap-1">
@@ -185,7 +185,8 @@ export default function AdminDashboard() {
                                 <button
                                     onClick={() =>
                                         fetchData(
-                                            import.meta.env.VITE_API_BASE_URL + "/admin/dashboard",
+                                            import.meta.env.VITE_API_BASE_URL +
+                                                "/admin/dashboard",
                                             token,
                                         )
                                     }
@@ -203,7 +204,6 @@ export default function AdminDashboard() {
                         )}
                     </section>
 
-                 
                     <section>
                         <div className="p-6 rounded-2xl bg-[#1B1C4A]/40 backdrop-blur-sm border border-gray-700/50">
                             <div className="flex items-center justify-between mb-6">

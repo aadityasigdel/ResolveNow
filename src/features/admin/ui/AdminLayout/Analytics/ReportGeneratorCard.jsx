@@ -35,7 +35,7 @@ export default function ReportGeneratorCard({
     return (
         <div className="bg-[#1B1C4A]/40 backdrop-blur-sm rounded-xl border border-white/10 p-6 mb-8">
             <div className="grid md:grid-cols-4 gap-4">
-                {/* Report Type */}
+                
                 <select
                     value={reportType}
                     onChange={(e) => setReportType(Number(e.target.value))}

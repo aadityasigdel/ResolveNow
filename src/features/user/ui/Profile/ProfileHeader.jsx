@@ -38,7 +38,7 @@ export default function ProfileHeader({ user }) {
                     />
                 </div>
 
-                {/* User data */}
+           
                 <div className="flex-1 text-center md:text-left">
                     <h2 className="text-2xl font-semibold text-white">
                         {user.name || "Unknown User"}
@@ -66,7 +66,7 @@ export default function ProfileHeader({ user }) {
                 </button>
             </div>
 
-            {/* others info */}
+           
             <div className="grid grid-cols-1 md:grid-cols-2 gap-4 mt-6 text-sm text-gray-300">
                 {user.email && (
                     <div className="flex items-center gap-2">

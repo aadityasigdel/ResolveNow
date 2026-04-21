@@ -51,7 +51,6 @@ export default function UserDetails() {
                     <p className="text-gray-400 text-center">Loading user...</p>
                 )}
 
-                {/* Error handled by React Hot Toast */}
 
                 {user && !loading && !responseError && (
                     <UserCard

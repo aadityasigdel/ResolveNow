@@ -22,7 +22,7 @@ export default function MapContainer({
 
     const googleMapsApiKey = import.meta.env.VITE_GOOGLE_MAPS_KEY;
 
-    // Load Google Maps
+
     const { isLoaded, loadError } = useJsApiLoader({
         id: "google-map-script",
         googleMapsApiKey: googleMapsApiKey,

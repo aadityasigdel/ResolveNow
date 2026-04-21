@@ -63,8 +63,7 @@ export default function Review({ complaintId, onReviewSuccess, onLoadReviewCount
         });
 
         if (result.data.length < LIMIT) setHasMore(false);
-        
-        // Always call callback with actual review count
+    
         if (onLoadReviewCount && page === 1) {
             const totalCount = result.total ?? result.count ?? result.data.length;
             onLoadReviewCount(complaintId, totalCount);
@@ -114,7 +113,7 @@ export default function Review({ complaintId, onReviewSuccess, onLoadReviewCount
                 onReviewSuccess(complaintId);
             }
 
-            // Refresh first page so UI reflects latest reviewer avatar/name and canonical ordering immediately.
+         
             setHasMore(true);
             setPage(1);
             fetchData(

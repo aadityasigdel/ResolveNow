@@ -50,7 +50,7 @@ export default function ComplaintDetails() {
 
                 {complaint && (
                     <div className="bg-[#1B1C4A]/60 p-6 rounded-xl border border-white/10 space-y-8">
-                       {/* Title Section */}
+                   
                         <div>
                             <h2 className="text-2xl font-bold">
                                 {complaint.title}

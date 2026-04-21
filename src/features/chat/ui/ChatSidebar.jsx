@@ -26,7 +26,7 @@ const ChatSidebar = memo(function ChatSidebar({
         });
     }, [conversations, currentUserId, lowerSearchTerm, activeTab]);
 
-    // Extract user IDs of people we already have a conversation with
+
     const conversationUserIds = useMemo(() => {
         return new Set(
             (conversations || [])
@@ -40,7 +40,7 @@ const ChatSidebar = memo(function ChatSidebar({
         );
     }, [conversations, currentUserId]);
 
-    // Filter out friends  to avoid duplicates
+
     const friendsWithoutConv = useMemo(() => {
         if (activeTab !== "friends") return [];
         return (friends || [])

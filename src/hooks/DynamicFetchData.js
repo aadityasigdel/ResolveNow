@@ -46,7 +46,7 @@ export default function useFetchData() {
                 } else if (responseType === "text") {
                     data = await response.text();
                 } else {
-                    // Safe JSON parse
+            
                     try {
                         data = await response.json();
                     } catch {

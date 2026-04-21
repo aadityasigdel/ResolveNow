@@ -110,7 +110,6 @@ export default function UserManagement() {
                         User Management
                     </h1>
 
-                    {/* Search & Filter Card */}
                     <div className="bg-[#0f142e] rounded-lg border border-white/10 p-4 mb-6">
                         <div className="flex flex-wrap gap-3">
                             <input

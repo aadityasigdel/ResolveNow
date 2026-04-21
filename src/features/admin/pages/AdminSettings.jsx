@@ -33,7 +33,7 @@ export default function AdminSettings() {
 
             <main className="flex-1 p-10 overflow-y-auto">
                 <div className="max-w-7xl mx-auto w-full space-y-10">
-                    {/* Page Header */}
+                   
                     <div className="flex items-center justify-between">
                         <div>
                             <h1 className="text-4xl font-bold bg-gradient-to-r from-white to-gray-400 bg-clip-text text-transparent">
@@ -65,7 +65,7 @@ export default function AdminSettings() {
                            
                             <div className="bg-gradient-to-br from-[#1B1C4A]/60 to-[#14163a]/60 backdrop-blur-xl rounded-2xl border border-white/10 p-8 shadow-xl shadow-black/30">
                                 <div className="flex flex-col md:flex-row items-center md:items-start gap-8">
-                                    {/* Avatar */}
+                                    
                                     <div className="relative">
                                         <img
                                             src={

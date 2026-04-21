@@ -328,7 +328,7 @@ export default function MapPage() {
                     </div>
                 )}
 
-                {/* Map - Use key to force remount when needed */}
+    
                 <div
                     style={{ height: "calc(100vh - 180px)" }}
                     className="w-full relative"

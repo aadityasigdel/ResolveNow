@@ -19,7 +19,7 @@ export default function Chat() {
     const { postData: createConversation, result: convResult } = usePostData();
     const { postData: sendMessage, result: messageResult, loading: messageSending } = usePostData();
 
-    // STATES
+   
     const [activeConversation, setActiveConversation] = useState(null);
     const [activeTab, setActiveTab] = useState("chats");
     const [organizations, setOrganizations] = useState([]);
@@ -28,7 +28,7 @@ export default function Chat() {
     const [imagePreview, setImagePreview] = useState(null);
     const fileInputRef = useRef(null);
 
-    // HOOKS
+ 
     const { conversations } = useChatConversations(token);
     const { messages, setMessages } = useChatMessages(
         token,

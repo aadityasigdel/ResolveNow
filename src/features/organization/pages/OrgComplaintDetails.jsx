@@ -189,7 +189,6 @@ export default function OrgComplaintDetails() {
         <div className="min-h-screen bg-gradient-to-b from-[#0B1026] via-[#0f142e] to-[#070a1a] text-white">
             <Navbar />
 
-            {/* Modals */}
             {showMarkConfirm && (
                 <ConfirmModal
                     message="Are you sure you want to mark this complaint as Noticed? The user will be notified."

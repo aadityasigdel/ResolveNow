@@ -32,7 +32,7 @@ export default function useFetchData() {
             }
 
             if (!response.ok) {
-                // Specialized handling for unauthorized
+               
                 if (response.status === 401) {
                     setResponseError("Session expired. Please login again.");
                 } else {
