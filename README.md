@@ -1,4 +1,4 @@
-#ResolveNow
+# ResolveNow
 
 ## 1. Project Overview
 ResolveNow is a web-based system developed for complaint management tasks  such as the reporting, tracking, and resolution of complaints. The platform provides features such as user authentication, complaint submission, real-time status tracking, notification, map visualization, and admin management.
