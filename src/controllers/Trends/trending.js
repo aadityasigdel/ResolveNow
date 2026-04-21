@@ -11,7 +11,7 @@ const trending = async ({ page = 1, limit = 20, searchQuery = "", searchAll = fa
   const conditions = [];
   const values = [];
 
-  conditions.push("c.status <> 'Removed'");
+  conditions.push("COALESCE(c.moderation_status::text, 'normal') <> 'removed'");
 
   if (!searchAll) {
     conditions.push(

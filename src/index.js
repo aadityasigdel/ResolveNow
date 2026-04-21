@@ -17,10 +17,26 @@ const app = express();
 app.set('trust proxy', 1); 
 const server = http.createServer(app);
 
+const parseAllowedOrigins = () => {
+  const configured = (process.env.FRONTEND_URL || "")
+    .split(",")
+    .map((origin) => origin.trim())
+    .filter(Boolean);
+
+  const defaults = [
+    "http://localhost:5173",
+    "http://127.0.0.1:5173",
+  ];
+
+  return [...new Set([...configured, ...defaults])];
+};
+
+const allowedOrigins = parseAllowedOrigins();
+
 //Socket.IO connecion 
 const io = new Server(server, {
   cors: {
-    origin: process.env.FRONTEND_URL || "*",
+    origin: allowedOrigins,
     methods: ["GET", "POST"]
   }
 });

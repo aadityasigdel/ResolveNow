@@ -136,8 +136,7 @@ const decideComplaintFlag = async (flagId, decision, resolutionNote, adminId) =>
 
     await client.query(
       `UPDATE complaint
-       SET moderation_status = $1::complaint_moderation_status_enum,
-           status = CASE WHEN $1::text = 'removed' THEN 'Removed' ELSE status END
+       SET moderation_status = $1::complaint_moderation_status_enum
        WHERE complaint_id = $2`,
       [moderationStatus, flag.complaint_id]
     );

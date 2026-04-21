@@ -7,7 +7,7 @@ const getAllComplaints = async () => {
             status, address, submission_date, latitude, longitude, 
             user_id, (img_proof IS NOT NULL) AS has_image
         FROM complaint
-        WHERE status <> 'Removed'
+        WHERE COALESCE(moderation_status::text, 'normal') <> 'removed'
         ORDER BY submission_date DESC
         LIMIT 300
     `;
@@ -28,12 +28,12 @@ const getComplaintsByUserId = async (userId, page = 1, limit = 10) => {
         FROM complaint c
         LEFT JOIN users u ON u.user_id = c.user_id
                 WHERE c.user_id = $1
-                    AND c.status <> 'Removed'
+                    AND COALESCE(c.moderation_status::text, 'normal') <> 'removed'
         ORDER BY c.submission_date DESC
         LIMIT $2 OFFSET $3
     `;
 
-        const countQuery = `SELECT COUNT(*) FROM complaint WHERE user_id = $1 AND status <> 'Removed'`;
+        const countQuery = `SELECT COUNT(*) FROM complaint WHERE user_id = $1 AND COALESCE(moderation_status::text, 'normal') <> 'removed'`;
 
     const { rows } = await pool.query(query, [userId, limit, offset]);
     const { rows: countRows } = await pool.query(countQuery, [userId]);

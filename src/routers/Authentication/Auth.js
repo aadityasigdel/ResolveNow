@@ -17,6 +17,40 @@ const authLimiter = rateLimit({
   message: { success: false, message: "Too many login attempts, please try again later." }
 });
 
+const mapLoginError = (err) => {
+  if (!err) {
+    return { status: 500, message: "Unable to process login right now. Please try again later." };
+  }
+
+  if (err.code === "ECONNREFUSED" || err.code === "57P01") {
+    return { status: 503, message: "Database service is temporarily unavailable. Please try again shortly." };
+  }
+
+  if (err.code === "22P02") {
+    return { status: 400, message: "Invalid login payload." };
+  }
+
+  if (err.code === "3D000") {
+    return { status: 500, message: "Database is not configured correctly." };
+  }
+
+  if (err.code === "28P01") {
+    return { status: 500, message: "Database credentials are invalid." };
+  }
+
+  if (typeof err.message === "string") {
+    if (err.message.includes("secretOrPrivateKey")) {
+      return { status: 500, message: "Authentication service is not configured (missing JWT secret)." };
+    }
+
+    if (err.message.includes("data and hash arguments required")) {
+      return { status: 401, message: "This account uses social login. Please continue with Google." };
+    }
+  }
+
+  return { status: 500, message: "Unable to process login right now. Please try again later." };
+};
+
 // Login
 route.post('/login', authLimiter, async (req, res) => {
   try {
@@ -36,6 +70,13 @@ route.post('/login', authLimiter, async (req, res) => {
     const user = result.rows[0];
     if (!user) {
       return res.status(401).json({ message: 'Invalid email or password' });
+    }
+
+    if (!user.password) {
+      return res.status(401).json({
+        success: false,
+        message: 'This account uses social login. Please continue with Google.'
+      });
     }
 
     const isMatch = await bcrypt.compare(password, user.password);
@@ -77,7 +118,12 @@ route.post('/login', authLimiter, async (req, res) => {
     });
 
   } catch (err) {
-    res.status(500).json({ message: 'Unable to process login right now. Please try again later.' });
+    const mapped = mapLoginError(err);
+    res.status(mapped.status).json({
+      success: false,
+      message: mapped.message,
+      error: mapped.message,
+    });
   }
 });
 
