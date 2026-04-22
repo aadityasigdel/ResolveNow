@@ -10,11 +10,9 @@ import { useSelector } from "react-redux";
 import { useNavigate, useParams } from "react-router-dom";
 import useFetchData from "../../../hooks/FetchData";
 import usePostData from "../../../hooks/PostData";
-import Navbar from "../../../widgets/navigation/Navbar";
 import ComplaintTimeline from "../../complaints/ui/ComplaintTimeline";
 
 const API_URL = import.meta.env.VITE_API_BASE_URL + "";
-
 
 function StatusBadge({ status }) {
     const styles = {
@@ -80,7 +78,13 @@ function DeclineModal({ onConfirm, onCancel, loading }) {
     );
 }
 
-function ConfirmModal({ message, onConfirm, onCancel, loading, confirmColor = "from-[#0EA5E9] to-[#6D28D9]" }) {
+function ConfirmModal({
+    message,
+    onConfirm,
+    onCancel,
+    loading,
+    confirmColor = "from-[#0EA5E9] to-[#6D28D9]",
+}) {
     return (
         <div className="fixed inset-0 bg-black/60 backdrop-blur-sm flex items-center justify-center z-50 p-4">
             <div className="bg-[#0f142e] border border-white/10 rounded-2xl p-6 w-full max-w-sm shadow-2xl">
@@ -122,8 +126,8 @@ export default function OrgComplaintDetails() {
 
     const [showMarkConfirm, setShowMarkConfirm] = useState(false);
     const [showDeclineModal, setShowDeclineModal] = useState(false);
-    const [actionFeedback, setActionFeedback] = useState(null); 
-    const [localStatus, setLocalStatus] = useState(null); 
+    const [actionFeedback, setActionFeedback] = useState(null);
+    const [localStatus, setLocalStatus] = useState(null);
 
     useEffect(() => {
         if (token && complaintId) {
@@ -134,7 +138,6 @@ export default function OrgComplaintDetails() {
     const complaint = result?.complaint;
     const status = localStatus ?? complaint?.status;
 
-  
     const handleMarkConfirm = async () => {
         try {
             const response = await postData(
@@ -200,13 +203,11 @@ export default function OrgComplaintDetails() {
         }
     };
 
-    const canMarkOrDecline = status === "Posted" || status === "Pending" || status === "Reported";
-
+    const canMarkOrDecline =
+        status === "Posted" || status === "Pending" || status === "Reported";
 
     return (
         <div className="min-h-screen bg-gradient-to-b from-[#0B1026] via-[#0f142e] to-[#070a1a] text-white">
-            <Navbar />
-
             {showMarkConfirm && (
                 <ConfirmModal
                     message="Are you sure you want to mark this complaint as Noticed? The user will be notified."
@@ -217,7 +218,6 @@ export default function OrgComplaintDetails() {
             )}
 
             <div className="max-w-3xl mx-auto p-6">
-         
                 <button
                     onClick={() => navigate(-1)}
                     className="flex items-center gap-2 text-gray-400 hover:text-white mb-6 transition-colors group"
@@ -240,10 +240,11 @@ export default function OrgComplaintDetails() {
                 {actionFeedback && (
                     <div
                         className={`flex items-center gap-3 p-4 rounded-xl border mb-6
-                        ${actionFeedback.type === "success"
+                        ${
+                            actionFeedback.type === "success"
                                 ? "bg-green-500/10 border-green-500/30 text-green-400"
                                 : "bg-red-500/10 border-red-500/30 text-red-400"
-                            }`}
+                        }`}
                     >
                         {actionFeedback.type === "success" ? (
                             <FiCheckCircle className="shrink-0" />
@@ -262,7 +263,6 @@ export default function OrgComplaintDetails() {
 
                 {complaint && (
                     <div className="space-y-6">
-               
                         <div className="bg-[#1B1C4A]/60 rounded-2xl border border-white/10 p-6">
                             <div className="flex flex-wrap items-start justify-between gap-4">
                                 <div>
@@ -287,7 +287,6 @@ export default function OrgComplaintDetails() {
                                     </div>
                                 </div>
 
-                              
                                 {canMarkOrDecline && (
                                     <div className="flex gap-3 shrink-0">
                                         <button
@@ -328,7 +327,6 @@ export default function OrgComplaintDetails() {
                             statusOverride={status}
                         />
 
-                       
                         <div className="bg-[#1B1C4A]/60 rounded-2xl border border-white/10 p-6">
                             <h2 className="text-sm font-semibold text-gray-400 uppercase tracking-wide mb-3">
                                 Description
@@ -344,7 +342,7 @@ export default function OrgComplaintDetails() {
                                     Image Evidence
                                 </h2>
                                 <div className="flex justify-center">
-                                    <img 
+                                    <img
                                         src={`data:image/jpeg;base64,${complaint.img_proof_base64}`}
                                         alt="Complaint Evidence"
                                         className="max-w-full max-h-96 rounded-lg object-cover border border-white/10"
@@ -422,8 +420,8 @@ export default function OrgComplaintDetails() {
                             Submitted:{" "}
                             {complaint.submission_date
                                 ? new Date(
-                                    complaint.submission_date,
-                                ).toLocaleString()
+                                      complaint.submission_date,
+                                  ).toLocaleString()
                                 : "—"}
                         </p>
                     </div>

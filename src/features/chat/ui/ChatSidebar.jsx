@@ -83,7 +83,7 @@ const ChatSidebar = memo(function ChatSidebar({
             <div className="flex border-b border-white/10">
                 <button
                     onClick={() => setActiveTab("chats")}
-                    className={`flex-1 flex items-center justify-center gap-2 p-4 text-sm font-medium transition-colors ${
+                    className={`flex-1 flex items-center justify-center gap-2 p-4 text-sm font-thin transition-colors ${
                         activeTab === "chats"
                             ? "text-blue-400 border-b-2 border-blue-500"
                             : "text-white/60 hover:text-white hover:bg-white/5"
@@ -99,7 +99,7 @@ const ChatSidebar = memo(function ChatSidebar({
                 </button>
                 <button
                     onClick={() => setActiveTab("friends")}
-                    className={`flex-1 flex items-center justify-center gap-2 p-4 text-sm font-medium transition-colors ${
+                    className={`flex-1 flex items-center justify-center gap-2 p-4 text-sm font-thin transition-colors ${
                         activeTab === "friends"
                             ? "text-blue-400 border-b-2 border-blue-500"
                             : "text-white/60 hover:text-white hover:bg-white/5"
@@ -110,7 +110,7 @@ const ChatSidebar = memo(function ChatSidebar({
                 </button>
                 <button
                     onClick={() => setActiveTab("organizations")}
-                    className={`flex-1 flex items-center justify-center gap-2 p-4 text-sm font-medium transition-colors ${
+                    className={`flex-1 flex items-center justify-center gap-2 p-4 text-sm font-thin transition-colors ${
                         activeTab === "organizations"
                             ? "text-blue-400 border-b-2 border-blue-500"
                             : "text-white/60 hover:text-white hover:bg-white/5"
