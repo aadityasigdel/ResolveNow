@@ -12,13 +12,11 @@ export default function EditUserForm({
     return (
         <form onSubmit={onSubmit} className="space-y-6">
             <div className="bg-[#1B1C4A]/80 backdrop-blur-sm border border-white/10 rounded-xl p-6 shadow-lg shadow-[#1B1C4A]/20">
-                
                 <h2 className="text-xl font-semibold text-white mb-6 pb-2 border-b border-white/10">
                     Edit Profile
                 </h2>
 
                 <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
-
                     <EditUserField
                         label="Full Name"
                         name="name"
@@ -41,14 +39,6 @@ export default function EditUserForm({
                         className="col-span-2"
                     />
 
-                    <EditUserField
-                        label="Avatar URL"
-                        name="avatar"
-                        value={form.avatar}
-                        onChange={onChange}
-                        className="col-span-2"
-                    />
-
                     {role === "user" && (
                         <EditUserField
                             label="Bio"
@@ -61,7 +51,6 @@ export default function EditUserForm({
                         />
                     )}
 
-                   
                     {role === "organization" && (
                         <>
                             <EditUserField

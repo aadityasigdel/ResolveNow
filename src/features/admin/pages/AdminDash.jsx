@@ -107,7 +107,7 @@ export default function AdminDashboard() {
                     menuItems={SIDEBAR_MENU}
                     activeMenu={activeMenu}
                     onMenuClick={setActiveMenu}
-                    headerText="Nexus Admin"
+                    headerText="Admin"
                 />
 
                 <main className="flex-1 p-6 lg:p-8">

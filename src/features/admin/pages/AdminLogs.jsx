@@ -51,7 +51,7 @@ export default function AdminLogs() {
                 <Sidebar
                     menuItems={SIDEBAR_MENU}
                     activeMenu="Logs"
-                    headerText="Nexus Admin"
+                    headerText="Admin"
                 />
 
                 <main className="flex-1 p-6 lg:p-8">

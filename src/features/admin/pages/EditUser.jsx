@@ -19,14 +19,16 @@ export default function EditUser() {
         contact_number: "",
         address: "",
         bio: "",
-        avatar: "",
         org_type: "",
         org_description: "",
     });
 
     useEffect(() => {
         if (token) {
-            fetchData(`${import.meta.env.VITE_API_BASE_URL}/admin/user/${userId}`, token);
+            fetchData(
+                `${import.meta.env.VITE_API_BASE_URL}/admin/user/${userId}`,
+                token,
+            );
         }
     }, [userId, token]);
 
@@ -38,7 +40,6 @@ export default function EditUser() {
                 contact_number: u.contact_number || "",
                 address: u.address || "",
                 bio: u.bio || "",
-                avatar: u.avatar || "",
                 org_type: u.org_type || "",
                 org_description: u.org_description || "",
             });
@@ -51,7 +52,11 @@ export default function EditUser() {
 
     const handleSubmit = async (e) => {
         e.preventDefault();
-        await putData(`${import.meta.env.VITE_API_BASE_URL}/admin/user/${userId}`, form, token);
+        await putData(
+            `${import.meta.env.VITE_API_BASE_URL}/admin/user/${userId}`,
+            form,
+            token,
+        );
         navigate(-1);
     };
 

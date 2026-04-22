@@ -472,7 +472,7 @@ export default function ComplaintSubmit() {
                             <button
                                 onClick={handleConfirmSubmit}
                                 disabled={loading}
-                                className="flex-1 px-4 py-3 rounded-lg bg-blue-600 hover:bg-blue-700 text-white transition font-medium disabled:opacity-50"
+                                className="flex-1 px-4 py-3 rounded-lg bg-gradient-to-r from-[#0EA5E9] to-[#6D28D9]  text-white transition font-medium disabled:opacity-50"
                             >
                                 {loading ? "Submitting..." : "Confirm"}
                             </button>
