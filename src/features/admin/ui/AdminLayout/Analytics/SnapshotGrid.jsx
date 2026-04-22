@@ -20,10 +20,124 @@ export default function SnapshotGrid({
         return new Date(date).toLocaleDateString();
     };
 
+    const getSnapshotPayload = (snapshotData) => {
+        if (!snapshotData) return null;
+
+        if (typeof snapshotData === "string") {
+            try {
+                const parsed = JSON.parse(snapshotData);
+                return parsed && typeof parsed === "object" ? parsed : null;
+            } catch {
+                return null;
+            }
+        }
+
+        return typeof snapshotData === "object" && !Array.isArray(snapshotData)
+            ? snapshotData
+            : null;
+    };
+
+    const getReportTypeLabel = (reportTypeId) => {
+        return reportTypes[reportTypeId]?.name || `Report Type ${reportTypeId}`;
+    };
+
+    const getSnapshotMetric = (item, reportTypeId) => {
+        if (reportTypeId === 1) {
+            const votes = Number(item.total_votes ?? item.vote_count);
+            if (Number.isFinite(votes)) {
+                return { value: `${votes}`, label: "votes", color: "blue" };
+            }
+        }
+
+        if (reportTypeId === 2) {
+            const hours = Number(item.resolve_hours ?? item.avg_resolve_hours);
+            if (Number.isFinite(hours)) {
+                return {
+                    value: `${Math.round(hours)}`,
+                    label: "hrs",
+                    color: "green",
+                };
+            }
+        }
+
+        if (reportTypeId === 3) {
+            const declines = Number(
+                item.declined_complaints ??
+                    item.declined_count ??
+                    item.total_declines,
+            );
+            if (Number.isFinite(declines)) {
+                return {
+                    value: `${declines}`,
+                    label: "declined",
+                    color: "red",
+                };
+            }
+        }
+
+        if (reportTypeId === 4) {
+            const solved = Number(item.solved_count ?? item.resolved_count);
+            if (Number.isFinite(solved)) {
+                return {
+                    value: `${solved}`,
+                    label: "resolved",
+                    color: "green",
+                };
+            }
+        }
+
+        return null;
+    };
+
+    const getMetricClass = (color) => {
+        if (color === "green") {
+            return "bg-green-600/20 text-green-400";
+        }
+
+        if (color === "red") {
+            return "bg-red-600/20 text-red-400";
+        }
+
+        return "bg-blue-600/20 text-blue-400";
+    };
+
+    const getEntryHeading = (item, reportTypeId) => {
+        if (reportTypeId === 4) {
+            return (
+                item.organization_name ||
+                item.user_name ||
+                "Organization"
+            );
+        }
+
+        if (reportTypeId === 3) {
+            return (
+                item.organization_name ||
+                item.complaint_title ||
+                item.title ||
+                "Organization"
+            );
+        }
+
+        return item.title || item.complaint_title || "Complaint";
+    };
+
     return (
         <div className="grid md:grid-cols-3 gap-4">
             {snapshots.map((s) => {
-                const Icon = reportTypes[s.report_type_id]?.icon || FileText;
+                const reportTypeId = Number(s.report_type_id);
+                const Icon = reportTypes[reportTypeId]?.icon || FileText;
+                const payload = getSnapshotPayload(s.snapshot_data);
+                const snapshotRows = payload?.rows
+                    ? payload.rows
+                    : Array.isArray(s.snapshot_data)
+                      ? s.snapshot_data
+                      : [];
+                const metricAnalysis = payload?.analysis || null;
+                const periodStart = payload?.period?.startDate || s.period_start;
+                const periodEnd = payload?.period?.endDate || s.period_end;
+                const reportLabel = payload?.reportName || getReportTypeLabel(reportTypeId);
+                const reportDescription = payload?.reportDescription || "";
 
                 return (
                     <div
@@ -36,7 +150,7 @@ export default function SnapshotGrid({
                                 <Icon className="h-4 w-4" />
                                 <div>
                                     <p className="text-sm font-semibold">
-                                        {reportTypes[s.report_type_id]?.name}
+                                        {reportLabel}
                                     </p>
                                     <p className="text-xs text-gray-500">
                                         ID: {s.snapshot_id}
@@ -60,29 +174,48 @@ export default function SnapshotGrid({
 
                         <div className="text-xs text-gray-400 mb-3">
                             Period:{" "}
-                            {s.period_start
-                                ? `${formatDate(s.period_start)} → ${formatDate(
-                                      s.period_end,
+                            {periodStart
+                                ? `${formatDate(periodStart)} → ${formatDate(
+                                      periodEnd,
                                   )}`
                                 : "All Time"}
                         </div>
 
+                        {reportDescription && (
+                            <p className="text-xs text-gray-400 mb-3">
+                                {reportDescription}
+                            </p>
+                        )}
+
+                        {metricAnalysis?.headline && (
+                            <div className="mb-3 p-2 rounded-md bg-blue-500/10 border border-blue-400/20">
+                                <p className="text-[11px] text-blue-200">
+                                    {metricAnalysis.headline}
+                                </p>
+                            </div>
+                        )}
+
                         <div className="bg-white/5 rounded-lg p-3 text-xs text-gray-300 mb-4 max-h-52 overflow-y-auto">
-                            {Array.isArray(s.snapshot_data) ? (
+                            {Array.isArray(snapshotRows) ? (
                                 <div className="space-y-2">
-                                    {s.snapshot_data.map((item, index) => (
-                                        <div
-                                            key={index}
-                                            className="bg-white/5 rounded-md p-2 flex justify-between items-start"
-                                        >
+                                    {snapshotRows.length === 0 && (
+                                        <p className="text-gray-400 text-xs">
+                                            No rows returned for this report range.
+                                        </p>
+                                    )}
+
+                                    {snapshotRows.map((item, index) => {
+                                        const metric = getSnapshotMetric(item, reportTypeId);
+
+                                        return (
+                                            <div
+                                                key={index}
+                                                className="bg-white/5 rounded-md p-2 flex justify-between items-start"
+                                            >
                                             <div>
-                                                {(item.title ||
-                                                    item.complaint_title) && (
-                                                    <p className="font-semibold text-white text-sm">
-                                                        {item.title ||
-                                                            item.complaint_title}
-                                                    </p>
-                                                )}
+                                                <p className="font-semibold text-white text-sm">
+                                                    {getEntryHeading(item, reportTypeId)}
+                                                </p>
 
                                                 {item.complaint_id && (
                                                     <p className="text-gray-400 text-xs">
@@ -91,9 +224,33 @@ export default function SnapshotGrid({
                                                     </p>
                                                 )}
 
-                                                {item.user_name && (
+                                                {reportTypeId !== 4 && item.complainant_name && (
                                                     <p className="text-gray-400 text-xs">
-                                                        User: {item.user_name}
+                                                        Complainant: {item.complainant_name}
+                                                    </p>
+                                                )}
+
+                                                {reportTypeId === 4 && item.user_name && (
+                                                    <p className="text-gray-400 text-xs">
+                                                        Resolved by: {item.user_name}
+                                                    </p>
+                                                )}
+
+                                                {reportTypeId === 3 && item.declined_reports !== undefined && (
+                                                    <p className="text-gray-400 text-xs">
+                                                        Declined reports: {item.declined_reports}
+                                                    </p>
+                                                )}
+
+                                                {reportTypeId === 3 && item.latest_declined_at && (
+                                                    <p className="text-gray-500 text-[10px] mt-1">
+                                                        Latest decline: {new Date(item.latest_declined_at).toLocaleString()}
+                                                    </p>
+                                                )}
+
+                                                {reportTypeId === 4 && item.avg_resolution_hours !== undefined && (
+                                                    <p className="text-gray-400 text-xs">
+                                                        Avg speed: {Number(item.avg_resolution_hours).toFixed(2)} hrs
                                                     </p>
                                                 )}
 
@@ -103,28 +260,19 @@ export default function SnapshotGrid({
                                                         {item.reporter_name}
                                                     </p>
                                                 )}
+
+                                                {reportTypeId === 3 && !item.decline_message && (
+                                                    <p className="text-gray-500 text-[10px] mt-1 italic">
+                                                        No decline reason recorded.
+                                                    </p>
+                                                )}
                                             </div>
 
-                                            {item.total_votes !== undefined && (
-                                                <div className="bg-blue-600/20 text-blue-400 text-xs px-2 py-1 rounded-md">
-                                                    {item.total_votes} votes
-                                                </div>
-                                            )}
-
-                                            {item.resolve_hours !==
-                                                undefined && (
-                                                <div className="bg-green-600/20 text-green-400 text-xs px-2 py-1 rounded-md">
-                                                    {Math.round(
-                                                        item.resolve_hours,
-                                                    )}{" "}
-                                                    hrs
-                                                </div>
-                                            )}
-
-                                            {item.solved_count !==
-                                                undefined && (
-                                                <div className="bg-green-600/20 text-green-400 text-xs px-2 py-1 rounded-md">
-                                                    {item.solved_count} solved
+                                            {metric && (
+                                                <div
+                                                    className={`${getMetricClass(metric.color)} text-xs px-2 py-1 rounded-md`}
+                                                >
+                                                    {metric.value} {metric.label}
                                                 </div>
                                             )}
 
@@ -146,7 +294,8 @@ export default function SnapshotGrid({
                                                 </div>
                                             )}
                                         </div>
-                                    ))}
+                                        );
+                                    })}
                                 </div>
                             ) : (
                                 <pre className="whitespace-pre-wrap break-words">

@@ -6,7 +6,7 @@ import usePostData from "../../../hooks/PostData";
 
 export default function ReportModal({ isOpen, onClose, complaintId }) {
     const token = useSelector((state) => state.auth.token);
-    const { postData, responseError: postError, result: postResult } = usePostData();
+    const { postData, responseError: postError } = usePostData();
     const { fetchData, result, responseError, loading: resloading } = useFetchData();
     
     const [selectedOrg, setSelectedOrg] = useState("");
@@ -22,6 +22,12 @@ export default function ReportModal({ isOpen, onClose, complaintId }) {
             fetchData(`${import.meta.env.VITE_API_BASE_URL}/api/user/org/all`, token);
         }
     }, [isOpen]);
+
+    useEffect(() => {
+        if (postError) {
+            setError(postError);
+        }
+    }, [postError]);
 
     const handleSubmit = async (e) => {
         e.preventDefault();
@@ -49,8 +55,7 @@ export default function ReportModal({ isOpen, onClose, complaintId }) {
                     onClose();
                 }, 2000);
             } else {
-        
-                setError(postError || "Unable to submit report right now. Please try again.");
+                setError("Unable to submit report right now. Please try again.");
             }
         } catch (err) {
             setError(err.message || "Unable to submit report right now. Please try again.");

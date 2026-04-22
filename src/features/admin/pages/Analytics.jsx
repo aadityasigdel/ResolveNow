@@ -42,7 +42,7 @@ export default function Analytics() {
         1: { name: "Most Voted Complaints", icon: TrendingUp },
         2: { name: "Fastest Resolved Complaints", icon: Clock },
         3: { name: "Most Declined Complaints", icon: ThumbsDown },
-        4: { name: "Top Complaints Resolvers", icon: CheckCircle },
+        4: { name: "Top Resolving Organizations", icon: CheckCircle },
     };
 
     const timeframeOptions = [
@@ -65,11 +65,15 @@ export default function Analytics() {
     
     const generateReport = async ({ startDate, endDate }) => {
         try {
-            await postData(
+            const generateResponse = await postData(
                 `${import.meta.env.VITE_API_BASE_URL}/admin/reports/generate/${reportType}`,
                 { startDate, endDate },
                 token,
             );
+
+            if (!generateResponse?.success) {
+                return;
+            }
 
             await fetchData(
                 import.meta.env.VITE_API_BASE_URL + "/admin/reports/snapshots",

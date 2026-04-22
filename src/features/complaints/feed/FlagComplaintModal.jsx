@@ -1,4 +1,5 @@
-import { useState } from "react";
+import { useEffect, useState } from "react";
+import { toast } from "react-hot-toast";
 import { FaCheckCircle, FaFlag } from "react-icons/fa";
 import { useSelector } from "react-redux";
 import usePostData from "../../../hooks/PostData";
@@ -19,15 +20,31 @@ export default function FlagComplaintModal({ isOpen, onClose, complaintId, onSuc
 
     const [reasonCode, setReasonCode] = useState("spam");
     const [reasonText, setReasonText] = useState("");
-    const [error, setError] = useState("");
     const [success, setSuccess] = useState(false);
     const [submitting, setSubmitting] = useState(false);
+    const [shouldShowError, setShouldShowError] = useState(false);
+
+    useEffect(() => {
+        if (responseError && shouldShowError) {
+            toast.error(responseError);
+        }
+    }, [responseError, shouldShowError]);
+
+    useEffect(() => {
+        if (isOpen) {
+            setShouldShowError(false);
+            setReasonCode("spam");
+            setReasonText("");
+            setSuccess(false);
+        } else {
+            setShouldShowError(false);
+        }
+    }, [isOpen]);
 
     const handleSubmit = async (e) => {
         e.preventDefault();
 
         try {
-            setError("");
             setSubmitting(true);
 
             const response = await postData(
@@ -40,11 +57,16 @@ export default function FlagComplaintModal({ isOpen, onClose, complaintId, onSuc
                 token,
             );
 
-            if (!response) {
-                setError(responseError || "Unable to submit flag right now. Please try again.");
+            const isSuccessful =
+                Boolean(response) &&
+                (response.success === undefined || response.success === true);
+
+            if (!isSuccessful) {
+                setShouldShowError(true);
                 return;
             }
 
+            setShouldShowError(false);
             setSuccess(true);
             if (onSuccess) onSuccess();
 
@@ -53,7 +75,7 @@ export default function FlagComplaintModal({ isOpen, onClose, complaintId, onSuc
                 onClose();
             }, 1300);
         } catch (err) {
-            setError(err.message || "Unable to submit flag right now. Please try again.");
+            
         } finally {
             setSubmitting(false);
         }
@@ -103,8 +125,6 @@ export default function FlagComplaintModal({ isOpen, onClose, complaintId, onSuc
                                 className="w-full h-28 resize-none bg-white/5 border border-white/10 rounded-lg px-4 py-2.5 text-white placeholder-gray-500 focus:outline-none focus:ring-2 focus:ring-rose-400"
                             />
                         </div>
-
-                        {error && <p className="text-red-400 text-sm">{error}</p>}
 
                         <div className="flex gap-3 pt-2">
                             <button

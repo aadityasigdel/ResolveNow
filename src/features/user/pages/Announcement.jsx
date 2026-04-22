@@ -1,8 +1,8 @@
 import { useEffect, useState } from "react";
 import { FaBullhorn, FaCalendarAlt, FaChartBar, FaSpinner } from "react-icons/fa";
 import { useSelector } from "react-redux";
-import Navbar from "../../../widgets/navigation/Navbar";
 import useFetchData from "../../../hooks/FetchData.js";
+import Navbar from "../../../widgets/navigation/Navbar";
 
 export default function Announcement() {
     const token = useSelector((state) => state.auth.token);
@@ -30,14 +30,38 @@ export default function Announcement() {
             case 1: return "Most Voted Complaints";
             case 2: return "Fastest Resolved Complaints";
             case 3: return "Most Declined Complaints";
-            case 4: return "Top Resolving Users";
+            case 4: return "Top Resolving Organizations";
             default: return "Official Report";
         }
     };
 
+    const getSnapshotPayload = (snapshotData) => {
+        if (!snapshotData) return null;
+
+        if (typeof snapshotData === "string") {
+            try {
+                const parsed = JSON.parse(snapshotData);
+                return parsed && typeof parsed === "object" ? parsed : null;
+            } catch {
+                return null;
+            }
+        }
+
+        return typeof snapshotData === "object" && !Array.isArray(snapshotData)
+            ? snapshotData
+            : null;
+    };
+
+    const getReportRows = (report) => {
+        if (Array.isArray(report?.snapshot_data)) return report.snapshot_data;
+
+        const payload = getSnapshotPayload(report?.snapshot_data);
+        return Array.isArray(payload?.rows) ? payload.rows : [];
+    };
+
     const renderReportData = (report) => {
-        const data = report.snapshot_data;
-        if (!data || data.length === 0) return <p className="text-gray-400 p-4">No data available for this period.</p>;
+        const data = getReportRows(report);
+        if (data.length === 0) return <p className="text-gray-400 p-4">No data available for this period.</p>;
 
         return (
             <div className="overflow-x-auto mt-4 rounded-lg bg-[#1a2036]">
@@ -86,13 +110,13 @@ export default function Announcement() {
                                 )}
                                 {report.report_type_id === 3 && (
                                     <>
-                                        <td className="px-4 py-3 truncate max-w-[200px]">{item.complaint_title || item.title}</td>
+                                        <td className="px-4 py-3 truncate max-w-[200px]">{item.complaint_title || item.title || item.organization_name}</td>
                                         <td className="px-4 py-3">
-                                            <span className="text-gray-100 block">{item.reporter_name}</span>
+                                            <span className="text-gray-100 block">{item.reporter_name || item.organization_name || "N/A"}</span>
                                         </td>
                                         <td className="px-4 py-3">
                                             <div className="text-[11px] text-red-300 bg-red-900/20 p-2 rounded border border-red-500/20">
-                                                <p className="font-bold">{item.decline_message}</p>
+                                                <p className="font-bold">{item.decline_message || `${item.declined_complaints || 0} declined complaint(s)`}</p>
                                                 {item.organization_name && <p className="mt-1 opacity-60 italic">- {item.organization_name}</p>}
                                             </div>
                                         </td>
@@ -100,8 +124,8 @@ export default function Announcement() {
                                 )}
                                 {report.report_type_id === 4 && (
                                     <>
-                                        <td className="px-4 py-3">{item.user_name}</td>
-                                        <td className="px-4 py-3 text-right text-blue-400 font-bold">{item.solved_count}</td>
+                                        <td className="px-4 py-3">{item.organization_name || item.user_name || "N/A"}</td>
+                                        <td className="px-4 py-3 text-right text-blue-400 font-bold">{item.solved_count ?? item.resolved_count ?? 0}</td>
                                     </>
                                 )}
                             </tr>
@@ -147,6 +171,10 @@ export default function Announcement() {
                 ) : (
                     <div className="space-y-8">
                         {reports.map((report) => (
+                            (() => {
+                                const payload = getSnapshotPayload(report.snapshot_data);
+                                const reportName = payload?.reportName || getReportTitle(report.report_type_id);
+                                return (
                             <div
                                 key={report.snapshot_id}
                                 className="bg-[#14184B]/40 border border-[#2d3748] rounded-2xl overflow-hidden shadow-xl backdrop-blur-sm transition-transform hover:-translate-y-1 duration-300"
@@ -158,7 +186,7 @@ export default function Announcement() {
                                         </div>
                                         <div>
                                             <h2 className="text-2xl font-bold text-gray-100 mt-1">
-                                                {getReportTitle(report.report_type_id)}
+                                                {reportName}
                                             </h2>
                                             {report.period_start && report.period_end ? (
                                                 <p className="text-sm text-purple-300 flex items-center gap-1 mt-1">
@@ -177,6 +205,8 @@ export default function Announcement() {
                                     {renderReportData(report)}
                                 </div>
                             </div>
+                                );
+                            })()
                         ))}
                     </div>
                 )}

@@ -1,18 +1,18 @@
 import { useState } from "react";
+import { toast } from "react-hot-toast";
 import { useNavigate, useSearchParams } from "react-router-dom";
 import ResetImg from "../../../assets/Login/LoginImg.png";
+import usePostData from "../../../hooks/PostData.js";
+import Navbar from "../../landing/ui/Landing/Navbar";
 import PasswordStrengthMeter from "../ui/Resetpassword/PasswordStrengthMeter";
 import PasswordInput from "../ui/Resetpassword/ResetpasswordInput";
 import { usePasswordStrength } from "../ui/Resetpassword/UsePasswordStrength";
-import Navbar from "../../landing/ui/Landing/Navbar";
-import usePostData from "../../../hooks/PostData.js";
-import { toast } from "react-hot-toast";
 
 const ResetPasswordPage = () => {
     const [params] = useSearchParams();
     const token = params.get("token");
     const navigate = useNavigate();
-    const { postData } = usePostData();
+    const { postData, responseError } = usePostData();
 
     const [formData, setFormData] = useState({
         password: "",
@@ -55,10 +55,15 @@ const ResetPasswordPage = () => {
         setLoading(true);
 
         try {
-            await postData(import.meta.env.VITE_API_BASE_URL + "/auth/resetpassword", {
+            const res = await postData(import.meta.env.VITE_API_BASE_URL + "/auth/resetpassword", {
                 token,
                 newPassword: formData.password,
             });
+
+            if (!res?.success) {
+                return;
+            }
+
             toast.success("Password reset successful! Redirecting...");
             setTimeout(() => navigate("/login"), 2000);
         } catch (error) {
@@ -67,6 +72,12 @@ const ResetPasswordPage = () => {
             setLoading(false);
         }
     };
+
+    useEffect(() => {
+        if (responseError) {
+            toast.error(responseError);
+        }
+    }, [responseError]);
 
     if (!token)
         return (

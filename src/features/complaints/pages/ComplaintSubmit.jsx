@@ -40,6 +40,8 @@ export default function ComplaintSubmit() {
 
     const [imagePreview, setImagePreview] = useState("");
     const [isGettingLocation, setIsGettingLocation] = useState(false);
+    const [showConfirmation, setShowConfirmation] = useState(false);
+    const [formDataToSubmit, setFormDataToSubmit] = useState(null);
 
     const categories = [
         { value: "Infrastructure", icon: <FaRoad /> },
@@ -90,8 +92,8 @@ export default function ComplaintSubmit() {
                     ...prev,
                     latitude: latitude.toFixed(6),
                     longitude: longitude.toFixed(6),
-                    address: `${latitude.toFixed(6)}, ${longitude.toFixed(6)}`,
                 }));
+                toast.success("Location captured successfully");
                 setIsGettingLocation(false);
             },
             () => {
@@ -129,7 +131,6 @@ export default function ComplaintSubmit() {
         }
 
         const formData = new FormData();
-
         formData.append("title", trimmedTitle);
         formData.append("description", trimmedDescription);
         formData.append("category", form.category);
@@ -137,12 +138,19 @@ export default function ComplaintSubmit() {
         formData.append("address", trimmedAddress);
 
         if (form.latitude) formData.append("latitude", form.latitude);
-
         if (form.longitude) formData.append("longitude", form.longitude);
 
         formData.append("img_proof", form.img_proof);
 
-        postData(import.meta.env.VITE_API_BASE_URL + "/api/complaint/create", formData, token);
+        setFormDataToSubmit(formData);
+        setShowConfirmation(true);
+    };
+
+    const handleConfirmSubmit = () => {
+        if (formDataToSubmit) {
+            postData(import.meta.env.VITE_API_BASE_URL + "/api/complaint/create", formDataToSubmit, token);
+            setShowConfirmation(false);
+        }
     };
 
     return (
@@ -233,6 +241,24 @@ export default function ComplaintSubmit() {
                                                 </>
                                             )}
                                         </button>
+
+                                        {(form.latitude || form.longitude) && (
+                                            <div className="bg-[#0c1322] border border-[#2a3349] rounded-lg px-4 py-3 text-sm">
+                                                <p className="text-gray-400 mb-2">
+                                                    <span className="text-blue-400 font-semibold">Location Captured:</span>
+                                                </p>
+                                                <div className="grid grid-cols-2 gap-3 text-xs">
+                                                    <div>
+                                                        <p className="text-gray-500">Latitude</p>
+                                                        <p className="text-white font-mono">{form.latitude || "—"}</p>
+                                                    </div>
+                                                    <div>
+                                                        <p className="text-gray-500">Longitude</p>
+                                                        <p className="text-white font-mono">{form.longitude || "—"}</p>
+                                                    </div>
+                                                </div>
+                                            </div>
+                                        )}
 
                                         <input
                                             name="address"
@@ -403,6 +429,57 @@ export default function ComplaintSubmit() {
                     </form>
                 )}
             </div>
+
+            {showConfirmation && (
+                <div className="fixed inset-0 z-50 flex items-center justify-center p-4">
+                    <div className="absolute inset-0 bg-black/75 backdrop-blur-sm" onClick={() => setShowConfirmation(false)} />
+                    
+                    <div className="relative bg-[#1B1C4A] w-full max-w-md rounded-2xl shadow-2xl border border-white/10 p-8">
+                        <h3 className="text-2xl font-bold text-white mb-4">Confirm Submission</h3>
+                        
+                        <div className="space-y-3 mb-6 text-sm">
+                            <div className="bg-[#0c1322] rounded-lg p-4 space-y-2">
+                                <div className="flex justify-between">
+                                    <span className="text-gray-400">Title:</span>
+                                    <span className="text-white font-medium">{form.title}</span>
+                                </div>
+                                <div className="flex justify-between">
+                                    <span className="text-gray-400">Category:</span>
+                                    <span className="text-white font-medium">{form.category}</span>
+                                </div>
+                                <div className="flex justify-between">
+                                    <span className="text-gray-400">Priority:</span>
+                                    <span className="text-white font-medium">{form.priority}</span>
+                                </div>
+                                <div className="flex justify-between">
+                                    <span className="text-gray-400">Address:</span>
+                                    <span className="text-white font-medium">{form.address}</span>
+                                </div>
+                            </div>
+                        </div>
+
+                        <p className="text-gray-300 text-sm mb-6">
+                            Are you sure you want to submit this complaint? Please review the details above before confirming.
+                        </p>
+
+                        <div className="flex gap-3">
+                            <button
+                                onClick={() => setShowConfirmation(false)}
+                                className="flex-1 px-4 py-3 rounded-lg bg-[#0c1322] border border-[#2a3349] text-white hover:bg-[#1a1f33] transition font-medium"
+                            >
+                                Cancel
+                            </button>
+                            <button
+                                onClick={handleConfirmSubmit}
+                                disabled={loading}
+                                className="flex-1 px-4 py-3 rounded-lg bg-blue-600 hover:bg-blue-700 text-white transition font-medium disabled:opacity-50"
+                            >
+                                {loading ? "Submitting..." : "Confirm"}
+                            </button>
+                        </div>
+                    </div>
+                </div>
+            )}
         </div>
     );
 }

@@ -137,7 +137,7 @@ export default function OrgComplaintDetails() {
   
     const handleMarkConfirm = async () => {
         try {
-            await postData(
+            const response = await postData(
                 `${API_URL}/org/report/mark`,
                 {
                     reportId: Number(complaintId),
@@ -145,6 +145,15 @@ export default function OrgComplaintDetails() {
                 },
                 token,
             );
+
+            if (!response?.success) {
+                setActionFeedback({
+                    type: "error",
+                    msg: "Failed to mark complaint. Please try again.",
+                });
+                return;
+            }
+
             setLocalStatus("Noticed");
             setActionFeedback({
                 type: "success",
@@ -162,11 +171,20 @@ export default function OrgComplaintDetails() {
 
     const handleDeclineConfirm = async (reason) => {
         try {
-            await postData(
+            const response = await postData(
                 `${API_URL}/org/report/decline`,
                 { reportId: Number(complaintId), reason },
                 token,
             );
+
+            if (!response?.success) {
+                setActionFeedback({
+                    type: "error",
+                    msg: "Failed to decline complaint. Please try again.",
+                });
+                return;
+            }
+
             setLocalStatus("Declined");
             setActionFeedback({
                 type: "success",

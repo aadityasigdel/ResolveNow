@@ -1,5 +1,5 @@
-import { Marker, InfoWindow } from "@react-google-maps/api";
-import { useCallback, memo } from "react";
+import { InfoWindow, Marker } from "@react-google-maps/api";
+import { memo, useCallback } from "react";
 
 function ComplaintMarkerComponent({
     complaint,

@@ -30,6 +30,11 @@ export default function Trending() {
     const [showFilters, setShowFilters] = useState(false);
     const [isRefreshing, setIsRefreshing] = useState(false);
 
+    const statusPriority = useMemo(
+        () => ({ Pending: 0, Noticed: 1, Declined: 2, Resolved: 3 }),
+        [],
+    );
+
     const buildTrendingUrl = useCallback(
         (currentPage) => {
             const params = new URLSearchParams({
@@ -183,6 +188,13 @@ export default function Trending() {
                 return true;
             })
             .sort((a, b) => {
+                const statusA = statusPriority[a.status] ?? Number.MAX_SAFE_INTEGER;
+                const statusB = statusPriority[b.status] ?? Number.MAX_SAFE_INTEGER;
+
+                if (statusA !== statusB) {
+                    return statusA - statusB;
+                }
+
                 if (sortBy === "newest") {
                     return (
                         new Date(b.submission_date) -
@@ -194,7 +206,7 @@ export default function Trending() {
                 }
                 return 0;
             });
-    }, [allPosts, priority, onlyCritical, sortBy]);
+    }, [allPosts, priority, onlyCritical, sortBy, statusPriority]);
 
     const formatDate = (d) => {
         const date = new Date(d);

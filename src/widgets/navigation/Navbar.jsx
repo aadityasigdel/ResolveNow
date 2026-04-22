@@ -1,4 +1,4 @@
-import { useState } from "react";
+import { useEffect, useMemo, useState } from "react";
 import {
     FaBars,
     FaBell,
@@ -15,15 +15,51 @@ import { TfiAnnouncement } from "react-icons/tfi";
 import { useDispatch, useSelector } from "react-redux";
 import { Link, useLocation, useNavigate } from "react-router-dom";
 import { logout } from "../../app/store/AuthSlice";
+import useFetchData from "../../hooks/FetchData";
 import LogoImg from "/Image/Logo.png";
 
 const Navbar = () => {
     const dispatch = useDispatch();
     const navigate = useNavigate();
     const location = useLocation();
-    const { user } = useSelector((state) => state.auth);
+    const { user, token } = useSelector((state) => state.auth);
     const [dropdownOpen, setDropdownOpen] = useState(false);
     const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
+    const notificationApi = useFetchData();
+    const pendingFriendsApi = useFetchData();
+
+    useEffect(() => {
+        if (!token) return;
+
+        notificationApi.fetchData(
+            `${import.meta.env.VITE_API_BASE_URL}/api/notification/list?page=1&limit=50`,
+            token,
+        );
+        pendingFriendsApi.fetchData(
+            `${import.meta.env.VITE_API_BASE_URL}/api/friend/pending`,
+            token,
+        );
+    }, [token]);
+
+    const unreadNotificationsCount = useMemo(() => {
+        const notificationItems = Array.isArray(notificationApi.result?.data)
+            ? notificationApi.result.data
+            : Array.isArray(notificationApi.result)
+              ? notificationApi.result
+              : [];
+
+        return notificationItems.filter((item) => !item?.is_read).length;
+    }, [notificationApi.result]);
+
+    const pendingFriendRequestsCount = useMemo(() => {
+        const pendingItems = Array.isArray(pendingFriendsApi.result?.data)
+            ? pendingFriendsApi.result.data
+            : Array.isArray(pendingFriendsApi.result)
+              ? pendingFriendsApi.result
+              : [];
+
+        return pendingItems.length;
+    }, [pendingFriendsApi.result]);
 
     const handleLogout = () => {
         dispatch(logout());
@@ -34,9 +70,19 @@ const Navbar = () => {
     const navLinks = [
         { name: "Home", path: "/Home", icon: <FaHome /> },
         { name: "Trending", path: "/Trending", icon: <FaChartLine /> },
-        { name: "Friends", path: "/Friend", icon: <FaUsers /> },
+        {
+            name: "Friends",
+            path: "/Friend",
+            icon: <FaUsers />,
+            badgeCount: pendingFriendRequestsCount,
+        },
         { name: "Map", path: "/map", icon: <FaMapLocationDot /> },
-        { name: "Notifications", path: "/notification", icon: <FaBell /> },
+        {
+            name: "Notifications",
+            path: "/notification",
+            icon: <FaBell />,
+            badgeCount: unreadNotificationsCount,
+        },
         {
             name: "Announcements",
             path: "/Announcement",
@@ -71,7 +117,14 @@ const Navbar = () => {
                                     : "text-gray-400 hover:text-white hover:bg-white/5"
                             }`}
                         >
-                            {link.icon}
+                            <span className="relative inline-flex items-center">
+                                {link.icon}
+                                {link.badgeCount > 0 && (
+                                    <span className="absolute -top-2 -right-3 min-w-[18px] h-[18px] px-1 rounded-full bg-red-500 text-white text-[10px] font-semibold flex items-center justify-center leading-none border border-[#0F172A]">
+                                        {link.badgeCount > 9 ? "9+" : link.badgeCount}
+                                    </span>
+                                )}
+                            </span>
                             {link.name}
                         </Link>
                     ))}
@@ -169,7 +222,14 @@ const Navbar = () => {
                             }`}
                             onClick={() => setMobileMenuOpen(false)}
                         >
-                            {link.icon}
+                            <span className="relative inline-flex items-center">
+                                {link.icon}
+                                {link.badgeCount > 0 && (
+                                    <span className="absolute -top-2 -right-3 min-w-[18px] h-[18px] px-1 rounded-full bg-red-500 text-white text-[10px] font-semibold flex items-center justify-center leading-none border border-[#0F172A]">
+                                        {link.badgeCount > 9 ? "9+" : link.badgeCount}
+                                    </span>
+                                )}
+                            </span>
                             {link.name}
                         </Link>
                     ))}

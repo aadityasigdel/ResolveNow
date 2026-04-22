@@ -1,6 +1,7 @@
 import { GoogleMap, useJsApiLoader } from "@react-google-maps/api";
+import { useCallback, useEffect, useRef, useState } from "react";
+import { FaTimes } from "react-icons/fa";
 import ComplaintMarker from "./ComplaintMarker";
-import { useState, useEffect, useCallback, useRef } from "react";
 
 const containerStyle = {
     width: "100%",
@@ -8,6 +9,21 @@ const containerStyle = {
 };
 
 const center = { lat: 26.7, lng: 87.3 };
+
+// Calculate distance between two coordinates in kilometers
+const calculateDistance = (lat1, lng1, lat2, lng2) => {
+    const R = 6371; // Earth's radius in km
+    const dLat = ((lat2 - lat1) * Math.PI) / 180;
+    const dLng = ((lng2 - lng1) * Math.PI) / 180;
+    const a =
+        Math.sin(dLat / 2) * Math.sin(dLat / 2) +
+        Math.cos((lat1 * Math.PI) / 180) *
+            Math.cos((lat2 * Math.PI) / 180) *
+            Math.sin(dLng / 2) *
+            Math.sin(dLng / 2);
+    const c = 2 * Math.atan2(Math.sqrt(a), Math.sqrt(1 - a));
+    return R * c;
+};
 
 export default function MapContainer({
     complaints,
@@ -17,6 +33,8 @@ export default function MapContainer({
 }) {
     const [activeId, setActiveId] = useState(null);
     const [map, setMap] = useState(null);
+    const [selectedComplaint, setSelectedComplaint] = useState(null);
+    const [nearbyComplaints, setNearbyComplaints] = useState([]);
     const markersRef = useRef({});
     const [mapError, setMapError] = useState(null);
 
@@ -77,11 +95,35 @@ export default function MapContainer({
     const handleMarkerClick = useCallback(
         (complaintId) => {
             setActiveId(complaintId);
+            
+            // Find the selected complaint
+            const selected = complaints.find((c) => c.id === complaintId);
+            if (!selected) return;
+            
+            setSelectedComplaint(selected);
+            
+            // Find nearby complaints within 2km radius
+            const nearby = complaints
+                .filter((c) => c.id !== complaintId)
+                .map((c) => ({
+                    ...c,
+                    distance: calculateDistance(
+                        selected.lat,
+                        selected.lng,
+                        c.lat,
+                        c.lng
+                    ),
+                }))
+                .filter((c) => c.distance <= 2) // 2km radius
+                .sort((a, b) => a.distance - b.distance);
+            
+            setNearbyComplaints(nearby);
+            
             if (onComplaintClick) {
                 onComplaintClick(complaintId);
             }
         },
-        [onComplaintClick],
+        [complaints, onComplaintClick],
     );
 
     if (loadError) {
@@ -115,25 +157,93 @@ export default function MapContainer({
     }
 
     return (
-        <GoogleMap
-            mapContainerStyle={containerStyle}
-            center={center}
-            zoom={12}
-            onLoad={onLoad}
-            onUnmount={onUnmount}
-            options={{
-                disableDefaultUI: true,
-                zoomControl: true,
-            }}
-        >
-            {complaints.map((c) => (
-                <ComplaintMarker
-                    key={c.id}
-                    complaint={c}
-                    activeId={activeId}
-                    setActiveId={handleMarkerClick}
-                />
-            ))}
-        </GoogleMap>
+        <div className="relative w-full" style={{ height: "calc(100vh - 64px)" }}>
+            <GoogleMap
+                mapContainerStyle={containerStyle}
+                center={center}
+                zoom={12}
+                onLoad={onLoad}
+                onUnmount={onUnmount}
+                options={{
+                    disableDefaultUI: true,
+                    zoomControl: true,
+                }}
+            >
+                {complaints.map((c) => (
+                    <ComplaintMarker
+                        key={c.id}
+                        complaint={c}
+                        activeId={activeId}
+                        setActiveId={handleMarkerClick}
+                    />
+                ))}
+            </GoogleMap>
+
+            {/* Nearby Complaints Sidebar */}
+            {selectedComplaint && nearbyComplaints.length > 0 && (
+                <div className="absolute right-0 top-0 h-full w-96 bg-[#0a0f1f] border-l border-[#2a3349] shadow-lg overflow-hidden flex flex-col z-40">
+                    {/* Header */}
+                    <div className="bg-gradient-to-r from-blue-500 to-purple-600 p-4 flex justify-between items-center">
+                        <div>
+                            <h3 className="text-white font-bold">Nearby Issues</h3>
+                            <p className="text-xs text-white/70">{nearbyComplaints.length} within 2km</p>
+                        </div>
+                        <button
+                            onClick={() => {
+                                setSelectedComplaint(null);
+                                setNearbyComplaints([]);
+                                setActiveId(null);
+                            }}
+                            className="text-white hover:bg-white/20 p-2 rounded-lg transition"
+                        >
+                            <FaTimes />
+                        </button>
+                    </div>
+
+                    {/* Selected Complaint Details */}
+                    <div className="border-b border-[#2a3349] p-4">
+                        <div className="bg-[#14184B]/50 rounded-lg p-3">
+                            <h4 className="text-blue-400 font-semibold text-sm mb-2">
+                                Current Selection
+                            </h4>
+                            <p className="text-white font-medium text-sm mb-1">
+                                {selectedComplaint.title}
+                            </p>
+                            <p className="text-gray-400 text-xs">
+                                {selectedComplaint.category}
+                            </p>
+                        </div>
+                    </div>
+
+                    {/* Nearby Complaints List */}
+                    <div className="flex-1 overflow-y-auto">
+                        <div className="p-4 space-y-3">
+                            {nearbyComplaints.map((complaint) => (
+                                <button
+                                    key={complaint.id}
+                                    onClick={() => handleMarkerClick(complaint.id)}
+                                    className="w-full text-left bg-[#14184B]/30 hover:bg-[#14184B]/60 border border-[#2a3349] hover:border-blue-500 rounded-lg p-3 transition group"
+                                >
+                                    <div className="flex justify-between items-start mb-2">
+                                        <h5 className="text-white font-semibold text-sm group-hover:text-blue-400 transition flex-1 line-clamp-2">
+                                            {complaint.title}
+                                        </h5>
+                                        <span className="text-xs bg-blue-500/20 text-blue-400 px-2 py-1 rounded ml-2 flex-shrink-0">
+                                            {complaint.distance.toFixed(2)}km
+                                        </span>
+                                    </div>
+                                    <p className="text-gray-400 text-xs mb-2">
+                                        {complaint.category}
+                                    </p>
+                                    <p className="text-gray-500 text-xs line-clamp-2">
+                                        {complaint.description}
+                                    </p>
+                                </button>
+                            ))}
+                        </div>
+                    </div>
+                </div>
+            )}
+        </div>
     );
 }

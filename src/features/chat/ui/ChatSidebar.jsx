@@ -14,6 +14,21 @@ const ChatSidebar = memo(function ChatSidebar({
 }) {
     const [searchTerm, setSearchTerm] = useState("");
 
+    const getUnreadCount = (conversation) => {
+        const numericUnread =
+            Number(conversation?.unreadCount) ||
+            Number(conversation?.unread_count) ||
+            Number(conversation?.unreadMessages) ||
+            Number(conversation?.unread_messages) ||
+            0;
+
+        if (numericUnread > 0) return numericUnread;
+        if (conversation?.unread === true || conversation?.is_unread === true)
+            return 1;
+
+        return 0;
+    };
+
     const lowerSearchTerm = searchTerm.toLowerCase();
 
     const filteredConversations = useMemo(() => {
@@ -25,6 +40,13 @@ const ChatSidebar = memo(function ChatSidebar({
             return other?.name?.toLowerCase().includes(lowerSearchTerm);
         });
     }, [conversations, currentUserId, lowerSearchTerm, activeTab]);
+
+    const totalUnreadChats = useMemo(() => {
+        return (conversations || []).reduce(
+            (sum, conversation) => sum + getUnreadCount(conversation),
+            0,
+        );
+    }, [conversations]);
 
 
     const conversationUserIds = useMemo(() => {
@@ -69,6 +91,11 @@ const ChatSidebar = memo(function ChatSidebar({
                     aria-label="Show recent chats"
                 >
                     <FaComments /> Chats
+                    {totalUnreadChats > 0 && (
+                        <span className="min-w-[18px] h-[18px] px-1 rounded-full bg-red-500 text-white text-[10px] font-semibold flex items-center justify-center leading-none">
+                            {totalUnreadChats > 9 ? "9+" : totalUnreadChats}
+                        </span>
+                    )}
                 </button>
                 <button
                     onClick={() => setActiveTab("friends")}
@@ -115,6 +142,7 @@ const ChatSidebar = memo(function ChatSidebar({
                                 const other = conversation.participants?.find(
                                     (p) => p.id !== currentUserId,
                                 );
+                                const unreadCount = getUnreadCount(conversation);
 
                                 return (
                                     <button
@@ -122,7 +150,9 @@ const ChatSidebar = memo(function ChatSidebar({
                                         onClick={() =>
                                             setActiveConversation(conversation)
                                         }
-                                        className="w-full flex items-center gap-3 p-4 hover:bg-white/5 transition-colors border-b border-white/5"
+                                        className={`w-full flex items-center gap-3 p-4 hover:bg-white/5 transition-colors border-b border-white/5 ${
+                                            unreadCount > 0 ? "bg-blue-500/5" : ""
+                                        }`}
                                     >
                                         <div className="flex-shrink-0">
                                             <img
@@ -139,16 +169,22 @@ const ChatSidebar = memo(function ChatSidebar({
                                         </div>
 
                                         <div className="flex-1 min-w-0 text-left">
-                                            <p className="font-medium text-white truncate">
+                                            <p className={`font-medium truncate ${unreadCount > 0 ? "text-white" : "text-white"}`}>
                                                 {other?.name || "Unknown User"}
                                             </p>
 
                                             {conversation.lastMessage && (
-                                                <p className="text-sm text-white/50 truncate">
+                                                <p className={`text-sm truncate ${unreadCount > 0 ? "text-white/80" : "text-white/50"}`}>
                                                     {conversation.lastMessage}
                                                 </p>
                                             )}
                                         </div>
+
+                                        {unreadCount > 0 && (
+                                            <span className="min-w-[20px] h-[20px] px-1 rounded-full bg-blue-500 text-white text-[11px] font-semibold flex items-center justify-center leading-none">
+                                                {unreadCount > 9 ? "9+" : unreadCount}
+                                            </span>
+                                        )}
                                     </button>
                                 );
                             })}

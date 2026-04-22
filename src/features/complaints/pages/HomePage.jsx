@@ -1,4 +1,4 @@
-import { useCallback, useEffect, useRef, useState } from "react";
+import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { CiShare2 } from "react-icons/ci";
 import { FaPlus } from "react-icons/fa";
 import { useSelector } from "react-redux";
@@ -155,6 +155,22 @@ export default function HomePage() {
         );
     }, []);
 
+    const statusPriority = useMemo(
+        () => ({ Posted: 0, Noticed: 1, Declined: 2, Resolved: 3 }),
+        [],
+    );
+
+    const sortedPosts = useMemo(() => {
+        return [...allPosts].sort((a, b) => {
+            const statusA = statusPriority[a.status] ?? Number.MAX_SAFE_INTEGER;
+            const statusB = statusPriority[b.status] ?? Number.MAX_SAFE_INTEGER;
+
+            if (statusA !== statusB) return statusA - statusB;
+
+            return new Date(b.submission_date) - new Date(a.submission_date);
+        });
+    }, [allPosts, statusPriority]);
+
     return (
         <div className="flex flex-col min-h-screen bg-gradient-to-b from-[#0B1026] via-[#0f142e] to-[#070a1a] text-white">
             <Navbar />
@@ -221,8 +237,8 @@ export default function HomePage() {
                         </div>
                     )}
 
-                    {allPosts.map((complaint, index) => {
-                        const isLast = index === allPosts.length - 1;
+                    {sortedPosts.map((complaint, index) => {
+                        const isLast = index === sortedPosts.length - 1;
 
                         return (
                             <div
