@@ -316,7 +316,7 @@ const generateReportSnapshot = async (
                 JOIN users u ON cr.organization_id = u.user_id
                 WHERE c.status = 'Resolved'
                   AND c.resolution_date IS NOT NULL
-                  AND cr.report_status IN ('Noticed', 'Approved')
+                  AND cr.report_status IN ('Noticed')
                   ${dateFilter}
                 GROUP BY cr.organization_id, u.name
                 ORDER BY resolved_count DESC, avg_resolution_hours ASC NULLS LAST
