@@ -98,50 +98,30 @@ The environment configuration files `.env` must be created for both frontend and
 	- `SENDGRID_API_KEY=`
  
 ## 7. Database structure
-### Enums
-#### User roles
+
 ```text
 CREATE TYPE user_role AS ENUM ('user', 'admin', 'organization');
-```
-#### Complaint priority levels
-```text
+
 CREATE TYPE priority_enum AS ENUM ('Low', 'Medium', 'High');
-```
-#### Complaint lifecycle status
-```text
-CREATE TYPE complaint_status_enum AS ENUM 
-('Posted', 'Noticed', 'In Progress', 'Resolved', 'Rejected');
-```
--- Complaint report status
-```text
-CREATE TYPE report_status_enum AS ENUM 
-('Pending', 'Noticed', 'Resolved', 'Declined');
-```
-#### Message types for chat
-```text
-CREATE TYPE message_type_enum AS ENUM ('text', 'image');
-```
-#### Friend request status
-```text
+
+CREATE TYPE complaint_status_enum AS ENUM ('Posted', 'Pending', 'Resolved', 'Declined');
+
+CREATE TYPE complaint_flag_status_enum AS ENUM ('open', 'reviewing', 'confirmed', 'dismissed');
+
 CREATE TYPE friend_status AS ENUM ('pending', 'accepted', 'rejected');
-```
-#### Notification types
-```text
-CREATE TYPE notification_type_enum AS ENUM 
-('NEW_COMPLAINT', 'STATUS_UPDATE', 'NEW_MESSAGE', 'REPORT_UPDATE');
-```
-#### Reporting timeframe categories
-```text
+
+CREATE TYPE notification_type_enum AS ENUM ('NEW_COMPLAINT', 'STATUS_UPDATE', 'NEW_MESSAGE', 'REPORT_UPDATE');
+
 CREATE TYPE timeframe_enum AS ENUM ('daily', 'weekly', 'monthly', 'yearly');
-```
-### tables
-#### user
-```text
+
+CREATE TYPE report_status_enum AS ENUM ('Pending', 'Noticed', 'Resolved', 'Declined');
+
+
 CREATE TABLE users (
-    user_id SERIAL PRIMARY KEY,
+    user_id INTEGER PRIMARY KEY DEFAULT nextval('users_user_id_seq'),
     name VARCHAR(100) NOT NULL,
-    email VARCHAR(100) UNIQUE NOT NULL,
-    password VARCHAR(255) NOT NULL,
+    email VARCHAR(100) NOT NULL,
+    password VARCHAR(255),
     role user_role NOT NULL,
     contact_number VARCHAR(20),
     address VARCHAR(255),
@@ -149,19 +129,35 @@ CREATE TABLE users (
     org_description TEXT,
     bio TEXT,
     created_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP,
+    is_active BOOLEAN DEFAULT TRUE,
+    is_blocked BOOLEAN DEFAULT FALSE,
     avatar BYTEA,
     google_id VARCHAR(255),
-    auth_provider VARCHAR(50),
-    istrackerverified BOOLEAN,
-    email_verification_token VARCHAR(255),
-    is_active BOOLEAN DEFAULT TRUE,
-    is_blocked BOOLEAN DEFAULT FALSE
+    auth_provider VARCHAR(50) DEFAULT 'local',
+    istrackerverified BOOLEAN DEFAULT TRUE,
+    email_verification_token VARCHAR(255)
 );
-```
-#### complaint
-```text
+
+
+CREATE TABLE report_definition (
+    report_type_id INTEGER PRIMARY KEY DEFAULT nextval('report_definition_report_type_id_seq'),
+    name VARCHAR(255) NOT NULL,
+    description TEXT,
+    created_by INTEGER REFERENCES users(user_id) ON DELETE CASCADE,
+    created_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP
+);
+
+
+CREATE TABLE conversations (
+    conversation_id INTEGER PRIMARY KEY DEFAULT nextval('conversations_conversation_id_seq'),
+    user1_id INTEGER REFERENCES users(user_id) ON DELETE CASCADE,
+    user2_id INTEGER REFERENCES users(user_id) ON DELETE CASCADE,
+    created_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP
+);
+
+
 CREATE TABLE complaint (
-    complaint_id SERIAL PRIMARY KEY,
+    complaint_id INTEGER PRIMARY KEY DEFAULT nextval('complaint_complaint_id_seq'),
     user_id INTEGER REFERENCES users(user_id) ON DELETE CASCADE,
     title VARCHAR(255) NOT NULL,
     description TEXT NOT NULL,
@@ -171,134 +167,133 @@ CREATE TABLE complaint (
     latitude DOUBLE PRECISION,
     longitude DOUBLE PRECISION,
     address VARCHAR(255),
-    img_proof TEXT,
+    img_proof BYTEA,
     submission_date TIMESTAMP DEFAULT CURRENT_TIMESTAMP,
-    resolution_date TIMESTAMP
+    resolution_date TIMESTAMP,
+    moderation_status VARCHAR(50) DEFAULT 'normal',
+    moderated_by INTEGER REFERENCES users(user_id) ON DELETE SET NULL,
+    moderated_at TIMESTAMP,
+    moderation_notes TEXT,
+    flag_count INTEGER DEFAULT 0,
+    last_flagged_at TIMESTAMP
 );
-```
-#### complaint_report
-```text
+
+
 CREATE TABLE complaint_report (
-    report_id SERIAL PRIMARY KEY,
+    report_id INTEGER PRIMARY KEY DEFAULT nextval('complaint_report_report_id_seq'),
     complaint_id INTEGER REFERENCES complaint(complaint_id) ON DELETE CASCADE,
     organization_id INTEGER REFERENCES users(user_id) ON DELETE CASCADE,
     reported_by INTEGER REFERENCES users(user_id) ON DELETE CASCADE,
     created_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP,
     report_status report_status_enum,
     decline_reason TEXT,
-    img_proof BYTEA
+    img_proof BYTEA,
+    reason_code VARCHAR(100),
+    reason_text TEXT,
+    severity_score INTEGER DEFAULT 0,
+    status VARCHAR(50) DEFAULT 'open',
+    resolution_note TEXT,
+    moderated_by INTEGER REFERENCES users(user_id) ON DELETE SET NULL,
+    moderated_at TIMESTAMP
 );
-```
 
-#### feedback
-```text
-CREATE TABLE feedback (
-    feedback_id SERIAL PRIMARY KEY,
-    user_id INTEGER REFERENCES users(user_id) ON DELETE CASCADE,
-    complaint_id INTEGER REFERENCES complaint(complaint_id) ON DELETE CASCADE,
-    rating INTEGER CHECK (rating BETWEEN 1 AND 5),
-    comment TEXT,
-    created_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP,
-    UNIQUE (user_id, complaint_id)
-);
-```
 
-#### vote
-```text
-CREATE TABLE vote (
-    vote_id SERIAL PRIMARY KEY,
-    user_id INTEGER REFERENCES users(user_id) ON DELETE CASCADE,
-    complaint_id INTEGER REFERENCES complaint(complaint_id) ON DELETE CASCADE,
-    created_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP,
-    UNIQUE (user_id, complaint_id)
+CREATE TABLE complaint_flag (
+    flag_id BIGINT PRIMARY KEY DEFAULT nextval('complaint_flag_flag_id_seq'),
+    complaint_id BIGINT REFERENCES complaint(complaint_id) ON DELETE CASCADE,
+    flagger_user_id BIGINT REFERENCES users(user_id) ON DELETE CASCADE,
+    reason_code VARCHAR(100) NOT NULL,
+    reason_text TEXT,
+    severity_score SMALLINT DEFAULT 1,
+    status complaint_flag_status_enum DEFAULT 'open',
+    created_at TIMESTAMPTZ DEFAULT NOW(),
+    resolved_at TIMESTAMPTZ,
+    resolved_by BIGINT REFERENCES users(user_id) ON DELETE SET NULL,
+    resolution_note TEXT,
+    moderated_by INTEGER REFERENCES users(user_id) ON DELETE SET NULL,
+    moderated_at TIMESTAMP
 );
-```
-#### conversations
-```text
-CREATE TABLE conversations (
-    conversation_id SERIAL PRIMARY KEY,
-    user1_id INTEGER REFERENCES users(user_id) ON DELETE CASCADE,
-    user2_id INTEGER REFERENCES users(user_id) ON DELETE CASCADE,
-    created_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP,
-    CHECK (user1_id < user2_id),
-    UNIQUE (user1_id, user2_id)
-);
-```
-#### messages
-```text
-CREATE TABLE messages (
-    message_id SERIAL PRIMARY KEY,
-    conversation_id INTEGER REFERENCES conversations(conversation_id) ON DELETE CASCADE,
-    sender_id INTEGER REFERENCES users(user_id) ON DELETE CASCADE,
-    message_type message_type_enum,
-    content TEXT,
-    image_data BYTEA,
-    created_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP,
-    CHECK (
-        (message_type = 'text' AND content IS NOT NULL) OR
-        (message_type = 'image' AND image_data IS NOT NULL)
-    )
-);
-```
 
-#### notification
-```
-CREATE TABLE notification (
-    notification_id SERIAL PRIMARY KEY,
-    user_id INTEGER REFERENCES users(user_id) ON DELETE CASCADE,
-    complaint_id INTEGER REFERENCES complaint(complaint_id) ON DELETE CASCADE,
-    type notification_type_enum,
-    message TEXT,
-    created_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP,
-    is_read BOOLEAN DEFAULT FALSE
-);
-```
-#### complaint
-```text
+
 CREATE TABLE user_friend (
-    id SERIAL PRIMARY KEY,
+    id INTEGER PRIMARY KEY DEFAULT nextval('user_friend_id_seq'),
     sender_id INTEGER REFERENCES users(user_id) ON DELETE CASCADE,
     receiver_id INTEGER REFERENCES users(user_id) ON DELETE CASCADE,
     status friend_status,
-    created_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP,
-    UNIQUE (sender_id, receiver_id)
+    created_at TIMESTAMP DEFAULT NOW()
 );
-```
-#### admin_log
-```text
-CREATE TABLE admin_log (
-    log_id SERIAL PRIMARY KEY,
-    admin_id INTEGER REFERENCES users(user_id) ON DELETE CASCADE,
-    action VARCHAR(100),
-    details TEXT,
+
+
+CREATE TABLE vote (
+    vote_id INTEGER PRIMARY KEY DEFAULT nextval('vote_vote_id_seq'),
+    complaint_id INTEGER REFERENCES complaint(complaint_id) ON DELETE CASCADE,
+    user_id INTEGER REFERENCES users(user_id) ON DELETE CASCADE,
     created_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP
 );
-```
-#### report_definition
-```text
-CREATE TABLE report_definition (
-    report_type_id SERIAL PRIMARY KEY,
-    name VARCHAR(255) UNIQUE NOT NULL,
-    description TEXT,
-    created_by INTEGER REFERENCES users(user_id) ON DELETE SET NULL,
+
+
+CREATE TABLE feedback (
+    feedback_id INTEGER PRIMARY KEY DEFAULT nextval('feedback_feedback_id_seq'),
+    user_id INTEGER REFERENCES users(user_id) ON DELETE CASCADE,
+    complaint_id INTEGER REFERENCES complaint(complaint_id) ON DELETE CASCADE,
+    rating INTEGER,
+    comment TEXT,
     created_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP
 );
-```
-#### report_snapshot
-```text
+
+
+CREATE TABLE notification (
+    notification_id INTEGER PRIMARY KEY DEFAULT nextval('notification_notification_id_seq'),
+    user_id INTEGER REFERENCES users(user_id) ON DELETE CASCADE,
+    complaint_id INTEGER REFERENCES complaint(complaint_id) ON DELETE CASCADE,
+    type VARCHAR(50),
+    message TEXT,
+    is_read BOOLEAN DEFAULT FALSE,
+    created_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP
+);
+
+
+CREATE TABLE messages (
+    message_id INTEGER PRIMARY KEY DEFAULT nextval('messages_message_id_seq'),
+    conversation_id INTEGER REFERENCES conversations(conversation_id) ON DELETE CASCADE,
+    sender_id INTEGER REFERENCES users(user_id) ON DELETE CASCADE,
+    message_type VARCHAR(20),
+    content TEXT,
+    image_data BYTEA,
+    created_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP
+);
+
+
+CREATE TABLE password_reset (
+    user_id INTEGER REFERENCES users(user_id) ON DELETE CASCADE,
+    token TEXT,
+    expires TIMESTAMP
+);
+
+
 CREATE TABLE report_snapshot (
-    snapshot_id SERIAL PRIMARY KEY,
+    snapshot_id INTEGER PRIMARY KEY DEFAULT nextval('report_snapshot_snapshot_id_seq'),
     report_type_id INTEGER REFERENCES report_definition(report_type_id) ON DELETE CASCADE,
     organization_id INTEGER REFERENCES users(user_id) ON DELETE CASCADE,
     generated_by INTEGER REFERENCES users(user_id) ON DELETE CASCADE,
     generated_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP,
-    snapshot_data JSONB,
+    snapshot_data JSON,
     timeframe timeframe_enum,
     period_start TIMESTAMP,
-    period_end TIMESTAMP,
-    CHECK (period_start <= period_end)
+    period_end TIMESTAMP
 );
+
+
+CREATE TABLE admin_log (
+    log_id INTEGER PRIMARY KEY DEFAULT nextval('admin_log_log_id_seq'),
+    admin_id INTEGER REFERENCES users(user_id) ON DELETE CASCADE,
+    action VARCHAR(255),
+    details TEXT,
+    created_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP
+);
+
 ```
+
 ## 8. Live Project
 - Frontend: https://resolvenowfyp.netlify.app/
 - Backend: https://resolvenow-lrb8.onrender.com/
