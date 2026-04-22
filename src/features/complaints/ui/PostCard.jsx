@@ -62,6 +62,7 @@ const PostCard = React.memo(function PostCard({
     const [showComments, setShowComments] = useState(false);
     const [showReportModal, setShowReportModal] = useState(false);
     const [showFlagModal, setShowFlagModal] = useState(false);
+    const [showDeleteConfirm, setShowDeleteConfirm] = useState(false);
     const [showMenu, setShowMenu] = useState(false);
     const [imageSrc, setImageSrc] = useState(null);
     const [imageLoading, setImageLoading] = useState(false);
@@ -80,9 +81,6 @@ const PostCard = React.memo(function PostCard({
     const menuRef = useRef(null);
 
     const handleDelete = async () => {
-        if (!window.confirm("Are you sure you want to delete this post?"))
-            return;
-
         try {
             setActionLoading("delete");
             await deleteComplaint(
@@ -92,6 +90,7 @@ const PostCard = React.memo(function PostCard({
 
             if (!deleteError) {
                 setShowMenu(false);
+                setShowDeleteConfirm(false);
                 if (onDeleteSuccess) onDeleteSuccess(complaintId);
             } else {
                 const errorMessage = deleteError;
@@ -106,6 +105,11 @@ const PostCard = React.memo(function PostCard({
         } finally {
             setActionLoading(null);
         }
+    };
+
+    const openDeleteConfirm = () => {
+        setShowMenu(false);
+        setShowDeleteConfirm(true);
     };
 
     const handleResolve = async () => {
@@ -291,7 +295,7 @@ const PostCard = React.memo(function PostCard({
                                             "Declined",
                                         ].includes(status) && (
                                             <button
-                                                onClick={handleDelete}
+                                                onClick={openDeleteConfirm}
                                                 disabled={
                                                     actionLoading === "delete"
                                                 }
@@ -601,6 +605,40 @@ const PostCard = React.memo(function PostCard({
                                 ) : (
                                     "Confirm Resolve"
                                 )}
+                            </button>
+                        </div>
+                    </div>
+                </div>
+            )}
+
+            {showDeleteConfirm && (
+                <div className="fixed inset-0 z-[100] flex items-center justify-center p-4">
+                    <div
+                        className="absolute inset-0 bg-slate-950/80 backdrop-blur-md"
+                        onClick={() => setShowDeleteConfirm(false)}
+                    />
+
+                    <div className="relative bg-[#1B1C4A] rounded-2xl p-6 w-full max-w-md shadow-2xl border border-white/10 overflow-hidden">
+                        <h2 className="text-white text-xl font-bold">Delete Complaint</h2>
+                        <p className="text-slate-300 text-sm mt-2">
+                            Are you sure you want to delete this complaint? This action cannot be undone.
+                        </p>
+
+                        <div className="flex gap-3 mt-8">
+                            <button
+                                onClick={() => setShowDeleteConfirm(false)}
+                                disabled={actionLoading === "delete"}
+                                className="flex-1 px-4 py-3 text-sm font-medium rounded-xl bg-slate-800 text-slate-300 hover:bg-slate-700 transition-colors disabled:opacity-50 disabled:cursor-not-allowed"
+                            >
+                                Cancel
+                            </button>
+
+                            <button
+                                onClick={handleDelete}
+                                disabled={actionLoading === "delete"}
+                                className="flex-[1.2] px-4 py-3 text-sm font-bold rounded-xl bg-gradient-to-r from-red-500 to-rose-600 text-white shadow-lg hover:brightness-110 transition-all disabled:opacity-40 disabled:grayscale disabled:cursor-not-allowed"
+                            >
+                                {actionLoading === "delete" ? "Deleting..." : "Delete"}
                             </button>
                         </div>
                     </div>
