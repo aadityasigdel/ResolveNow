@@ -6,8 +6,13 @@ import Button from "../../../../shared/ui/Button";
 import InputField from "../../../../shared/ui/InputField";
 
 export default function SecuritySettingsForm({ token }) {
-    const { putData, loading: passwordLoading, responseError, result: updateResult } = usePutData();
-    
+    const {
+        putData,
+        loading: passwordLoading,
+        responseError,
+        result: updateResult,
+    } = usePutData();
+
     const [passwordData, setPasswordData] = useState({
         oldPassword: "",
         newPassword: "",
@@ -15,7 +20,7 @@ export default function SecuritySettingsForm({ token }) {
     });
     const [passwordError, setPasswordError] = useState("");
     const [passwordMessage, setPasswordMessage] = useState("");
-    
+
     const [showOldPassword, setShowOldPassword] = useState(false);
     const [showNewPassword, setShowNewPassword] = useState(false);
     const [showConfirmPassword, setShowConfirmPassword] = useState(false);
@@ -44,26 +49,37 @@ export default function SecuritySettingsForm({ token }) {
                 oldPassword: passwordData.oldPassword,
                 newPassword: passwordData.newPassword,
             },
-            token
+            token,
         );
     };
 
-    useEffect(() => {
-        if (updateResult?.success) {
-            const successMessage = "Security Settings updated successfully!";
-            setPasswordMessage(successMessage);
-            toast.success(successMessage);
-            setPasswordData({
-                oldPassword: "",
-                newPassword: "",
-                confirmPassword: "",
-            });
-            setPasswordError("");
-        } else if (responseError) {
-            setPasswordError(responseError);
-            toast.error(responseError);
-        }
-    }, [updateResult, responseError]);
+useEffect(() => {
+    if (responseError) {
+        const message =
+            typeof responseError === "string"
+                ? responseError
+                : responseError?.message || "Something went wrong";
+
+        setPasswordError(message);
+        setPasswordMessage("");
+        toast.error(message);
+
+        return; 
+    }
+
+    if (updateResult?.success) {
+        toast.success("Security settings updated successfully!");
+
+        setPasswordError("");
+        setPasswordMessage("Security settings updated successfully!");
+
+        setPasswordData({
+            oldPassword: "",
+            newPassword: "",
+            confirmPassword: "",
+        });
+    }
+}, [updateResult, responseError]);
 
     return (
         <div className="bg-[#1B1C4A]/40 backdrop-blur-sm rounded-2xl border border-white/10 shadow-xl overflow-hidden mt-8">
@@ -77,9 +93,7 @@ export default function SecuritySettingsForm({ token }) {
             </div>
 
             {passwordError && (
-                <div className="px-8 pt-6 text-red-400">
-                    {passwordError}
-                </div>
+                <div className="px-8 pt-6 text-red-400">{passwordError}</div>
             )}
             {passwordMessage && (
                 <div className="px-8 pt-6 text-green-400">
@@ -146,7 +160,9 @@ export default function SecuritySettingsForm({ token }) {
 
                         <button
                             type="button"
-                            onClick={() => setShowConfirmPassword(!showConfirmPassword)}
+                            onClick={() =>
+                                setShowConfirmPassword(!showConfirmPassword)
+                            }
                             className="absolute right-3 top-[38px] cursor-pointer text-gray-400 hover:text-white"
                         >
                             {showConfirmPassword ? (
@@ -164,7 +180,10 @@ export default function SecuritySettingsForm({ token }) {
                         disabled={
                             passwordLoading ||
                             !passwordData.oldPassword ||
-                            !passwordData.newPassword
+                            !passwordData.newPassword ||
+                            !passwordData.confirmPassword ||
+                            passwordData.newPassword !==
+                                passwordData.confirmPassword
                         }
                         className="w-full flex items-center justify-center gap-2"
                     >

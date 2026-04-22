@@ -1,4 +1,4 @@
-import { useState } from "react";
+import { useState, useEffect } from "react";
 import { toast } from "react-hot-toast";
 import { FaArrowLeft } from "react-icons/fa";
 import { Link } from "react-router-dom";
