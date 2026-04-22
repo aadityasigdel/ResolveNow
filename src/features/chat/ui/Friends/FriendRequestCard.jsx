@@ -1,6 +1,29 @@
+import { useState } from "react";
 import { FaCheck, FaTimes } from "react-icons/fa";
+import FriendActionConfirmModal from "./FriendActionConfirmModal";
 
 export default function FriendRequestCard({ request, onAccept, onDecline }) {
+    const [showAcceptConfirm, setShowAcceptConfirm] = useState(false);
+    const [showDeclineConfirm, setShowDeclineConfirm] = useState(false);
+
+    const handleAccept = () => {
+        setShowAcceptConfirm(true);
+    };
+
+    const handleConfirmAccept = () => {
+        onAccept(request.user_id);
+        setShowAcceptConfirm(false);
+    };
+
+    const handleDecline = () => {
+        setShowDeclineConfirm(true);
+    };
+
+    const handleConfirmDecline = () => {
+        onDecline(request.user_id);
+        setShowDeclineConfirm(false);
+    };
+
     return (
         <div className="bg-white/5 rounded-xl p-4 border border-white/10">
             <div className="flex items-center gap-3 mb-4">
@@ -25,19 +48,38 @@ export default function FriendRequestCard({ request, onAccept, onDecline }) {
 
             <div className="flex gap-2">
                 <button
-                    onClick={() => onAccept(request.user_id)}
-                    className="flex-1 py-2 bg-blue-600 text-white rounded-lg flex items-center justify-center gap-2"
+                    onClick={handleAccept}
+                    className="flex-1 py-2 bg-gradient-to-r from-[#0EA5E9] to-[#6D28D9] text-white rounded-lg flex items-center justify-center gap-2"
                 >
                     <FaCheck /> Accept
                 </button>
 
                 <button
-                    onClick={() => onDecline(request.user_id)}
-                    className="flex-1 py-2 bg-white/10 text-white rounded-lg flex items-center justify-center gap-2"
+                    onClick={handleDecline}
+                    className="flex-1 py-2 bg-red-500 text-white rounded-lg flex items-center justify-center gap-2"
                 >
                     <FaTimes /> Decline
                 </button>
             </div>
+
+            <FriendActionConfirmModal
+                isOpen={showAcceptConfirm}
+                title="Accept Friend Request"
+                message={`Accept friend request from ${request.name || "this user"}?`}
+                confirmText="Accept"
+                onClose={() => setShowAcceptConfirm(false)}
+                onConfirm={handleConfirmAccept}
+            />
+
+            <FriendActionConfirmModal
+                isOpen={showDeclineConfirm}
+                title="Decline Friend Request"
+                message={`Decline friend request from ${request.name || "this user"}?`}
+                confirmText="Decline"
+                onClose={() => setShowDeclineConfirm(false)}
+                onConfirm={handleConfirmDecline}
+                danger
+            />
         </div>
     );
 }

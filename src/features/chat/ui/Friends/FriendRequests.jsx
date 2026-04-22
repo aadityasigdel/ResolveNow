@@ -1,6 +1,7 @@
-import FriendRequestCard from "./FriendRequestCard";
-import usePostData from "../../../../hooks/PostData.js";
+import { toast } from "react-hot-toast";
 import { useSelector } from "react-redux";
+import usePostData from "../../../../hooks/PostData.js";
+import FriendRequestCard from "./FriendRequestCard";
 
 import { useEffect } from "react";
 
@@ -26,14 +27,36 @@ export default function FriendRequests({ requests, onRespond }) {
     };
 
     useEffect(() => {
-        if (acceptApi.result?.success && typeof onRespond === "function")
-            onRespond();
+        if (acceptApi.result?.success) {
+            toast.success("Friend request accepted");
+
+            if (typeof onRespond === "function") {
+                onRespond();
+            }
+        }
     }, [acceptApi.result]);
 
     useEffect(() => {
-        if (declineApi.result?.success && typeof onRespond === "function")
-            onRespond();
+        if (declineApi.result?.success) {
+            toast.success("Friend request declined");
+
+            if (typeof onRespond === "function") {
+                onRespond();
+            }
+        }
     }, [declineApi.result]);
+
+    useEffect(() => {
+        if (acceptApi.responseError) {
+            toast.error(acceptApi.responseError || "Failed to accept friend request");
+        }
+    }, [acceptApi.responseError]);
+
+    useEffect(() => {
+        if (declineApi.responseError) {
+            toast.error(declineApi.responseError || "Failed to decline friend request");
+        }
+    }, [declineApi.responseError]);
 
     if (!requests.length)
         return <div className="text-white">No pending requests</div>;

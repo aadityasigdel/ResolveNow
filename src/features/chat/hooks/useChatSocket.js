@@ -1,7 +1,9 @@
 import { useEffect, useRef, useState } from "react";
 import { io } from "socket.io-client";
 
-const API_URL = import.meta.env.VITE_API_BASE_URL.replace(/\/api$/, "");
+const API_URL = (import.meta.env.VITE_API_BASE_URL || "")
+    .replace(/\/+$/, "")
+    .replace(/\/api$/, "");
 
 export function useChatSocket(
     token,
@@ -23,6 +25,10 @@ export function useChatSocket(
         const s = io(API_URL, {
             auth: { token },
             query: { userId: currentUserId },
+            transports: ["websocket", "polling"],
+            reconnection: true,
+            reconnectionAttempts: 10,
+            reconnectionDelay: 500,
         });
 
         setSocket(s);
@@ -43,7 +49,7 @@ export function useChatSocket(
         socket.emit("join-conversation", activeConversation.id);
 
         const handleNewMessage = (message) => {
-            if (message.conversation_id === activeConversation.id) {
+            if (Number(message.conversation_id) === Number(activeConversation.id)) {
                 if (onMessageRef.current) {
                     onMessageRef.current(message);
                 }

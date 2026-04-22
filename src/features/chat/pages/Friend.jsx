@@ -1,12 +1,13 @@
 import { useEffect, useState } from "react";
+import { toast } from "react-hot-toast";
 import { useSelector } from "react-redux";
+import useFetchData from "../../../hooks/FetchData.js";
+import usePostData from "../../../hooks/PostData.js";
 import Navbar from "../../../widgets/navigation/Navbar.jsx";
 import FriendRequests from "../ui/Friends/FriendRequests";
 import FriendsHeader from "../ui/Friends/FriendsHeader";
 import FriendsList from "../ui/Friends/FriendsList";
 import SearchResults from "../ui/Friends/SearchResults";
-import useFetchData from "../../../hooks/FetchData.js";
-import usePostData from "../../../hooks/PostData.js";
 
 export default function Friends() {
     const token = useSelector((state) => state.auth.token);
@@ -81,12 +82,14 @@ export default function Friends() {
         if (requestApi.result?.success) {
             refreshSent();
             setAddingUserId(null); 
+            toast.success("Friend request sent successfully");
         }
     }, [requestApi.result]);
 
     useEffect(() => {
         if (requestApi.responseError) {
             setAddingUserId(null); 
+            toast.error(requestApi.responseError || "Failed to send friend request");
         }
     }, [requestApi.responseError]);
 
@@ -94,12 +97,14 @@ export default function Friends() {
         if (removeApi.result?.success) {
             refreshFriends();
             setRemovingUserId(null); 
+            toast.success("Friend removed successfully");
         }
     }, [removeApi.result]);
 
     useEffect(() => {
         if (removeApi.responseError) {
             setRemovingUserId(null);
+            toast.error(removeApi.responseError || "Failed to remove friend");
         }
     }, [removeApi.responseError]);
 
@@ -175,8 +180,6 @@ export default function Friends() {
                         onAddFriend={sendFriendRequest}
                         addingUserId={addingUserId}
                         requestLoading={requestApi.loading}
-                        requestResult={requestApi.result}
-                        requestError={requestApi.responseError}
                     />
                 )}
 

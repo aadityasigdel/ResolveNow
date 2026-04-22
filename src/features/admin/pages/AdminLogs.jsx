@@ -1,29 +1,30 @@
 import { useEffect, useState } from "react";
-import { FiActivity, FiSearch, FiClock, FiUser, FiInfo, FiChevronLeft, FiChevronRight } from "react-icons/fi";
+import { FiActivity, FiChevronLeft, FiChevronRight, FiClock, FiInfo, FiSearch, FiUser } from "react-icons/fi";
 import { useSelector } from "react-redux";
-import Sidebar from "../../../shared/ui/Sidebar";
 import SIDEBAR_MENU from "../../../constants/AdminMenu";
 import useFetchData from "../../../hooks/FetchData";
+import Sidebar from "../../../shared/ui/Sidebar";
 
 export default function AdminLogs() {
     const token = useSelector((state) => state.auth.token);
     const [page, setPage] = useState(1);
     const [searchTerm, setSearchTerm] = useState("");
     const { fetchData, result, loading } = useFetchData();
+    const pageSize = 6;
 
     useEffect(() => {
         if (token) {
-            fetchData(`${import.meta.env.VITE_API_BASE_URL}/admin/logs?page=${page}`, token);
+            fetchData(`${import.meta.env.VITE_API_BASE_URL}/admin/logs?page=${page}&limit=${pageSize}`, token);
         }
     }, [token, page]);
 
     const logs = result?.logs || [];
     const totalPages = result?.pagination?.totalPages || 1;
 
-    const filteredLogs = logs.filter(log => 
-        log.action.toLowerCase().includes(searchTerm.toLowerCase()) ||
-        log.details.toLowerCase().includes(searchTerm.toLowerCase()) ||
-        log.admin_name.toLowerCase().includes(searchTerm.toLowerCase())
+    const filteredLogs = logs.filter((log) => 
+        (log?.action || "").toLowerCase().includes(searchTerm.toLowerCase()) ||
+        (log?.details || "").toLowerCase().includes(searchTerm.toLowerCase()) ||
+        (log?.admin_name || "").toLowerCase().includes(searchTerm.toLowerCase())
     );
 
     const formatDate = (dateString) => {

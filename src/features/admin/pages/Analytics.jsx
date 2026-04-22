@@ -27,6 +27,7 @@ export default function Analytics() {
     const [reportType, setReportType] = useState(1);
     const [timeframe, setTimeframe] = useState("weekly");
     const [successMessage, setSuccessMessage] = useState("");
+    const [deleteTargetId, setDeleteTargetId] = useState(null);
 
     const { postData, loading: generating, responseError } = usePostData();
     const { deleteData, loading: deleting, responseError: deleteError, result: deleteResult } = useDeleteData();
@@ -126,25 +127,30 @@ export default function Analytics() {
         }
     };
 
-    const deleteSnapshot = async (id) => {
-        if (!window.confirm("Are you sure you want to delete this report snapshot?")) {
-            return;
-        }
+    const deleteSnapshot = (id) => {
+        setDeleteTargetId(id);
+    };
+
+    const confirmDeleteSnapshot = async () => {
+        if (!deleteTargetId) return;
 
         await deleteData(
-            `${import.meta.env.VITE_API_BASE_URL}/admin/reports/snapshots/${id}`,
-            token
+            `${import.meta.env.VITE_API_BASE_URL}/admin/reports/snapshots/${deleteTargetId}`,
+            token,
         );
     };
 
     useEffect(() => {
         if (deleteResult?.success) {
             toast.success("Snapshot deleted successfully");
-            setSnapshots((prev) => prev.filter((s) => s.snapshot_id !== deleteResult.id || s.snapshot_id));
+            setSnapshots((prev) => prev.filter((s) => Number(s.snapshot_id) !== Number(deleteTargetId)));
+            fetchData(import.meta.env.VITE_API_BASE_URL + "/admin/reports/snapshots", token);
+            setDeleteTargetId(null);
         } else if (deleteError) {
             toast.error(deleteError || "Failed to delete snapshot");
+            setDeleteTargetId(null);
         }
-    }, [deleteResult, deleteError]);
+    }, [deleteResult, deleteError, fetchData, token]);
 
     return (
         <div className="min-h-screen bg-gradient-to-b from-[#0B1026] via-[#0f142e] to-[#070a1a] text-white flex">
@@ -199,6 +205,34 @@ export default function Analytics() {
                 </div>
 
                 <SuccessToast message={successMessage} />
+
+                {deleteTargetId && (
+                    <div className="fixed inset-0 bg-black/60 backdrop-blur-sm flex items-center justify-center z-50">
+                        <div className="w-full max-w-md mx-4 rounded-2xl border border-white/10 bg-[#111632] p-6 shadow-2xl">
+                            <h2 className="text-lg font-semibold text-white">Delete Report Snapshot</h2>
+                            <p className="text-sm text-white/70 mt-2">
+                                Are you sure you want to delete this generated report? This action cannot be undone.
+                            </p>
+
+                            <div className="mt-6 flex items-center justify-end gap-3">
+                                <button
+                                    onClick={() => setDeleteTargetId(null)}
+                                    className="px-4 py-2 rounded-lg bg-white/10 hover:bg-white/20 text-white"
+                                    disabled={deleting}
+                                >
+                                    Cancel
+                                </button>
+                                <button
+                                    onClick={confirmDeleteSnapshot}
+                                    className="px-4 py-2 rounded-lg bg-red-600 hover:bg-red-700 text-white"
+                                    disabled={deleting}
+                                >
+                                    {deleting ? "Deleting..." : "Delete"}
+                                </button>
+                            </div>
+                        </div>
+                    </div>
+                )}
             </main>
         </div>
     );

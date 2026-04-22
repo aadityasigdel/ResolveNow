@@ -29,7 +29,7 @@ export default function Chat() {
     const fileInputRef = useRef(null);
 
  
-    const { conversations } = useChatConversations(token);
+    const { conversations, setConversations, refreshConversations } = useChatConversations(token);
     const { messages, setMessages } = useChatMessages(
         token,
         activeConversation,
@@ -37,8 +37,60 @@ export default function Chat() {
 
     const currentUserId = currentUser?.user_id || currentUser?.id;
 
+    const appendMessageUnique = useCallback((message) => {
+        if (!message) return;
+
+        setMessages((prev) => {
+            const exists = prev.some((m) => {
+                if (m?.id && message?.id) {
+                    return m.id === message.id;
+                }
+
+                return (
+                    m?.created_at === message?.created_at &&
+                    m?.sender_id === message?.sender_id &&
+                    m?.content === message?.content
+                );
+            });
+
+            return exists ? prev : [...prev, message];
+        });
+    }, [setMessages]);
+
+    const upsertConversationWithMessage = useCallback((message) => {
+        if (!message) return;
+
+        setConversations((prev) => {
+            const list = Array.isArray(prev) ? prev : [];
+            const conversationId = Number(message.conversation_id || message.conversationId);
+            const existingIndex = list.findIndex(
+                (conv) => Number(conv.id) === conversationId,
+            );
+
+            if (existingIndex === -1) {
+                return list;
+            }
+
+            const next = [...list];
+            next[existingIndex] = {
+                ...next[existingIndex],
+                lastMessage: message.type === "image"
+                    ? "Image"
+                    : (message.content || ""),
+                sort_date: message.created_at || new Date().toISOString(),
+            };
+
+            const [updated] = next.splice(existingIndex, 1);
+            next.unshift(updated);
+            return next;
+        });
+    }, [setConversations]);
+
     useChatSocket(token, currentUserId, activeConversation, (message) =>
-        setMessages((prev) => [...prev, message]),
+        {
+            appendMessageUnique(message);
+            upsertConversationWithMessage(message);
+        },
     );
 
     const [fetchedTargets, setFetchedTargets] = useState({
@@ -119,9 +171,10 @@ export default function Chat() {
                 };
                 setActiveConversation(newConv);
                 setActiveTab("chats");
+                refreshConversations();
             }
         }
-    }, [convResult]);
+    }, [convResult, currentUserId, currentUser?.name, currentUser?.avatar, refreshConversations]);
 
     const handleOrganizationClick = useCallback(
         (org) => {
@@ -172,19 +225,20 @@ export default function Chat() {
         if (selectedImage) formData.append("image", selectedImage);
         formData.append("type", selectedImage ? "image" : "text");
 
-        await sendMessage(
+        const response = await sendMessage(
             import.meta.env.VITE_API_BASE_URL + "/api/messages",
             formData,
             token
         );
-    };
 
-    useEffect(() => {
-        if (messageResult?.success) {
+        if (response?.success && response?.data) {
+            appendMessageUnique(response.data);
+            upsertConversationWithMessage(response.data);
             setNewMessage("");
             handleRemoveImage();
+            refreshConversations();
         }
-    }, [messageResult]);
+    };
 
     return (
         <div className="min-h-screen flex flex-col bg-gradient-to-b from-[#0F172A] to-[#0B1120] text-white">

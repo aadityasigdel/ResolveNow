@@ -368,7 +368,7 @@ export default function Trending() {
                     <div className="text-center mt-10">
                         <button
                             onClick={() => setPage((p) => p + 1)}
-                            className="px-8 py-3 bg-blue-600 text-white rounded-full hover:bg-blue-700"
+                            className="px-8 py-3 bg-gradient-to-r from-[#0EA5E9] to-[#6D28D9] text-white rounded-full hover:shadow-sm shadow-white"
                         >
                             Load More
                         </button>

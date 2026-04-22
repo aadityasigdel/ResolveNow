@@ -1,4 +1,5 @@
 import { useEffect, useState } from "react";
+import { toast } from "react-hot-toast";
 import { useSelector } from "react-redux";
 import SIDEBAR_MENU from "../../../constants/AdminMenu";
 import useDynamicFetchData from "../../../hooks/DynamicFetchData.js";
@@ -70,21 +71,35 @@ export default function UserManagement() {
     };
 
     const handleRoleChange = async (id, newRole) => {
-        await putData(
+        const response = await putData(
             `${import.meta.env.VITE_API_BASE_URL}/admin/${id}/role`,
             { role: newRole },
             token,
         );
 
+        if (response?.success) {
+            toast.success("User role updated successfully");
+        } else {
+            toast.error(response?.message || response?.error || "Failed to update user role");
+            return;
+        }
+
         loadUsers(currentPage);
     };
 
     const handleToggleBlock = async (id, shouldBlock) => {
-        await putData(
+        const response = await putData(
             `${import.meta.env.VITE_API_BASE_URL}/admin/user/${id}/block`,
             { isBlocked: shouldBlock },
             token,
         );
+
+        if (response?.success) {
+            toast.success(shouldBlock ? "User blocked successfully" : "User unblocked successfully");
+        } else {
+            toast.error(response?.message || response?.error || "Failed to update block status");
+            return;
+        }
 
         loadUsers(currentPage);
     };

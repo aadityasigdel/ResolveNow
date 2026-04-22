@@ -1,11 +1,12 @@
 import { MoreVertical, Trash2 } from "lucide-react";
 import { useState } from "react";
 import { useNavigate } from "react-router-dom";
+import FriendActionConfirmModal from "./FriendActionConfirmModal";
 
 export default function FriendCard({ friend, onRemove, isRemoving, removeLoading }) {
     const navigate = useNavigate();
     const [openMenu, setOpenMenu] = useState(false);
-    console.log(friend);
+    const [showRemoveConfirm, setShowRemoveConfirm] = useState(false);
 
     const handleOpenChat = () => {
         navigate("/chat");
@@ -13,10 +14,17 @@ export default function FriendCard({ friend, onRemove, isRemoving, removeLoading
     
     const handleRemove = (e) => {
         e.stopPropagation();
+
+        setShowRemoveConfirm(true);
+        setOpenMenu(false);
+    };
+
+    const handleConfirmRemove = () => {
         if (onRemove) {
             onRemove(friend.user_id);
         }
-        setOpenMenu(false);
+
+        setShowRemoveConfirm(false);
     };
 
     const handleMenuClick = (e) => {
@@ -98,6 +106,17 @@ export default function FriendCard({ friend, onRemove, isRemoving, removeLoading
                     Message
                 </button>
             </div>
+
+            <FriendActionConfirmModal
+                isOpen={showRemoveConfirm}
+                title="Remove Friend"
+                message={`Remove ${friend.name || "this friend"} from your friends list?`}
+                confirmText="Remove"
+                onClose={() => setShowRemoveConfirm(false)}
+                onConfirm={handleConfirmRemove}
+                loading={removeLoading && isRemoving}
+                danger
+            />
         </div>
     );
 }

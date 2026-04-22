@@ -1,4 +1,6 @@
+import { useState } from "react";
 import { useNavigate } from "react-router-dom";
+import FriendActionConfirmModal from "./FriendActionConfirmModal";
 
 export default function SearchResults({
     loading,
@@ -6,10 +8,16 @@ export default function SearchResults({
     onAddFriend,
     addingUserId,
     requestLoading,
-    requestResult,
-    requestError,
 }) {
     const navigate = useNavigate();
+    const [pendingAddUser, setPendingAddUser] = useState(null);
+
+    const handleConfirmAdd = () => {
+        if (!pendingAddUser) return;
+
+        onAddFriend(pendingAddUser.user_id);
+        setPendingAddUser(null);
+    };
 
     return (
         <div className="bg-white/5 rounded-2xl border border-white/10 p-5">
@@ -30,6 +38,10 @@ export default function SearchResults({
                             console.warn("Invalid user object:", user);
                             return null;
                         }
+
+                        const handleAddFriend = () => {
+                            setPendingAddUser(user);
+                        };
 
                         const isAdding =
                             requestLoading && addingUserId === user.user_id;
@@ -69,8 +81,8 @@ export default function SearchResults({
 
                                 <button
                                     disabled={requestLoading}
-                                    onClick={() => onAddFriend(user.user_id)}
-                                    className="px-4 py-1.5 rounded-lg bg-blue-600 text-white text-sm hover:bg-blue-500 disabled:opacity-50"
+                                    onClick={handleAddFriend}
+                                    className="px-7 py-3 rounded-lg bg-gradient-to-r from-[#0EA5E9] to-[#6D28D9] border-b-1 hover:shadow-sm shadow-white text-white text-sm disabled:opacity-50"
                                 >
                                     {isAdding ? "Sending..." : "Add"}
                                 </button>
@@ -80,13 +92,15 @@ export default function SearchResults({
                 </div>
             )}
 
-            {requestResult?.success && (
-                <p className="text-green-400 mt-4">Request sent successfully</p>
-            )}
-
-            {requestError && (
-                <p className="text-red-400 mt-4">{requestError}</p>
-            )}
+            <FriendActionConfirmModal
+                isOpen={Boolean(pendingAddUser)}
+                title="Send Friend Request"
+                message={`Send a friend request to ${pendingAddUser?.name || "this user"}?`}
+                confirmText="Send Request"
+                onClose={() => setPendingAddUser(null)}
+                onConfirm={handleConfirmAdd}
+                loading={requestLoading}
+            />
         </div>
     );
 }

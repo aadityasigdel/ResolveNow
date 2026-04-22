@@ -43,12 +43,14 @@ export default function usePutData() {
             if (!response.ok) {
                 setErrorCode(response.status);
                 setResponseError(data?.message || data?.error || "Unable to save changes right now. Please try again.");
-                return;
+                return null;
             }
 
             setResult(data);
+            return data;
         } catch (error) {
             setResponseError(error.message || "Network error");
+            return null;
         } finally {
             setLoading(false);
         }
