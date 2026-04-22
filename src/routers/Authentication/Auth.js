@@ -166,7 +166,7 @@ route.post('/register', authLimiter, async (req, res) => {
     const user = await createUser(email, password, name, verificationToken);
 
     const baseUrl = process.env.FRONTEND_URL;
-    const verificationLink = `${baseUrl}/login?verified=true&token=${verificationToken}`;
+    const verificationLink = `${baseUrl}login?verified=true&token=${verificationToken}`;
 
     if (!process.env.SENDGRID_API_KEY) {
       return res.status(500).json({

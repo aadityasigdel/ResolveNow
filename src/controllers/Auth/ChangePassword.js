@@ -35,6 +35,12 @@ const changePassword = async (req, res) => {
 
         const user = result.rows[0];
 
+        if (user.is_blocked) {
+            return res.status(403).json({
+                success: false,
+                message: "Account is blocked",
+            });
+        }
 
         if (!user.password) {
             return res.status(400).json({

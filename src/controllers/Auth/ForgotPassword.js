@@ -15,21 +15,21 @@ const forgotPassword = async (email) => {
     }
 
     const token = crypto.randomBytes(32).toString("hex");
-    const expires = new Date(Date.now() + 15 * 60 * 1000); 
+    const expires = new Date(Date.now() + 15 * 60 * 1000);
 
     await pool.query(
         "DELETE FROM password_reset WHERE user_id=$1",
         [user.rows[0].user_id]
     );
 
-   
+
     await pool.query(
         "INSERT INTO password_reset (user_id, token, expires) VALUES ($1,$2,$3)",
         [user.rows[0].user_id, token, expires]
     );
 
-    const baseUrl = process.env.FRONTEND_URL ;
-    const resetLink = `${baseUrl}/resetpassword?token=${token}`;
+    const baseUrl = process.env.FRONTEND_URL;
+    const resetLink = `${baseUrl}resetpassword?token=${token}`;
 
     try {
         await sendEmail({
@@ -51,7 +51,7 @@ const forgotPassword = async (email) => {
         console.log("Password reset email sent to:", email);
     } catch (error) {
         console.error("Failed to send password reset email:", error);
-        throw error; 
+        throw error;
     }
 
     return token;
