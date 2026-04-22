@@ -30,6 +30,19 @@ const normalizeSnapshotData = (snapshotData) => {
     return [];
 };
 
+const extractReportRows = (normalizedData) => {
+    if (Array.isArray(normalizedData)) return normalizedData;
+    if (normalizedData && Array.isArray(normalizedData.rows)) return normalizedData.rows;
+    if (normalizedData && typeof normalizedData === 'object') return [normalizedData];
+    return [];
+};
+
+const extractAnalysis = (normalizedData) => {
+    if (!normalizedData || Array.isArray(normalizedData)) return null;
+    if (!normalizedData.analysis) return null;
+    return normalizedData.analysis;
+};
+
 const formatDateValue = (value) => {
     if (!value) return 'N/A';
     const d = new Date(value);
@@ -116,6 +129,65 @@ const drawMetaSection = (doc, report, rowCount) => {
     });
 
     return startY + cardHeight + 20;
+};
+
+const drawAnalysisSection = (doc, analysis, startY) => {
+    if (!analysis) return startY;
+
+    let y = startY;
+
+    doc.fillColor('#0F172A')
+        .font('Helvetica-Bold')
+        .fontSize(12)
+        .text('Summary', PAGE.margin, y, { width: PAGE.width });
+    y += 18;
+
+    if (analysis.headline) {
+        doc.fillColor('#334155')
+            .font('Helvetica')
+            .fontSize(10)
+            .text(analysis.headline, PAGE.margin, y, { width: PAGE.width });
+        y += 24;
+    }
+
+    const keyMetrics = analysis.keyMetrics && typeof analysis.keyMetrics === 'object'
+        ? Object.entries(analysis.keyMetrics)
+        : [];
+
+    if (keyMetrics.length) {
+        const maxMetrics = 4;
+        const metricItems = keyMetrics.slice(0, maxMetrics);
+
+        metricItems.forEach(([key, value]) => {
+            doc.fillColor('#1E293B')
+                .font('Helvetica-Bold')
+                .fontSize(9)
+                .text(`${toLabel(key)}:`, PAGE.margin, y, { continued: true });
+
+            doc.fillColor('#334155')
+                .font('Helvetica')
+                .fontSize(9)
+                .text(` ${normalizeCellValue(value)}`);
+
+            y += 14;
+        });
+
+        y += 6;
+    }
+
+    if (Array.isArray(analysis.insights) && analysis.insights.length) {
+        const insightLines = analysis.insights.slice(0, 3);
+        insightLines.forEach((insight) => {
+            doc.fillColor('#334155')
+                .font('Helvetica')
+                .fontSize(9)
+                .text(`- ${insight}`, PAGE.margin, y, { width: PAGE.width });
+            y += 13;
+        });
+        y += 8;
+    }
+
+    return y;
 };
 
 const drawTableHeader = (doc, columns, widths, y) => {
@@ -225,12 +297,8 @@ const generateReportPDF = async (reportId) => {
 
         const report = reportResult.rows[0];
         const normalizedData = normalizeSnapshotData(report.snapshot_data);
-
-        const reportData = Array.isArray(normalizedData)
-            ? normalizedData
-            : normalizedData && typeof normalizedData === 'object'
-                ? [normalizedData]
-                : [];
+        const reportData = extractReportRows(normalizedData);
+        const reportAnalysis = extractAnalysis(normalizedData);
 
         const doc = new PDFDocument({
             size: 'A4',
@@ -238,7 +306,8 @@ const generateReportPDF = async (reportId) => {
         });
 
         drawPageHeader(doc, report);
-        const tableStartY = drawMetaSection(doc, report, reportData.length);
+        const sectionStartY = drawMetaSection(doc, report, reportData.length);
+        const tableStartY = drawAnalysisSection(doc, reportAnalysis, sectionStartY);
         drawDataTable(doc, reportData, tableStartY);
         drawPageFooter(doc);
 
@@ -252,10 +321,10 @@ const generateReportPDF = async (reportId) => {
 
 const getReportTypeLabel = (reportTypeId) => {
     const types = {
-        1: 'Complaint Summary',
-        2: 'Resolution Time Analysis',
-        3: 'Declined Complaints Report',
-        4: 'Organization Performance'
+        1: 'Most Voted Complaints',
+        2: 'Fastest Resolved Complaints',
+        3: 'Most Declined Complaints',
+        4: 'Top Resolving Organizations'
     };
     return types[reportTypeId] || 'Unknown Report Type';
 };

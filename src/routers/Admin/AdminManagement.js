@@ -383,6 +383,17 @@ router.post(
                 snapshot,
             });
         } catch (err) {
+            if (
+                err.message?.includes("Invalid timeframe") ||
+                err.message?.includes("Invalid date format") ||
+                err.message?.includes("Invalid report type")
+            ) {
+                return res.status(400).json({
+                    success: false,
+                    message: err.message,
+                });
+            }
+
             res.status(500).json({
                 success: false,
                 message: "Unable to generate report right now. Please try again.",
@@ -464,17 +475,26 @@ router.get(
     async (req, res) => {
         try {
             const page = parseInt(req.query.page, 10) || 1;
-            const limit = parseInt(req.query.limit, 10) || 20;
+            const limit = parseInt(req.query.limit, 10) || 6;
+
+            if (page < 1 || limit < 1 || limit > 100) {
+                return res.status(400).json({
+                    success: false,
+                    message: "Invalid pagination parameters",
+                });
+            }
 
             const { logs, total } = await getAdminLogs(page, limit);
+            const totalPages = Math.max(1, Math.ceil(total / limit));
 
             res.json({
                 success: true,
                 logs,
                 pagination: {
                     currentPage: page,
-                    totalPages: Math.ceil(total / limit),
+                    totalPages,
                     totalItems: total,
+                    itemsPerPage: limit,
                 },
             });
         } catch (err) {

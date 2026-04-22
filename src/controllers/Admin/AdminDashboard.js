@@ -207,15 +207,19 @@ const getAdminLogs = async (page = 1, limit = 20) => {
             al.action,
             al.details,
             al.created_at,
-            u.name as admin_name,
-            u.email as admin_email
+            COALESCE(u.name, 'Unknown Admin') as admin_name,
+            COALESCE(u.email, 'N/A') as admin_email
         FROM admin_log al
-        JOIN users u ON al.admin_id = u.user_id
+        LEFT JOIN users u ON al.admin_id = u.user_id
         ORDER BY al.created_at DESC
         LIMIT $1 OFFSET $2
     `;
 
-    const countQuery = `SELECT COUNT(*) FROM admin_log`;
+    const countQuery = `
+        SELECT COUNT(*)
+        FROM admin_log al
+        LEFT JOIN users u ON al.admin_id = u.user_id
+    `;
 
     const { rows: logs } = await pool.query(query, [limit, offset]);
     const { rows: countResult } = await pool.query(countQuery);
