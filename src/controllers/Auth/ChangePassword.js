@@ -45,7 +45,7 @@ const changePassword = async (req, res) => {
         if (!user.password) {
             return res.status(400).json({
                 success: false,
-                message: "Account was created via a third-party provider (e.g. Google). Password changes are not applicable."
+                message: "Account was created via Google. Password changes are not applicable."
             });
         }
 

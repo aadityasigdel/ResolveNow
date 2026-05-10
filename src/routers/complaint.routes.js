@@ -74,7 +74,7 @@ const mapComplaintFlagError = (err) => {
         return { status: 400, message: rawMessage };
     }
 
-    // PostgreSQL-specific errors to avoid opaque 500 responses.
+
     if (err?.code === "23503") {
         return { status: 400, message: "Invalid complaint or user reference." };
     }

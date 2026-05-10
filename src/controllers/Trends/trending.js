@@ -75,7 +75,7 @@ const trending = async ({ page = 1, limit = 20, searchQuery = "", searchAll = fa
 
   ${whereClause}
 
-  ORDER BY COALESCE(v.vote_count, 0) DESC, c.submission_date DESC
+  ORDER BY v.vote_count DESC NULLS LAST, c.submission_date DESC
   LIMIT ${limitParam}
   OFFSET ${offsetParam};
 `;

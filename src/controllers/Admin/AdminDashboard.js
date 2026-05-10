@@ -44,7 +44,7 @@ const adminData = async () => {
             SELECT COUNT(*) AS count
             FROM vote
         ),
-        -- FIXED: Using submission_date instead of updated_at for complaints trend
+   
         weekly_complaints_trend AS (
             SELECT 
                 DATE(submission_date) as date,
@@ -54,7 +54,7 @@ const adminData = async () => {
             GROUP BY DATE(submission_date)
             ORDER BY date
         ),
-        -- FIXED: Users trend using created_at
+ 
         weekly_users_trend AS (
             SELECT 
                 DATE(created_at) as date,
@@ -64,7 +64,7 @@ const adminData = async () => {
             GROUP BY DATE(created_at)
             ORDER BY date
         ),
-        -- FIXED: Resolution trend using resolution_date instead of updated_at
+       
         resolution_trend AS (
             SELECT 
                 DATE(resolution_date) as date,

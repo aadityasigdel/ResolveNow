@@ -2,10 +2,10 @@ require('dotenv').config();
 
 if (process.env.VITEST === 'true') {
     module.exports = {
-        query:   function() { return Promise.resolve({ rows: [], rowCount: 0 }); },
-        connect: function() { return Promise.resolve({ query: function() { return Promise.resolve({ rows: [], rowCount: 0 }); }, release: function() {} }); },
-        on:  function() {},
-        end: function() { return Promise.resolve(); },
+        query: function () { return Promise.resolve({ rows: [], rowCount: 0 }); },
+        connect: function () { return Promise.resolve({ query: function () { return Promise.resolve({ rows: [], rowCount: 0 }); }, release: function () { } }); },
+        on: function () { },
+        end: function () { return Promise.resolve(); },
     };
 } else {
     const { Pool } = require('pg');
@@ -16,6 +16,10 @@ if (process.env.VITEST === 'true') {
         database: process.env.DB_NAME,
         password: process.env.DB_PASSWORD,
         port: process.env.DB_PORT,
+        ssl: {
+            rejectUnauthorized: false,
+        },
+        family: 4,
         max: 10,
         idleTimeoutMillis: 30000,
     });

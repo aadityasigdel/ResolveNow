@@ -27,7 +27,7 @@ const getAllComplaints = async (page = 1, limit = 10, filters = {}) => {
     
     if (status && typeof status === "string" && status.trim().length > 0) {
         query += ` AND status = $${paramIndex}`;
-        values.push(status.trim().toLowerCase());
+        values.push(status.trim());
         paramIndex++;
     }
 
