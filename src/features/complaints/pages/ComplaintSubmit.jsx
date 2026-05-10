@@ -424,7 +424,7 @@ export default function ComplaintSubmit() {
                       
                         <p className="text-center text-xs text-gray-600">
                             <span className="inline-block w-1.5 h-1.5 bg-green-500 rounded-full mr-1.5"></span>
-                            Draft saved automatically
+                            Resolve it Quick  
                         </p>
                     </form>
                 )}

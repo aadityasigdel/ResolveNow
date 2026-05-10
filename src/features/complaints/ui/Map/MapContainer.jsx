@@ -181,9 +181,9 @@ export default function MapContainer({
 
             {/* Nearby Complaints Sidebar */}
             {selectedComplaint && nearbyComplaints.length > 0 && (
-                <div className="absolute right-0 top-0 h-full w-96 bg-[#0a0f1f] border-l border-[#2a3349] shadow-lg overflow-hidden flex flex-col z-40">
+                <div className="absolute right-0 top-20 rounded-2xl h-fit w-96 bg-[#0a0f1f] border-l border-[#2a3349] shadow-lg overflow-hidden flex flex-col z-40">
                     {/* Header */}
-                    <div className="bg-gradient-to-r from-blue-500 to-purple-600 p-4 flex justify-between items-center">
+                    <div className=" p-4 flex justify-between items-center">
                         <div>
                             <h3 className="text-white font-bold">Nearby Issues</h3>
                             <p className="text-xs text-white/70">{nearbyComplaints.length} within 2km</p>

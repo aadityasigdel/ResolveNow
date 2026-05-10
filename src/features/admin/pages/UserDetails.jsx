@@ -1,6 +1,7 @@
 import { useEffect, useMemo } from "react";
 import { useSelector } from "react-redux";
 import { useParams, useNavigate } from "react-router-dom";
+import { IoMdArrowRoundBack } from "react-icons/io";
 import useFetchData from "../../../hooks/FetchData.js";
 import { toast } from "react-hot-toast";
 
@@ -42,7 +43,7 @@ export default function UserDetails() {
                         onClick={() => navigate(-1)}
                         className="p-2 hover:bg-[#25267a]/40 rounded-lg"
                     >
-                        ←
+                        <IoMdArrowRoundBack />
                     </button>
                     <h1 className="text-3xl font-bold">User Details</h1>
                 </div>
@@ -50,7 +51,6 @@ export default function UserDetails() {
                 {loading && (
                     <p className="text-gray-400 text-center">Loading user...</p>
                 )}
-
 
                 {user && !loading && !responseError && (
                     <UserCard

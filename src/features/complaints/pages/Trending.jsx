@@ -73,7 +73,12 @@ export default function Trending() {
             setAllPosts((prev) => {
                 const ids = new Set(prev.map((p) => p.complaint_id));
                 const unique = newData.filter((f) => !ids.has(f.complaint_id));
-                return [...prev, ...unique];
+                return [...prev, ...unique].sort(
+                    (a, b) =>
+                        (b.vote_count || 0) - (a.vote_count || 0) ||
+                        new Date(b.submission_date) -
+                            new Date(a.submission_date),
+                );
             });
         } else {
             setHasMore(false);
@@ -84,7 +89,9 @@ export default function Trending() {
 
     useEffect(() => {
         if (responseError) {
-            toast.error("Unable to load complaints right now. Please refresh or try again shortly.");
+            toast.error(
+                "Unable to load complaints right now. Please refresh or try again shortly.",
+            );
         }
     }, [responseError]);
 
@@ -131,7 +138,9 @@ export default function Trending() {
     useEffect(() => {
         if (!token || allPosts.length === 0) return;
 
-        const postsToFetch = allPosts.filter((p) => !p.feedback_count || p.feedback_count === 0);
+        const postsToFetch = allPosts.filter(
+            (p) => !p.feedback_count || p.feedback_count === 0,
+        );
         if (postsToFetch.length === 0) return;
 
         const fetchReviewCounts = async () => {
@@ -149,7 +158,8 @@ export default function Trending() {
                             .then((res) => res.json())
                             .then((data) => {
                                 if (data.success && Array.isArray(data.data)) {
-                                    const totalCount = data.total ?? data.data.length ?? 0;
+                                    const totalCount =
+                                        data.total ?? data.data.length ?? 0;
                                     countMap[post.complaint_id] = totalCount;
                                 }
                             })
@@ -188,23 +198,16 @@ export default function Trending() {
                 return true;
             })
             .sort((a, b) => {
-                const statusA = statusPriority[a.status] ?? Number.MAX_SAFE_INTEGER;
-                const statusB = statusPriority[b.status] ?? Number.MAX_SAFE_INTEGER;
+                const voteDiff = (b.vote_count || 0) - (a.vote_count || 0);
+                if (voteDiff !== 0) return voteDiff;
 
-                if (statusA !== statusB) {
-                    return statusA - statusB;
-                }
+                const statusA = statusPriority[a.status];
+                const statusB = statusPriority[b.status];
+                if (statusA !== statusB) return statusA - statusB;
 
-                if (sortBy === "newest") {
-                    return (
-                        new Date(b.submission_date) -
-                        new Date(a.submission_date)
-                    );
-                }
-                if (sortBy === "votes") {
-                    return (b.vote_count || 0) - (a.vote_count || 0);
-                }
-                return 0;
+                return (
+                    new Date(b.submission_date) - new Date(a.submission_date)
+                );
             });
     }, [allPosts, priority, onlyCritical, sortBy, statusPriority]);
 
@@ -317,16 +320,6 @@ export default function Trending() {
                                 <option value="Low">Low</option>
                             </select>
 
-                            <select
-                                value={sortBy}
-                                onChange={(e) => setSortBy(e.target.value)}
-                                className="bg-[#1a2036] text-white px-3 py-2 rounded-lg"
-                            >
-                                <option value="none">Default</option>
-                                <option value="newest">Newest</option>
-                                <option value="votes">Most Voted</option>
-                            </select>
-
                             <button
                                 onClick={() => {
                                     setPriority("all");
@@ -349,7 +342,7 @@ export default function Trending() {
                             key={c.complaint_id}
                             complaintId={c.complaint_id}
                             userId={c.user_id}
-                            user={c.name }
+                            user={c.name}
                             avatar={c.user_avatar}
                             timeAgo={formatDate(c.submission_date)}
                             title={c.title}

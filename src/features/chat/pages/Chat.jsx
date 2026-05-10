@@ -284,7 +284,7 @@ export default function Chat() {
                                             <h3 className="font-semibold">
                                                 {activeConversation.participants?.find(p => p.id !== currentUserId)?.name || "Chat"}
                                             </h3>
-                                            <p className="text-xs text-green-400">Online</p>
+                                            
                                         </div>
                                     </div>
                                 </div>

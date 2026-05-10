@@ -1,4 +1,3 @@
-import React from "react";
 import NotificationCard from "./NotificationCard";
 
 const NotificationsList = ({
@@ -20,10 +19,6 @@ const NotificationsList = ({
 
     return (
         <div className="space-y-4">
-            {title && (
-                <h3 className="text-lg md:text-xl font-bold mb-4">{title}</h3>
-            )}
-
             <div className="space-y-3">
                 {visibleNotifications.map((notification, index) => (
                     <NotificationCard

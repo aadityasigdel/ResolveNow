@@ -1,5 +1,6 @@
 import { useEffect } from "react";
 import { toast } from "react-hot-toast";
+import { IoMdArrowRoundBack } from "react-icons/io";
 import { useSelector } from "react-redux";
 import { useNavigate, useParams } from "react-router-dom";
 import useFetchData from "../../../hooks/FetchData";
@@ -37,7 +38,7 @@ export default function ComplaintDetails() {
                         onClick={() => navigate(-1)}
                         className="p-2 hover:bg-[#25267a]/40 rounded-lg"
                     >
-                        ←
+                        <IoMdArrowRoundBack/>
                     </button>
                     <h1 className="text-3xl font-bold">Complaint Details</h1>
                 </div>

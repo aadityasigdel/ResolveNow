@@ -213,7 +213,7 @@ export default function AdminDashboard() {
                                 </h3>
                                 {notifications.length > 0 && (
                                     <span className="text-xs text-gray-400">
-                                        Last 4 notifications
+                                        Last 3 notifications
                                     </span>
                                 )}
                             </div>
@@ -230,7 +230,7 @@ export default function AdminDashboard() {
                             ) : notifications.length > 0 ? (
                                 <NotificationsList
                                     notifications={notifications}
-                                    maxItems={4}
+                                    maxItems={3}
                                 />
                             ) : (
                                 <div className="py-8 text-center">

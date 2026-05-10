@@ -48,12 +48,12 @@ const LandingPage = () => {
                 <StepCard
                     number="2"
                     title="Raise Awareness"
-                    text="Your issue becomes visible to the community and relevant authorities for maximum impact."
+                    text="Your issue becomes visible to the community and relevant authorities for  beter transparency."
                 />
                 <StepCard
                     number="3"
                     title="Collaborate for Solutions"
-                    text="Work together with stakeholders towards effective and lasting solutions."
+                    text="Work together with other users for effective and lasting solutions."
                 />
             </Section>
             <Footer />

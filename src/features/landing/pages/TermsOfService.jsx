@@ -1,12 +1,9 @@
 import React from "react";
 import { FaFileContract } from "react-icons/fa";
-import Navbar from "../ui/Landing/Navbar";
-import Footer from "../ui/Landing/Footer";
 
 const TermsOfService = () => {
     return (
         <div className="min-h-screen bg-gradient-to-br from-[#0F172A] via-[#1E1B4B] to-[#0F172A] flex flex-col">
-            <Navbar />
             <main className="flex-grow container mx-auto px-4 py-12 sm:px-6 lg:px-8">
                 <div className="max-w-4xl mx-auto bg-[#1E1B4B]/50 backdrop-blur-md shadow-2xl rounded-3xl overflow-hidden border border-gray-700/50">
                     <div className="bg-gradient-to-r from-blue-600/20 to-indigo-600/20 px-8 py-12 text-white border-b border-gray-700/50">
@@ -140,7 +137,7 @@ const TermsOfService = () => {
                     </div>
                 </div>
             </main>
-            <Footer />
+
         </div>
     );
 };

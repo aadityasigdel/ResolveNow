@@ -36,7 +36,9 @@ export default function SecuritySettingsForm({ token }) {
         setPasswordMessage("");
 
         if (passwordData.newPassword !== passwordData.confirmPassword) {
-            return toast.error("New passwords do not match.");
+            return toast.error(
+                "Confirm password do not match..",
+            );
         }
 
         if (passwordData.newPassword.length < 6) {
@@ -53,33 +55,33 @@ export default function SecuritySettingsForm({ token }) {
         );
     };
 
-useEffect(() => {
-    if (responseError) {
-        const message =
-            typeof responseError === "string"
-                ? responseError
-                : responseError?.message || "Something went wrong";
+    useEffect(() => {
+        if (responseError) {
+            const message =
+                typeof responseError === "string"
+                    ? responseError
+                    : responseError?.message || "Something went wrong";
 
-        setPasswordError(message);
-        setPasswordMessage("");
-        toast.error(message);
+            setPasswordError(message);
+            setPasswordMessage("");
+            toast.error(message);
 
-        return; 
-    }
+            return;
+        }
 
-    if (updateResult?.success) {
-        toast.success("Security settings updated successfully!");
+        if (updateResult?.success) {
+            toast.success("Security settings updated successfully!");
 
-        setPasswordError("");
-        setPasswordMessage("Security settings updated successfully!");
+            setPasswordError("");
+            setPasswordMessage("Security settings updated successfully!");
 
-        setPasswordData({
-            oldPassword: "",
-            newPassword: "",
-            confirmPassword: "",
-        });
-    }
-}, [updateResult, responseError]);
+            setPasswordData({
+                oldPassword: "",
+                newPassword: "",
+                confirmPassword: "",
+            });
+        }
+    }, [updateResult, responseError]);
 
     return (
         <div className="bg-[#1B1C4A]/40 backdrop-blur-sm rounded-2xl border border-white/10 shadow-xl overflow-hidden mt-8">
@@ -177,14 +179,6 @@ useEffect(() => {
                 <div className="pt-8 mt-8 border-t border-white/10">
                     <Button
                         type="submit"
-                        disabled={
-                            passwordLoading ||
-                            !passwordData.oldPassword ||
-                            !passwordData.newPassword ||
-                            !passwordData.confirmPassword ||
-                            passwordData.newPassword !==
-                                passwordData.confirmPassword
-                        }
                         className="w-full flex items-center justify-center gap-2"
                     >
                         {passwordLoading ? (

@@ -12,22 +12,23 @@ const SocialLogin = () => {
 
     const handleSuccess = async (credentialResponse) => {
         const { credential } = credentialResponse;
-        
-        await postData(
-            import.meta.env.VITE_API_BASE_URL + "/auth/google",
-            { token: credential }
-        );
+
+        await postData(import.meta.env.VITE_API_BASE_URL + "/auth/google", {
+            token: credential,
+        });
     };
 
     useEffect(() => {
         if (result?.success) {
             const { token, user } = result;
             dispatch(loginSuccess({ token, user }));
-          
+
             if (user.role === "admin") {
                 navigate("/admin/dashboard");
+            } else if (user.role === "organization") {
+                navigate("/org/dashboard");
             } else {
-                navigate("/HomePage");
+                navigate("/Home");
             }
         } else if (responseError) {
             console.error("Google Login Backend Error:", responseError);

@@ -102,6 +102,7 @@ export default function RouteSetup() {
                 <Route path="/resetpassword" element={<ResetPasswordPage />} />
                 <Route path="/termsservice" element={<TermsOfService />} />
                 <Route path="/privacypolicy" element={<PrivacyPolicy />} />
+                <Route path="/support" element={<Support />} />
 
                 <Route element={<AuthRoutes />}>
                     <Route path="/notification" element={<Notification />} />

@@ -16,7 +16,12 @@ export default function EditUser() {
     const navigate = useNavigate();
     const dispatch = useDispatch();
 
-    const { putData, loading, responseError, result: updateResult } = usePutData();
+    const {
+        putData,
+        loading,
+        responseError,
+        result: updateResult,
+    } = usePutData();
 
     const { fetchData, result: userData } = useFetchData();
 
@@ -40,7 +45,6 @@ export default function EditUser() {
         );
     }, [userId, token]);
 
-   
     useEffect(() => {
         if (userData?.data) {
             const data = userData.data;
@@ -65,12 +69,14 @@ export default function EditUser() {
         }
     }, [userData]);
 
+    const handleBack = () => {
+        navigate(-1);
+    };
     const handleChange = (e) => {
         const { name, value } = e.target;
         setFormData((prev) => ({ ...prev, [name]: value }));
     };
 
-  
     const handleFileChange = (e) => {
         const file = e.target.files[0];
         if (!file) return;
@@ -114,24 +120,32 @@ export default function EditUser() {
         await putData(
             import.meta.env.VITE_API_BASE_URL + "/api/user/edit",
             form,
-            token
+            token,
         );
     };
 
     useEffect(() => {
         if (updateResult?.user) {
             dispatch(loginSuccess({ token, user: updateResult.user }));
-            navigate("/profile");
+            navigate(-1);
         } else if (responseError) {
-            
         }
     }, [updateResult, responseError, dispatch, navigate, token]);
 
     return (
         <div className="min-h-screen bg-gradient-to-b from-[#0B1026] via-[#0f142e] to-[#070a1a]">
             <div className="max-w-4xl mx-auto px-4 py-8">
+                <button
+                    onClick={() => navigate(-1)}
+                    className="inline-flex items-center gap-2 px-3 py-2 text-sm mb-2 font-medium text-white 
+               bg-[#1B1C4A]/50 rounded-lg border border-gray-700/40 
+               transition-all duration-200 ease-in-out"
+                    aria-label="Go back"
+                >
+                    Back
+                </button>
+
                 <div className="bg-[#1B1C4A]/40 backdrop-blur-sm rounded-2xl border border-white/10 shadow-xl overflow-hidden">
-                
                     <div className="relative px-8 pt-8 pb-6 bg-gradient-to-r from-blue-600/20 to-purple-600/20 border-b border-white/10">
                         <div className="flex items-center gap-4">
                             <div className="p-4 bg-gradient-to-br from-blue-500 to-purple-600 rounded-2xl shadow-lg">
@@ -155,13 +169,13 @@ export default function EditUser() {
                             </div>
                         )}
 
-                        <AvatarUpload 
+                        <AvatarUpload
                             avatarPreview={avatarPreview}
                             onFileChange={handleFileChange}
                             onClearAvatar={clearAvatar}
                         />
 
-                        <GeneralInfoForm 
+                        <GeneralInfoForm
                             formData={formData}
                             handleChange={handleChange}
                             handleSubmit={handleSubmit}

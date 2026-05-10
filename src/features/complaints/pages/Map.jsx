@@ -460,8 +460,8 @@ export default function MapPage() {
                     filteredComplaints.length === 0 &&
                     hasActiveFilters && (
                         <div className="absolute top-4 left-1/2 transform -translate-x-1/2 z-30">
-                            <div className="bg-yellow-600/20 border border-yellow-600/30 rounded-lg px-6 py-3">
-                                <p className="text-yellow-400">
+                            <div className="bg-red-600 border border-yellow-600/30 rounded-lg px-6 py-3">
+                                <p className="text-white">
                                     No complaints match your search criteria
                                 </p>
                             </div>

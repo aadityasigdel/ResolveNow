@@ -67,7 +67,7 @@ function DeclineModal({ onConfirm, onCancel, loading }) {
                     <button
                         onClick={() => onConfirm(reason)}
                         disabled={loading || reason.trim().length < 3}
-                        className="px-4 py-2 bg-gradient-to-r from-red-600 to-red-500 hover:from-red-500 hover:to-red-400
+                        className="px-4 py-2  bg-gradient-to-r cursor-pointer from-[#0EA5E9] to-[#6D28D9]
                             rounded-lg text-sm transition-all disabled:opacity-40 disabled:cursor-not-allowed"
                     >
                         {loading ? "Declining…" : "Confirm Decline"}
@@ -261,6 +261,14 @@ export default function OrgComplaintDetails() {
                     </div>
                 )}
 
+                {showDeclineModal && (
+                    <DeclineModal
+                        onConfirm={handleDeclineConfirm}
+                        onCancel={() => setShowDeclineModal(false)}
+                        loading={actionLoading}
+                    />
+                )}
+
                 {complaint && (
                     <div className="space-y-6">
                         <div className="bg-[#1B1C4A]/60 rounded-2xl border border-white/10 p-6">
@@ -295,8 +303,8 @@ export default function OrgComplaintDetails() {
                                             }
                                             disabled={actionLoading}
                                             className="flex items-center gap-2 px-4 py-2 rounded-xl text-sm font-medium
-                                                bg-cyan-500/20 border border-cyan-500/40 text-cyan-300
-                                                hover:bg-cyan-500/30 transition-all disabled:opacity-40 disabled:cursor-not-allowed cursor-pointer"
+                                                 bg-gradient-to-r cursor-pointer from-[#0EA5E9] to-[#6D28D9] 
+                                              transition-all disabled:opacity-40 disabled:cursor-not-allowed "
                                         >
                                             <FiCheckCircle /> Mark as Noticed
                                         </button>
@@ -306,8 +314,8 @@ export default function OrgComplaintDetails() {
                                             }
                                             disabled={actionLoading}
                                             className="flex items-center gap-2 px-4 py-2 rounded-xl text-sm font-medium
-                                                bg-red-500/20 border border-red-500/40 text-red-300
-                                                hover:bg-red-500/30 transition-all disabled:opacity-40 disabled:cursor-not-allowed cursor-pointer"
+                                                bg-red-500 border border-red-400 text-red-300
+                                                hover:bg-red-600 transition-all disabled:opacity-40 disabled:cursor-not-allowed cursor-pointer"
                                         >
                                             <FiXCircle /> Decline
                                         </button>

@@ -91,7 +91,7 @@ export default function EditUserForm({
                     <button
                         type="button"
                         onClick={onCancel}
-                        className="px-6 py-2.5 bg-[#1B1C4A]/50 hover:bg-[#1B1C4A]/70 text-white rounded-lg"
+                        className="px-6 py-2.5 bg-white/20 text-white rounded-lg"
                     >
                         Cancel
                     </button>

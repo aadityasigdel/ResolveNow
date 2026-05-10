@@ -1,12 +1,12 @@
-import { useEffect } from "react";
-import { useParams } from "react-router-dom";
-import { useSelector } from "react-redux";
-import Navbar from "../../../widgets/navigation/Navbar";
-import useFetchData from "../../../hooks/FetchData.js";
-import PostCard from "../../complaints/ui/PostCard";
+import { useEffect, useState } from "react";
 import { toast } from "react-hot-toast";
+import { FaEnvelope, FaMapMarkerAlt, FaPhoneAlt } from "react-icons/fa";
+import { useSelector } from "react-redux";
+import { useParams } from "react-router-dom";
+import useFetchData from "../../../hooks/FetchData.js";
 import { timeAgo } from "../../../utils/timeAgo";
-import { FaMapMarkerAlt, FaPhoneAlt, FaEnvelope } from "react-icons/fa";
+import Navbar from "../../../widgets/navigation/Navbar";
+import PostCard from "../../complaints/ui/PostCard";
 
 function ViewProfileHeader({ user, userId }) {
     if (!user) return null;
@@ -18,7 +18,6 @@ function ViewProfileHeader({ user, userId }) {
     return (
         <div className="bg-[#14184B] rounded-2xl p-6 shadow-xl">
             <div className="flex flex-col md:flex-row items-center md:items-start gap-6">
-                
                 <div className="relative">
                     <img
                         src={avatarSrc}
@@ -44,7 +43,7 @@ function ViewProfileHeader({ user, userId }) {
 
                     {user.address && (
                         <div className="flex items-center gap-2 mt-2 text-sm text-gray-400 justify-center md:justify-start">
-                        <FaMapMarkerAlt/> {user.address}
+                            <FaMapMarkerAlt /> {user.address}
                         </div>
                     )}
 
@@ -59,11 +58,11 @@ function ViewProfileHeader({ user, userId }) {
             <div className="grid grid-cols-1 md:grid-cols-2 gap-4 mt-6 text-sm text-gray-300">
                 {user.email && (
                     <div className="flex items-center gap-2">
-                        < FaEnvelope/> {user.email}
+                        <FaEnvelope /> {user.email}
                     </div>
                 )}
                 <div className="flex items-center gap-2">
-                    <FaPhoneAlt/> {user.contact_number || "Not provided"}
+                    <FaPhoneAlt /> {user.contact_number || "Not provided"}
                 </div>
             </div>
 
@@ -82,15 +81,32 @@ function ViewProfileHeader({ user, userId }) {
 
 function ViewProfileComplaints({ userId, token }) {
     const { fetchData, result, loading, responseError } = useFetchData();
+    const [complaints, setComplaints] = useState([]);
 
+    const handleVoteSuccess = (updated) => {
+        setComplaints((prev) =>
+            prev.map((c) =>
+                c.complaint_id === updated.complaint_id
+                    ? { ...c, vote_count: updated.vote_count }
+                    : c,
+            ),
+        );
+    };
     useEffect(() => {
         if (token && userId) {
-            fetchData(`${import.meta.env.VITE_API_BASE_URL}/api/complaint/user/${userId}`, token);
+            fetchData(
+                `${import.meta.env.VITE_API_BASE_URL}/api/complaint/user/${userId}`,
+                token,
+            );
         }
     }, [token, userId]);
 
-    const complaints = result?.complaints || result?.data || [];
-
+    useEffect(() => {
+        if (result?.complaints) {
+            setComplaints(result.complaints);
+        }
+    }, [result]);
+    
     useEffect(() => {
         if (responseError) {
             toast.error(responseError);
@@ -98,11 +114,14 @@ function ViewProfileComplaints({ userId, token }) {
     }, [responseError]);
 
     if (loading) return <p className="text-gray-400">Loading complaints...</p>;
-    if (responseError) return <p className="text-gray-400">Unable to load complaints.</p>;
+    if (responseError)
+        return <p className="text-gray-400">Unable to load complaints.</p>;
     if (complaints.length === 0)
         return (
             <div className="bg-[#14184B]/40 backdrop-blur-md rounded-2xl p-8 text-center border border-white/10">
-                <p className="text-gray-400">This user hasn't posted any complaints yet.</p>
+                <p className="text-gray-400">
+                    This user hasn't posted any complaints yet.
+                </p>
             </div>
         );
 
@@ -124,7 +143,7 @@ function ViewProfileComplaints({ userId, token }) {
                         reviews={complaint.feedback_count || 0}
                         status={complaint.status}
                         hasImage={complaint.img_proof !== null}
-                        onVoteSuccess={() => {}}
+                        onVoteSuccess={handleVoteSuccess}
                     />
                 ))}
             </div>
@@ -145,7 +164,10 @@ export default function ViewProfile() {
 
     useEffect(() => {
         if (token && userId) {
-            fetchUser(`${import.meta.env.VITE_API_BASE_URL}/api/user/${userId}`, token);
+            fetchUser(
+                `${import.meta.env.VITE_API_BASE_URL}/api/user/${userId}`,
+                token,
+            );
         }
     }, [userId, token]);
 
@@ -159,7 +181,9 @@ export default function ViewProfile() {
 
             <div className="max-w-5xl mx-auto px-6 py-10 text-white space-y-8">
                 {userLoading && (
-                    <div className="text-center py-12 text-gray-400">Loading profile...</div>
+                    <div className="text-center py-12 text-gray-400">
+                        Loading profile...
+                    </div>
                 )}
                 {userError && (
                     <p className="text-gray-400">Unable to load profile.</p>
@@ -169,29 +193,42 @@ export default function ViewProfile() {
                     <>
                         <ViewProfileHeader user={user} userId={userId} />
 
-                    
                         <div className="bg-[#14184B]/60 backdrop-blur-md rounded-2xl border border-white/10 p-6">
-                            <h3 className="text-xl font-semibold mb-4">Account Information</h3>
+                            <h3 className="text-xl font-semibold mb-4">
+                                Account Information
+                            </h3>
                             <div className="space-y-4 text-sm">
                                 <div className="flex justify-between border-b border-white/5 pb-2">
-                                    <span className="text-gray-400">Account Type</span>
-                                    <span className="capitalize">{user.role}</span>
+                                    <span className="text-gray-400">
+                                        Account Type
+                                    </span>
+                                    <span className="capitalize">
+                                        {user.role}
+                                    </span>
                                 </div>
                                 <div className="flex justify-between border-b border-white/5 pb-2">
-                                    <span className="text-gray-400">Join Date</span>
+                                    <span className="text-gray-400">
+                                        Join Date
+                                    </span>
                                     <span>
                                         {user.created_at
-                                            ? new Date(user.created_at).toLocaleDateString("en-US", {
-                                                year: "numeric",
-                                                month: "long",
-                                                day: "numeric",
-                                            })
+                                            ? new Date(
+                                                  user.created_at,
+                                              ).toLocaleDateString("en-US", {
+                                                  year: "numeric",
+                                                  month: "long",
+                                                  day: "numeric",
+                                              })
                                             : "N/A"}
                                     </span>
                                 </div>
                                 <div className="flex justify-between">
-                                    <span className="text-gray-400">Contact Number</span>
-                                    <span>{user.contact_number || "Not provided"}</span>
+                                    <span className="text-gray-400">
+                                        Contact Number
+                                    </span>
+                                    <span>
+                                        {user.contact_number || "Not provided"}
+                                    </span>
                                 </div>
                             </div>
                         </div>
@@ -202,7 +239,8 @@ export default function ViewProfile() {
 
                 <div className="text-center pt-8 border-t border-white/5">
                     <p className="text-gray-500 text-xs text-center">
-                        ResolveNow Platform • Helping communities improve together
+                        ResolveNow Platform • Helping communities improve
+                        together
                     </p>
                 </div>
             </div>

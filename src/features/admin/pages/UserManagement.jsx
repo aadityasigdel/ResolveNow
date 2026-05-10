@@ -26,7 +26,7 @@ export default function UserManagement() {
     const loadUsers = (pageToLoad = 1) => {
         const queryParams = new URLSearchParams({
             page: pageToLoad,
-            limit: 8,
+            limit: 7,
         });
 
         if (search) queryParams.append("search", search);

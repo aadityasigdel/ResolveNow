@@ -1,14 +1,14 @@
+import { useState } from "react";
 import { FaFacebook, FaInstagram, FaLinkedin } from "react-icons/fa";
-import { FaGithub } from "react-icons/fa6";
-import { Link } from "react-router-dom";
+import { FaGithub, FaXmark } from "react-icons/fa6";
+import PrivacyPolicy from "../../pages/PrivacyPolicy";
+import TermsService from "../../pages/TermsOfService";
 import LogoImg from "/Image/Logo.png";
+
 const Footer = () => {
     const currentYear = new Date().getFullYear();
 
-    const policyLinks = [
-        { name: "Privacy Policy", path: "/privacypolicy" },
-        { name: "Terms of Service", path: "/termsservice" },
-    ];
+    const [activeModal, setActiveModal] = useState(null);
 
     return (
         <footer className="bg-gray-900 border-t border-gray-800">
@@ -30,21 +30,25 @@ const Footer = () => {
                     </p>
                 </div>
 
-
                 <div>
                     <h4 className="font-semibold mb-4 text-lg text-white">
                         Our Policy
                     </h4>
+
                     <div className="space-y-3">
-                        {policyLinks.map((link) => (
-                            <Link
-                                key={link.name}
-                                to={link.path}
-                                className="text-gray-300 hover:text-blue-400 transition-colors block"
-                            >
-                                {link.name}
-                            </Link>
-                        ))}
+                        <button
+                            onClick={() => setActiveModal("privacy")}
+                            className="text-gray-300 hover:text-blue-400 transition-colors block"
+                        >
+                            Privacy Policy
+                        </button>
+
+                        <button
+                            onClick={() => setActiveModal("terms")}
+                            className="text-gray-300 hover:text-blue-400 transition-colors block"
+                        >
+                            Terms of Service
+                        </button>
                     </div>
                 </div>
 
@@ -95,13 +99,29 @@ const Footer = () => {
                 </div>
             </div>
 
-          
             <div className="border-t border-gray-800 py-6 px-6 md:px-10">
                 <p className="text-gray-500 text-center text-sm">
                     © {currentYear} ResolveNow. All rights reserved. Making
                     society more transparent, one complaint at a time.
                 </p>
             </div>
+            {activeModal && (
+                <div className="fixed inset-0 z-50 bg-black/70 backdrop-blur-sm flex items-center justify-center p-4">
+                    <div className="relative w-full max-w-5xl max-h-[90vh] overflow-y-auto rounded-3xl">
+                        {/* Close Button */}
+                        <button
+                            onClick={() => setActiveModal(null)}
+                            className="fixed top-6 right-6 z-50 w-11 h-11 rounded-full bg-red-500 hover:bg-red-600 text-white flex items-center justify-center shadow-lg transition-all"
+                        >
+                            <FaXmark size={22} />
+                        </button>
+
+                        {/* Render Existing Pages */}
+                        {activeModal === "privacy" && <PrivacyPolicy />}
+                        {activeModal === "terms" && <TermsService />}
+                    </div>
+                </div>
+            )}
         </footer>
     );
 };

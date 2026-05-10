@@ -6,7 +6,7 @@ import useFetchData from "../../../hooks/DynamicFetchData";
 import usePatchData from "../../../hooks/PatchData";
 import Sidebar from "../../../shared/ui/Sidebar";
 
-const STATUS_OPTIONS = ["open", "reviewing", "dismissed", "confirmed", "all"];
+const STATUS_OPTIONS = ["open", "confirmed", "all"];
 
 export default function ComplaintModeration() {
     const token = useSelector((state) => state.auth.token);

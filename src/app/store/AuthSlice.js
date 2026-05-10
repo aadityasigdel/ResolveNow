@@ -31,9 +31,10 @@ const { token: tokenFromStorage, user: userFromStorage } = readStoredAuth();
 const initialState = {
     token: tokenFromStorage || null,
     user: userFromStorage || null,
-    isAuthenticated: !!tokenFromStorage,
+    isAuthenticated: !!tokenFromStorage && !!userFromStorage,
     loading: false,
     error: null,
+    rememberMe: !!localStorage.getItem("token"),
 };
 
 const authSlice = createSlice({
@@ -48,10 +49,11 @@ const authSlice = createSlice({
             state.loading = false;
             state.token = action.payload.token;
             state.user = action.payload.user;
-            state.isAuthenticated = true;
+            state.isAuthenticated = !!action.payload.token && !!action.payload.user;
             state.error = null;
 
             const shouldRemember = action.payload.rememberMe !== false;
+            state.rememberMe = shouldRemember;
 
             clearStoredAuth();
 
