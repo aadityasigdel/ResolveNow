@@ -9,6 +9,7 @@ const { resetPassword } = require('../../controllers/Auth/ResetPassword');
 const { forgotPassword } = require('../../controllers/Auth/ForgotPassword');
 const { sendEmail } = require("../../utils/sendgridMailer");
 const rateLimit = require('express-rate-limit');
+const logger = require('../../utils/logger');
 
 //limit 
 const authLimiter = rateLimit({
@@ -473,7 +474,53 @@ route.post('/google', async (req, res) => {
     });
 
   } catch (err) {
-    res.status(500).json({ message: 'Google authentication failed' });
+    logger.error('Google authentication error', err, {
+      code: err.code,
+      name: err.name,
+      body: req.body ? { token: req.body.token ? '[REDACTED]' : undefined } : {}
+    });
+
+    // Check for specific error conditions
+    if (!process.env.GOOGLE_CLIENT_ID) {
+      return res.status(500).json({
+        success: false,
+        message: 'Server configuration error: Google Client ID not set. Please contact support.'
+      });
+    }
+
+    if (!process.env.JWT_SECRET) {
+      return res.status(500).json({
+        success: false,
+        message: 'Server configuration error: JWT secret not configured. Please contact support.'
+      });
+    }
+
+    if (err.message && err.message.includes('Invalid audience')) {
+      return res.status(400).json({
+        success: false,
+        message: 'Invalid Google token. Please ensure you are using the correct application.'
+      });
+    }
+
+    if (err.message && err.message.includes('Token used too late')) {
+      return res.status(401).json({
+        success: false,
+        message: 'Google token has expired. Please try logging in again.'
+      });
+    }
+
+    if (err.message && err.message.includes('Cannot read properties')) {
+      return res.status(400).json({
+        success: false,
+        message: 'Invalid or malformed Google token received.'
+      });
+    }
+
+    res.status(500).json({
+      success: false,
+      message: 'Google authentication failed. Please try again later.',
+      ...(process.env.NODE_ENV === 'development' && { error: err.message })
+    });
   }
 });
 
