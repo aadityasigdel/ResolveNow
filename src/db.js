@@ -1,12 +1,30 @@
 require('dotenv').config();
 
+const dns = require('dns');
+dns.setDefaultResultOrder('ipv4first');
+
 if (process.env.VITEST === 'true') {
     module.exports = {
-        query: function () { return Promise.resolve({ rows: [], rowCount: 0 }); },
-        connect: function () { return Promise.resolve({ query: function () { return Promise.resolve({ rows: [], rowCount: 0 }); }, release: function () { } }); },
+        query: function () {
+            return Promise.resolve({ rows: [], rowCount: 0 });
+        },
+
+        connect: function () {
+            return Promise.resolve({
+                query: function () {
+                    return Promise.resolve({ rows: [], rowCount: 0 });
+                },
+                release: function () { }
+            });
+        },
+
         on: function () { },
-        end: function () { return Promise.resolve(); },
+
+        end: function () {
+            return Promise.resolve();
+        },
     };
+
 } else {
     const { Pool } = require('pg');
 
@@ -16,10 +34,11 @@ if (process.env.VITEST === 'true') {
         database: process.env.DB_NAME,
         password: process.env.DB_PASSWORD,
         port: process.env.DB_PORT,
+
         ssl: {
             rejectUnauthorized: false,
         },
-        family: 4,
+
         max: 10,
         idleTimeoutMillis: 30000,
     });
@@ -29,7 +48,9 @@ if (process.env.VITEST === 'true') {
             console.log('Connected to PostgreSQL successfully');
             client.release();
         })
-        .catch(err => console.error('PostgreSQL connection error', err.stack));
+        .catch(err => {
+            console.error('PostgreSQL connection error:', err);
+        });
 
     module.exports = pool;
 }
