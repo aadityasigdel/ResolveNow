@@ -5,26 +5,11 @@ dns.setDefaultResultOrder('ipv4first');
 
 if (process.env.VITEST === 'true') {
     module.exports = {
-        query: function () {
-            return Promise.resolve({ rows: [], rowCount: 0 });
-        },
-
-        connect: function () {
-            return Promise.resolve({
-                query: function () {
-                    return Promise.resolve({ rows: [], rowCount: 0 });
-                },
-                release: function () { }
-            });
-        },
-
-        on: function () { },
-
-        end: function () {
-            return Promise.resolve();
-        },
+        query:   function() { return Promise.resolve({ rows: [], rowCount: 0 }); },
+        connect: function() { return Promise.resolve({ query: function() { return Promise.resolve({ rows: [], rowCount: 0 }); }, release: function() {} }); },
+        on:  function() {},
+        end: function() { return Promise.resolve(); },
     };
-
 } else {
     const { Pool } = require('pg');
 
@@ -37,15 +22,13 @@ if (process.env.VITEST === 'true') {
         idleTimeoutMillis: 30000,
     });
 
-
     pool.connect()
         .then(client => {
             console.log('Connected to PostgreSQL successfully');
             client.release();
         })
-        .catch(err => {
-            console.error('PostgreSQL connection error:', err);
-        });
+        .catch(err => console.error('PostgreSQL connection error', err.stack));
 
     module.exports = pool;
 }
+
