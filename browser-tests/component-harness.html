@@ -1,0 +1,25 @@
+<!doctype html>
+<html lang="en">
+    <head>
+        <meta charset="UTF-8" />
+        <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+        <title>ResolveNow component verification harness</title>
+    </head>
+    <body>
+        <div id="root"></div>
+        <script>
+            localStorage.setItem("token", "browser-test-token");
+            localStorage.setItem(
+                "user",
+                JSON.stringify({
+                    user_id: 1,
+                    name: "Audit User",
+                    role: "citizen",
+                    avatar: null,
+                    email: "audit@example.com",
+                }),
+            );
+        </script>
+        <script type="module" src="./component-harness.jsx"></script>
+    </body>
+</html>
