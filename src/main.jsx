@@ -7,15 +7,25 @@ import { GoogleOAuthProvider } from "@react-oauth/google";
 import App from "./App";
 import { store } from "./app/store/Store";
 
+const isBrowserTestMode =
+    import.meta.env.VITE_BVI_TEST_MODE === "true";
+
+const application = (
+    <Provider store={store}>
+        {isBrowserTestMode ? (
+            <App />
+        ) : (
+            <LoadScript googleMapsApiKey={import.meta.env.VITE_GOOGLE_MAPS_KEY}>
+                <App />
+            </LoadScript>
+        )}
+    </Provider>
+);
+
 createRoot(document.getElementById("root")).render(
     <StrictMode>
         <GoogleOAuthProvider clientId={import.meta.env.VITE_GOOGLE_CLIENT_ID}>
-            <Provider store={store}>
-                <LoadScript googleMapsApiKey={import.meta.env.VITE_GOOGLE_MAPS_KEY}>
-                    <App />
-                </LoadScript>
-            </Provider>
+            {application}
         </GoogleOAuthProvider>
     </StrictMode>
 );
-
