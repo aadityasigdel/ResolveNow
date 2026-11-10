@@ -1,16 +1,27 @@
-import React from 'react';
+import React, { useId } from 'react';
 
-const Checkbox = ({ label, ...props }) => {
+const Checkbox = ({ label, id, className = "", ...props }) => {
+    const generatedId = useId();
+    const checkboxId = id || generatedId;
+
     return (
         <div className="flex items-center">
             <input
+                id={checkboxId}
                 type="checkbox"
-                className="h-4 w-4 text-blue-600 focus:ring-blue-500 border-gray-700 rounded bg-gray-800"
+                className={`h-5 w-5 shrink-0 accent-rust border-line rounded bg-surface cursor-pointer
+                focus:outline-none focus-visible:ring-2 focus-visible:ring-action focus-visible:ring-offset-2
+                disabled:cursor-not-allowed disabled:opacity-50 ${className}`}
                 {...props}
             />
-            <label className="ml-2 block text-sm text-gray-300">
-                {label}
-            </label>
+            {label && (
+                <label
+                    htmlFor={checkboxId}
+                    className="ml-2 min-h-11 flex items-center font-ui text-sm text-secondary cursor-pointer"
+                >
+                    {label}
+                </label>
+            )}
         </div>
     );
 };
