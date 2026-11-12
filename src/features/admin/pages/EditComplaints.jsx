@@ -1,33 +1,37 @@
-import { useEffect, useState } from "react";
+import { useEffect, useId, useState } from "react";
 import { toast } from "react-hot-toast";
 import { IoMdArrowRoundBack } from "react-icons/io";
 import { useSelector } from "react-redux";
 import { useNavigate, useParams } from "react-router-dom";
 import useFetchData from "../../../hooks/FetchData";
 import usePutData from "../../../hooks/PutData";
+import Button from "../../../shared/ui/Button";
+
+const PRIORITIES = ["Low", "Medium", "High"];
+const STATUSES = ["Posted", "In Progress", "Resolved", "Rejected"];
+
+const EMPTY_FORM = {
+    title: "",
+    description: "",
+    category: "",
+    priority: "",
+    status: "",
+};
 
 export default function EditComplaint() {
     const { complaintId } = useParams();
     const navigate = useNavigate();
     const token = useSelector((state) => state.auth.token);
+    const uid = useId();
 
     const { fetchData, result } = useFetchData();
     const { putData, loading: saving, responseError } = usePutData();
 
-    const [form, setForm] = useState({
-        title: "",
-        description: "",
-        category: "",
-        priority: "",
-        status: "",
-    });
+    const [form, setForm] = useState(EMPTY_FORM);
 
     useEffect(() => {
         if (token && complaintId) {
-            fetchData(
-                `${import.meta.env.VITE_API_BASE_URL}/admin/complaints/${complaintId}`,
-                token,
-            );
+            fetchData(`${import.meta.env.VITE_API_BASE_URL}/admin/complaints/${complaintId}`, token);
         }
     }, [complaintId, token]);
 
@@ -44,6 +48,10 @@ export default function EditComplaint() {
         }
     }, [result]);
 
+    useEffect(() => {
+        if (responseError) toast.error(responseError);
+    }, [responseError]);
+
     const handleChange = (e) => {
         setForm({ ...form, [e.target.name]: e.target.value });
     };
@@ -51,121 +59,109 @@ export default function EditComplaint() {
     const handleSubmit = async (e) => {
         e.preventDefault();
 
-        await putData(
-            `${import.meta.env.VITE_API_BASE_URL}/admin/complaints/${complaintId}`,
-            form,
-            token,
-        );
+        await putData(`${import.meta.env.VITE_API_BASE_URL}/admin/complaints/${complaintId}`, form, token);
 
         toast.success("Complaint updated successfully!");
         navigate(`/admin/complaint/${complaintId}`);
     };
 
-    useEffect(() => {
-        if (responseError) {
-            toast.error(responseError);
-        }
-    }, [responseError]);
-
     return (
-        <div className="min-h-screen bg-gradient-to-b from-[#0B1026] via-[#0f142e] to-[#070a1a] text-white">
-     
-
+        <div data-theme="dark" className="app-shell">
             <div className="max-w-3xl mx-auto p-6">
-                <div className="flex items-center gap-4 mb-6">
-                    <button
-                        onClick={() => navigate(-1)}
-                        className="p-2 hover:bg-[#25267a]/40 rounded-lg"
-                    >
-                        <IoMdArrowRoundBack/>
+                <header className="flex items-center gap-4 mb-6">
+                    <button type="button" onClick={() => navigate(-1)} className="icon-button p-2" aria-label="Go back">
+                        <IoMdArrowRoundBack aria-hidden="true" />
                     </button>
-                    <h1 className="text-3xl font-bold">Edit Complaint</h1>
-                </div>
+                    <h1 className="page-title">Edit Complaint</h1>
+                </header>
 
-                <form
-                    onSubmit={handleSubmit}
-                    className="bg-[#1B1C4A]/60 p-6 rounded-xl border border-white/10 space-y-4"
-                >
+                <form onSubmit={handleSubmit} className="panel panel-body space-y-4">
                     <div>
-                        <label className="block text-sm mb-1">Title</label>
+                        <label htmlFor={`${uid}-title`} className="form-label">
+                            Title
+                        </label>
                         <input
+                            id={`${uid}-title`}
                             name="title"
                             value={form.title}
                             onChange={handleChange}
-                            className="w-full p-3 bg-gray-800 rounded"
+                            className="form-control"
                             required
                         />
                     </div>
 
                     <div>
-                        <label className="block text-sm mb-1">
+                        <label htmlFor={`${uid}-description`} className="form-label">
                             Description
                         </label>
                         <textarea
+                            id={`${uid}-description`}
                             name="description"
                             value={form.description}
                             onChange={handleChange}
-                            className="w-full p-3 bg-gray-800 rounded"
-                            rows="4"
+                            className="form-control"
+                            rows={4}
                         />
                     </div>
 
                     <div>
-                        <label className="block text-sm mb-1">Category</label>
+                        <label htmlFor={`${uid}-category`} className="form-label">
+                            Category
+                        </label>
                         <input
+                            id={`${uid}-category`}
                             name="category"
                             value={form.category}
                             onChange={handleChange}
-                            className="w-full p-3 bg-gray-800 rounded"
+                            className="form-control"
                         />
                     </div>
 
                     <div>
-                        <label className="block text-sm mb-1">Priority</label>
+                        <label htmlFor={`${uid}-priority`} className="form-label">
+                            Priority
+                        </label>
                         <select
+                            id={`${uid}-priority`}
                             name="priority"
                             value={form.priority}
                             onChange={handleChange}
-                            className="w-full p-3 bg-gray-800 rounded"
+                            className="form-control"
                         >
-                            <option value="Low">Low</option>
-                            <option value="Medium">Medium</option>
-                            <option value="High">High</option>
+                            {PRIORITIES.map((p) => (
+                                <option key={p} value={p}>
+                                    {p}
+                                </option>
+                            ))}
                         </select>
                     </div>
 
                     <div>
-                        <label className="block text-sm mb-1">Status</label>
+                        <label htmlFor={`${uid}-status`} className="form-label">
+                            Status
+                        </label>
                         <select
+                            id={`${uid}-status`}
                             name="status"
                             value={form.status}
                             onChange={handleChange}
-                            className="w-full p-3 bg-gray-800 rounded"
+                            className="form-control"
                         >
-                            <option value="Posted">Posted</option>
-                            <option value="In Progress">In Progress</option>
-                            <option value="Resolved">Resolved</option>
-                            <option value="Rejected">Rejected</option>
+                            {STATUSES.map((s) => (
+                                <option key={s} value={s}>
+                                    {s}
+                                </option>
+                            ))}
                         </select>
                     </div>
 
-
                     <div className="flex justify-end gap-3">
-                        <button
-                            type="button"
-                            onClick={() => navigate(-1)}
-                            className="px-4 py-2 bg-gray-700 rounded"
-                        >
+                        <Button variant="secondary" onClick={() => navigate(-1)}>
                             Cancel
-                        </button>
-
-                        <button
-                            type="submit"
-                            disabled={saving}
-                            className="px-4 py-2 bg-gradient-to-r cursor-pointer from-[#0EA5E9] to-[#6D28D9]"
-                        >
+                        </Button>
+                        <Button type="submit" isLoading={saving}>
                             {saving ? "Saving..." : "Save Changes"}
-                        </button>
+                        </Button>
                     </div>
                 </form>
             </div>
