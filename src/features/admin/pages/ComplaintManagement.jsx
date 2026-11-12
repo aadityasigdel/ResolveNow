@@ -1,15 +1,28 @@
-import { useCallback, useEffect, useState } from "react";
+import { useCallback, useEffect, useId, useState } from "react";
 import { toast } from "react-hot-toast";
 import { useSelector } from "react-redux";
 import { useNavigate } from "react-router-dom";
 import Sidebar from "../../../shared/ui/Sidebar.jsx";
+import Button from "../../../shared/ui/Button.jsx";
 import SIDEBAR_MENU from "../../../constants/AdminMenu";
 import ComplaintTable from "../ui/AdminLayout/Complaint/ComplaintTable.jsx";
 import useDynamicFetchData from "../../../hooks/DynamicFetchData.js";
-import usePutData from "../../../hooks/PutData.js";
+
+const PAGE_SIZE = 7;
+const SEARCH_DEBOUNCE_MS = 300;
+const STATUSES = ["Noticed", "Resolved", "Declined", "Pending"];
+const CATEGORIES = ["Utility", "Infrastructure", "Sanitation", "Safety", "Other"];
+const DATE_OPTIONS = [
+    { value: "", label: "All Time" },
+    { value: "today", label: "Today" },
+    { value: "week", label: "Past Week" },
+    { value: "month", label: "Past Month" },
+];
 
 export default function ComplaintManagement() {
     const token = useSelector((state) => state.auth.token);
+    const navigate = useNavigate();
+    const uid = useId();
 
     const [complaints, setComplaints] = useState([]);
     const [activeMenu, setActiveMenu] = useState("Complaints");
@@ -24,13 +37,28 @@ export default function ComplaintManagement() {
     const [categoryFilter, setCategoryFilter] = useState("");
     const [dateFilter, setDateFilter] = useState("");
 
-    const { putData, loading: putLoading, responseError } = usePutData();
-    const { fetchData: fetchComplaints, result: complaintsData, loading: complaintLoading, responseError: fetchError } = useDynamicFetchData();
-    const navigate = useNavigate();
+    const {
+        fetchData: fetchComplaints,
+        result: complaintsData,
+        responseError: fetchError,
+    } = useDynamicFetchData();
 
-    const handleComplaintClick = (complaintId) => {
-        navigate(`/admin/complaint/${complaintId}`);
-    };
+    const buildAndFetchComplaints = useCallback(
+        (page = 1) => {
+            const queryParams = new URLSearchParams({ page, limit: PAGE_SIZE });
+
+            if (search) queryParams.append("search", search);
+            if (statusFilter) queryParams.append("status", statusFilter);
+            if (categoryFilter) queryParams.append("category", categoryFilter);
+            if (dateFilter) queryParams.append("date", dateFilter);
+
+            fetchComplaints({
+                url: `${import.meta.env.VITE_API_BASE_URL}/admin/complaints?${queryParams.toString()}`,
+                token,
+            });
+        },
+        [token, search, statusFilter, categoryFilter, dateFilter, fetchComplaints],
+    );
 
     const handlePageChange = (page) => {
         if (page >= 1 && page <= totalPages) {
@@ -38,33 +66,10 @@ export default function ComplaintManagement() {
         }
     };
 
-    const buildAndFetchComplaints = useCallback(
-        (page = 1) => {
-            const queryParams = new URLSearchParams({
-                page: page,
-                limit: 7,
-            });
-
-            if (search) queryParams.append("search", search);
-            if (statusFilter) queryParams.append("status", statusFilter);
-            if (categoryFilter)
-                queryParams.append("category", categoryFilter);
-            if (dateFilter) queryParams.append("date", dateFilter);
-
-            fetchComplaints({
-                url: `${import.meta.env.VITE_API_BASE_URL}/admin/complaints?${queryParams.toString()}`,
-                token: token
-            });
-        },
-        [token, search, statusFilter, categoryFilter, dateFilter, fetchComplaints],
-    );
-
     useEffect(() => {
-        const timeoutId = setTimeout(() => {
-            buildAndFetchComplaints(1);
-        }, 300);
+        const timeoutId = setTimeout(() => buildAndFetchComplaints(1), SEARCH_DEBOUNCE_MS);
         return () => clearTimeout(timeoutId);
-    }, [search, statusFilter, categoryFilter, dateFilter, buildAndFetchComplaints]);
+    }, [buildAndFetchComplaints]);
 
     useEffect(() => {
         if (complaintsData?.success) {
@@ -76,9 +81,9 @@ export default function ComplaintManagement() {
             setError(null);
             setLoading(false);
         } else if (complaintsData && !complaintsData.success) {
-            const errMsg = complaintsData.message || "Failed to fetch complaints";
-            setError(errMsg);
-            toast.error(errMsg);
+            const message = complaintsData.message || "Failed to fetch complaints";
+            setError(message);
+            toast.error(message);
             setLoading(false);
         }
     }, [complaintsData]);
@@ -99,20 +104,10 @@ export default function ComplaintManagement() {
         setCurrentPage(1);
     };
 
-    const statuses = ["Noticed", "Resolved", "Declined", "Pending"];
-    const categories = [
-        "Utility",
-        "Infrastructure",
-        "Sanitation",
-        "Safety",
-        "Other",
-    ];
-
-    const hasFilters = search || statusFilter || categoryFilter || dateFilter;
-    const displayComplaints = complaints;
+    const hasFilters = Boolean(search || statusFilter || categoryFilter || dateFilter);
 
     return (
-        <div className="flex min-h-screen bg-gradient-to-b from-[#0B1026] via-[#0f142e] to-[#070a1a] text-white">
+        <div data-theme="dark" className="dashboard-shell">
             <Sidebar
                 menuItems={SIDEBAR_MENU}
                 activeMenu={activeMenu}
@@ -120,167 +115,161 @@ export default function ComplaintManagement() {
                 headerText="Admin Panel"
             />
 
-            <main className="flex-1 p-6 overflow-y-auto">
-                <div className="max-w-7xl mx-auto">
-                    <h1 className="text-3xl font-bold mb-6">
-                        Complaint Management
-                    </h1>
+            <main className="dashboard-main">
+                <div className="dashboard-container">
+                    <h1 className="page-title">Complaint Management</h1>
 
-                
-                    <div className="bg-[#0f142e] rounded-lg border border-white/10 p-4 mb-6">
-                        <div className="flex flex-wrap gap-3">
+                    <section className="panel panel-body" aria-label="Filters">
+                        <div className="toolbar">
+                            <label htmlFor={`${uid}-search`} className="sr-only">
+                                Search complaints
+                            </label>
                             <input
-                                type="text"
+                                id={`${uid}-search`}
+                                type="search"
                                 placeholder="Search by title or description..."
                                 value={search}
                                 onChange={(e) => setSearch(e.target.value)}
-                                className="flex-1 min-w-[200px] px-4 py-2 rounded-lg bg-white/5 border border-white/10 text-white placeholder-gray-400"
+                                className="form-control flex-1 min-w-48"
                             />
 
+                            <label htmlFor={`${uid}-status`} className="sr-only">
+                                Status
+                            </label>
                             <select
+                                id={`${uid}-status`}
                                 value={statusFilter}
-                                onChange={(e) =>
-                                    setStatusFilter(e.target.value)
-                                }
-                                className="px-4 py-2 rounded-lg bg-[#1a2036] border border-white/10 text-white min-w-[120px]"
+                                onChange={(e) => setStatusFilter(e.target.value)}
+                                className="form-control w-auto min-w-32"
                             >
                                 <option value="">All Status</option>
-                                {statuses.map((status) => (
+                                {STATUSES.map((status) => (
                                     <option key={status} value={status}>
                                         {status}
                                     </option>
                                 ))}
                             </select>
 
+                            <label htmlFor={`${uid}-category`} className="sr-only">
+                                Category
+                            </label>
                             <select
+                                id={`${uid}-category`}
                                 value={categoryFilter}
-                                onChange={(e) =>
-                                    setCategoryFilter(e.target.value)
-                                }
-                                className="px-4 py-2 rounded-lg bg-[#1a2036] border border-white/10 text-white min-w-[120px]"
+                                onChange={(e) => setCategoryFilter(e.target.value)}
+                                className="form-control w-auto min-w-32"
                             >
                                 <option value="">All Categories</option>
-                                {categories.map((category) => (
+                                {CATEGORIES.map((category) => (
                                     <option key={category} value={category}>
                                         {category}
                                     </option>
                                 ))}
                             </select>
 
+                            <label htmlFor={`${uid}-date`} className="sr-only">
+                                Date range
+                            </label>
                             <select
+                                id={`${uid}-date`}
                                 value={dateFilter}
                                 onChange={(e) => setDateFilter(e.target.value)}
-                                className="px-4 py-2 rounded-lg bg-[#1a2036] border border-white/10 text-white min-w-[120px]"
+                                className="form-control w-auto min-w-32"
                             >
-                                <option value="">All Time</option>
-                                <option value="today">Today</option>
-                                <option value="week">Past Week</option>
-                                <option value="month">Past Month</option>
+                                {DATE_OPTIONS.map(({ value, label }) => (
+                                    <option key={value} value={value}>
+                                        {label}
+                                    </option>
+                                ))}
                             </select>
 
                             {hasFilters && (
-                                <button
-                                    onClick={clearFilters}
-                                    className="px-4 py-2 rounded-lg bg-red-600 text-white hover:bg-red-700 transition"
-                                >
+                                <Button variant="danger" onClick={clearFilters}>
                                     Clear All
-                                </button>
+                                </Button>
                             )}
                         </div>
 
                         {hasFilters && !loading && (
-                            <p className="text-sm text-gray-400 mt-2">
-                                Found {totalItems} total complaints matching
-                                filters
+                            <p className="mt-2 text-sm text-secondary">
+                                Found {totalItems} total complaints matching filters
                             </p>
                         )}
-                    </div>
+                    </section>
 
-                   
                     {loading && complaints.length === 0 && (
-                        <p className="text-gray-400 text-center">
+                        <p className="empty-state" role="status">
                             Loading complaints...
                         </p>
                     )}
 
-                    
                     {error && (
-                        <div className="text-center">
-                            <p className="text-red-400">Error: {error}</p>
-                            <button
-                                onClick={() => buildAndFetchComplaints(currentPage)}
-                                className="mt-4 px-4 py-2 bg-blue-600 rounded-lg"
-                            >
+                        <div className="text-center" role="alert">
+                            <p className="text-status-danger-text">Error: {error}</p>
+                            <Button className="mt-4" onClick={() => buildAndFetchComplaints(currentPage)}>
                                 Try Again
-                            </button>
+                            </Button>
                         </div>
                     )}
 
-              
-                    {!loading && !error && displayComplaints.length === 0 && (
-                        <div className="text-center py-8">
-                            <p className="text-gray-400">No complaints found</p>
+                    {!loading && !error && complaints.length === 0 && (
+                        <div className="empty-state">
+                            <p>No complaints found</p>
                             {hasFilters && (
-                                <button
-                                    onClick={clearFilters}
-                                    className="mt-2 px-4 py-2 bg-blue-600 rounded-lg"
-                                >
+                                <Button className="mt-2" onClick={clearFilters}>
                                     Clear Filters
-                                </button>
+                                </Button>
                             )}
                         </div>
                     )}
 
-                    {!error && displayComplaints.length > 0 && (
-                        <div className="bg-[#0f142e] rounded-lg border border-white/10 p-4">
-                            <ComplaintTable
-                                complaints={displayComplaints}
-                                onComplaintClick={handleComplaintClick}
-                                disabled={putLoading}
-                            />
-                        </div>
+                    {!error && complaints.length > 0 && (
+                        <ComplaintTable
+                            complaints={complaints}
+                            onComplaintClick={(complaintId) => navigate(`/admin/complaint/${complaintId}`)}
+                        />
                     )}
 
                     {totalItems > 0 && (
-                        <div className="mt-8 flex flex-col items-center gap-4">
+                        <nav className="flex flex-col items-center gap-4" aria-label="Complaint pages">
                             <div className="flex items-center gap-2">
-                                <button
+                                <Button
+                                    variant="secondary"
+                                    size="sm"
                                     onClick={() => handlePageChange(currentPage - 1)}
                                     disabled={currentPage === 1 || loading}
-                                    className="flex items-center gap-1 px-4 py-2 bg-gray-800/60 border border-white/5 rounded-lg text-sm font-medium hover:bg-gray-700/80 disabled:opacity-30 disabled:cursor-not-allowed transition-all"
                                 >
                                     Previous
-                                </button>
+                                </Button>
 
                                 <div className="flex items-center gap-1">
                                     {Array.from({ length: totalPages }, (_, i) => i + 1).map((p) => (
                                         <button
                                             key={p}
+                                            type="button"
                                             onClick={() => handlePageChange(p)}
-                                            className={`w-9 h-9 rounded-lg text-sm font-semibold transition-all border ${p === currentPage
-                                                    ? "bg-indigo-500/30 border-indigo-500/50 text-white shadow-lg"
-                                                    : "bg-gray-800/40 border-gray-700/50 text-gray-300 hover:bg-indigo-500/20 hover:border-indigo-400/40"
-                                                }`}
+                                            aria-current={p === currentPage ? "page" : undefined}
+                                            className={`pager-page ${p === currentPage ? "pager-page--active" : ""}`}
                                         >
                                             {p}
                                         </button>
                                     ))}
                                 </div>
 
-                                <button
+                                <Button
+                                    variant="secondary"
+                                    size="sm"
                                     onClick={() => handlePageChange(currentPage + 1)}
                                     disabled={currentPage >= totalPages || loading}
-                                    className="flex items-center gap-1 px-4 py-2 bg-gray-800/60 border border-white/5 rounded-lg text-sm font-medium hover:bg-gray-700/80 disabled:opacity-30 disabled:cursor-not-allowed transition-all"
                                 >
                                     Next
-                                </button>
+                                </Button>
                             </div>
-                            <p className="text-xs text-gray-500">
+                            <p className="meta-text">
                                 Page {currentPage} of {totalPages} ({totalItems} complaints)
                             </p>
-                        </div>
+                        </nav>
                     )}
-
                 </div>
             </main>
         </div>

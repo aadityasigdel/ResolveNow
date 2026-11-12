@@ -36,20 +36,19 @@ export default function UserDetails() {
     }, [responseError]);
 
     return (
-        <div className="min-h-screen bg-gradient-to-b from-[#0B1026] via-[#0f142e] to-[#070a1a] text-white ">
+        <div data-theme="dark" className="app-shell">
             <div className="max-w-3xl mx-auto p-6">
-                <div className="flex items-center gap-4 mb-6">
-                    <button
-                        onClick={() => navigate(-1)}
-                        className="p-2 hover:bg-[#25267a]/40 rounded-lg"
-                    >
-                        <IoMdArrowRoundBack />
+                <header className="flex items-center gap-4 mb-6">
+                    <button type="button" onClick={() => navigate(-1)} className="icon-button p-2" aria-label="Go back">
+                        <IoMdArrowRoundBack aria-hidden="true" />
                     </button>
-                    <h1 className="text-3xl font-bold">User Details</h1>
-                </div>
+                    <h1 className="page-title">User Details</h1>
+                </header>
 
                 {loading && (
-                    <p className="text-gray-400 text-center">Loading user...</p>
+                    <p className="empty-state" role="status">
+                        Loading user...
+                    </p>
                 )}
 
                 {user && !loading && !responseError && (

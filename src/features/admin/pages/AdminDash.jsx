@@ -43,9 +43,7 @@ export default function AdminDashboard() {
                 change: s.monthlyComplaints?.change ?? 0,
                 trend: s.monthlyComplaints?.trend || [],
                 icon: FiAlertCircle,
-                color: "from-orange-500 to-red-500",
-                bgColor: "bg-orange-500/10",
-                borderColor: "border-orange-500/20",
+                status: "danger",
             },
             {
                 id: 2,
@@ -54,9 +52,7 @@ export default function AdminDashboard() {
                 change: s.monthlyUsers?.change ?? 0,
                 trend: s.monthlyUsers?.trend || [],
                 icon: FiUsers,
-                color: "from-blue-500 to-cyan-500",
-                bgColor: "bg-blue-500/10",
-                borderColor: "border-blue-500/20",
+                status: "info",
             },
             {
                 id: 3,
@@ -65,9 +61,7 @@ export default function AdminDashboard() {
                 change: 0,
                 trend: s.dailyComplaints?.trend || [],
                 icon: FiClock,
-                color: "from-purple-500 to-pink-500",
-                bgColor: "bg-purple-500/10",
-                borderColor: "border-purple-500/20",
+                status: "warning",
             },
             {
                 id: 4,
@@ -76,9 +70,7 @@ export default function AdminDashboard() {
                 change: 0,
                 trend: s.resolvedIssues?.trend || [],
                 icon: FiCheckCircle,
-                color: "from-green-500 to-emerald-500",
-                bgColor: "bg-green-500/10",
-                borderColor: "border-green-500/20",
+                status: "success",
             },
         ];
     }, [result]);
@@ -101,7 +93,7 @@ export default function AdminDashboard() {
     }, [statsData]);
 
     return (
-        <div className="min-h-screen bg-gradient-to-b from-[#0B1026] via-[#0f142e] to-[#070a1a] text-gray-100">
+        <div data-theme="dark" className="min-h-screen bg-app text-primary font-ui">
             <div className="flex">
                 <Sidebar
                     menuItems={SIDEBAR_MENU}
@@ -113,34 +105,34 @@ export default function AdminDashboard() {
                 <main className="flex-1 p-6 lg:p-8">
                     <header className="flex flex-col sm:flex-row justify-between items-start sm:items-center gap-4 mb-8">
                         <div>
-                            <h1 className="text-3xl lg:text-4xl font-bold ">
+                            <h1 className="text-3xl lg:text-4xl font-bold">
                                 Dashboard Overview
                             </h1>
-                            <p className="text-sm text-gray-400 mt-2 flex items-center gap-2">
-                                <span className="w-1 h-1 bg-indigo-500 rounded-full"></span>
+                            <p className="text-sm text-muted mt-2 flex items-center gap-2">
+                                <span className="w-1 h-1 bg-link rounded-full"></span>
                                 Monitor system performance in real-time
                             </p>
                         </div>
 
                         <div className="flex items-center gap-4">
                             {summaryMetrics && (
-                                <div className="hidden md:flex items-center gap-3 px-4 py-2 bg-gray-800/50 rounded-full border border-gray-700/50">
+                                <div className="hidden md:flex items-center gap-3 px-4 py-2 bg-raised/50 rounded-full border border-default-border">
                                     <div className="flex items-center gap-1">
-                                        <span className="text-sm text-gray-400">
+                                        <span className="text-sm text-muted">
                                             Total:
                                         </span>
                                         <span className="font-semibold">
                                             {summaryMetrics.totalComplaints}
                                         </span>
                                     </div>
-                                    <div className="w-px h-4 bg-gray-700"></div>
+                                    <div className="w-px h-4 bg-default-border"></div>
                                     <div className="flex items-center gap-1">
-                                        <FiTrendingUp className="text-indigo-400 text-sm" />
-                                        <span className="text-sm text-gray-400">
+                                        <FiTrendingUp className="text-link text-sm" />
+                                        <span className="text-sm text-muted">
                                             Avg:
                                         </span>
                                         <span
-                                            className={`font-semibold ${summaryMetrics.avgChange >= 0 ? "text-green-400" : "text-red-400"}`}
+                                            className={`font-semibold ${summaryMetrics.avgChange >= 0 ? "text-status-success-text" : "text-status-danger-text"}`}
                                         >
                                             {summaryMetrics.avgChange > 0
                                                 ? "+"
@@ -158,13 +150,13 @@ export default function AdminDashboard() {
 
                     <section className="mb-8">
                         <div className="flex items-center gap-3 mb-6">
-                            <div className="p-2 bg-indigo-500/10 rounded-lg">
-                                <FiTrendingUp className="text-indigo-400 text-xl" />
+                            <div className="p-2 bg-status-info rounded-lg">
+                                <FiTrendingUp className="text-status-info-text text-xl" />
                             </div>
                             <h2 className="text-xl font-semibold">
                                 Platform Metrics
                             </h2>
-                            <div className="flex-1 h-px bg-gradient-to-r from-gray-700 to-transparent ml-4"></div>
+                            <div className="flex-1 h-px bg-gradient-to-r from-default-border to-transparent ml-4"></div>
                         </div>
 
                         {loading ? (
@@ -172,14 +164,14 @@ export default function AdminDashboard() {
                                 {[1, 2, 3, 4].map((i) => (
                                     <div
                                         key={i}
-                                        className="h-32 bg-gray-800/50 rounded-xl animate-pulse"
+                                        className="h-32 bg-raised/50 rounded-xl animate-pulse"
                                     ></div>
                                 ))}
                             </div>
                         ) : responseError ? (
-                            <div className="p-8 bg-red-500/10 border border-red-500/20 rounded-xl text-center">
-                                <FiAlertCircle className="text-red-400 text-4xl mx-auto mb-3" />
-                                <p className="text-red-400">
+                            <div className="p-8 bg-status-danger border border-status-danger-border rounded-xl text-center">
+                                <FiAlertCircle className="text-status-danger-text text-4xl mx-auto mb-3" />
+                                <p className="text-status-danger-text">
                                     Failed to load dashboard data
                                 </p>
                                 <button
@@ -190,7 +182,7 @@ export default function AdminDashboard() {
                                             token,
                                         )
                                     }
-                                    className="mt-3 px-4 py-2 bg-red-500/20 hover:bg-red-500/30 rounded-lg text-sm transition-colors"
+                                    className="mt-3 px-4 py-2 bg-status-danger-border/20 hover:bg-status-danger-border/30 rounded-lg text-sm transition-colors"
                                 >
                                     Try Again
                                 </button>
@@ -205,14 +197,14 @@ export default function AdminDashboard() {
                     </section>
 
                     <section>
-                        <div className="p-6 rounded-2xl bg-[#1B1C4A]/40 backdrop-blur-sm border border-gray-700/50">
+                        <div className="p-6 rounded-2xl bg-elevated/40 backdrop-blur-sm border border-default-border">
                             <div className="flex items-center justify-between mb-6">
                                 <h3 className="text-lg font-semibold flex items-center gap-2">
-                                    <span className="w-1.5 h-1.5 bg-indigo-500 rounded-full"></span>
+                                    <span className="w-1.5 h-1.5 bg-link rounded-full"></span>
                                     Recent Activity
                                 </h3>
                                 {notifications.length > 0 && (
-                                    <span className="text-xs text-gray-400">
+                                    <span className="text-xs text-muted">
                                         Last 3 notifications
                                     </span>
                                 )}
@@ -223,7 +215,7 @@ export default function AdminDashboard() {
                                     {[1, 2, 3].map((i) => (
                                         <div
                                             key={i}
-                                            className="h-16 bg-gray-700/30 rounded-lg animate-pulse"
+                                            className="h-16 bg-control/30 rounded-lg animate-pulse"
                                         ></div>
                                     ))}
                                 </div>
@@ -234,10 +226,10 @@ export default function AdminDashboard() {
                                 />
                             ) : (
                                 <div className="py-8 text-center">
-                                    <div className="w-12 h-12 bg-gray-700/30 rounded-full flex items-center justify-center mx-auto mb-3">
-                                        <FiBell className="text-gray-500 text-xl" />
+                                    <div className="w-12 h-12 bg-control/30 rounded-full flex items-center justify-center mx-auto mb-3">
+                                        <FiBell className="text-muted text-xl" />
                                     </div>
-                                    <p className="text-gray-500">
+                                    <p className="text-muted">
                                         No recent notifications
                                     </p>
                                 </div>

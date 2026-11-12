@@ -13,6 +13,7 @@ import useDeleteData from "../../../hooks/DeleteData";
 import useFetchData from "../../../hooks/FetchData";
 import usePostData from "../../../hooks/PostData";
 import Sidebar from "../../../shared/ui/Sidebar";
+import Button from "../../../shared/ui/Button";
 
 import ReportGeneratorCard from "../ui/AdminLayout/Analytics/ReportGeneratorCard";
 import SnapshotGrid from "../ui/AdminLayout/Analytics/SnapshotGrid";
@@ -157,7 +158,7 @@ export default function Analytics() {
     }, [deleteResult, deleteError, fetchData, token]);
 
     return (
-        <div className="min-h-screen bg-gradient-to-b from-[#0B1026] via-[#0f142e] to-[#070a1a] text-white flex">
+        <div data-theme="dark" className="dashboard-shell">
             <Sidebar
                 menuItems={SIDEBAR_MENU}
                 activeMenu={activeMenu}
@@ -165,18 +166,14 @@ export default function Analytics() {
                 headerText="Admin Panel"
             />
 
-            <main className="flex-1 p-10 overflow-y-auto relative">
-                <div className="max-w-7xl mx-auto w-full">
-                    <div className="flex items-center gap-3 mb-8">
-                        <div className="p-2 bg-gradient-to-br from-blue-500 to-purple-600 rounded-lg">
-                            <FileText className="h-6 w-6 text-white" />
+            <main className="dashboard-main relative">
+                <div className="dashboard-container">
+                    <header className="flex items-center gap-3">
+                        <div className="title-icon">
+                            <FileText className="h-6 w-6" aria-hidden="true" />
                         </div>
-                        <div>
-                            <h1 className="text-2xl font-bold">
-                                Report Generator
-                            </h1>
-                        </div>
-                    </div>
+                        <h1 className="page-title">Report Generator</h1>
+                    </header>
 
                     <ReportGeneratorCard
                         reportType={reportType}
@@ -191,7 +188,7 @@ export default function Analytics() {
                     />
 
                     {loading && (
-                        <div className="text-center text-gray-400 py-12">
+                        <div className="empty-state" role="status">
                             Loading snapshots...
                         </div>
                     )}
@@ -211,28 +208,21 @@ export default function Analytics() {
                 <SuccessToast message={successMessage} />
 
                 {deleteTargetId && (
-                    <div className="fixed inset-0 bg-black/60 backdrop-blur-sm flex items-center justify-center z-50">
-                        <div className="w-full max-w-md mx-4 rounded-2xl border border-white/10 bg-[#111632] p-6 shadow-2xl">
-                            <h2 className="text-lg font-semibold text-white">Delete Report Snapshot</h2>
-                            <p className="text-sm text-white/70 mt-2">
+                    <div className="modal-overlay" role="dialog" aria-modal="true" aria-labelledby="delete-snapshot-title">
+                        <div className="modal-backdrop" onClick={() => setDeleteTargetId(null)} />
+                        <div className="modal-panel--themed">
+                            <h2 id="delete-snapshot-title" className="modal-title">Delete Report Snapshot</h2>
+                            <p className="modal-text">
                                 Are you sure you want to delete this generated report? This action cannot be undone.
                             </p>
 
-                            <div className="mt-6 flex items-center justify-end gap-3">
-                                <button
-                                    onClick={() => setDeleteTargetId(null)}
-                                    className="px-4 py-2 rounded-lg bg-white/10 hover:bg-white/20 text-white"
-                                    disabled={deleting}
-                                >
+                            <div className="modal-actions">
+                                <Button variant="secondary" onClick={() => setDeleteTargetId(null)} disabled={deleting}>
                                     Cancel
-                                </button>
-                                <button
-                                    onClick={confirmDeleteSnapshot}
-                                    className="px-4 py-2 rounded-lg bg-red-600 hover:bg-red-700 text-white"
-                                    disabled={deleting}
-                                >
-                                    {deleting ? "Deleting..." : "Delete"}
-                                </button>
+                                </Button>
+                                <Button variant="danger" onClick={confirmDeleteSnapshot} isLoading={deleting}>
+                                    Delete
+                                </Button>
                             </div>
                         </div>
                     </div>

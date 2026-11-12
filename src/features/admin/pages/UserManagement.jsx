@@ -5,7 +5,11 @@ import SIDEBAR_MENU from "../../../constants/AdminMenu";
 import useDynamicFetchData from "../../../hooks/DynamicFetchData.js";
 import usePutData from "../../../hooks/PutData.js";
 import Sidebar from "../../../shared/ui/Sidebar.jsx";
+import Button from "../../../shared/ui/Button.jsx";
 import UserTable from "../ui/AdminLayout/User/UserTable.jsx";
+
+const PAGE_SIZE = 7;
+const SEARCH_DEBOUNCE_MS = 300;
 
 export default function UserManagement() {
     const token = useSelector((state) => state.auth.token);
@@ -26,7 +30,7 @@ export default function UserManagement() {
     const loadUsers = (pageToLoad = 1) => {
         const queryParams = new URLSearchParams({
             page: pageToLoad,
-            limit: 7,
+            limit: PAGE_SIZE,
         });
 
         if (search) queryParams.append("search", search);
@@ -41,7 +45,7 @@ export default function UserManagement() {
     useEffect(() => {
         const timeoutId = setTimeout(() => {
             loadUsers(1);
-        }, 300);
+        }, SEARCH_DEBOUNCE_MS);
         return () => clearTimeout(timeoutId);
     }, [search, roleFilter, fetchUsers, token]);
 
@@ -116,29 +120,35 @@ export default function UserManagement() {
     const displayUsers = users;
 
     return (
-        <div className="flex min-h-screen bg-gradient-to-b from-[#0B1026] via-[#0f142e] to-[#070a1a] text-white">
+        <div data-theme="dark" className="dashboard-shell">
             <Sidebar menuItems={SIDEBAR_MENU} headerText="Admin Panel" />
 
-            <main className="flex-1 p-6 overflow-y-auto">
-                <div className="max-w-7xl mx-auto">
-                    <h1 className="text-3xl font-bold mb-6">
-                        User Management
-                    </h1>
+            <main className="dashboard-main">
+                <div className="dashboard-container">
+                    <h1 className="page-title">User Management</h1>
 
-                    <div className="bg-[#0f142e] rounded-lg border border-white/10 p-4 mb-6">
-                        <div className="flex flex-wrap gap-3">
+                    <section className="panel panel-body" aria-label="Filters">
+                        <div className="toolbar">
+                            <label htmlFor="user-search" className="sr-only">
+                                Search users
+                            </label>
                             <input
-                                type="text"
+                                id="user-search"
+                                type="search"
                                 placeholder="Search by name, email or username..."
                                 value={search}
                                 onChange={(e) => setSearch(e.target.value)}
-                                className="flex-1 min-w-[200px] px-4 py-2 rounded-lg bg-white/5 border border-white/10 text-white placeholder-gray-400"
+                                className="form-control flex-1 min-w-48"
                             />
 
+                            <label htmlFor="user-role" className="sr-only">
+                                Role
+                            </label>
                             <select
+                                id="user-role"
                                 value={roleFilter}
                                 onChange={(e) => setRoleFilter(e.target.value)}
-                                className="px-4 py-2 rounded-lg bg-[#1a2036] border border-white/10 text-white min-w-[150px]"
+                                className="form-control w-auto min-w-36 capitalize"
                             >
                                 <option value="">All Roles</option>
                                 {roles.map((r) => (
@@ -149,121 +159,96 @@ export default function UserManagement() {
                             </select>
 
                             {hasFilters && (
-                                <button
-                                    onClick={clearFilters}
-                                    className="px-4 py-2 rounded-lg bg-red-600 text-white hover:bg-red-700 transition"
-                                >
+                                <Button variant="danger" onClick={clearFilters}>
                                     Clear All
-                                </button>
+                                </Button>
                             )}
                         </div>
 
                         {hasFilters && !loading && (
-                            <p className="text-sm text-gray-400 mt-2">
+                            <p className="mt-2 text-sm text-secondary">
                                 Found {totalItems} total users matching filters
                             </p>
                         )}
-                    </div>
+                    </section>
 
-                
                     {loading && users.length === 0 && (
-                        <p className="text-gray-400 text-center">
+                        <p className="empty-state" role="status">
                             Loading users...
                         </p>
                     )}
 
                     {error && (
-                        <div className="text-center">
-                            <p className="text-red-400">Error: {error}</p>
-                            <button
-                                onClick={() => {
-                                    const queryParams = new URLSearchParams({
-                                        page: 1,
-                                        limit: 8,
-                                    });
-                                    if (search) queryParams.append("search", search);
-                                    if (roleFilter) queryParams.append("role", roleFilter);
-                                    fetchUsers({
-                                        url: `${import.meta.env.VITE_API_BASE_URL}/admin/user?${queryParams.toString()}`,
-                                        token: token
-                                    });
-                                }}
-                                className="mt-4 px-4 py-2 bg-blue-600 rounded-lg"
-                            >
+                        <div className="text-center" role="alert">
+                            <p className="text-status-danger-text">Error: {error}</p>
+                            <Button className="mt-4" onClick={() => loadUsers(1)}>
                                 Try Again
-                            </button>
+                            </Button>
                         </div>
                     )}
 
-                  
                     {!loading && !error && displayUsers.length === 0 && (
-                        <div className="text-center py-8">
-                            <p className="text-gray-400">No users found</p>
+                        <div className="empty-state">
+                            <p>No users found</p>
                             {hasFilters && (
-                                <button
-                                    onClick={clearFilters}
-                                    className="mt-2 px-4 py-2 bg-blue-600 rounded-lg"
-                                >
+                                <Button className="mt-2" onClick={clearFilters}>
                                     Clear Filters
-                                </button>
+                                </Button>
                             )}
                         </div>
                     )}
 
-                    
                     {!error && displayUsers.length > 0 && (
-                        <div className="bg-[#0f142e] rounded-lg border border-white/10 p-4">
-                            <div className="overflow-x-auto">
-                                <UserTable
-                                    users={displayUsers}
-                                    onSwitch={handleRoleChange}
-                                    onToggleBlock={handleToggleBlock}
-                                    currentUserId={currentUser?.user_id}
-                                    disabled={saving}
-                                />
-                            </div>
+                        <div className="panel overflow-x-auto">
+                            <UserTable
+                                users={displayUsers}
+                                onSwitch={handleRoleChange}
+                                onToggleBlock={handleToggleBlock}
+                                currentUserId={currentUser?.user_id}
+                                disabled={saving}
+                            />
                         </div>
                     )}
 
                     {totalItems > 0 && (
-                        <div className="mt-8 flex flex-col items-center gap-4">
+                        <nav className="flex flex-col items-center gap-4" aria-label="User pages">
                             <div className="flex items-center gap-2">
-                                <button
+                                <Button
+                                    variant="secondary"
+                                    size="sm"
                                     onClick={() => handlePageChange(currentPage - 1)}
                                     disabled={currentPage === 1 || loading}
-                                    className="flex items-center gap-1 px-4 py-2 bg-gray-800/60 border border-white/5 rounded-lg text-sm font-medium hover:bg-gray-700/80 disabled:opacity-30 disabled:cursor-not-allowed transition-all"
                                 >
                                     Previous
-                                </button>
+                                </Button>
 
                                 <div className="flex items-center gap-1">
                                     {Array.from({ length: totalPages }, (_, i) => i + 1).map((p) => (
                                         <button
                                             key={p}
+                                            type="button"
                                             onClick={() => handlePageChange(p)}
-                                            className={`w-9 h-9 rounded-lg text-sm font-semibold transition-all border ${
-                                                p === currentPage
-                                                    ? "bg-indigo-500/30 border-indigo-500/50 text-white shadow-lg"
-                                                    : "bg-gray-800/40 border-gray-700/50 text-gray-300 hover:bg-indigo-500/20 hover:border-indigo-400/40"
-                                            }`}
+                                            aria-current={p === currentPage ? "page" : undefined}
+                                            className={`pager-page ${p === currentPage ? "pager-page--active" : ""}`}
                                         >
                                             {p}
                                         </button>
                                     ))}
                                 </div>
 
-                                <button
+                                <Button
+                                    variant="secondary"
+                                    size="sm"
                                     onClick={() => handlePageChange(currentPage + 1)}
                                     disabled={currentPage >= totalPages || loading}
-                                    className="flex items-center gap-1 px-4 py-2 bg-gray-800/60 border border-white/5 rounded-lg text-sm font-medium hover:bg-gray-700/80 disabled:opacity-30 disabled:cursor-not-allowed transition-all"
                                 >
                                     Next
-                                </button>
+                                </Button>
                             </div>
-                            <p className="text-xs text-gray-500">
+                            <p className="meta-text">
                                 Page {currentPage} of {totalPages} ({totalItems} users)
                             </p>
-                        </div>
+                        </nav>
                     )}
                 </div>
             </main>

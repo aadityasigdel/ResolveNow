@@ -4,7 +4,15 @@ import { IoMdArrowRoundBack } from "react-icons/io";
 import { useSelector } from "react-redux";
 import { useNavigate, useParams } from "react-router-dom";
 import useFetchData from "../../../hooks/FetchData";
+import Button from "../../../shared/ui/Button";
 import ComplaintTimeline from "../../complaints/ui/ComplaintTimeline";
+
+const InfoBlock = ({ title, children }) => (
+    <section>
+        <h3 className="section-title">{title}</h3>
+        <div className="inset-box text-secondary">{children}</div>
+    </section>
+);
 
 export default function ComplaintDetails() {
     const { complaintId } = useParams();
@@ -15,53 +23,45 @@ export default function ComplaintDetails() {
 
     useEffect(() => {
         if (token && complaintId) {
-            fetchData(
-                `${import.meta.env.VITE_API_BASE_URL}/admin/complaints/${complaintId}`,
-                token,
-            );
+            fetchData(`${import.meta.env.VITE_API_BASE_URL}/admin/complaints/${complaintId}`, token);
         }
     }, [complaintId, token]);
 
     useEffect(() => {
-        if (responseError) {
-            toast.error(responseError);
-        }
+        if (responseError) toast.error(responseError);
     }, [responseError]);
 
     const complaint = result?.complaint;
 
     return (
-        <div className="min-h-screen bg-gradient-to-b from-[#0B1026] via-[#0f142e] to-[#070a1a] text-white">
+        <div data-theme="dark" className="app-shell">
             <div className="max-w-4xl mx-auto p-6">
-                <div className="flex items-center gap-4 mb-6">
+                <header className="flex items-center gap-4 mb-6">
                     <button
+                        type="button"
                         onClick={() => navigate(-1)}
-                        className="p-2 hover:bg-[#25267a]/40 rounded-lg"
+                        className="icon-button p-2"
+                        aria-label="Go back"
                     >
-                        <IoMdArrowRoundBack/>
+                        <IoMdArrowRoundBack aria-hidden="true" />
                     </button>
-                    <h1 className="text-3xl font-bold">Complaint Details</h1>
-                </div>
+                    <h1 className="page-title">Complaint Details</h1>
+                </header>
 
                 {loading && (
-                    <p className="text-gray-400 text-center">
+                    <p className="empty-state" role="status">
                         Loading complaint...
                     </p>
                 )}
 
                 {complaint && (
-                    <div className="bg-[#1B1C4A]/60 p-6 rounded-xl border border-white/10 space-y-8">
-                   
-                        <div>
-                            <h2 className="text-2xl font-bold">
-                                {complaint.title}
-                            </h2>
-                            <p className="text-gray-400 text-sm mt-1">
-                                Complaint ID: {complaint.complaint_id}
-                            </p>
-                        </div>
+                    <article className="panel panel-body space-y-8">
+                        <header>
+                            <h2 className="font-display text-2xl font-bold text-primary">{complaint.title}</h2>
+                            <p className="meta-text mt-1">Complaint ID: {complaint.complaint_id}</p>
+                        </header>
 
-                        <div className="flex flex-wrap gap-6 text-sm">
+                        <div className="flex flex-wrap gap-6 text-sm text-secondary">
                             <span>Status: {complaint.status}</span>
                             <span>Priority: {complaint.priority}</span>
                             <span>Category: {complaint.category || "-"}</span>
@@ -69,61 +69,28 @@ export default function ComplaintDetails() {
 
                         <ComplaintTimeline complaint={complaint} />
 
-                      
-                        <div>
-                            <p className="mb-2 font-semibold">Description</p>
-                            <div className="bg-gray-900 p-4 rounded text-gray-300">
-                                {complaint.description}
-                            </div>
-                        </div>
+                        <InfoBlock title="Description">{complaint.description}</InfoBlock>
 
-                        {complaint.address && (
-                            <div>
-                                <p className="mb-2 font-semibold">Location</p>
-                                <div className="bg-gray-900 p-4 rounded text-gray-300">
-                                    {complaint.address}
-                                </div>
-                            </div>
-                        )}
+                        {complaint.address && <InfoBlock title="Location">{complaint.address}</InfoBlock>}
 
-                        
-                        <div className="bg-gray-900 p-4 rounded space-y-2">
-                            <h3 className="font-semibold text-lg">Posted By</h3>
+                        <InfoBlock title="Posted By">
                             <p>Name: {complaint.user_name}</p>
                             <p>Email: {complaint.user_email}</p>
                             <p>Contact: {complaint.contact_number || "-"}</p>
-                        </div>
+                        </InfoBlock>
 
-                        <div className="bg-gray-900 p-4 rounded space-y-2">
-                            <h3 className="font-semibold text-lg">
-                                Organization
-                            </h3>
+                        <InfoBlock title="Organization">
                             <p>Type: {complaint.org_type || "-"}</p>
-                            <p>
-                                Description: {complaint.org_description || "-"}
-                            </p>
-                        </div>
+                            <p>Description: {complaint.org_description || "-"}</p>
+                        </InfoBlock>
 
-                       
-                        <div className="text-gray-400 text-sm">
+                        <p className="meta-text">
                             Submitted:{" "}
-                            {complaint.submission_date
-                                ? new Date(
-                                    complaint.submission_date,
-                                ).toLocaleString()
-                                : "-"}
-                        </div>
-                        <button
-                            onClick={() =>
-                                navigate(
-                                    `/admin/complaints/edit/${complaintId}`,
-                                )
-                            }
-                            className="px-4 py-2 bg-gradient-to-r cursor-pointer from-[#0EA5E9] to-[#6D28D9] rounded-lg text-sm font-medium transition"
-                        >
-                            Edit
-                        </button>
-                    </div>
+                            {complaint.submission_date ? new Date(complaint.submission_date).toLocaleString() : "-"}
+                        </p>
+
+                        <Button onClick={() => navigate(`/admin/complaints/edit/${complaintId}`)}>Edit</Button>
+                    </article>
                 )}
             </div>
         </div>

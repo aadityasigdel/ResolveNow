@@ -5,162 +5,161 @@ import SIDEBAR_MENU from "../../../constants/AdminMenu";
 import useFetchData from "../../../hooks/FetchData";
 import Sidebar from "../../../shared/ui/Sidebar";
 
+const PAGE_SIZE = 6;
+const SKELETON_ROWS = 5;
+
+const ACTION_STATUS = [
+    { match: "DELETE", className: "status-pill--danger" },
+    { match: "CREATE", className: "status-pill--success" },
+    { match: "UPDATE", className: "status-pill--warning" },
+];
+
+const getActionClass = (action = "") =>
+    ACTION_STATUS.find(({ match }) => action.includes(match))?.className ?? "status-pill--info";
+
+const formatDate = (dateString) =>
+    new Date(dateString).toLocaleString("en-US", {
+        month: "short",
+        day: "numeric",
+        hour: "2-digit",
+        minute: "2-digit",
+        second: "2-digit",
+    });
+
 export default function AdminLogs() {
     const token = useSelector((state) => state.auth.token);
     const [page, setPage] = useState(1);
     const [searchTerm, setSearchTerm] = useState("");
     const { fetchData, result, loading } = useFetchData();
-    const pageSize = 6;
 
     useEffect(() => {
         if (token) {
-            fetchData(`${import.meta.env.VITE_API_BASE_URL}/admin/logs?page=${page}&limit=${pageSize}`, token);
+            fetchData(`${import.meta.env.VITE_API_BASE_URL}/admin/logs?page=${page}&limit=${PAGE_SIZE}`, token);
         }
     }, [token, page]);
 
     const logs = result?.logs || [];
     const totalPages = result?.pagination?.totalPages || 1;
+    const query = searchTerm.toLowerCase();
 
-    const filteredLogs = logs.filter((log) => 
-        (log?.action || "").toLowerCase().includes(searchTerm.toLowerCase()) ||
-        (log?.details || "").toLowerCase().includes(searchTerm.toLowerCase()) ||
-        (log?.admin_name || "").toLowerCase().includes(searchTerm.toLowerCase())
+    const filteredLogs = logs.filter((log) =>
+        [log?.action, log?.details, log?.admin_name].some((field) => (field || "").toLowerCase().includes(query)),
     );
 
-    const formatDate = (dateString) => {
-        const date = new Date(dateString);
-        return date.toLocaleString('en-US', {
-            month: 'short',
-            day: 'numeric',
-            hour: '2-digit',
-            minute: '2-digit',
-            second: '2-digit'
-        });
-    };
-
-    const getActionColor = (action) => {
-        if (action.includes('DELETE')) return 'text-red-400 bg-red-400/10 border-red-500/20';
-        if (action.includes('CREATE')) return 'text-emerald-400 bg-emerald-400/10 border-emerald-500/20';
-        if (action.includes('UPDATE')) return 'text-amber-400 bg-amber-400/10 border-amber-500/20';
-        return 'text-blue-400 bg-blue-400/10 border-blue-500/20';
-    };
-
     return (
-        <div className="min-h-screen bg-gradient-to-b from-[#0B1026] via-[#0f142e] to-[#070a1a] text-gray-100">
-            <div className="flex">
-                <Sidebar
-                    menuItems={SIDEBAR_MENU}
-                    activeMenu="Logs"
-                    headerText="Admin"
-                />
+        <div data-theme="dark" className="dashboard-shell">
+            <Sidebar menuItems={SIDEBAR_MENU} activeMenu="Logs" headerText="Admin" />
 
-                <main className="flex-1 p-6 lg:p-8">
-                    <header className="mb-8">
-                        <h1 className="text-3xl lg:text-4xl font-bold mb-2">Audit Logs</h1>
-                        <p className="text-gray-400 flex items-center gap-2">
-                            <span className="w-1.5 h-1.5 bg-indigo-500 rounded-full"></span>
-                            Track all administrative actions across the system
-                        </p>
-                    </header>
+            <main className="dashboard-main">
+                <header className="page-header">
+                    <h1 className="page-title">Audit Logs</h1>
+                    <p className="page-subtitle">Track all administrative actions across the system</p>
+                </header>
 
-                    <div className="mb-6 flex flex-col sm:flex-row gap-4 items-center justify-between">
-                        <div className="relative w-full sm:w-96">
-                            <FiSearch className="absolute left-3 top-1/2 -translate-y-1/2 text-gray-500" />
-                            <input
-                                type="text"
-                                placeholder="Search actions, details or admins..."
-                                className="w-full bg-[#1B1C4A]/40 border border-gray-700/50 rounded-xl py-2.5 pl-10 pr-4 focus:ring-2 focus:ring-indigo-500/50 outline-none transition-all backdrop-blur-sm"
-                                value={searchTerm}
-                                onChange={(e) => setSearchTerm(e.target.value)}
-                            />
-                        </div>
-
-                        <div className="flex items-center gap-2 bg-[#1B1C4A]/40 backdrop-blur-sm border border-gray-700/50 rounded-xl p-1">
-                            <button 
-                                onClick={() => setPage(p => Math.max(1, p - 1))}
-                                disabled={page === 1}
-                                className="p-2 hover:bg-gray-700/30 rounded-lg disabled:opacity-30 disabled:cursor-not-allowed transition-colors"
-                            >
-                                <FiChevronLeft />
-                            </button>
-                            <span className="px-3 text-sm font-medium">Page {page} of {totalPages}</span>
-                            <button 
-                                onClick={() => setPage(p => Math.min(totalPages, p + 1))}
-                                disabled={page === totalPages}
-                                className="p-2 hover:bg-gray-700/30 rounded-lg disabled:opacity-30 disabled:cursor-not-allowed transition-colors"
-                            >
-                                <FiChevronRight />
-                            </button>
-                        </div>
+                <div className="mb-6 flex flex-col sm:flex-row gap-4 items-center justify-between">
+                    <div className="search-field">
+                        <FiSearch className="search-field-icon" aria-hidden="true" />
+                        <input
+                            type="search"
+                            aria-label="Search audit logs"
+                            placeholder="Search actions, details or admins..."
+                            className="search-field-input"
+                            value={searchTerm}
+                            onChange={(e) => setSearchTerm(e.target.value)}
+                        />
                     </div>
 
-                    <div className="bg-[#1B1C4A]/40 backdrop-blur-sm border border-gray-700/50 rounded-2xl overflow-hidden shadow-2xl">
-                        <div className="overflow-x-auto">
-                            <table className="w-full text-left">
-                                <thead>
-                                    <tr className="border-b border-gray-700/50 bg-gray-800/20">
-                                        <th className="px-6 py-4 text-sm font-semibold text-gray-400">Timestamp</th>
-                                        <th className="px-6 py-4 text-sm font-semibold text-gray-400">Admin</th>
-                                        <th className="px-6 py-4 text-sm font-semibold text-gray-400">Action</th>
-                                        <th className="px-6 py-4 text-sm font-semibold text-gray-400">Details</th>
-                                    </tr>
-                                </thead>
-                                <tbody className="divide-y divide-gray-700/30">
-                                    {loading ? (
-                                        [...Array(5)].map((_, i) => (
-                                            <tr key={i} className="animate-pulse">
-                                                <td colSpan="4" className="px-6 py-6 border-b border-gray-700/30">
-                                                    <div className="h-4 bg-gray-700/50 rounded w-full"></div>
-                                                </td>
-                                            </tr>
-                                        ))
-                                    ) : filteredLogs.length > 0 ? (
-                                        filteredLogs.map((log) => (
-                                            <tr key={log.log_id} className="hover:bg-gray-700/10 transition-colors group">
-                                                <td className="px-6 py-4">
-                                                    <div className="flex items-center gap-2 text-sm text-gray-300">
-                                                        <FiClock className="text-indigo-400/70" />
-                                                        {formatDate(log.created_at)}
-                                                    </div>
-                                                </td>
-                                                <td className="px-6 py-4">
-                                                    <div className="flex flex-col">
-                                                        <span className="text-sm font-medium flex items-center gap-2">
-                                                            <FiUser className="text-indigo-400/70" />
-                                                            {log.admin_name}
-                                                        </span>
-                                                        <span className="text-xs text-gray-500 ml-6">{log.admin_email}</span>
-                                                    </div>
-                                                </td>
-                                                <td className="px-6 py-4">
-                                                    <span className={`inline-flex items-center px-2.5 py-0.5 rounded-full text-xs font-semibold border ${getActionColor(log.action)}`}>
-                                                        <FiActivity className="mr-1" />
-                                                        {log.action}
-                                                    </span>
-                                                </td>
-                                                <td className="px-6 py-4">
-                                                    <p className="text-sm text-gray-300 line-clamp-1 group-hover:line-clamp-none transition-all">
-                                                        {log.details}
-                                                    </p>
-                                                </td>
-                                            </tr>
-                                        ))
-                                    ) : (
-                                        <tr>
-                                            <td colSpan="4" className="px-6 py-12 text-center text-gray-500">
-                                                <div className="flex flex-col items-center gap-3">
-                                                    <FiInfo className="text-4xl opacity-20" />
-                                                    <p>No audit logs found matching your criteria</p>
-                                                </div>
+                    <div className="pager">
+                        <button
+                            type="button"
+                            aria-label="Previous page"
+                            onClick={() => setPage((p) => Math.max(1, p - 1))}
+                            disabled={page === 1}
+                            className="pager-button"
+                        >
+                            <FiChevronLeft />
+                        </button>
+                        <span className="pager-label">
+                            Page {page} of {totalPages}
+                        </span>
+                        <button
+                            type="button"
+                            aria-label="Next page"
+                            onClick={() => setPage((p) => Math.min(totalPages, p + 1))}
+                            disabled={page === totalPages}
+                            className="pager-button"
+                        >
+                            <FiChevronRight />
+                        </button>
+                    </div>
+                </div>
+
+                <div className="panel">
+                    <div className="overflow-x-auto">
+                        <table className="data-table">
+                            <thead>
+                                <tr>
+                                    <th scope="col">Timestamp</th>
+                                    <th scope="col">Admin</th>
+                                    <th scope="col">Action</th>
+                                    <th scope="col">Details</th>
+                                </tr>
+                            </thead>
+                            <tbody>
+                                {loading ? (
+                                    Array.from({ length: SKELETON_ROWS }, (_, i) => (
+                                        <tr key={i}>
+                                            <td colSpan={4}>
+                                                <div className="skeleton-bar" />
                                             </td>
                                         </tr>
-                                    )}
-                                </tbody>
-                            </table>
-                        </div>
+                                    ))
+                                ) : filteredLogs.length > 0 ? (
+                                    filteredLogs.map((log) => (
+                                        <tr key={log.log_id} className="group">
+                                            <td>
+                                                <div className="flex items-center gap-2 text-secondary">
+                                                    <FiClock className="text-accent" aria-hidden="true" />
+                                                    {formatDate(log.created_at)}
+                                                </div>
+                                            </td>
+                                            <td>
+                                                <div className="flex flex-col">
+                                                    <span className="font-medium flex items-center gap-2">
+                                                        <FiUser className="text-accent" aria-hidden="true" />
+                                                        {log.admin_name}
+                                                    </span>
+                                                    <span className="cell-meta ml-6">{log.admin_email}</span>
+                                                </div>
+                                            </td>
+                                            <td>
+                                                <span className={`status-pill ${getActionClass(log.action)}`}>
+                                                    <FiActivity aria-hidden="true" />
+                                                    {log.action}
+                                                </span>
+                                            </td>
+                                            <td>
+                                                <p className="text-secondary line-clamp-1 group-hover:line-clamp-none">
+                                                    {log.details}
+                                                </p>
+                                            </td>
+                                        </tr>
+                                    ))
+                                ) : (
+                                    <tr>
+                                        <td colSpan={4} className="empty-state">
+                                            <div className="flex flex-col items-center gap-3">
+                                                <FiInfo className="text-4xl opacity-30" aria-hidden="true" />
+                                                <p>No audit logs found matching your criteria</p>
+                                            </div>
+                                        </td>
+                                    </tr>
+                                )}
+                            </tbody>
+                        </table>
                     </div>
-                </main>
-            </div>
+                </div>
+            </main>
         </div>
     );
 }
