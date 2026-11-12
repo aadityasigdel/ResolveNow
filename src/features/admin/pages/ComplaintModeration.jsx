@@ -1,20 +1,40 @@
-import { useEffect, useMemo, useState } from "react";
+import { useEffect, useId, useMemo, useState } from "react";
 import { toast } from "react-hot-toast";
 import { useSelector } from "react-redux";
 import SIDEBAR_MENU from "../../../constants/AdminMenu";
 import useFetchData from "../../../hooks/DynamicFetchData";
 import usePatchData from "../../../hooks/PatchData";
 import Sidebar from "../../../shared/ui/Sidebar";
+import Button from "../../../shared/ui/Button";
 
 const STATUS_OPTIONS = ["open", "confirmed", "all"];
+const PAGE_SIZE = 10;
+const COLUMNS = ["Complaint", "Reason", "Severity", "Status", "Action"];
+const DECISIONS = [
+    { decision: "warning_only", label: "Warning", variant: "warning" },
+    { decision: "confirm_hide", label: "Hide", variant: "secondary" },
+    { decision: "confirm_remove", label: "Remove", variant: "danger" },
+];
+
+const DetailRow = ({ label, children }) => (
+    <p>
+        <span className="text-secondary">{label}:</span> {children}
+    </p>
+);
 
 export default function ComplaintModeration() {
     const token = useSelector((state) => state.auth.token);
+    const uid = useId();
 
     const [statusFilter, setStatusFilter] = useState("open");
     const [page, setPage] = useState(1);
     const [flags, setFlags] = useState([]);
-    const [pagination, setPagination] = useState({ currentPage: 1, totalPages: 1, totalItems: 0, itemsPerPage: 10 });
+    const [pagination, setPagination] = useState({
+        currentPage: 1,
+        totalPages: 1,
+        totalItems: 0,
+        itemsPerPage: PAGE_SIZE,
+    });
 
     const [selectedFlagId, setSelectedFlagId] = useState(null);
     const [selectedFlag, setSelectedFlag] = useState(null);
@@ -27,10 +47,9 @@ export default function ComplaintModeration() {
     const queueUrl = useMemo(() => {
         const params = new URLSearchParams({
             page: String(page),
-            limit: "10",
+            limit: String(PAGE_SIZE),
             status: statusFilter,
         });
-
         return `${import.meta.env.VITE_API_BASE_URL}/admin/flags?${params.toString()}`;
     }, [page, statusFilter]);
 
@@ -48,12 +67,7 @@ export default function ComplaintModeration() {
             url: `${import.meta.env.VITE_API_BASE_URL}/admin/flags/${flagId}`,
             token,
         });
-
-        if (res?.success && res.flag) {
-            setSelectedFlag(res.flag);
-        } else {
-            setSelectedFlag(null);
-        }
+        setSelectedFlag(res?.success && res.flag ? res.flag : null);
     };
 
     useEffect(() => {
@@ -73,10 +87,7 @@ export default function ComplaintModeration() {
 
         const res = await patchData(
             `${import.meta.env.VITE_API_BASE_URL}/admin/flags/${selectedFlagId}/decision`,
-            {
-                decision,
-                resolutionNote,
-            },
+            { decision, resolutionNote },
             token,
         );
 
@@ -88,63 +99,72 @@ export default function ComplaintModeration() {
         await loadFlags();
     };
 
+    const totalPages = pagination.totalPages || 1;
+
     return (
-        <div className="flex min-h-screen bg-gradient-to-b from-[#0B1026] via-[#0f142e] to-[#070a1a] text-white">
+        <div data-theme="dark" className="dashboard-shell">
             <Sidebar menuItems={SIDEBAR_MENU} headerText="Admin Panel" />
 
-            <main className="flex-1 p-6 overflow-y-auto">
-                <div className="max-w-7xl mx-auto">
-                    <h1 className="text-3xl font-bold mb-2">Complaint Moderation</h1>
-                    <p className="text-gray-400 mb-6">Review flagged complaints and apply moderation decisions.</p>
+            <main className="dashboard-main">
+                <div className="dashboard-container">
+                    <header>
+                        <h1 className="page-title">Complaint Moderation</h1>
+                        <p className="page-subtitle">Review flagged complaints and apply moderation decisions.</p>
+                    </header>
 
-                    <div className="flex flex-wrap items-center gap-3 mb-5">
+                    <div className="toolbar">
+                        <label htmlFor={`${uid}-status`} className="sr-only">
+                            Flag status
+                        </label>
                         <select
+                            id={`${uid}-status`}
                             value={statusFilter}
                             onChange={(e) => {
                                 setStatusFilter(e.target.value);
                                 setPage(1);
                             }}
-                            className="px-4 py-2 rounded-lg bg-[#1a2036] border border-white/10 text-white min-w-[160px]"
+                            className="form-control w-auto min-w-40 capitalize"
                         >
                             {STATUS_OPTIONS.map((s) => (
-                                <option key={s} value={s} className="bg-[#1B1C4A]">
+                                <option key={s} value={s}>
                                     {s === "all" ? "All statuses" : s}
                                 </option>
                             ))}
                         </select>
 
-                        <p className="text-sm text-gray-400">
-                            {pagination.totalItems || 0} flags found
-                        </p>
+                        <p className="text-sm text-secondary">{pagination.totalItems || 0} flags found</p>
                     </div>
 
                     <div className="grid grid-cols-1 lg:grid-cols-5 gap-6">
-                        <section className="lg:col-span-3 bg-[#0f142e] rounded-xl border border-white/10 overflow-hidden">
+                        <section className="panel lg:col-span-3">
                             <div className="overflow-x-auto">
-                                <table className="w-full text-sm">
-                                    <thead className="bg-white/5 text-left">
+                                <table className="data-table">
+                                    <thead>
                                         <tr>
-                                            <th className="px-4 py-3">Complaint</th>
-                                            <th className="px-4 py-3">Reason</th>
-                                            <th className="px-4 py-3">Severity</th>
-                                            <th className="px-4 py-3">Status</th>
-                                            <th className="px-4 py-3">Action</th>
+                                            {COLUMNS.map((column) => (
+                                                <th key={column} scope="col">
+                                                    {column}
+                                                </th>
+                                            ))}
                                         </tr>
                                     </thead>
                                     <tbody>
                                         {flags.map((flag) => (
-                                            <tr key={flag.flag_id} className="border-t border-white/5">
-                                                <td className="px-4 py-3 max-w-[230px] truncate">{flag.complaint_title || `Complaint #${flag.complaint_id}`}</td>
-                                                <td className="px-4 py-3">{flag.reason_code}</td>
-                                                <td className="px-4 py-3">{flag.severity_score}</td>
-                                                <td className="px-4 py-3 capitalize">{flag.status}</td>
-                                                <td className="px-4 py-3">
-                                                    <button
+                                            <tr key={flag.flag_id}>
+                                                <td className="max-w-56 truncate">
+                                                    {flag.complaint_title || `Complaint #${flag.complaint_id}`}
+                                                </td>
+                                                <td>{flag.reason_code}</td>
+                                                <td>{flag.severity_score}</td>
+                                                <td className="capitalize">{flag.status}</td>
+                                                <td>
+                                                    <Button
+                                                        variant="secondary"
+                                                        size="sm"
                                                         onClick={() => loadFlagDetail(flag.flag_id)}
-                                                        className="px-3 py-1.5 rounded-md bg-indigo-600/30 border border-indigo-500/40 hover:bg-indigo-600/50"
                                                     >
                                                         Review
-                                                    </button>
+                                                    </Button>
                                                 </td>
                                             </tr>
                                         ))}
@@ -152,83 +172,86 @@ export default function ComplaintModeration() {
                                 </table>
                             </div>
 
-                            {!loading && flags.length === 0 && (
-                                <p className="px-4 py-6 text-center text-gray-400">No flags in this queue.</p>
-                            )}
+                            {!loading && flags.length === 0 && <p className="empty-state">No flags in this queue.</p>}
                         </section>
 
-                        <section className="lg:col-span-2 bg-[#0f142e] rounded-xl border border-white/10 p-4">
-                            <h2 className="text-lg font-semibold mb-4">Flag Details</h2>
+                        <section className="panel panel-body lg:col-span-2">
+                            <h2 className="section-title">Flag Details</h2>
 
                             {!selectedFlag && !detailLoading && (
-                                <p className="text-gray-400 text-sm">Select a flag to review details and take action.</p>
+                                <p className="text-sm text-secondary">
+                                    Select a flag to review details and take action.
+                                </p>
                             )}
 
-                            {detailLoading && <p className="text-gray-400 text-sm">Loading details...</p>}
+                            {detailLoading && (
+                                <p className="text-sm text-secondary" role="status">
+                                    Loading details...
+                                </p>
+                            )}
 
                             {selectedFlag && (
                                 <div className="space-y-3 text-sm">
-                                    <p><span className="text-gray-400">Flag ID:</span> #{selectedFlag.flag_id}</p>
-                                    <p><span className="text-gray-400">Complaint:</span> {selectedFlag.complaint_title}</p>
-                                    <p><span className="text-gray-400">Reporter:</span> {selectedFlag.flagged_by_name}</p>
-                                    <p><span className="text-gray-400">Owner:</span> {selectedFlag.owner_name}</p>
-                                    <p><span className="text-gray-400">Reason:</span> {selectedFlag.reason_code}</p>
-                                    <p><span className="text-gray-400">Note:</span> {selectedFlag.reason_text || "-"}</p>
-                                    <p><span className="text-gray-400">Complaint Status:</span> <span className="capitalize">{selectedFlag.moderation_status}</span></p>
+                                    <DetailRow label="Flag ID">#{selectedFlag.flag_id}</DetailRow>
+                                    <DetailRow label="Complaint">{selectedFlag.complaint_title}</DetailRow>
+                                    <DetailRow label="Reporter">{selectedFlag.flagged_by_name}</DetailRow>
+                                    <DetailRow label="Owner">{selectedFlag.owner_name}</DetailRow>
+                                    <DetailRow label="Reason">{selectedFlag.reason_code}</DetailRow>
+                                    <DetailRow label="Note">{selectedFlag.reason_text || "-"}</DetailRow>
+                                    <DetailRow label="Complaint Status">
+                                        <span className="capitalize">{selectedFlag.moderation_status}</span>
+                                    </DetailRow>
 
+                                    <label htmlFor={`${uid}-note`} className="sr-only">
+                                        Resolution note
+                                    </label>
                                     <textarea
+                                        id={`${uid}-note`}
                                         value={resolutionNote}
                                         onChange={(e) => setResolutionNote(e.target.value)}
                                         placeholder="Resolution note (optional)"
-                                        className="w-full h-24 mt-2 resize-none bg-white/5 border border-white/10 rounded-lg px-3 py-2 text-white placeholder-gray-500"
+                                        className="form-control h-24 mt-2 resize-none"
                                     />
 
                                     <div className="grid grid-cols-1 gap-2 pt-2">
-                                        <button
-                                            onClick={() => handleDecision("warning_only")}
-                                            disabled={deciding}
-                                            className="px-3 py-2 rounded-md bg-yellow-600/40 hover:bg-yellow-600/60 disabled:opacity-50"
-                                        >
-                                            Warning
-                                        </button>
-                                        <button
-                                            onClick={() => handleDecision("confirm_hide")}
-                                            disabled={deciding}
-                                            className="px-3 py-2 rounded-md bg-rose-700/40 hover:bg-rose-700/60 disabled:opacity-50"
-                                        >
-                                            Hide
-                                        </button>
-                                        <button
-                                            onClick={() => handleDecision("confirm_remove")}
-                                            disabled={deciding}
-                                            className="px-3 py-2 rounded-md bg-red-700/60 hover:bg-red-700/80 disabled:opacity-50"
-                                        >
-                                            Remove
-                                        </button>
+                                        {DECISIONS.map(({ decision, label, variant }) => (
+                                            <Button
+                                                key={decision}
+                                                variant={variant}
+                                                onClick={() => handleDecision(decision)}
+                                                disabled={deciding}
+                                            >
+                                                {label}
+                                            </Button>
+                                        ))}
                                     </div>
                                 </div>
                             )}
                         </section>
                     </div>
 
-                    {pagination.totalPages > 1 && (
-                        <div className="mt-6 flex items-center gap-2">
-                            <button
+                    {totalPages > 1 && (
+                        <nav className="flex items-center gap-2" aria-label="Flag pages">
+                            <Button
+                                variant="secondary"
+                                size="sm"
                                 onClick={() => setPage((p) => Math.max(1, p - 1))}
                                 disabled={page <= 1}
-                                className="px-3 py-2 rounded-md bg-white/10 disabled:opacity-40"
                             >
                                 Previous
-                            </button>
-                            <span className="text-sm text-gray-400">Page {pagination.currentPage || page} of {pagination.totalPages || 1}</span>
-                            <button
-                                onClick={() => setPage((p) => Math.min((pagination.totalPages || 1), p + 1))}
-                                disabled={page >= (pagination.totalPages || 1)}
-                                className="px-3 py-2 rounded-md bg-white/10 disabled:opacity-40"
+                            </Button>
+                            <span className="text-sm text-secondary">
+                                Page {pagination.currentPage || page} of {totalPages}
+                            </span>
+                            <Button
+                                variant="secondary"
+                                size="sm"
+                                onClick={() => setPage((p) => Math.min(totalPages, p + 1))}
+                                disabled={page >= totalPages}
                             >
                                 Next
-                            </button>
-                        </div>
+                            </Button>
+                        </nav>
                     )}
                 </div>
             </main>
