@@ -11,7 +11,7 @@ const NotificationsList = ({
 
     if (!notifications.length) {
         return (
-            <div className="text-center py-8 text-gray-400">
+            <div className="text-center py-8 font-ui text-muted">
                 <p>{emptyMessage}</p>
             </div>
         );
@@ -32,8 +32,8 @@ const NotificationsList = ({
                         userName={notification.userName}
                         time={notification.time}
                         type={notification.type || "info"}
-                        gradientFrom={notification.gradientFrom || "#6D28D9"}
-                        gradientTo={notification.gradientTo || "#0EA5E9"}
+                        gradientFrom={notification.gradientFrom}
+                        gradientTo={notification.gradientTo}
                         onDismiss={showDismiss && notification.onDismiss}
                     />
                 ))}
