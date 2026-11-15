@@ -1,28 +1,14 @@
+import Button from "../../../../../../shared/ui/Button";
 import EditUserField from "./EditUserField";
 
-export default function EditUserForm({
-    role,
-    form,
-    onChange,
-    onSubmit,
-    saving,
-    error,
-    onCancel,
-}) {
+export default function EditUserForm({ role, form, onChange, onSubmit, saving, error, onCancel }) {
     return (
         <form onSubmit={onSubmit} className="space-y-6">
-            <div className="bg-[#1B1C4A]/80 backdrop-blur-sm border border-white/10 rounded-xl p-6 shadow-lg shadow-[#1B1C4A]/20">
-                <h2 className="text-xl font-semibold text-white mb-6 pb-2 border-b border-white/10">
-                    Edit Profile
-                </h2>
+            <div className="panel panel-body">
+                <h2 className="section-title pb-2 divider-b">Edit Profile</h2>
 
                 <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
-                    <EditUserField
-                        label="Full Name"
-                        name="name"
-                        value={form.name}
-                        onChange={onChange}
-                    />
+                    <EditUserField label="Full Name" name="name" value={form.name} onChange={onChange} />
 
                     <EditUserField
                         label="Contact Number"
@@ -36,7 +22,7 @@ export default function EditUserForm({
                         name="address"
                         value={form.address}
                         onChange={onChange}
-                        className="col-span-2"
+                        className="md:col-span-2"
                     />
 
                     {role === "user" && (
@@ -46,8 +32,8 @@ export default function EditUserForm({
                             value={form.bio}
                             onChange={onChange}
                             textarea
-                            className="col-span-2"
-                            rows="3"
+                            className="md:col-span-2"
+                            rows={3}
                         />
                     )}
 
@@ -66,35 +52,26 @@ export default function EditUserForm({
                                 value={form.org_description}
                                 onChange={onChange}
                                 textarea
-                                className="col-span-2"
-                                rows="4"
+                                className="md:col-span-2"
+                                rows={4}
                             />
                         </>
                     )}
                 </div>
 
                 {error && (
-                    <div className="mt-4 p-3 bg-red-500/10 border border-red-500/20 rounded-lg">
-                        <p className="text-red-400 text-sm">{error}</p>
+                    <div className="alert-danger mt-4 p-3 text-sm" role="alert">
+                        {error}
                     </div>
                 )}
 
-                <div className="flex flex-col sm:flex-row gap-3 pt-6 mt-4 border-t border-white/10">
-                    <button
-                        type="submit"
-                        disabled={saving}
-                        className="px-6 py-2.5 bg-gradient-to-r cursor-pointer from-[#0EA5E9] to-[#6D28D9] hover:bg-[#25267a] text-white rounded-lg disabled:opacity-50"
-                    >
+                <div className="flex flex-col sm:flex-row gap-3 pt-6 mt-4 border-t border-border">
+                    <Button type="submit" isLoading={saving}>
                         {saving ? "Saving..." : "Update User"}
-                    </button>
-
-                    <button
-                        type="button"
-                        onClick={onCancel}
-                        className="px-6 py-2.5 bg-white/20 text-white rounded-lg"
-                    >
+                    </Button>
+                    <Button variant="secondary" onClick={onCancel}>
                         Cancel
-                    </button>
+                    </Button>
                 </div>
             </div>
         </form>

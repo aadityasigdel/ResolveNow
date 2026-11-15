@@ -1,22 +1,36 @@
 import { FaCheck, FaExclamation } from "react-icons/fa";
 import { ImCross } from "react-icons/im";
 
+const STATUS_STYLES = {
+    error: "bg-status-danger text-status-danger-text border border-status-danger-border",
+    info: "bg-status-info text-status-info-text border border-status-info-border",
+};
+
 const NotificationCard = ({
     title,
     description,
     userName,
     time,
     type = "info",
-    gradientFrom = "#6D28D9",
-    gradientTo = "#0EA5E9",
+    gradientFrom,
+    gradientTo,
     onDismiss,
 }) => {
+    const hasCustomGradient = Boolean(gradientFrom && gradientTo);
+    const statusClass = STATUS_STYLES[type] || STATUS_STYLES.info;
+
     return (
         <div
-            className="p-4 rounded-lg shadow-md hover:shadow-lg transition-all duration-300"
-            style={{
-                background: `linear-gradient(135deg, ${gradientFrom}, ${gradientTo})`,
-            }}
+            className={`font-ui p-4 rounded-lg shadow-md hover:shadow-lg transition-all duration-300 ${
+                hasCustomGradient ? "" : statusClass
+            }`}
+            style={
+                hasCustomGradient
+                    ? {
+                          background: `linear-gradient(135deg, ${gradientFrom}, ${gradientTo})`,
+                      }
+                    : undefined
+            }
         >
             <div className="flex justify-between items-start">
                 <div className="flex items-center gap-3">
@@ -25,14 +39,14 @@ const NotificationCard = ({
                     </span>
                     <div>
                         {userName && (
-                            <p className="text-[10px] font-bold text-white/60 mb-0.5">
+                            <p className="text-[10px] font-bold opacity-60 mb-0.5">
                                 FOR: {userName.toUpperCase()}
                             </p>
                         )}
                         <h4 className="font-bold text-sm md:text-base">
                             {title}
                         </h4>
-                        <p className="text-[#FFFFFF]/80 text-xs md:text-sm mt-1">
+                        <p className="opacity-80 text-xs md:text-sm mt-1">
                             {description}
                         </p>
                     </div>
@@ -43,7 +57,7 @@ const NotificationCard = ({
                     {onDismiss && (
                         <button
                             onClick={onDismiss}
-                            className="text-white hover:text-gray-200 text-lg"
+                            className="hover:opacity-70 text-lg"
                             aria-label="Dismiss notification"
                         >
                             <ImCross />

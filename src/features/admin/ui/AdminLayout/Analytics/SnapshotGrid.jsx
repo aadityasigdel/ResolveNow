@@ -9,7 +9,7 @@ export default function SnapshotGrid({
 }) {
     if (!snapshots.length) {
         return (
-            <div className="text-center text-gray-400 py-12">
+            <div className="empty-state" role="status">
                 No Snapshots Yet
             </div>
         );
@@ -90,15 +90,9 @@ export default function SnapshotGrid({
     };
 
     const getMetricClass = (color) => {
-        if (color === "green") {
-            return "bg-green-600/20 text-green-400";
-        }
-
-        if (color === "red") {
-            return "bg-red-600/20 text-red-400";
-        }
-
-        return "bg-blue-600/20 text-blue-400";
+        if (color === "green") return "status-pill--success";
+        if (color === "red") return "status-pill--danger";
+        return "status-pill--info";
     };
 
     const getEntryHeading = (item, reportTypeId) => {
@@ -142,37 +136,39 @@ export default function SnapshotGrid({
                 return (
                     <div
                         key={`snapshot-${s.snapshot_id}`}
-                        className="bg-[#1B1C4A]/40 rounded-xl border border-white/10 p-4"
+                        className="snapshot-card"
                     >
                     
                         <div className="flex items-center justify-between mb-3">
                             <div className="flex items-center gap-3">
-                                <Icon className="h-4 w-4" />
+                                <Icon className="h-4 w-4 text-accent" aria-hidden="true" />
                                 <div>
-                                    <p className="text-sm font-semibold">
+                                    <p className="text-sm font-semibold text-primary">
                                         {reportLabel}
                                     </p>
-                                    <p className="text-xs text-gray-500">
+                                    <p className="meta-text">
                                         ID: {s.snapshot_id}
                                     </p>
                                 </div>
                             </div>
                             <button
+                                type="button"
                                 onClick={() => onDelete(s.snapshot_id)}
-                                className="p-1.5 text-red-400 hover:bg-red-500/20 rounded-lg transition-colors group"
+                                className="icon-button icon-button--danger"
                                 title="Delete Snapshot"
+                                aria-label="Delete snapshot"
                             >
-                                <Trash2 className="h-4 w-4" />
+                                <Trash2 className="h-4 w-4" aria-hidden="true" />
                             </button>
                         </div>
 
-                        <div className="flex items-center gap-2 text-xs text-gray-400 mb-2">
-                            <Calendar className="h-3 w-3" />
+                        <div className="flex items-center gap-2 meta-text mb-2">
+                            <Calendar className="h-3 w-3" aria-hidden="true" />
                             Generated:{" "}
                             {new Date(s.generated_at).toLocaleString()}
                         </div>
 
-                        <div className="text-xs text-gray-400 mb-3">
+                        <div className="meta-text mb-3">
                             Period:{" "}
                             {periodStart
                                 ? `${formatDate(periodStart)} → ${formatDate(
@@ -182,24 +178,22 @@ export default function SnapshotGrid({
                         </div>
 
                         {reportDescription && (
-                            <p className="text-xs text-gray-400 mb-3">
+                            <p className="meta-text mb-3">
                                 {reportDescription}
                             </p>
                         )}
 
                         {metricAnalysis?.headline && (
-                            <div className="mb-3 p-2 rounded-md bg-blue-500/10 border border-blue-400/20">
-                                <p className="text-[11px] text-blue-200">
-                                    {metricAnalysis.headline}
-                                </p>
+                            <div className="callout callout--info mb-3">
+                                <p>{metricAnalysis.headline}</p>
                             </div>
                         )}
 
-                        <div className="bg-white/5 rounded-lg p-3 text-xs text-gray-300 mb-4 max-h-52 overflow-y-auto">
+                        <div className="snapshot-list">
                             {Array.isArray(snapshotRows) ? (
                                 <div className="space-y-2">
                                     {snapshotRows.length === 0 && (
-                                        <p className="text-gray-400 text-xs">
+                                        <p className="meta-text">
                                             No rows returned for this report range.
                                         </p>
                                     )}
@@ -210,59 +204,59 @@ export default function SnapshotGrid({
                                         return (
                                             <div
                                                 key={index}
-                                                className="bg-white/5 rounded-md p-2 flex justify-between items-start"
+                                                className="snapshot-item"
                                             >
                                             <div>
-                                                <p className="font-semibold text-white text-sm">
+                                                <p className="snapshot-item-title">
                                                     {getEntryHeading(item, reportTypeId)}
                                                 </p>
 
                                                 {item.complaint_id && (
-                                                    <p className="text-gray-400 text-xs">
+                                                    <p className="meta-text">
                                                         Complaint ID:{" "}
                                                         {item.complaint_id}
                                                     </p>
                                                 )}
 
                                                 {reportTypeId !== 4 && item.complainant_name && (
-                                                    <p className="text-gray-400 text-xs">
+                                                    <p className="meta-text">
                                                         Complainant: {item.complainant_name}
                                                     </p>
                                                 )}
 
                                                 {reportTypeId === 4 && item.user_name && (
-                                                    <p className="text-gray-400 text-xs">
+                                                    <p className="meta-text">
                                                         Resolved by: {item.user_name}
                                                     </p>
                                                 )}
 
                                                 {reportTypeId === 3 && item.declined_reports !== undefined && (
-                                                    <p className="text-gray-400 text-xs">
+                                                    <p className="meta-text">
                                                         Declined reports: {item.declined_reports}
                                                     </p>
                                                 )}
 
                                                 {reportTypeId === 3 && item.latest_declined_at && (
-                                                    <p className="text-gray-500 text-[10px] mt-1">
+                                                    <p className="meta-text mt-1">
                                                         Latest decline: {new Date(item.latest_declined_at).toLocaleString()}
                                                     </p>
                                                 )}
 
                                                 {reportTypeId === 4 && item.avg_resolution_hours !== undefined && (
-                                                    <p className="text-gray-400 text-xs">
+                                                    <p className="meta-text">
                                                         Avg speed: {Number(item.avg_resolution_hours).toFixed(2)} hrs
                                                     </p>
                                                 )}
 
                                                 {item.reporter_name && (
-                                                    <p className="text-gray-400 text-xs">
+                                                    <p className="meta-text">
                                                         Reporter:{" "}
                                                         {item.reporter_name}
                                                     </p>
                                                 )}
 
                                                 {reportTypeId === 3 && !item.decline_message && (
-                                                    <p className="text-gray-500 text-[10px] mt-1 italic">
+                                                    <p className="meta-text mt-1 italic">
                                                         No decline reason recorded.
                                                     </p>
                                                 )}
@@ -270,7 +264,7 @@ export default function SnapshotGrid({
 
                                             {metric && (
                                                 <div
-                                                    className={`${getMetricClass(metric.color)} text-xs px-2 py-1 rounded-md`}
+                                                    className={`status-pill ${getMetricClass(metric.color)}`}
                                                 >
                                                     {metric.value} {metric.label}
                                                 </div>
@@ -278,13 +272,13 @@ export default function SnapshotGrid({
 
                                             {item.decline_message !==
                                                 undefined && (
-                                                <div className="mt-2 p-2 bg-red-600/10 border border-red-500/20 rounded-md text-[10px] text-red-300">
+                                                <div className="callout callout--danger mt-2 w-full">
                                                     <p className="font-bold mb-1">
                                                         DECLINE REASON:
                                                     </p>
                                                     {item.decline_message}
                                                     {item.organization_name && (
-                                                        <p className="mt-1 text-gray-500 italic">
+                                                        <p className="mt-1 italic opacity-80">
                                                             -{" "}
                                                             {
                                                                 item.organization_name
@@ -306,17 +300,19 @@ export default function SnapshotGrid({
 
                         <div className="flex gap-2">
                             <button
+                                type="button"
                                 onClick={() => downloadSnapshot(s)}
-                                className="flex-1 bg-white/5 hover:bg-white/10 rounded-lg text-xs py-2 flex items-center justify-center gap-2 transition"
+                                className="button-subtle"
                             >
-                                <Download className="h-3 w-3" />
+                                <Download className="h-3 w-3" aria-hidden="true" />
                                 JSON
                             </button>
                             <button
+                                type="button"
                                 onClick={() => downloadPDFSnapshot(s)}
-                                className="flex-1 bg-blue-500/20 hover:bg-blue-500/30 rounded-lg text-xs py-2 flex items-center justify-center gap-2 transition text-blue-400"
+                                className="button-subtle button-subtle--info"
                             >
-                                <Download className="h-3 w-3" />
+                                <Download className="h-3 w-3" aria-hidden="true" />
                                 PDF
                             </button>
                         </div>

@@ -1,60 +1,38 @@
-import React from "react";
+const PRIORITY_CLASS = {
+    High: "text-priority-high",
+    Medium: "text-priority-medium",
+};
 
-export default function ComplaintRow({
-    complaint,
-    disabled,
-    onComplaintClick,
-}) {
-    const { complaint_id, title, category, priority, status, submission_date } =
-        complaint;
+const STATUS_CLASS = {
+    Resolved: "status-pill--success",
+    "In Progress": "status-pill--warning",
+    Rejected: "status-pill--danger",
+};
 
+export default function ComplaintRow({ complaint, onComplaintClick }) {
+    const { complaint_id, title, category, priority, status, submission_date } = complaint;
 
-    const priorityColor =
-        priority === "High"
-            ? "text-red-400"
-            : priority === "Medium"
-                ? "text-yellow-400"
-                : "text-green-400";
+    const open = () => onComplaintClick(complaint_id);
 
-   
-    const statusColor =
-        status === "Resolved"
-            ? "bg-green-600"
-            : status === "In Progress"
-                ? "bg-yellow-600"
-                : status === "Rejected"
-                    ? "bg-red-600"
-                    : "bg-blue-600";
+    const handleKeyDown = (event) => {
+        if (event.key === "Enter" || event.key === " ") {
+            event.preventDefault();
+            open();
+        }
+    };
 
     return (
-        <tr
-            onClick={() => onComplaintClick(complaint_id)}
-            className="hover:bg-gray-800 transition cursor-pointer"
-        >
-            <td className="p-4">{complaint_id}</td>
-
-            <td className="p-4 font-medium">{title}</td>
-
-            <td className="p-4 text-gray-300">{category || "-"}</td>
-
-            <td className={`p-4 font-semibold ${priorityColor}`}>
-                {priority || "Low"}
+        <tr onClick={open} onKeyDown={handleKeyDown} tabIndex={0}>
+            <td>{complaint_id}</td>
+            <td className="font-medium">{title}</td>
+            <td className="text-secondary">{category || "-"}</td>
+            <td className={PRIORITY_CLASS[priority] || "text-priority-low"}>{priority || "Low"}</td>
+            <td>
+                <span className={`status-pill ${STATUS_CLASS[status] || "status-pill--info"}`}>{status}</span>
             </td>
-
-            <td className="p-4">
-                <span
-                    className={`px-3 py-1 rounded-full text-xs text-white ${statusColor}`}
-                >
-                    {status}
-                </span>
+            <td className="text-muted">
+                {submission_date ? new Date(submission_date).toLocaleDateString() : "-"}
             </td>
-
-            <td className="p-4 text-gray-400">
-                {submission_date
-                    ? new Date(submission_date).toLocaleDateString()
-                    : "-"}
-            </td>
-
         </tr>
     );
 }

@@ -1,3 +1,5 @@
+import { useId } from "react";
+
 export default function EditUserField({
     label,
     name,
@@ -11,54 +13,34 @@ export default function EditUserField({
     required = false,
     disabled = false,
 }) {
-    const baseInputClasses = `
-        w-full mt-1.5 p-3 
-        bg-[#25267a]/20 
-        border border-white/10 
-        rounded-lg 
-        text-white 
-        placeholder-gray-500
-        focus:outline-none 
-        focus:ring-2 
-        focus:ring-[#1B1C4A] 
-        focus:border-transparent
-        transition-all 
-        duration-200
-        hover:bg-[#25267a]/30
-        disabled:opacity-50
-        disabled:cursor-not-allowed
-        ${className}
-    `;
+    const id = useId();
+
+    const sharedProps = {
+        id,
+        name,
+        value,
+        onChange,
+        placeholder,
+        required,
+        disabled,
+        className: "form-control",
+    };
 
     return (
-        <div className="space-y-1">
-            <label className="block text-sm font-medium text-gray-300 tracking-wide">
+        <div className={`space-y-1 ${className}`.trim()}>
+            <label htmlFor={id} className="form-label">
                 {label}
-                {required && <span className="text-red-400 ml-1">*</span>}
+                {required && (
+                    <span className="ml-1 text-status-danger-text" aria-hidden="true">
+                        *
+                    </span>
+                )}
             </label>
 
             {textarea ? (
-                <textarea
-                    name={name}
-                    value={value}
-                    onChange={onChange}
-                    rows={rows}
-                    placeholder={placeholder}
-                    required={required}
-                    disabled={disabled}
-                    className={`${baseInputClasses} resize-y min-h-[80px]`}
-                />
+                <textarea {...sharedProps} rows={rows} className="form-control resize-y min-h-20" />
             ) : (
-                <input
-                    type={type}
-                    name={name}
-                    value={value}
-                    onChange={onChange}
-                    placeholder={placeholder}
-                    required={required}
-                    disabled={disabled}
-                    className={baseInputClasses}
-                />
+                <input {...sharedProps} type={type} />
             )}
         </div>
     );

@@ -1,5 +1,6 @@
 import { FileText, RefreshCw } from "lucide-react";
-import { useState } from "react";
+import { useId, useState } from "react";
+import Button from "../../../../../shared/ui/Button";
 
 export default function ReportGeneratorCard({
     reportType,
@@ -12,6 +13,7 @@ export default function ReportGeneratorCard({
     const [startDate, setStartDate] = useState("");
     const [endDate, setEndDate] = useState("");
     const [localError, setLocalError] = useState("");
+    const uid = useId();
 
     const handleGenerate = () => {
         setLocalError("");
@@ -26,59 +28,73 @@ export default function ReportGeneratorCard({
             return;
         }
 
-        generateReport({
-            startDate,
-            endDate,
-        });
+        generateReport({ startDate, endDate });
     };
 
+    const message = localError || error;
+
     return (
-        <div className="bg-[#1B1C4A]/40 backdrop-blur-sm rounded-xl border border-white/10 p-6 mb-8">
+        <section className="panel panel-body mb-8">
             <div className="grid md:grid-cols-4 gap-4">
-                
-                <select
-                    value={reportType}
-                    onChange={(e) => setReportType(Number(e.target.value))}
-                    className="bg-[#1B1C4A] border border-white/10 rounded-lg px-4 py-2.5 text-white"
-                >
-                    {Object.entries(reportTypes).map(([id, r]) => (
-                        <option key={id} value={id}>
-                            {r.name}
-                        </option>
-                    ))}
-                </select>
+                <div>
+                    <label htmlFor={`${uid}-type`} className="sr-only">
+                        Report type
+                    </label>
+                    <select
+                        id={`${uid}-type`}
+                        value={reportType}
+                        onChange={(e) => setReportType(Number(e.target.value))}
+                        className="form-control"
+                    >
+                        {Object.entries(reportTypes).map(([id, r]) => (
+                            <option key={id} value={id}>
+                                {r.name}
+                            </option>
+                        ))}
+                    </select>
+                </div>
 
-                <input
-                    type="date"
-                    value={startDate}
-                    onChange={(e) => setStartDate(e.target.value)}
-                    className="bg-[#1B1C4A] border border-white/10 rounded-lg px-4 py-2.5 text-white"
-                />
+                <div>
+                    <label htmlFor={`${uid}-start`} className="sr-only">
+                        Start date
+                    </label>
+                    <input
+                        id={`${uid}-start`}
+                        type="date"
+                        value={startDate}
+                        onChange={(e) => setStartDate(e.target.value)}
+                        className="form-control"
+                    />
+                </div>
 
-                <input
-                    type="date"
-                    value={endDate}
-                    onChange={(e) => setEndDate(e.target.value)}
-                    className="bg-[#1B1C4A] border border-white/10 rounded-lg px-4 py-2.5 text-white"
-                />
+                <div>
+                    <label htmlFor={`${uid}-end`} className="sr-only">
+                        End date
+                    </label>
+                    <input
+                        id={`${uid}-end`}
+                        type="date"
+                        value={endDate}
+                        onChange={(e) => setEndDate(e.target.value)}
+                        className="form-control"
+                    />
+                </div>
 
-                <button
-                    onClick={handleGenerate}
-                    disabled={generating}
-                    className="bg-gradient-to-r from-blue-600 to-purple-600 text-white px-6 py-2.5 rounded-lg flex items-center justify-center gap-2 disabled:opacity-50"
-                >
+                <Button onClick={handleGenerate} disabled={generating} className="gap-2">
                     {generating ? (
-                        <RefreshCw className="h-4 w-4 animate-spin" />
+                        <RefreshCw className="h-4 w-4 motion-safe:animate-spin" aria-hidden="true" />
                     ) : (
-                        <FileText className="h-4 w-4" />
+                        <FileText className="h-4 w-4" aria-hidden="true" />
                     )}
                     {generating ? "Generating..." : "Generate Report"}
-                </button>
+                </Button>
             </div>
 
-            {(localError || error) && (
-                <p className="text-red-400 mt-3">{localError || error}</p>
+            {message && (
+                <p className="form-error" role="alert">
+                    {message}
+                </p>
             )}
-        </div>
+        </section>
     );
 }
