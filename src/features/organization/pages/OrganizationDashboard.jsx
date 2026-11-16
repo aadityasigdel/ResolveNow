@@ -32,37 +32,37 @@ const STAT_CARDS = (data) => [
     {
         key: "total",
         label: "Total Complaints",
-        icon: <FiLayers className="text-indigo-400 text-xl" />,
+        icon: <FiLayers className="text-link text-xl" />,
         value: data.total,
-        accent: "from-indigo-500/20 to-indigo-500/5",
+        status: "info",
     },
     {
         key: "pending",
         label: "Pending",
-        icon: <FiClock className="text-yellow-400 text-xl" />,
+        icon: <FiClock className="text-status-warning-text text-xl" />,
         value: data.pending,
-        accent: "from-yellow-500/20 to-yellow-500/5",
+        status: "warning",
     },
     {
         key: "completed",
         label: "Completed",
-        icon: <FiCheckCircle className="text-green-400 text-xl" />,
+        icon: <FiCheckCircle className="text-status-success-text text-xl" />,
         value: data.completed,
-        accent: "from-green-500/20 to-green-500/5",
+        status: "success",
     },
     {
         key: "rejected",
         label: "Rejected",
-        icon: <FiXCircle className="text-red-400 text-xl" />,
+        icon: <FiXCircle className="text-status-danger-text text-xl" />,
         value: data.rejected,
-        accent: "from-red-500/20 to-red-500/5",
+        status: "danger",
     },
     {
         key: "noticed",
         label: "Noticed",
-        icon: <FiEye className="text-cyan-400 text-xl" />,
+        icon: <FiEye className="text-link text-xl" />,
         value: data.noticed,
-        accent: "from-cyan-500/20 to-cyan-500/5",
+        status: "info",
     },
 ];
 
@@ -76,8 +76,8 @@ function PaginationBar({ page, totalPages, onChange }) {
                     onClick={() => onChange(page - 1)}
                     disabled={page === 1}
                     className="flex items-center gap-1 px-3 py-2 rounded-lg text-sm
-                        bg-gray-800/40 border border-gray-700/50 text-gray-300
-                        hover:bg-indigo-500/20 hover:border-indigo-500/40 hover:text-white
+                        bg-control/40 border border-default-border text-secondary
+                        hover:bg-status-info hover:border-status-info-border hover:text-primary
                         disabled:opacity-30 disabled:cursor-not-allowed transition-all"
                 >
                     <FiChevronLeft /> Prev
@@ -91,8 +91,8 @@ function PaginationBar({ page, totalPages, onChange }) {
                             className={`w-9 h-9 rounded-lg text-sm font-semibold transition-all border
                             ${
                                 p === page
-                                    ? "bg-indigo-500/30 border-indigo-500/50 text-white shadow-lg"
-                                    : "bg-gray-800/40 border-gray-700/50 text-gray-300 hover:bg-indigo-500/20 hover:border-indigo-400/40 hover:text-white"
+                                    ? "bg-status-info border-status-info-border text-primary shadow-lg"
+                                    : "bg-control/40 border-default-border text-secondary hover:bg-status-info hover:border-status-info-border hover:text-primary"
                             }`}
                         >
                             {p}
@@ -104,14 +104,14 @@ function PaginationBar({ page, totalPages, onChange }) {
                     onClick={() => onChange(page + 1)}
                     disabled={page === totalPages}
                     className="flex items-center gap-1 px-3 py-2 rounded-lg text-sm
-                        bg-gray-800/40 border border-gray-700/50 text-gray-300
-                        hover:bg-indigo-500/20 hover:border-indigo-500/40 hover:text-white
+                        bg-control/40 border border-default-border text-secondary
+                        hover:bg-status-info hover:border-status-info-border hover:text-primary
                         disabled:opacity-30 disabled:cursor-not-allowed transition-all"
                 >
                     Next <FiChevronRight />
                 </button>
             </div>
-            <p className="text-xs text-gray-500">
+            <p className="text-xs text-muted">
                 Page {page} of {totalPages}
             </p>
         </div>
@@ -222,7 +222,7 @@ export default function OrganizationDashboard() {
 
 
     return (
-        <div className="flex min-h-screen bg-gradient-to-b from-[#0B1026] via-[#0f142e] to-[#070a1a] text-gray-100">
+        <div data-theme="dark" className="flex min-h-screen bg-app text-primary font-ui">
             <Sidebar
                 menuItems={SIDEBAR_MENU}
                 activeMenu={activeMenu}
@@ -237,50 +237,47 @@ export default function OrganizationDashboard() {
                         <h1 className="text-3xl lg:text-4xl font-bold">
                             Complaint Dashboard
                         </h1>
-                        <p className="text-sm text-gray-400 mt-2 flex items-center gap-2">
-                            <span className="w-1 h-1 bg-indigo-500 rounded-full" />
+                        <p className="text-sm text-muted mt-2 flex items-center gap-2">
+                            <span className="w-1 h-1 bg-link rounded-full" />
                             Manage and monitor complaints in real-time
                         </p>
                     </header>
 
                     <section className="mb-8">
                         <div className="flex items-center gap-3 mb-6">
-                            <div className="p-2 bg-indigo-500/10 rounded-lg">
-                                <FiTrendingUp className="text-indigo-400 text-xl" />
+                            <div className="p-2 bg-status-info rounded-lg">
+                                <FiTrendingUp className="text-status-info-text text-xl" />
                             </div>
                             <h2 className="text-xl font-semibold">
                                 Organization Metrics
                             </h2>
-                            <div className="flex-1 h-px bg-gradient-to-r from-gray-700 to-transparent ml-4" />
+                            <div className="flex-1 h-px bg-gradient-to-r from-default-border to-transparent ml-4" />
                         </div>
 
                         {statsLoading ? (
-                            <div className="flex items-center gap-2 text-gray-400">
-                                <div className="w-4 h-4 border-2 border-indigo-400 border-t-transparent rounded-full animate-spin" />
+                            <div className="flex items-center gap-2 text-muted">
+                                <div className="w-4 h-4 border-2 border-status-info-border border-t-transparent rounded-full animate-spin" />
                                 Loading organization metrics...
                             </div>
                         ) : statsError ? (
-                            <p className="text-red-400">{statsError}</p>
+                            <p className="text-status-danger-text">{statsError}</p>
                         ) : statsResult?.success && statsResult?.data ? (
                             <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-5 gap-6">
                                 {STAT_CARDS(statsResult.data).map((stat) => (
                                     <div
                                         key={stat.key}
-                                        className="relative p-6 rounded-2xl bg-[#1B1C4A]/40 backdrop-blur-sm border border-gray-700/50 hover:border-indigo-500/40 transition-all overflow-hidden"
+                                        className="relative p-6 rounded-2xl bg-elevated/40 backdrop-blur-sm border border-default-border hover:border-status-info-border transition-all overflow-hidden"
                                     >
-                                        <div
-                                            className={`absolute inset-0 bg-gradient-to-br ${stat.accent} opacity-20`}
-                                        />
                                         <div className="relative flex justify-between items-start">
                                             <div>
-                                                <p className="text-sm text-gray-400 mb-2">
+                                                <p className="text-sm text-muted mb-2">
                                                     {stat.label}
                                                 </p>
-                                                <p className="text-3xl font-bold text-white">
+                                                <p className="text-3xl font-bold text-primary">
                                                     {stat.value}
                                                 </p>
                                             </div>
-                                            <div className="p-3 rounded-xl bg-gray-800/40 border border-gray-700/50">
+                                            <div className="p-3 rounded-xl bg-control/40 border border-default-border">
                                                 {stat.icon}
                                             </div>
                                         </div>
@@ -288,11 +285,11 @@ export default function OrganizationDashboard() {
                                 ))}
                             </div>
                         ) : (
-                            <p className="text-gray-400">No stats available</p>
+                            <p className="text-muted">No stats available</p>
                         )}
                     </section>
 
-                    <section className="mb-8 p-6 rounded-2xl bg-[#1B1C4A]/40 backdrop-blur-sm border border-gray-700/50">
+                    <section className="mb-8 p-6 rounded-2xl bg-elevated/40 backdrop-blur-sm border border-default-border">
                         <div className="flex flex-col md:flex-row md:items-center gap-4">
                         
                             <div className="flex flex-wrap gap-2">
@@ -303,8 +300,8 @@ export default function OrganizationDashboard() {
                                         className={`px-4 py-2 rounded-lg text-sm transition
                                             ${
                                                 activeFilter === f.id
-                                                    ? "bg-indigo-500/20 border border-indigo-500/40"
-                                                    : "bg-gray-800/40 border border-gray-700/50 hover:border-indigo-400/40"
+                                                    ? "bg-status-info border border-status-info-border"
+                                                    : "bg-control/40 border border-default-border hover:border-status-info-border"
                                             }`}
                                     >
                                         {f.label}
@@ -318,18 +315,18 @@ export default function OrganizationDashboard() {
                                 placeholder="Search notifications..."
                                 value={searchQuery}
                                 onChange={(e) => setSearchQuery(e.target.value)}
-                                className="flex-1 px-4 py-2 bg-gray-800/40 border border-gray-700/50 rounded-lg
-                                    focus:outline-none focus:ring-2 focus:ring-indigo-500"
+                                className="flex-1 px-4 py-2 bg-control/40 border border-default-border rounded-lg
+                                    focus:outline-none focus:ring-2 focus:ring-status-info-border"
                             />
                         </div>
                     </section>
 
-                    <section className="p-6 rounded-2xl bg-[#1B1C4A]/40 backdrop-blur-sm border border-gray-700/50">
+                    <section className="p-6 rounded-2xl bg-elevated/40 backdrop-blur-sm border border-default-border">
                         <div className="flex items-center justify-between mb-6">
                             <h3 className="text-lg font-semibold">
                                 Recent Notifications
                             </h3>
-                            <span className="text-sm text-gray-400">
+                            <span className="text-sm text-muted">
                                 {filteredNotifications.length} result
                                 {filteredNotifications.length !== 1 ? "s" : ""}
                             </span>
@@ -337,8 +334,8 @@ export default function OrganizationDashboard() {
 
                         {filteredNotifications.length === 0 ? (
                             <div className="py-12 text-center">
-                                <FiBell className="text-gray-600 text-4xl mx-auto mb-3" />
-                                <p className="text-gray-500">
+                                <FiBell className="text-muted text-4xl mx-auto mb-3" />
+                                <p className="text-muted">
                                     No notifications found
                                 </p>
                             </div>
@@ -350,8 +347,8 @@ export default function OrganizationDashboard() {
                                         className={`p-5 rounded-xl border transition-all
                                             ${
                                                 n.read
-                                                    ? "bg-gray-800/30 border-gray-700/40"
-                                                    : "bg-indigo-500/10 border-indigo-500/40"
+                                                    ? "bg-control/30 border-default-border"
+                                                    : "bg-status-info border-status-info-border"
                                             }`}
                                     >
                                         <div className="flex justify-between gap-4">
@@ -359,12 +356,12 @@ export default function OrganizationDashboard() {
                                                 <h4 className="font-semibold text-sm">
                                                     {n.title}
                                                 </h4>
-                                                <p className="text-gray-400 text-sm mt-0.5">
+                                                <p className="text-muted text-sm mt-0.5">
                                                     {n.description}
                                                 </p>
                                             </div>
                                             <div className="flex flex-col items-end gap-2 shrink-0">
-                                                <span className="text-xs text-gray-500">
+                                                <span className="text-xs text-muted">
                                                     {n.date}
                                                 </span>
                                                 {!n.read && (
@@ -373,8 +370,8 @@ export default function OrganizationDashboard() {
                                                         disabled={markingAsRead.has(n.id)}
                                                         className={`text-xs px-2 py-1 rounded transition-all
                                                             ${markingAsRead.has(n.id)
-                                                                ? "text-indigo-400/50 cursor-not-allowed bg-indigo-500/5"
-                                                                : "text-indigo-400 hover:text-indigo-300 hover:bg-indigo-500/10 active:scale-95"
+                                                                ? "text-status-info-text/50 cursor-not-allowed bg-status-info/5"
+                                                                : "text-status-info-text hover:opacity-80 hover:bg-status-info/10 active:scale-95"
                                                             }`}
                                                     >
                                                         {markingAsRead.has(n.id) ? "..." : "Mark read"}
