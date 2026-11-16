@@ -1,17 +1,24 @@
-import { useEffect, useMemo, useState } from "react";
+import { useCallback, useEffect, useId, useMemo, useState } from "react";
 import { useSelector } from "react-redux";
+import { toast } from "react-hot-toast";
 
 import SIDEBAR_MENU from "../../../constants/OrganizationMenu";
 import OrgComplaintTable from "../ui/OrgComplaintTable";
 import Sidebar from "../../../shared/ui/Sidebar";
+import Button from "../../../shared/ui/Button";
+import Modal from "../../../shared/ui/Modal";
 import usePostData from "../../../hooks/PostData";
-import { useNavigate } from "react-router-dom";
-import { toast } from "react-hot-toast";
+
+const API_URL = import.meta.env.VITE_API_BASE_URL;
+const PAGE_SIZE = 5;
+const SEARCH_DEBOUNCE_MS = 300;
+const STATUSES = ["Posted", "Noticed", "Declined", "Pending", "Resolved"];
 
 export default function OrgComplaintManagement() {
     const token = useSelector((state) => state.auth.token);
     const user = useSelector((state) => state.auth.user);
     const organizationId = user?.user_id;
+    const uid = useId();
 
     const { postData, result, responseError, loading } = usePostData();
 
@@ -20,171 +27,71 @@ export default function OrgComplaintManagement() {
     const [page, setPage] = useState(1);
     const [searchTerm, setSearchTerm] = useState("");
     const [statusFilter, setStatusFilter] = useState("");
-    const [showMarkConfirm, setShowMarkConfirm] = useState(false);
-    const [showDeclineModal, setShowDeclineModal] = useState(false);
-    const [showResolveConfirm, setShowResolveConfirm] = useState(false);
-    const [selectedComplaint, setSelectedComplaint] = useState(null);
+    const [dialog, setDialog] = useState(null); // { type: "mark" | "decline", complaintId, userId }
     const [declineReason, setDeclineReason] = useState("");
-    const nav = useNavigate();
 
-    const limit = 5;
+    const loadComplaints = useCallback(
+        () =>
+            postData(
+                `${API_URL}/org/complaints/all`,
+                {
+                    organization_id: organizationId,
+                    page,
+                    limit: PAGE_SIZE,
+                    search: searchTerm,
+                    status: statusFilter,
+                },
+                token,
+            ),
+        [postData, organizationId, page, searchTerm, statusFilter, token],
+    );
 
     useEffect(() => {
-        const timeoutId = setTimeout(() => {
-            if (token && organizationId) {
-                postData(
-                    import.meta.env.VITE_API_BASE_URL + "/org/complaints/all",
-                    {
-                        organization_id: organizationId,
-                        page,
-                        limit,
-                        search: searchTerm,
-                        status: statusFilter,
-                    },
-                    token,
-                );
-            }
-        }, 300);
+        if (!token || !organizationId) return undefined;
+        const timeoutId = setTimeout(loadComplaints, SEARCH_DEBOUNCE_MS);
         return () => clearTimeout(timeoutId);
     }, [token, organizationId, page, searchTerm, statusFilter]);
 
     useEffect(() => {
-        if (responseError) {
-            toast.error(responseError);
-        }
+        if (responseError) toast.error(responseError);
     }, [responseError]);
 
     const complaints = useMemo(() => result?.complaints || [], [result]);
-    const totalPages = useMemo(() => result?.totalPages || 1, [result]);
-    const totalItems = useMemo(() => result?.total || 0, [result]);
+    const totalPages = result?.totalPages || 1;
+    const totalItems = result?.total || 0;
 
-    const handleMarkClick = (complaintId, userId) => {
-        setSelectedComplaint({ complaintId, userId });
-        setShowMarkConfirm(true);
+    const closeDialog = () => {
+        setDialog(null);
+        setDeclineReason("");
     };
 
-    const confirmMark = async () => {
-        if (!selectedComplaint) return;
-
-        setActionLoading(selectedComplaint.complaintId);
-
+    const runAction = async (url, body, failureMessage) => {
+        setActionLoading(dialog.complaintId);
         try {
-            const success = await postData(
-                import.meta.env.VITE_API_BASE_URL + "/org/report/mark",
-                {
-                    reportId: selectedComplaint.complaintId,
-                    userId: selectedComplaint.userId,
-                },
-                token,
-            );
-
-            if (success) {
-                postData(
-                    import.meta.env.VITE_API_BASE_URL + "/org/complaints/all",
-                    {
-                        organization_id: organizationId,
-                        page,
-                        limit,
-                        search: searchTerm,
-                        status: statusFilter,
-                    },
-                    token,
-                );
-            }
+            const success = await postData(url, body, token);
+            if (success) await loadComplaints();
         } catch {
-            console.error("Failed to mark");
+            toast.error(failureMessage);
         } finally {
             setActionLoading(null);
-            setShowMarkConfirm(false);
-            setSelectedComplaint(null);
+            closeDialog();
         }
     };
 
-    const handleDeclineClick = (complaintId) => {
-        setSelectedComplaint({ complaintId });
-        setShowDeclineModal(true);
-    };
+    const confirmMark = () =>
+        runAction(
+            `${API_URL}/org/report/mark`,
+            { reportId: dialog.complaintId, userId: dialog.userId },
+            "Failed to mark complaint",
+        );
 
-    const confirmDecline = async () => {
+    const confirmDecline = () => {
         if (!declineReason.trim()) return;
-
-        setActionLoading(selectedComplaint.complaintId);
-
-        try {
-            const success = await postData(
-                import.meta.env.VITE_API_BASE_URL + "/org/report/decline",
-                {
-                    reportId: selectedComplaint.complaintId,
-                    reason: declineReason,
-                },
-                token,
-            );
-
-            if (success) {
-                postData(
-                    import.meta.env.VITE_API_BASE_URL + "/org/complaints/all",
-                    {
-                        organization_id: organizationId,
-                        page,
-                        limit,
-                        search: searchTerm,
-                        status: statusFilter,
-                    },
-                    token,
-                );
-            }
-        } catch {
-            console.error("Decline failed");
-        } finally {
-            setActionLoading(null);
-            setShowDeclineModal(false);
-            setSelectedComplaint(null);
-            setDeclineReason("");
-        }
-    };
-
-    const handleResolveClick = (complaintId) => {
-        setSelectedComplaint({ complaintId });
-        setShowResolveConfirm(true);
-    };
-
-    const confirmResolve = async () => {
-        if (!selectedComplaint) return;
-
-        setActionLoading(selectedComplaint.complaintId);
-
-        try {
-            const res = await postData(
-                import.meta.env.VITE_API_BASE_URL + "/api/complaint/report/resolve",
-                {
-                    complaintId: selectedComplaint.complaintId,
-                },
-                token,
-            );
-
-            if (res) {
-                // Refresh data
-                postData(
-                    import.meta.env.VITE_API_BASE_URL + "/org/complaints/all",
-                    {
-                        organization_id: organizationId,
-                        page,
-                        limit,
-                        search: searchTerm,
-                        status: statusFilter,
-                    },
-                    token,
-                );
-                toast.success("Complaint resolved successfully!");
-            }
-        } catch {
-            console.error("Resolve failed");
-            toast.error("Failed to resolve complaint");
-        } finally {
-            setActionLoading(null);
-            setShowResolveConfirm(false);
-            setSelectedComplaint(null);
-        }
+        runAction(
+            `${API_URL}/org/report/decline`,
+            { reportId: dialog.complaintId, reason: declineReason },
+            "Failed to decline complaint",
+        );
     };
 
     const clearFilters = () => {
@@ -194,7 +101,7 @@ export default function OrgComplaintManagement() {
     };
 
     return (
-        <div className="flex min-h-screen bg-gradient-to-b from-[#0B1026] via-[#0f142e] to-[#070a1a] text-white">
+        <div data-theme="dark" className="dashboard-shell">
             <Sidebar
                 menuItems={SIDEBAR_MENU}
                 activeMenu={activeMenu}
@@ -202,216 +109,160 @@ export default function OrgComplaintManagement() {
                 headerText="Organization"
             />
 
-            {showMarkConfirm && (
-                <div className="fixed inset-0 bg-black/60 flex items-center justify-center z-50">
-                    <div className="bg-[#0f142e] border border-white/10 rounded-xl p-6 w-96">
-                        <h2 className="text-lg font-semibold mb-3">
-                            Confirm Action
-                        </h2>
-
-                        <p className="text-gray-400 mb-6">
-                            Are you sure you want to mark this complaint as
-                            Noticed?
-                        </p>
-
-                        <div className="flex justify-end gap-3">
-                            <button
-                                onClick={() => setShowMarkConfirm(false)}
-                                className="px-4 py-2 bg-gray-700 hover:bg-gray-600 rounded-lg"
-                            >
+            {dialog?.type === "mark" && (
+                <Modal
+                    title="Confirm Action"
+                    onClose={closeDialog}
+                    actions={
+                        <>
+                            <Button variant="secondary" onClick={closeDialog}>
                                 Cancel
-                            </button>
-
-                            <button
-                                onClick={confirmMark}
-                                className="px-4 py-2 bg-gradient-to-r cursor-pointer from-[#0EA5E9] to-[#6D28D9] rounded-lg"
-                            >
-                                Confirm
-                            </button>
-                        </div>
-                    </div>
-                </div>
+                            </Button>
+                            <Button onClick={confirmMark}>Confirm</Button>
+                        </>
+                    }
+                >
+                    <p className="modal-text">Are you sure you want to mark this complaint as Noticed?</p>
+                </Modal>
             )}
 
-            {showDeclineModal && (
-                <div className="fixed inset-0 bg-black/60 flex items-center justify-center z-50">
-                    <div className="bg-[#0f142e] border border-white/10 rounded-xl p-6 w-[420px]">
-                        <h2 className="text-lg font-semibold text-red-400 mb-4">
-                            Decline Complaint
-                        </h2>
-
-                        <textarea
-                            value={declineReason}
-                            onChange={(e) => setDeclineReason(e.target.value)}
-                            placeholder="Enter reason for declining..."
-                            rows={4}
-                            className="w-full px-4 py-2 bg-[#1B1C4A] border border-white/10 rounded-lg focus:outline-none focus:ring-2 focus:ring-red-500 mb-6"
-                        />
-
-                        <div className="flex justify-end gap-3">
-                            <button
-                                onClick={() => {
-                                    setShowDeclineModal(false);
-                                    setDeclineReason("");
-                                }}
-                                className="px-4 py-2 bg-gray-700 hover:bg-gray-600 rounded-lg"
-                            >
+            {dialog?.type === "decline" && (
+                <Modal
+                    title="Decline Complaint"
+                    onClose={closeDialog}
+                    actions={
+                        <>
+                            <Button variant="secondary" onClick={closeDialog}>
                                 Cancel
-                            </button>
-
-                            <button
-                                onClick={confirmDecline}
-                                className="px-4 py-2 bg-gradient-to-r cursor-pointer from-[#0EA5E9] to-[#6D28D9] rounded-lg"
-                            >
+                            </Button>
+                            <Button variant="danger" onClick={confirmDecline} disabled={!declineReason.trim()}>
                                 Confirm Decline
-                            </button>
-                        </div>
-                    </div>
-                </div>
+                            </Button>
+                        </>
+                    }
+                >
+                    <label htmlFor={`${uid}-reason`} className="sr-only">
+                        Reason for declining
+                    </label>
+                    <textarea
+                        id={`${uid}-reason`}
+                        value={declineReason}
+                        onChange={(e) => setDeclineReason(e.target.value)}
+                        placeholder="Enter reason for declining..."
+                        rows={4}
+                        className="form-control resize-none"
+                    />
+                </Modal>
             )}
 
-            {showResolveConfirm && (
-                <div className="fixed inset-0 bg-black/60 flex items-center justify-center z-50">
-                    <div className="bg-[#0f142e] border border-white/10 rounded-xl p-6 w-96">
-                        <h2 className="text-lg font-semibold mb-3">
-                            Confirm Resolution
-                        </h2>
+            <main className="dashboard-main">
+                <div className="dashboard-container">
+                    <h1 className="page-title">Organization Complaints</h1>
 
-                        <p className="text-gray-400 mb-6">
-                            Are you sure this complaint has been resolved? This action cannot be undone.
-                        </p>
-
-                        <div className="flex justify-end gap-3">
-                            <button
-                                onClick={() => setShowResolveConfirm(false)}
-                                className="px-4 py-2 bg-gray-700 hover:bg-gray-600 rounded-lg"
-                            >
-                                Cancel
-                            </button>
-
-                            <button
-                                onClick={confirmResolve}
-                                className="px-4 py-2 bg-green-600 hover:bg-green-500 rounded-lg cursor-pointer transition-colors"
-                            >
-                                Confirm Resolve
-                            </button>
-                        </div>
-                    </div>
-                </div>
-            )}
-
-            <main className="flex-1 p-6 overflow-y-auto">
-                <div className="max-w-7xl mx-auto">
-                    <h1 className="text-3xl font-bold mb-6">
-                        Organization Complaints
-                    </h1>
-
-                    <div className="bg-[#0f142e] rounded-xl border border-white/10 p-5 mb-6">
+                    <section className="panel panel-body" aria-label="Filters">
                         <div className="flex flex-col md:flex-row md:items-center gap-4">
-                          
+                            <label htmlFor={`${uid}-search`} className="sr-only">
+                                Search by title
+                            </label>
                             <input
-                                type="text"
+                                id={`${uid}-search`}
+                                type="search"
                                 placeholder="Search by title..."
                                 value={searchTerm}
                                 onChange={(e) => {
                                     setSearchTerm(e.target.value);
                                     setPage(1);
                                 }}
-                                className="flex-1 px-4 py-2 bg-[#1B1C4A] border border-white/10 rounded-lg focus:outline-none focus:ring-2 focus:ring-blue-500"
+                                className="form-control flex-1"
                             />
 
+                            <label htmlFor={`${uid}-status`} className="sr-only">
+                                Status
+                            </label>
                             <select
+                                id={`${uid}-status`}
                                 value={statusFilter}
                                 onChange={(e) => {
                                     setStatusFilter(e.target.value);
                                     setPage(1);
                                 }}
-                                className="px-4 py-2 bg-[#1B1C4A] border border-white/10 rounded-lg focus:outline-none"
+                                className="form-control md:w-auto"
                             >
                                 <option value="">All Status</option>
-                                <option value="Posted">Posted</option>
-                                <option value="Noticed">Noticed</option>
-                                <option value="Declined">Declined</option>
-                                <option value="Pending">Pending</option>
-                                <option value="Resolved">Resolved</option>
+                                {STATUSES.map((status) => (
+                                    <option key={status} value={status}>
+                                        {status}
+                                    </option>
+                                ))}
                             </select>
 
-                            <button
-                                onClick={clearFilters}
-                                className="px-4 py-2 bg-gray-700 hover:bg-gray-600 rounded-lg"
-                            >
+                            <Button variant="secondary" onClick={clearFilters}>
                                 Clear
-                            </button>
+                            </Button>
                         </div>
 
-                        <p className="text-gray-400 text-sm mt-4">
+                        <p className="mt-4 text-sm text-secondary">
                             Showing {complaints.length} of {totalItems} total results
                         </p>
-                    </div>
+                    </section>
 
                     {complaints.length > 0 ? (
-                        <div className="bg-[#0f142e] rounded-lg border border-white/10 p-4">
+                        <div className="panel overflow-x-auto">
                             <OrgComplaintTable
                                 complaints={complaints}
-                                onMark={handleMarkClick}
-                                onDecline={handleDeclineClick}
-                                onResolve={handleResolveClick}
+                                onMark={(complaintId, userId) => setDialog({ type: "mark", complaintId, userId })}
+                                onDecline={(complaintId) => setDialog({ type: "decline", complaintId })}
                                 disabled={actionLoading}
-                                
                             />
                         </div>
                     ) : (
                         !loading && (
-                            <div className="text-center py-12 bg-gray-800 rounded-lg border border-gray-700">
-                                <p className="text-gray-400 text-lg">
-                                    No complaints found.
-                                </p>
+                            <div className="panel empty-state">
+                                <p className="text-lg">No complaints found.</p>
                             </div>
                         )
                     )}
 
                     {totalItems > 0 && (
-                        <div className="mt-8 flex flex-col items-center gap-4">
+                        <nav className="flex flex-col items-center gap-4" aria-label="Complaint pages">
                             <div className="flex items-center gap-2">
-                                <button
+                                <Button
+                                    variant="secondary"
+                                    size="sm"
                                     onClick={() => setPage((p) => Math.max(1, p - 1))}
                                     disabled={page === 1 || loading}
-                                    className="flex items-center gap-1 px-4 py-2 bg-gray-800/60 border border-white/5 rounded-lg text-sm font-medium hover:bg-gray-700/80 disabled:opacity-30 disabled:cursor-not-allowed transition-all"
                                 >
                                     Previous
-                                </button>
+                                </Button>
 
                                 <div className="flex items-center gap-1">
                                     {Array.from({ length: totalPages }, (_, i) => i + 1).map((p) => (
                                         <button
                                             key={p}
+                                            type="button"
                                             onClick={() => setPage(p)}
-                                            className={`w-9 h-9 rounded-lg text-sm font-semibold transition-all border ${
-                                                p === page
-                                                    ? "bg-indigo-500/30 border-indigo-500/50 text-white shadow-lg"
-                                                    : "bg-gray-800/40 border-gray-700/50 text-gray-300 hover:bg-indigo-500/20 hover:border-indigo-400/40"
-                                            }`}
+                                            aria-current={p === page ? "page" : undefined}
+                                            className={`pager-page ${p === page ? "pager-page--active" : ""}`}
                                         >
                                             {p}
                                         </button>
                                     ))}
                                 </div>
 
-                                <button
+                                <Button
+                                    variant="secondary"
+                                    size="sm"
                                     onClick={() => setPage((p) => Math.min(totalPages, p + 1))}
                                     disabled={page >= totalPages || loading}
-                                    className="flex items-center gap-1 px-4 py-2 bg-gray-800/60 border border-white/5 rounded-lg text-sm font-medium hover:bg-gray-700/80 disabled:opacity-30 disabled:cursor-not-allowed transition-all"
                                 >
                                     Next
-                                </button>
+                                </Button>
                             </div>
-                            <p className="text-xs text-gray-500">
+                            <p className="meta-text">
                                 Page {page} of {totalPages}
                             </p>
-                        </div>
+                        </nav>
                     )}
-
-               
                 </div>
             </main>
         </div>
