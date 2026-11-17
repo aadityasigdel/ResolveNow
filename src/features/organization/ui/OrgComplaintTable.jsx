@@ -1,140 +1,111 @@
-import React from "react";
 import { useNavigate } from "react-router-dom";
+import Button from "../../../shared/ui/Button";
 
-export default function OrgComplaintTable({
-    complaints = [],
-    onMark,
-    onDecline,
-    onResolve,
-    disabled,
-}) {
-    const validComplaints = Array.isArray(complaints)
-        ? complaints.filter((c) => c && typeof c === "object")
-        : [];
+const COLUMNS = ["ID", "Title", "Category", "Priority", "Status", "Submitted", "Actions"];
+
+const PRIORITY_PILL = {
+    High: "status-pill--danger",
+    Medium: "status-pill--warning",
+};
+
+const STATUS_PILL = {
+    Noticed: "status-pill--info",
+    Declined: "status-pill--danger",
+    Resolved: "status-pill--success",
+};
+
+export default function OrgComplaintTable({ complaints = [], onMark, onDecline, disabled }) {
+    const navigate = useNavigate();
+
+    const validComplaints = Array.isArray(complaints) ? complaints.filter((c) => c && typeof c === "object") : [];
 
     if (validComplaints.length === 0) {
         return (
-            <div className="text-center py-14 bg-gray-800 rounded-lg border border-gray-700">
-                <p className="text-gray-400 text-lg">No complaints found.</p>
+            <div className="empty-state">
+                <p className="text-lg">No complaints found.</p>
             </div>
         );
     }
 
-    const nav = useNavigate();
+    const canAct = (status) => status !== "Noticed" && !["Resolved", "Declined"].includes(status);
 
     return (
-        <div className="overflow-x-auto rounded-lg border border-gray-700 bg-[#1B1C4A]/80">
-            <table className="w-full text-sm">
-                <thead className="bg-gray-800 text-gray-300">
-                    <tr>
-                        <th className="p-6 text-left font-medium">ID</th>
-                        <th className="p-6 text-left font-medium">Title</th>
-                        <th className="p-6 text-left font-medium">Category</th>
-                        <th className="p-6 text-left font-medium">Priority</th>
-                        <th className="p-6 text-left font-medium">Status</th>
-                        <th className="p-6 text-left font-medium">Submitted</th>
-                        <th className="p-6 text-left font-medium">Actions</th>
-                    </tr>
-                </thead>
+        <table className="data-table data-table--interactive">
+            <thead>
+                <tr>
+                    {COLUMNS.map((column) => (
+                        <th key={column} scope="col">
+                            {column}
+                        </th>
+                    ))}
+                </tr>
+            </thead>
 
-                <tbody className="divide-y divide-gray-700">
-                    {validComplaints.map((c, idx) => (
+            <tbody>
+                {validComplaints.map((c, idx) => {
+                    const open = () => navigate(`/org/complaint/${c.complaint_id}`);
+                    const busy = disabled === c.complaint_id;
+
+                    return (
                         <tr
-                            key={
-                                c.complaint_id
-                                    ? `complaint-${c.complaint_id}-${idx}`
-                                    : `complaint-idx-${idx}`
-                            }
-                            onClick={() =>
-                                nav(`/org/complaint/${c.complaint_id}`)
-                            }
-                            className="hover:bg-gray-800 transition"
+                            key={c.complaint_id ? `complaint-${c.complaint_id}-${idx}` : `complaint-idx-${idx}`}
+                            onClick={open}
+                            onKeyDown={(e) => {
+                                if (e.target === e.currentTarget && (e.key === "Enter" || e.key === " ")) {
+                                    e.preventDefault();
+                                    open();
+                                }
+                            }}
+                            tabIndex={0}
                         >
-                            <td className="p-6">{c.complaint_id}</td>
-                            <td className="p-6">{c.title}</td>
-                            <td className="p-6">{c.category || "N/A"}</td>
-                            <td className="p-6">
-                                <span
-                                    className={`px-3 py-1.5 rounded text-xs ${
-                                        c.priority === "High"
-                                            ? "bg-red-600"
-                                            : c.priority === "Medium"
-                                              ? "bg-yellow-600"
-                                              : "bg-green-600"
-                                    }`}
-                                >
+                            <td>{c.complaint_id}</td>
+                            <td>{c.title}</td>
+                            <td>{c.category || "N/A"}</td>
+                            <td>
+                                <span className={`status-pill ${PRIORITY_PILL[c.priority] || "status-pill--success"}`}>
                                     {c.priority || "Normal"}
                                 </span>
                             </td>
-                            <td className="p-6">
-                                <span
-                                    className={`px-3 py-1.5 rounded text-xs ${
-                                        c.status === "Noticed"
-                                            ? "bg-blue-600"
-                                            : c.status === "Declined"
-                                              ? "bg-red-600"
-                                              : "bg-gray-600"
-                                    }`}
-                                >
+                            <td>
+                                <span className={`status-pill ${STATUS_PILL[c.status] || "status-pill--neutral"}`}>
                                     {c.status}
                                 </span>
                             </td>
-                            <td className="p-6">
-                                {new Date(
-                                    c.submission_date,
-                                ).toLocaleDateString()}
-                            </td>
-                            <td className="p-6">
-                                {c.status === "Noticed" ? (
-                                    <div></div>
-                                ) : !["Resolved", "Declined"].includes(
-                                      c.status,
-                                  ) ? (
+                            <td>{new Date(c.submission_date).toLocaleDateString()}</td>
+                            <td>
+                                {canAct(c.status) ? (
                                     <div className="flex gap-2">
-                                        <button
+                                        <Button
+                                            size="sm"
+                                            disabled={busy}
                                             onClick={(e) => {
                                                 e.stopPropagation();
-                                                onMark(
-                                                    c.complaint_id,
-                                                    c.user_id,
-                                                );
+                                                onMark(c.complaint_id, c.user_id);
                                             }}
-                                            disabled={
-                                                disabled === c.complaint_id
-                                            }
-                                            className="px-4 py-2 text-xs rounded-md bg-gradient-to-r from-[#0EA5E9] to-[#6D28D9] hover:opacity-90 cursor-pointer transition-all"
                                         >
-                                            {disabled === c.complaint_id
-                                                ? "Processing..."
-                                                : "MarkAsNoticed"}
-                                        </button>
+                                            {busy ? "Processing..." : "Mark as Noticed"}
+                                        </Button>
 
-                                        <button
+                                        <Button
+                                            size="sm"
+                                            variant="danger"
+                                            disabled={busy}
                                             onClick={(e) => {
                                                 e.stopPropagation();
-                                                onDecline(
-                                                    c.complaint_id,
-                                                    c.user_id,
-                                                );
+                                                onDecline(c.complaint_id, c.user_id);
                                             }}
-                                            disabled={
-                                                disabled === c.complaint_id
-                                            }
-                                            className="px-4 py-2 text-xs rounded-md bg-red-600 hover:bg-red-500 cursor-pointer transition-colors"
                                         >
-                                            {disabled === c.complaint_id
-                                                ? "Processing..."
-                                                : "Decline"}
-                                        </button>
+                                            {busy ? "Processing..." : "Decline"}
+                                        </Button>
                                     </div>
                                 ) : (
-                                    <span className="text-gray-500">-</span>
+                                    <span className="text-muted">-</span>
                                 )}
                             </td>
                         </tr>
-                    ))}
-                </tbody>
-            </table>
-        </div>
+                    );
+                })}
+            </tbody>
+        </table>
     );
 }

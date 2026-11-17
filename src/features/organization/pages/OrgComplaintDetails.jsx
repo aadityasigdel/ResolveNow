@@ -1,117 +1,108 @@
-import { useEffect, useState } from "react";
-import {
-    FiAlertCircle,
-    FiArrowLeft,
-    FiCheckCircle,
-    FiX,
-    FiXCircle,
-} from "react-icons/fi";
+import { useEffect, useId, useState } from "react";
+import { FiAlertCircle, FiArrowLeft, FiCheckCircle, FiX, FiXCircle } from "react-icons/fi";
 import { useSelector } from "react-redux";
 import { useNavigate, useParams } from "react-router-dom";
 import useFetchData from "../../../hooks/FetchData";
 import usePostData from "../../../hooks/PostData";
+import Button from "../../../shared/ui/Button";
+import Modal from "../../../shared/ui/Modal";
 import ComplaintTimeline from "../../complaints/ui/ComplaintTimeline";
 
-const API_URL = import.meta.env.VITE_API_BASE_URL + "";
+const API_URL = import.meta.env.VITE_API_BASE_URL;
+const ACTIONABLE_STATUSES = ["Posted", "Pending", "Reported"];
+const MIN_DECLINE_REASON_LENGTH = 3;
+
+const STATUS_PILL = {
+    Pending: "status-pill--warning",
+    Noticed: "status-pill--info",
+    Declined: "status-pill--danger",
+    Resolved: "status-pill--success",
+};
 
 function StatusBadge({ status }) {
-    const styles = {
-        Pending: "bg-yellow-500/20 text-yellow-300 border-yellow-500/30",
-        Noticed: "bg-cyan-500/20 text-cyan-300 border-cyan-500/30",
-        Declined: "bg-red-500/20 text-red-300 border-red-500/30",
-        Resolved: "bg-green-500/20 text-green-300 border-green-500/30",
-    };
+    return <span className={`status-pill ${STATUS_PILL[status] ?? "status-pill--neutral"}`}>{status}</span>;
+}
+
+function Section({ title, children }) {
     return (
-        <span
-            className={`px-3 py-1 rounded-full text-xs font-semibold border ${styles[status] ?? "bg-gray-500/20 text-gray-300 border-gray-500/30"}`}
-        >
-            {status}
-        </span>
+        <section className="panel panel-body">
+            <h2 className="eyebrow mb-3">{title}</h2>
+            {children}
+        </section>
+    );
+}
+
+function Field({ label, children }) {
+    return (
+        <div>
+            <p className="meta-text mb-1">{label}</p>
+            <p className="font-medium text-primary">{children ?? "—"}</p>
+        </div>
     );
 }
 
 function DeclineModal({ onConfirm, onCancel, loading }) {
     const [reason, setReason] = useState("");
+    const id = useId();
+
     return (
-        <div className="fixed inset-0 bg-black/60 backdrop-blur-sm flex items-center justify-center z-50 p-4">
-            <div className="bg-[#0f142e] border border-white/10 rounded-2xl p-6 w-full max-w-md shadow-2xl">
-                <div className="flex items-center gap-2 mb-4">
-                    <FiXCircle className="text-red-400 text-xl" />
-                    <h2 className="text-lg font-semibold text-red-400">
-                        Decline Complaint
-                    </h2>
-                </div>
-
-                <p className="text-gray-400 text-sm mb-4">
-                    Please provide a reason for declining this complaint. The
-                    user will be notified.
-                </p>
-
-                <textarea
-                    value={reason}
-                    onChange={(e) => setReason(e.target.value)}
-                    placeholder="Enter reason for declining..."
-                    rows={4}
-                    className="w-full px-4 py-3 bg-[#1B1C4A] border border-white/10 rounded-xl
-                        focus:outline-none focus:ring-2 focus:ring-red-500 text-sm resize-none mb-5"
-                />
-
-                <div className="flex justify-end gap-3">
-                    <button
-                        onClick={onCancel}
-                        disabled={loading}
-                        className="px-4 py-2 bg-gray-700 hover:bg-gray-600 rounded-lg text-sm transition-colors disabled:opacity-50"
-                    >
+        <Modal
+            title="Decline Complaint"
+            icon={<FiXCircle className="text-status-danger-text text-xl" aria-hidden="true" />}
+            onClose={onCancel}
+            actions={
+                <>
+                    <Button variant="secondary" onClick={onCancel} disabled={loading}>
                         Cancel
-                    </button>
-                    <button
+                    </Button>
+                    <Button
+                        variant="danger"
                         onClick={() => onConfirm(reason)}
-                        disabled={loading || reason.trim().length < 3}
-                        className="px-4 py-2  bg-gradient-to-r cursor-pointer from-[#0EA5E9] to-[#6D28D9]
-                            rounded-lg text-sm transition-all disabled:opacity-40 disabled:cursor-not-allowed"
+                        isLoading={loading}
+                        disabled={reason.trim().length < MIN_DECLINE_REASON_LENGTH}
                     >
                         {loading ? "Declining…" : "Confirm Decline"}
-                    </button>
-                </div>
-            </div>
-        </div>
+                    </Button>
+                </>
+            }
+        >
+            <p className="modal-text mb-4">
+                Please provide a reason for declining this complaint. The user will be notified.
+            </p>
+            <label htmlFor={id} className="sr-only">
+                Reason for declining
+            </label>
+            <textarea
+                id={id}
+                value={reason}
+                onChange={(e) => setReason(e.target.value)}
+                placeholder="Enter reason for declining..."
+                rows={4}
+                className="form-control resize-none"
+            />
+        </Modal>
     );
 }
 
-function ConfirmModal({
-    message,
-    onConfirm,
-    onCancel,
-    loading,
-    confirmColor = "from-[#0EA5E9] to-[#6D28D9]",
-}) {
+function ConfirmModal({ message, onConfirm, onCancel, loading }) {
     return (
-        <div className="fixed inset-0 bg-black/60 backdrop-blur-sm flex items-center justify-center z-50 p-4">
-            <div className="bg-[#0f142e] border border-white/10 rounded-2xl p-6 w-full max-w-sm shadow-2xl">
-                <div className="flex items-center gap-2 mb-3">
-                    <FiAlertCircle className="text-yellow-400 text-xl" />
-                    <h2 className="text-lg font-semibold">Confirm Action</h2>
-                </div>
-                <p className="text-gray-400 text-sm mb-6">{message}</p>
-                <div className="flex justify-end gap-3">
-                    <button
-                        onClick={onCancel}
-                        disabled={loading}
-                        className="px-4 py-2 bg-gray-700 hover:bg-gray-600 rounded-lg text-sm transition-colors disabled:opacity-50"
-                    >
+        <Modal
+            title="Confirm Action"
+            icon={<FiAlertCircle className="text-status-warning-text text-xl" aria-hidden="true" />}
+            onClose={onCancel}
+            actions={
+                <>
+                    <Button variant="secondary" onClick={onCancel} disabled={loading}>
                         Cancel
-                    </button>
-                    <button
-                        onClick={onConfirm}
-                        disabled={loading}
-                        className={`px-4 py-2 bg-gradient-to-r ${confirmColor} hover:opacity-90
-                            rounded-lg text-sm transition-all disabled:opacity-40`}
-                    >
+                    </Button>
+                    <Button onClick={onConfirm} isLoading={loading}>
                         {loading ? "Processing…" : "Confirm"}
-                    </button>
-                </div>
-            </div>
-        </div>
+                    </Button>
+                </>
+            }
+        >
+            <p className="modal-text">{message}</p>
+        </Modal>
     );
 }
 
@@ -137,77 +128,48 @@ export default function OrgComplaintDetails() {
 
     const complaint = result?.complaint;
     const status = localStatus ?? complaint?.status;
+    const canMarkOrDecline = ACTIONABLE_STATUSES.includes(status);
 
-    const handleMarkConfirm = async () => {
+    const performAction = async ({ url, body, nextStatus, successMessage, failureMessage, close }) => {
         try {
-            const response = await postData(
-                `${API_URL}/org/report/mark`,
-                {
-                    reportId: Number(complaintId),
-                    userId: complaint?.user_id ?? user?.user_id,
-                },
-                token,
-            );
+            const response = await postData(url, body, token);
 
             if (!response?.success) {
-                setActionFeedback({
-                    type: "error",
-                    msg: "Failed to mark complaint. Please try again.",
-                });
+                setActionFeedback({ type: "error", msg: failureMessage });
                 return;
             }
 
-            setLocalStatus("Noticed");
-            setActionFeedback({
-                type: "success",
-                msg: "Complaint marked as Noticed.",
-            });
+            setLocalStatus(nextStatus);
+            setActionFeedback({ type: "success", msg: successMessage });
         } catch {
-            setActionFeedback({
-                type: "error",
-                msg: "Failed to mark complaint. Please try again.",
-            });
+            setActionFeedback({ type: "error", msg: failureMessage });
         } finally {
-            setShowMarkConfirm(false);
+            close(false);
         }
     };
 
-    const handleDeclineConfirm = async (reason) => {
-        try {
-            const response = await postData(
-                `${API_URL}/org/report/decline`,
-                { reportId: Number(complaintId), reason },
-                token,
-            );
+    const handleMarkConfirm = () =>
+        performAction({
+            url: `${API_URL}/org/report/mark`,
+            body: { reportId: Number(complaintId), userId: complaint?.user_id ?? user?.user_id },
+            nextStatus: "Noticed",
+            successMessage: "Complaint marked as Noticed.",
+            failureMessage: "Failed to mark complaint. Please try again.",
+            close: setShowMarkConfirm,
+        });
 
-            if (!response?.success) {
-                setActionFeedback({
-                    type: "error",
-                    msg: "Failed to decline complaint. Please try again.",
-                });
-                return;
-            }
-
-            setLocalStatus("Declined");
-            setActionFeedback({
-                type: "success",
-                msg: "Complaint has been declined.",
-            });
-        } catch {
-            setActionFeedback({
-                type: "error",
-                msg: "Failed to decline complaint. Please try again.",
-            });
-        } finally {
-            setShowDeclineModal(false);
-        }
-    };
-
-    const canMarkOrDecline =
-        status === "Posted" || status === "Pending" || status === "Reported";
+    const handleDeclineConfirm = (reason) =>
+        performAction({
+            url: `${API_URL}/org/report/decline`,
+            body: { reportId: Number(complaintId), reason },
+            nextStatus: "Declined",
+            successMessage: "Complaint has been declined.",
+            failureMessage: "Failed to decline complaint. Please try again.",
+            close: setShowDeclineModal,
+        });
 
     return (
-        <div className="min-h-screen bg-gradient-to-b from-[#0B1026] via-[#0f142e] to-[#070a1a] text-white">
+        <div data-theme="dark" className="app-shell">
             {showMarkConfirm && (
                 <ConfirmModal
                     message="Are you sure you want to mark this complaint as Noticed? The user will be notified."
@@ -217,220 +179,149 @@ export default function OrgComplaintDetails() {
                 />
             )}
 
+            {showDeclineModal && (
+                <DeclineModal
+                    onConfirm={handleDeclineConfirm}
+                    onCancel={() => setShowDeclineModal(false)}
+                    loading={actionLoading}
+                />
+            )}
+
             <div className="max-w-3xl mx-auto p-6">
                 <button
+                    type="button"
                     onClick={() => navigate(-1)}
-                    className="flex items-center gap-2 text-gray-400 hover:text-white mb-6 transition-colors group"
+                    className="group mb-6 flex items-center gap-2 text-secondary hover:text-primary transition-colors duration-150 cursor-pointer"
                 >
-                    <FiArrowLeft className="group-hover:-translate-x-1 transition-transform" />
+                    <FiArrowLeft
+                        className="group-hover:-translate-x-1 motion-safe:transition-transform"
+                        aria-hidden="true"
+                    />
                     Back to Complaints
                 </button>
 
                 {loading && (
-                    <div className="flex items-center justify-center py-24">
-                        <div className="w-8 h-8 border-2 border-indigo-400 border-t-transparent rounded-full animate-spin" />
+                    <div className="flex items-center justify-center py-24" role="status">
+                        <div className="spinner" />
+                        <span className="sr-only">Loading complaint</span>
                     </div>
                 )}
+
                 {responseError && (
-                    <div className="bg-red-500/10 border border-red-500/30 rounded-xl p-4 text-red-400 text-center">
+                    <div className="alert-danger text-center" role="alert">
                         {responseError}
                     </div>
                 )}
 
                 {actionFeedback && (
                     <div
-                        className={`flex items-center gap-3 p-4 rounded-xl border mb-6
-                        ${
+                        role={actionFeedback.type === "error" ? "alert" : "status"}
+                        className={`mb-6 flex items-center gap-3 rounded-xl border p-4 ${
                             actionFeedback.type === "success"
-                                ? "bg-green-500/10 border-green-500/30 text-green-400"
-                                : "bg-red-500/10 border-red-500/30 text-red-400"
+                                ? "bg-status-success text-status-success-text border-status-success-border"
+                                : "bg-status-danger text-status-danger-text border-status-danger-border"
                         }`}
                     >
                         {actionFeedback.type === "success" ? (
-                            <FiCheckCircle className="shrink-0" />
+                            <FiCheckCircle className="shrink-0" aria-hidden="true" />
                         ) : (
-                            <FiAlertCircle className="shrink-0" />
+                            <FiAlertCircle className="shrink-0" aria-hidden="true" />
                         )}
                         <p className="text-sm">{actionFeedback.msg}</p>
                         <button
+                            type="button"
                             onClick={() => setActionFeedback(null)}
-                            className="ml-auto text-xs opacity-60 hover:opacity-100"
+                            className="ml-auto opacity-70 hover:opacity-100 cursor-pointer"
+                            aria-label="Dismiss message"
                         >
-                            <FiX />
+                            <FiX aria-hidden="true" />
                         </button>
                     </div>
                 )}
 
-                {showDeclineModal && (
-                    <DeclineModal
-                        onConfirm={handleDeclineConfirm}
-                        onCancel={() => setShowDeclineModal(false)}
-                        loading={actionLoading}
-                    />
-                )}
-
                 {complaint && (
                     <div className="space-y-6">
-                        <div className="bg-[#1B1C4A]/60 rounded-2xl border border-white/10 p-6">
+                        <section className="panel panel-body">
                             <div className="flex flex-wrap items-start justify-between gap-4">
                                 <div>
-                                    <h1 className="text-2xl font-bold mb-2">
+                                    <h1 className="font-display text-2xl font-bold text-primary mb-2">
                                         {complaint.title}
                                     </h1>
-                                    <div className="flex flex-wrap items-center gap-3 text-sm text-gray-400">
+                                    <div className="flex flex-wrap items-center gap-3 text-sm text-secondary">
                                         <StatusBadge status={status} />
-                                        <span>
-                                            ID: #{complaint.complaint_id}
-                                        </span>
+                                        <span>ID: #{complaint.complaint_id}</span>
                                         {complaint.priority && (
-                                            <span className="capitalize">
-                                                Priority: {complaint.priority}
-                                            </span>
+                                            <span className="capitalize">Priority: {complaint.priority}</span>
                                         )}
-                                        {complaint.category && (
-                                            <span>
-                                                Category: {complaint.category}
-                                            </span>
-                                        )}
+                                        {complaint.category && <span>Category: {complaint.category}</span>}
                                     </div>
                                 </div>
 
-                                {canMarkOrDecline && (
+                                {canMarkOrDecline ? (
                                     <div className="flex gap-3 shrink-0">
-                                        <button
-                                            onClick={() =>
-                                                setShowMarkConfirm(true)
-                                            }
+                                        <Button onClick={() => setShowMarkConfirm(true)} disabled={actionLoading}>
+                                            <FiCheckCircle className="mr-2" aria-hidden="true" /> Mark as Noticed
+                                        </Button>
+                                        <Button
+                                            variant="danger"
+                                            onClick={() => setShowDeclineModal(true)}
                                             disabled={actionLoading}
-                                            className="flex items-center gap-2 px-4 py-2 rounded-xl text-sm font-medium
-                                                 bg-gradient-to-r cursor-pointer from-[#0EA5E9] to-[#6D28D9] 
-                                              transition-all disabled:opacity-40 disabled:cursor-not-allowed "
                                         >
-                                            <FiCheckCircle /> Mark as Noticed
-                                        </button>
-                                        <button
-                                            onClick={() =>
-                                                setShowDeclineModal(true)
-                                            }
-                                            disabled={actionLoading}
-                                            className="flex items-center gap-2 px-4 py-2 rounded-xl text-sm font-medium
-                                                bg-red-500 border border-red-400 text-red-300
-                                                hover:bg-red-600 transition-all disabled:opacity-40 disabled:cursor-not-allowed cursor-pointer"
-                                        >
-                                            <FiXCircle /> Decline
-                                        </button>
+                                            <FiXCircle className="mr-2" aria-hidden="true" /> Decline
+                                        </Button>
                                     </div>
-                                )}
-
-                                {!canMarkOrDecline && (
-                                    <span className="text-xs text-gray-500 italic self-end bg-gray-800/40 px-3 py-1 rounded-full border border-white/5">
+                                ) : (
+                                    <span className="status-pill status-pill--neutral self-end italic">
                                         No actions available for this status
                                     </span>
                                 )}
                             </div>
-                        </div>
+                        </section>
 
-                        <ComplaintTimeline
-                            complaint={complaint}
-                            statusOverride={status}
-                        />
+                        <ComplaintTimeline complaint={complaint} statusOverride={status} />
 
-                        <div className="bg-[#1B1C4A]/60 rounded-2xl border border-white/10 p-6">
-                            <h2 className="text-sm font-semibold text-gray-400 uppercase tracking-wide mb-3">
-                                Description
-                            </h2>
-                            <p className="text-gray-200 leading-relaxed whitespace-pre-wrap">
-                                {complaint.description}
-                            </p>
-                        </div>
+                        <Section title="Description">
+                            <p className="text-primary leading-relaxed whitespace-pre-wrap">{complaint.description}</p>
+                        </Section>
 
                         {complaint.img_proof_base64 && (
-                            <div className="bg-[#1B1C4A]/60 rounded-2xl border border-white/10 p-6">
-                                <h2 className="text-sm font-semibold text-gray-400 uppercase tracking-wide mb-4">
-                                    Image Evidence
-                                </h2>
+                            <Section title="Image Evidence">
                                 <div className="flex justify-center">
                                     <img
                                         src={`data:image/jpeg;base64,${complaint.img_proof_base64}`}
-                                        alt="Complaint Evidence"
-                                        className="max-w-full max-h-96 rounded-lg object-cover border border-white/10"
+                                        alt="Complaint evidence"
+                                        className="max-w-full max-h-96 rounded-lg object-cover border border-border"
                                     />
                                 </div>
-                            </div>
+                            </Section>
                         )}
 
                         {complaint.address && (
-                            <div className="bg-[#1B1C4A]/60 rounded-2xl border border-white/10 p-6">
-                                <h2 className="text-sm font-semibold text-gray-400 uppercase tracking-wide mb-3">
-                                    Location
-                                </h2>
-                                <p className="text-gray-200">
-                                    {complaint.address}
-                                </p>
-                            </div>
+                            <Section title="Location">
+                                <p className="text-primary">{complaint.address}</p>
+                            </Section>
                         )}
 
-                        <div className="bg-[#1B1C4A]/60 rounded-2xl border border-white/10 p-6">
-                            <h2 className="text-sm font-semibold text-gray-400 uppercase tracking-wide mb-4">
-                                Reported By
-                            </h2>
+                        <Section title="Reported By">
                             <div className="grid grid-cols-1 sm:grid-cols-3 gap-4 text-sm">
-                                <div>
-                                    <p className="text-gray-500 mb-1">Name</p>
-                                    <p className="text-white font-medium">
-                                        {complaint.user_name ?? "—"}
-                                    </p>
-                                </div>
-                                <div>
-                                    <p className="text-gray-500 mb-1">Email</p>
-                                    <p className="text-white font-medium">
-                                        {complaint.user_email ?? "—"}
-                                    </p>
-                                </div>
-                                <div>
-                                    <p className="text-gray-500 mb-1">
-                                        Contact
-                                    </p>
-                                    <p className="text-white font-medium">
-                                        {complaint.contact_number ?? "—"}
-                                    </p>
-                                </div>
+                                <Field label="Name">{complaint.user_name}</Field>
+                                <Field label="Email">{complaint.user_email}</Field>
+                                <Field label="Contact">{complaint.contact_number}</Field>
                             </div>
-                        </div>
+                        </Section>
 
                         {(complaint.org_type || complaint.org_description) && (
-                            <div className="bg-[#1B1C4A]/60 rounded-2xl border border-white/10 p-6">
-                                <h2 className="text-sm font-semibold text-gray-400 uppercase tracking-wide mb-4">
-                                    Organisation
-                                </h2>
+                            <Section title="Organisation">
                                 <div className="grid grid-cols-1 sm:grid-cols-2 gap-4 text-sm">
-                                    <div>
-                                        <p className="text-gray-500 mb-1">
-                                            Type
-                                        </p>
-                                        <p className="text-white font-medium">
-                                            {complaint.org_type ?? "—"}
-                                        </p>
-                                    </div>
-                                    <div>
-                                        <p className="text-gray-500 mb-1">
-                                            Description
-                                        </p>
-                                        <p className="text-white font-medium">
-                                            {complaint.org_description ?? "—"}
-                                        </p>
-                                    </div>
+                                    <Field label="Type">{complaint.org_type}</Field>
+                                    <Field label="Description">{complaint.org_description}</Field>
                                 </div>
-                            </div>
+                            </Section>
                         )}
 
-                        <p className="text-xs text-gray-500 text-right">
+                        <p className="meta-text text-right">
                             Submitted:{" "}
-                            {complaint.submission_date
-                                ? new Date(
-                                      complaint.submission_date,
-                                  ).toLocaleString()
-                                : "—"}
+                            {complaint.submission_date ? new Date(complaint.submission_date).toLocaleString() : "—"}
                         </p>
                     </div>
                 )}
