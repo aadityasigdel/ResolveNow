@@ -7,6 +7,7 @@ import Navbar from "../../landing/ui/Landing/Navbar";
 import PasswordStrengthMeter from "../ui/Resetpassword/PasswordStrengthMeter";
 import PasswordInput from "../ui/Resetpassword/ResetpasswordInput";
 import { usePasswordStrength } from "../ui/Resetpassword/UsePasswordStrength";
+import Button from "../../../shared/ui/Button";
 
 const ResetPasswordPage = () => {
     const [params] = useSearchParams();
@@ -81,37 +82,37 @@ const ResetPasswordPage = () => {
 
     if (!token)
         return (
-            <div className="min-h-screen bg-gradient-to-br from-[#0F172A] via-[#1E1B4B] to-[#0F172A]">
+            <div className="min-h-screen bg-paper">
                 <Navbar />
                 <div className="container mx-auto px-4 py-16">
-                    <div className="max-w-md mx-auto bg-red-500/10 border border-red-500/20 rounded-lg p-6 text-center">
-                        <p className="text-red-400">Invalid reset link</p>
+                    <div className="max-w-md mx-auto bg-status-danger border border-status-danger-border rounded-lg p-6 text-center">
+                        <p className="font-ui text-status-danger-text">Invalid reset link</p>
                     </div>
                 </div>
             </div>
         );
 
     return (
-        <div className="min-h-screen bg-gradient-to-br from-[#0F172A] via-[#1E1B4B] to-[#0F172A]">
+        <div className="min-h-screen bg-paper">
             <Navbar />
-            <div className="container mx-auto px-4 py-16">
-                <div className="flex flex-col lg:flex-row max-w-6xl mx-auto rounded-2xl overflow-hidden shadow-2xl">
-                   
-                    <div className="lg:w-1/2 bg-gradient-to-br from-[#1E1B4B] to-[#4F33B3] p-10 flex flex-col items-center justify-center gap-6">
+            <div className="container mx-auto px-4 py-6 sm:py-8 md:py-16">
+                <div className="flex flex-col lg:flex-row max-w-6xl mx-auto rounded-2xl overflow-hidden shadow-xl border border-line">
+
+                    <div className="lg:w-1/2 bg-ink p-6 sm:p-8 md:p-10 flex flex-col items-center justify-center gap-6">
                         <img
                             src={ResetImg}
                             alt="Reset Password"
                             className="w-full max-w-[380px] rounded-xl"
                         />
-                        <h1 className="text-4xl font-bold text-white">
+                        <h1 className="font-display text-4xl font-semibold text-paper">
                             Reset Password
                         </h1>
-                        <p className="text-blue-300 text-xl">
+                        <p className="font-ui text-rust text-xl">
                             Choose a new password
                         </p>
                     </div>
 
-                    <div className="lg:w-1/2 bg-gradient-to-br from-[#1E1B4B] to-[#4F33B3] p-10">
+                    <div className="lg:w-1/2 bg-surface p-6 sm:p-8 md:p-10">
                         <form
                             onSubmit={handleSubmit}
                             className="space-y-6 max-w-md mx-auto"
@@ -137,14 +138,15 @@ const ResetPasswordPage = () => {
                                 toggle={() => toggleShowPassword("confirm")}
                                 onChange={handleChange}
                             />
-                            <button
+                            <Button
                                 type="submit"
+                                variant="primary"
+                                fullWidth
                                 disabled={loading}
-                                className="w-full bg-blue-600 hover:bg-blue-700 disabled:bg-blue-800 disabled:cursor-not-allowed text-white py-3 rounded-lg font-semibold transition-colors"
                             >
                                 {loading ? "Resetting..." : "Reset Password"}
-                            </button>
-            
+                            </Button>
+
                         </form>
                     </div>
                 </div>
