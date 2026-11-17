@@ -1,10 +1,12 @@
 import { useEffect, useState } from "react";
 import { useSelector } from "react-redux";
 import { useNavigate } from "react-router-dom";
+import { toast } from "react-hot-toast";
 import SIDEBAR_MENU from "../../../constants/OrganizationMenu";
 import Sidebar from "../../../shared/ui/Sidebar";
+import Button from "../../../shared/ui/Button";
 import useFetchData from "../../../hooks/FetchData";
-import { toast } from "react-hot-toast";
+import { resolveAvatar } from "../../../utils/avatar";
 
 export default function OrgProfile() {
     const token = useSelector((state) => state.auth.token);
@@ -12,7 +14,6 @@ export default function OrgProfile() {
     const navigate = useNavigate();
 
     const [activeMenu, setActiveMenu] = useState("Settings");
-
     const { fetchData, result, loading, responseError } = useFetchData();
 
     useEffect(() => {
@@ -22,15 +23,13 @@ export default function OrgProfile() {
     }, [token, userId]);
 
     useEffect(() => {
-        if (responseError) {
-            toast.error(responseError);
-        }
+        if (responseError) toast.error(responseError);
     }, [responseError]);
 
     const user = result?.user || result?.data;
 
     return (
-        <div className="min-h-screen bg-gradient-to-b from-[#0B1026] via-[#0f142e] to-[#070a1a] text-white flex">
+        <div data-theme="dark" className="dashboard-shell">
             <Sidebar
                 menuItems={SIDEBAR_MENU}
                 activeMenu={activeMenu}
@@ -38,119 +37,75 @@ export default function OrgProfile() {
                 headerText="Organization"
             />
 
-            <main className="flex-1 p-10 overflow-y-auto">
-                <div className="max-w-7xl mx-auto w-full space-y-10">
-                    
-                    <div>
-                        <h1 className="text-4xl font-bold bg-gradient-to-r from-white to-gray-400 bg-clip-text text-transparent">
-                            Organization Profile
-                        </h1>
-                        <p className="text-gray-400 mt-2">
-                            View and manage your organization details.
-                        </p>
-                    </div>
+            <main className="dashboard-main">
+                <div className="dashboard-container">
+                    <header>
+                        <h1 className="page-title">Organization Profile</h1>
+                        <p className="page-subtitle">View and manage your organization details.</p>
+                    </header>
 
                     {loading && (
-                        <div className="flex justify-center py-20">
-                            <div className="animate-spin h-10 w-10 border-b-2 border-blue-500 rounded-full"></div>
+                        <div className="flex justify-center py-20" role="status">
+                            <div className="spinner" />
+                            <span className="sr-only">Loading profile</span>
                         </div>
                     )}
 
-
                     {user && (
                         <>
-              
-                            <div className="bg-gradient-to-br from-[#1B1C4A]/60 to-[#14163a]/60 backdrop-blur-xl rounded-2xl border border-white/10 p-8 shadow-xl shadow-black/30">
+                            <section className="panel panel-body--lg">
                                 <div className="flex flex-col md:flex-row gap-8 items-center md:items-start">
-                                 
                                     <img
-                                        src={
-                                            user.avatar
-                                                ? (user.avatar.startsWith('data:') ? user.avatar : `data:image/png;base64,${user.avatar}`)
-                                                : "/default-avatar.png"
-                                        }
-                                        alt="Avatar"
-                                        className="w-28 h-28 rounded-full object-cover border-4 border-blue-500/40"
+                                        src={resolveAvatar(user.avatar)}
+                                        alt={`${user.name}'s avatar`}
+                                        className="avatar-lg"
                                     />
 
                                     <div className="flex-1 text-center md:text-left">
-                                        <h2 className="text-2xl font-semibold">
+                                        <h2 className="font-display text-2xl font-semibold text-primary">
                                             {user.name}
                                         </h2>
-                                        <p className="text-gray-400">
-                                            {user.email}
-                                        </p>
+                                        <p className="text-secondary">{user.email}</p>
 
                                         {user.org_type && (
-                                            <div className="mt-3 inline-block bg-blue-600/20 text-blue-400 px-4 py-1 rounded-full text-xs border border-blue-500/30">
-                                                {user.org_type}
-                                            </div>
+                                            <span className="status-pill status-pill--info mt-3">{user.org_type}</span>
                                         )}
 
-                                        <div className="mt-4 flex flex-wrap gap-4 justify-center md:justify-start text-sm">
-                                            <div className="bg-white/5 px-4 py-2 rounded-lg border border-white/10">
-                                                Contact:{" "}
-                                                {user.contact_number ||
-                                                    "Not set"}
-                                            </div>
-                                            <div className="bg-white/5 px-4 py-2 rounded-lg border border-white/10">
-                                                Address:{" "}
-                                                {user.address || "Not set"}
-                                            </div>
+                                        <div className="mt-4 flex flex-wrap gap-4 justify-center md:justify-start">
+                                            <div className="inset-box">Contact: {user.contact_number || "Not set"}</div>
+                                            <div className="inset-box">Address: {user.address || "Not set"}</div>
                                         </div>
                                     </div>
 
-                                    <button
-                                        onClick={() => navigate("/EditUser")}
-                                        className="px-6 py-3 bg-gradient-to-r from-[#0EA5E9] to-[#6D28D9] rounded-xl font-medium hover:scale-105 transition"
-                                    >
-                                        Edit Profile
-                                    </button>
+                                    <Button onClick={() => navigate("/EditUser")}>Edit Profile</Button>
                                 </div>
-                            </div>
+                            </section>
 
                             <div className="grid grid-cols-1 lg:grid-cols-3 gap-8">
-                              
-                                <div className="lg:col-span-2 bg-[#1B1C4A]/40 backdrop-blur-md rounded-2xl border border-white/10 p-6">
-                                    <h3 className="text-lg font-semibold mb-4">
-                                        Organization Description
-                                    </h3>
-                                    <p className="text-gray-300 leading-relaxed">
-                                        {user.org_description ||
-                                            "No organization description provided."}
+                                <section className="panel panel-body lg:col-span-2">
+                                    <h3 className="section-title">Organization Description</h3>
+                                    <p className="text-secondary leading-relaxed">
+                                        {user.org_description || "No organization description provided."}
                                     </p>
-                                </div>
+                                </section>
 
-          
-                                <div className="bg-[#1B1C4A]/40 backdrop-blur-md rounded-2xl border border-white/10 p-6">
-                                    <h3 className="text-lg font-semibold mb-4">
-                                        Account Information
-                                    </h3>
-
-                                    <div className="space-y-4 text-sm">
-                                        <div className="flex justify-between">
-                                            <span className="text-gray-400">
-                                                Role
-                                            </span>
-                                            <span className="capitalize">
-                                                {user.role}
-                                            </span>
+                                <section className="panel panel-body">
+                                    <h3 className="section-title">Account Information</h3>
+                                    <dl className="space-y-4">
+                                        <div className="kv-row">
+                                            <dt className="kv-label">Role</dt>
+                                            <dd className="capitalize">{user.role}</dd>
                                         </div>
-
-                                        <div className="flex justify-between">
-                                            <span className="text-gray-400">
-                                                Member Since
-                                            </span>
-                                            <span>
+                                        <div className="kv-row">
+                                            <dt className="kv-label">Member Since</dt>
+                                            <dd>
                                                 {user.created_at
-                                                    ? new Date(
-                                                        user.created_at,
-                                                    ).toLocaleDateString()
+                                                    ? new Date(user.created_at).toLocaleDateString()
                                                     : "N/A"}
-                                            </span>
+                                            </dd>
                                         </div>
-                                    </div>
-                                </div>
+                                    </dl>
+                                </section>
                             </div>
                         </>
                     )}
