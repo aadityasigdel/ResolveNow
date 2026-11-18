@@ -1,8 +1,10 @@
 import { useState, useEffect } from "react";
 import { toast } from "react-hot-toast";
-import { FaArrowLeft } from "react-icons/fa";
+import { FaArrowLeft, FaEnvelope } from "react-icons/fa";
 import { Link } from "react-router-dom";
 import usePostData from "../../../../hooks/PostData.js";
+import InputField from "../../../../shared/ui/InputField";
+import Button from "../../../../shared/ui/Button";
 
 const ForgotPasswordForm = () => {
     const [email, setEmail] = useState("");
@@ -45,15 +47,15 @@ const ForgotPasswordForm = () => {
 
     if (isSubmitted) {
         return (
-            <div className="w-full max-w-md text-white text-center">
-                <h3 className="text-2xl font-bold mb-4">Check Your Email</h3>
-                <p className="mb-6 text-gray-300">
+            <div className="w-full max-w-md font-ui text-ink text-center">
+                <h3 className="font-display text-2xl font-semibold mb-4">Check Your Email</h3>
+                <p className="mb-6 text-ink-soft">
                     We've sent a password reset link to <br />
-                    <span className="font-semibold text-blue-300">{email}</span>
+                    <span className="font-semibold text-rust">{email}</span>
                 </p>
                 <Link
                     to="/login"
-                    className="inline-flex items-center gap-2 text-blue-300 hover:text-blue-200 transition-colors"
+                    className="inline-flex items-center gap-2 text-rust hover:text-rust-hover transition-colors"
                 >
                     <FaArrowLeft size={14} />
                     Back to Login
@@ -64,41 +66,29 @@ const ForgotPasswordForm = () => {
 
     return (
         <form onSubmit={handleSubmit} className="w-full max-w-md space-y-6">
-            <div>
-                <label className="block text-white text-sm font-medium mb-2">
-                    Email Address
-                </label>
-                <input
-                    type="email"
-                    value={email}
-                    onChange={(e) => setEmail(e.target.value)}
-                    required
-                    className="w-full px-4 py-3 rounded-lg bg-white/10 border border-white/20 text-white placeholder-gray-400 focus:outline-none focus:border-blue-500"
-                    placeholder="Enter your email"
-                />
-            </div>
+            <InputField
+                label="Email Address"
+                type="email"
+                icon={<FaEnvelope />}
+                value={email}
+                onChange={(e) => setEmail(e.target.value)}
+                required
+                placeholder="Enter your email"
+            />
 
-            
-
-            <button
+            <Button
                 type="submit"
+                variant="primary"
+                fullWidth
                 disabled={isLoading}
-                className="w-full bg-gradient-to-r cursor-pointer from-[#0EA5E9] to-[#6D28D9] hover:bg-blue-700 disabled:bg-blue-800 text-white font-semibold py-3 rounded-lg flex items-center justify-center gap-2"
             >
-                {isLoading ? (
-                    <>
-                        <div className="animate-spin rounded-full h-5 w-5 border-b-2 border-white"></div>
-                        Sending...
-                    </>
-                ) : (
-                    "Send Reset Link"
-                )}
-            </button>
+                {isLoading ? "Sending..." : "Send Reset Link"}
+            </Button>
 
             <div className="text-center">
                 <Link
                     to="/login"
-                    className="inline-flex items-center gap-2 text-blue-300 hover:text-blue-200 text-sm"
+                    className="inline-flex items-center gap-2 font-ui text-rust hover:text-rust-hover text-sm"
                 >
                     <FaArrowLeft size={12} />
                     Back to Login
