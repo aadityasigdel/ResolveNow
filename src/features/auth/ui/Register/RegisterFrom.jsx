@@ -3,6 +3,7 @@ import { FaEnvelope, FaEye, FaLock, FaUser } from "react-icons/fa";
 import { useNavigate } from "react-router-dom";
 import usePostData from "../../../../hooks/PostData.js";
 import InputField from "../../../../shared/ui/InputField";
+import Button from "../../../../shared/ui/Button";
 import { toast } from "react-hot-toast";
 
 export default function RegisterForm() {
@@ -70,11 +71,11 @@ export default function RegisterForm() {
     }, [responseError]);
 
     return (
-        <div className="p-10 bg-gradient-to-br from-[#1E1B4B] to-[#4F33B3]">
-            <h2 className="text-3xl font-bold text-blue-400 mb-1">Sign Up</h2>
-            <div className="w-16 h-1 bg-cyan-400 mb-4"></div>
+        <div className="p-6 sm:p-8 md:p-10 bg-surface">
+            <h2 className="font-display text-3xl font-semibold text-ink mb-1">Sign Up</h2>
+            <div className="w-16 h-1 bg-rust mb-4 rounded-full"></div>
 
-            <p className="text-gray-300 mb-8">
+            <p className="font-ui text-ink-soft mb-8">
                 Enter Your Correct credentials to access
             </p>
 
@@ -105,7 +106,7 @@ export default function RegisterForm() {
 
                     <span
                         onClick={() => setShowPassword(!showPassword)}
-                        className="absolute right-3 top-[38px] cursor-pointer text-gray-400 hover:text-white"
+                        className="absolute right-3 top-[38px] cursor-pointer font-ui text-sm text-ink-soft hover:text-rust"
                     >
                         {showPassword ? "Hide" : "Show"}
                     </span>
@@ -124,27 +125,29 @@ export default function RegisterForm() {
                         onClick={() =>
                             setShowConfirmPassword(!showConfirmPassword)
                         }
-                        className="absolute right-3 top-[38px] cursor-pointer text-gray-400 hover:text-white"
+                        className="absolute right-3 top-[38px] cursor-pointer font-ui text-sm text-ink-soft hover:text-rust"
                     >
                         {showConfirmPassword ? "Hide" : "Show"}
                     </span>
                 </div>
             </div>
 
-            <button
+            <Button
                 onClick={handleSubmit}
+                variant="primary"
+                fullWidth
                 disabled={loading}
-                className="mt-8 w-full py-3 rounded-xl bg-gradient-to-r from-purple-600 to-blue-500 text-white font-semibold"
+                className="mt-8"
             >
                 {loading ? "Registering..." : "Sign Up"}
-            </button>
+            </Button>
 
 
-            <p className="mt-6 text-center text-gray-300 text-sm">
+            <p className="mt-6 text-center font-ui text-ink-soft text-sm">
                 Already have an account?{" "}
                 <a
                     href="/login"
-                    className="text-blue-400 cursor-pointer hover:underline"
+                    className="text-rust hover:text-rust-hover font-medium cursor-pointer"
                 >
                     Sign In
                 </a>
