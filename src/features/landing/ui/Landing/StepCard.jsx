@@ -1,13 +1,15 @@
-import React from "react";
-
 const StepCard = ({ number, title, text }) => {
     return (
-        <div className="relative  bg-[#1E1B4B]  p-6 rounded-xl border border-gray-700 hover:border-yellow-500/50 transition-all duration-300 hover:shadow-lg hover:shadow-yellow-500/10">
-            <div className="absolute -top-3 -left-3 w-10 h-10 rounded-full bg-gradient-to-r from-yellow-500 to-orange-500 flex items-center justify-center font-bold text-white shadow-md">
+        <div className="bg-surface p-7 rounded-2xl border border-line hover:border-ink/30 transition-all duration-150 hover:-translate-y-0.5">
+            <div className="inline-flex items-center justify-center w-9 h-9 rounded-full bg-moss font-ui text-sm font-semibold text-paper tabular-nums mb-5">
                 {number}
             </div>
-            <h3 className="font-bold text-lg mb-3 mt-2 text-white">{title}</h3>
-            <p className="text-gray-300 text-sm leading-relaxed">{text}</p>
+            <h3 className="font-display font-semibold text-xl tracking-[-0.02em] mb-2.5 text-ink">
+                {title}
+            </h3>
+            <p className="font-ui text-ink-soft text-sm leading-relaxed">
+                {text}
+            </p>
         </div>
     );
 };
