@@ -4,11 +4,11 @@ import Navbar from "../../landing/ui/Landing/Navbar";
 
 export default function Register() {
     return (
-        <div className="">
+        <div className="min-h-screen bg-paper">
 
             <Navbar />
-            <div className="h-screen flex items-center justify-center bg-[#0B1023] px-4">
-                <div className="w-full max-w-6xl bg-gradient-to-br from-[#2B1F62] to-[#4F33B3] rounded-2xl overflow-hidden shadow-2xl grid grid-cols-1 lg:grid-cols-2">
+            <div className="min-h-[calc(100vh-4rem)] flex items-center justify-center bg-paper px-4 py-6 sm:py-8">
+                <div className="w-full max-w-6xl bg-surface rounded-2xl overflow-hidden border border-line grid grid-cols-1 lg:grid-cols-2">
                     <SignUpForm />
                     <WelcomePanel />
                 </div>
@@ -16,4 +16,3 @@ export default function Register() {
         </div>
     );
 }
-

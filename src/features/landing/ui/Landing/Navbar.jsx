@@ -1,52 +1,40 @@
-import { useNavigate } from "react-router-dom";
+import { Link } from "react-router-dom";
 import LogoImg from "/Image/Logo.png";
 
 const Navbar = () => {
-    const nav = useNavigate();
-
-    const HandleNavigation = () => {
-        nav("/login");
-    };
-
-    const HandleSupportNavigation = () => {
-        nav("/support");
-    };
-
-    const HandleNavigationLogo = () => {
-        nav("/");
-    };
-
     return (
-        <nav className="flex justify-between items-center px-6 md:px-10 py-4 bg-[#1E1B4B] backdrop-blur-sm border-b border-gray-700">
-            {/* Logo */}
-            <div
-                onClick={HandleNavigationLogo}
-                className="flex items-center gap-2 cursor-pointer"
+        <nav
+            aria-label="Public navigation"
+            className="flex justify-between items-center px-4 sm:px-6 md:px-10 py-3 bg-ink border-b border-line-strong"
+        >
+            <Link
+                to="/"
+                aria-label="ResolveNow home"
+                className="flex items-center gap-2 min-h-11 rounded-lg focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-action focus-visible:ring-offset-2 focus-visible:ring-offset-ink"
             >
                 <img
                     src={LogoImg}
-                    className="w-8 h-8 rounded-lg bg-gradient-to-r from-blue-500 to-indigo-600"
+                    className="w-8 h-8 rounded-lg bg-rust"
                     alt="ResolveNow logo"
                 />
 
-                <span className="font-bold text-xl text-white">ResolveNow</span>
-            </div>
+                <span className="font-display font-semibold text-xl text-paper">ResolveNow</span>
+            </Link>
 
-            {/* Buttons */}
-            <div className="flex items-center gap-4">
-                <button
-                    onClick={HandleSupportNavigation}
-                    className="px-5 py-2 rounded-full border border-gray-600 hover:border-blue-500 text-gray-300 hover:text-white transition-all duration-300"
+            <div className="flex items-center gap-4 font-ui">
+                <Link
+                    to="/support"
+                    className="hidden sm:inline-flex min-h-11 px-5 py-2 items-center rounded-full border border-paper/20 text-paper-soft hover:border-rust hover:text-paper transition-colors duration-150 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-action focus-visible:ring-offset-2 focus-visible:ring-offset-ink"
                 >
                     Support
-                </button>
+                </Link>
 
-                <button
-                    onClick={HandleNavigation}
-                    className="px-6 py-2 rounded-full cursor-pointer bg-gradient-to-r from-[#0EA5E9] to-[#6D28D9] hover:from-[#0284C7] hover:to-[#5B21B6] text-white text-sm font-medium transition-all duration-300 hover:scale-105 shadow-md"
+                <Link
+                    to="/login"
+                    className="min-h-11 px-5 md:px-6 py-2 inline-flex items-center rounded-full bg-action text-paper text-sm font-medium hover:bg-action-hover active:bg-action-pressed transition-colors duration-150 shadow-md focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-action focus-visible:ring-offset-2 focus-visible:ring-offset-ink"
                 >
                     Log in
-                </button>
+                </Link>
             </div>
         </nav>
     );
