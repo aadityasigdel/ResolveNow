@@ -52,11 +52,16 @@ router.get("/messages/:conversationId", authenticateToken, asyncHandler(async (r
     );
 }));
 
-const multer = require("multer");
-const upload = multer({ storage: multer.memoryStorage() });
+const { createUploadMiddleware } = require("../middleware/uploadSecurity");
+
+const uploadChatImage = createUploadMiddleware("image", {
+    required: false,
+    maxDimension: 2048,
+    limitErrorMessage: "Image must be 5MB or smaller",
+});
 
 // Send message
-router.post("/messages", authenticateToken, upload.single("image"), asyncHandler(async (req, res) => {
+router.post("/messages", authenticateToken, uploadChatImage, asyncHandler(async (req, res) => {
     const { conversationId, content, type } = req.body;
 
     if (!conversationId) {

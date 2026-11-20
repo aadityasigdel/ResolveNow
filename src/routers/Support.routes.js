@@ -1,17 +1,16 @@
 const express = require('express');
 const router = express.Router();
-const multer = require('multer');
 const { sendSupportRequest } = require('../controllers/Support');
+const { createUploadMiddleware } = require('../middleware/uploadSecurity');
 
-const upload = multer({ 
-    storage: multer.memoryStorage(),
-    limits: {
-        fileSize: 5 * 1024 * 1024 
-    }
+const uploadSupportAttachment = createUploadMiddleware('attachment', {
+    required: false,
+    maxDimension: 4096,
+    limitErrorMessage: "Image must be 5MB or smaller",
 });
 
 // Send support request
-router.post('/send', upload.single('attachment'), async (req, res) => {
+router.post('/send', uploadSupportAttachment, async (req, res) => {
     try {
         const { name, email, subject, message } = req.body;
         const result = await sendSupportRequest(

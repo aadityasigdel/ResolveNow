@@ -11,6 +11,7 @@ router.use("/trending", require("./Trending.routes"));
 router.use("/review", require("./review.routes"));
 router.use("/support", require("./Support.routes"));
 router.use("/", require("./Chat.routes"));
+router.use("/chat", require("./Chat.routes"));
 
 
 router.get("/", (req, res) => {
