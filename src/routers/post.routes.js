@@ -2,6 +2,7 @@ const express = require("express");
 const router = express.Router();
 const authenticateToken = require("../middleware/AuthMiddleware");
 const { getPostByFeed, getPostImageById } = require("../controllers/Post");
+const { detectImageMime } = require("../middleware/uploadSecurity");
 
 
 // Get user feed
@@ -54,9 +55,14 @@ router.get("/:id/image", authenticateToken, async (req, res) => {
 
 
     const imageBuffer = post.img_proof;
+    const detectedMime = detectImageMime(imageBuffer) || "image/jpeg";
 
-
-    res.set("Content-Length", imageBuffer.length);
+    res.set({
+      "Content-Type": detectedMime,
+      "Content-Length": imageBuffer.length,
+      "X-Content-Type-Options": "nosniff",
+      "Cache-Control": "private, max-age=86400, stale-while-revalidate=3600",
+    });
 
     res.send(imageBuffer);
 

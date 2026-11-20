@@ -105,33 +105,22 @@ const mapComplaintFlagError = (err) => {
 
 
 
-// multer for imgs
-const upload = multer({
-    storage: multer.memoryStorage(),
-    limits: {
-        fileSize: 5 * 1024 * 1024,
-    },
+const { createUploadMiddleware } = require("../middleware/uploadSecurity");
+
+// Secure upload middleware for complaint creation (optional image)
+const uploadComplaintImage = createUploadMiddleware("img_proof", {
+    required: false,
+    maxDimension: 4096,
+    limitErrorMessage: "Image must be 5MB or smaller",
 });
 
-const uploadComplaintImage = (req, res, next) => {
-    upload.single("img_proof")(req, res, (err) => {
-        if (!err) {
-            return next();
-        }
-
-        if (err instanceof multer.MulterError && err.code === "LIMIT_FILE_SIZE") {
-            return res.status(400).json({
-                success: false,
-                error: "Image must be 5MB or smaller",
-            });
-        }
-
-        return res.status(400).json({
-            success: false,
-            error: "Invalid image upload",
-        });
-    });
-};
+// Secure upload middleware for complaint resolution (mandatory proof)
+const uploadResolutionImage = createUploadMiddleware("img_proof", {
+    required: true,
+    requiredMessage: "Image proof is required to resolve complaint",
+    maxDimension: 4096,
+    limitErrorMessage: "Image must be 5MB or smaller",
+});
 
 
 
@@ -405,7 +394,7 @@ router.post("/flag", authenticateToken, async (req, res) => {
 router.post(
     "/report/resolve",
     authenticateToken,
-    upload.single("img_proof"),
+    uploadResolutionImage,
     async (req, res) => {
         try {
             const { complaintId } = req.body;

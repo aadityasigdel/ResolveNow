@@ -7,15 +7,14 @@ const { getAllUsers, getUserById, getAllOrganizations } = require("../controller
 const { editProfile } = require("../controllers/EditProfile");
 const { changePassword } = require("../controllers/Auth/ChangePassword");
 const { getAllReports } = require("../controllers/Admin/ReportGeneration");
-const multer = require("multer");
+const { createUploadMiddleware, detectImageMime } = require("../middleware/uploadSecurity");
 
-
-//multer for img 
-const upload = multer({
-    storage: multer.memoryStorage(),
-    limits: {
-        fileSize: 5 * 1024 * 1024, 
-    },
+// Secure upload middleware for user avatars (cropped to 512x512 square, EXIF stripped)
+const uploadAvatar = createUploadMiddleware("avatar", {
+    required: false,
+    maxDimension: 512,
+    resizeToSquare: true,
+    limitErrorMessage: "Avatar image is too large. Maximum file size is 5MB.",
 });
 
 
@@ -100,8 +99,14 @@ router.get("/:id/avatar", async (req, res) => {
         }
 
         const avatar = result.rows[0].avatar;
+        const detectedMime = detectImageMime(avatar) || "image/jpeg";
 
-        res.set("Content-Type", "image/jpeg"); 
+        res.set({
+            "Content-Type": detectedMime,
+            "Content-Length": avatar.length,
+            "X-Content-Type-Options": "nosniff",
+            "Cache-Control": "public, max-age=86400",
+        });
         res.send(avatar);
     } catch (err) {
         res.status(500).send("Unable to load avatar right now. Please try again later.");
@@ -113,7 +118,7 @@ router.get("/:id/avatar", async (req, res) => {
 router.put(
     "/edit",
     authenticateToken,
-    upload.single("avatar"),
+    uploadAvatar,
     async (req, res) => {
         try {
             const userId = req.user.user_id;
