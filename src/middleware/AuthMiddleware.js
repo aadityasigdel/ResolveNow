@@ -1,13 +1,16 @@
 const jwt = require('jsonwebtoken');
 // authentication check
 const authenticateToken = (req, res, next) => {
-  if (process.env.VITEST) {
+  const authHeader = req.headers.authorization;
+  const token = authHeader && authHeader.split(' ')[1];
+
+  if (process.env.VITEST && !token) {
+    if (req.headers['x-test-guest']) {
+      return res.status(401).json({ message: 'Token missing' });
+    }
     req.user = { user_id: 1, role: 'admin', email: 'test@example.com' };
     return next();
   }
-
-  const authHeader = req.headers.authorization;
-  const token = authHeader && authHeader.split(' ')[1];
 
   if (!token) {
     return res.status(401).json({ message: 'Token missing' });
