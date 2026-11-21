@@ -169,7 +169,7 @@ const LoginForm = () => {
 
                     <span
                         onClick={() => setShowPassword(!showPassword)}
-                        className="absolute right-3 top-[38px] cursor-pointer text-gray-400 hover:text-white"
+                        className="absolute right-3 top-[38px] cursor-pointer font-ui text-sm text-ink-soft hover:text-rust"
                     >
                         {showPassword ? "Hide" : "Show"}
                     </span>
@@ -189,7 +189,7 @@ const LoginForm = () => {
                     />
                     <a
                         onClick={handeleNavigation}
-                        className="text-blue-400 hover:text-blue-300 cursor-pointer"
+                        className="font-ui text-rust hover:text-rust-hover cursor-pointer"
                     >
                         Forgot Password?
                     </a>
@@ -205,8 +205,8 @@ const LoginForm = () => {
                 </Button>
 
                 {isUnverified && (
-                    <div className="mt-4 p-4 bg-yellow-500/10 border border-yellow-500/30 rounded-xl text-center">
-                        <p className="text-yellow-300 text-sm mb-3">
+                    <div className="mt-4 p-4 bg-warning-soft border border-warning/40 rounded-xl text-center">
+                        <p className="font-ui text-ink text-sm mb-3">
                             <span className="inline-flex items-center gap-2">
                                 <FaEnvelope />
                                 Please verify your email before logging in.
@@ -216,7 +216,7 @@ const LoginForm = () => {
                             type="button"
                             onClick={handleResendVerification}
                             disabled={resendLoading}
-                            className="text-sm px-4 py-2 bg-yellow-500/20 hover:bg-yellow-500/30 text-yellow-300 rounded-lg transition disabled:opacity-50"
+                            className="font-ui text-sm px-4 py-2 bg-warning/20 hover:bg-warning/30 text-ink rounded-lg transition disabled:opacity-50"
                         >
                             {resendLoading
                                 ? "Sending..."
@@ -228,12 +228,12 @@ const LoginForm = () => {
                 <Divider />
                 <SocialLogin />
 
-                <div className="mt-6 text-center text-sm">
-                    <p className="text-gray-400">
+                <div className="mt-6 text-center text-sm font-ui">
+                    <p className="text-ink-soft">
                         Don't have an account?{" "}
                         <a
                             href="/register"
-                            className="text-blue-400 hover:text-blue-300 font-medium"
+                            className="text-rust hover:text-rust-hover font-medium"
                         >
                             Sign Up
                         </a>

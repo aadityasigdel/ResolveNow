@@ -9,7 +9,7 @@ import StepCard from "../ui/Landing/StepCard";
 
 const LandingPage = () => {
     return (
-        <div className="min-h-screen bg-[#0F172A] text-white">
+        <div className="min-h-screen bg-paper text-ink">
             <Navbar />
             <Hero />
 
