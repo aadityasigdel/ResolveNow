@@ -2,6 +2,8 @@ import { useEffect } from "react";
 import { useSelector } from "react-redux";
 import { useNavigate } from "react-router-dom";
 import useFetchData from "../../../../hooks/FetchData.js";
+import Button from "../../../../shared/ui/Button";
+
 export default function FriendsSidebar() {
     const token = useSelector((state) => state.auth.token);
     const {
@@ -22,20 +24,18 @@ export default function FriendsSidebar() {
     const friends = response?.data || [];
 
     return (
-        <aside className="hidden md:flex flex-col w-72 bg-[#14184B] border-r border-[#1f246b]">
-            <div className="sticky top-0 bg-[#14184B] p-4 border-b border-[#1f246b] z-10">
-                <h2 className="text-white font-semibold text-lg">Friends</h2>
-            </div>
+        <aside className="app-sidebar hidden md:flex w-72">
+            <div className="app-sidebar-header">Friends</div>
 
             <div className="flex-1 overflow-y-auto p-3 space-y-2">
                 {loading && (
-                    <p className="text-gray-400 text-sm text-center mt-4">
+                    <p className="text-paper-soft text-sm text-center mt-4">
                         Loading...
                     </p>
                 )}
 
                 {responseError && (
-                    <p className="text-red-400 text-sm text-center mt-4">
+                    <p className="text-danger text-sm text-center mt-4">
                         {responseError}
                     </p>
                 )}
@@ -44,7 +44,7 @@ export default function FriendsSidebar() {
                     <div
                         key={friend.user_id}
                         onClick={() => navigate(`/chat`)}
-                        className="flex items-center gap-3 p-2 rounded-lg hover:bg-[#1f246b] cursor-pointer transition"
+                        className="app-sidebar-item"
                     >
                         <img
                             src={
@@ -60,10 +60,10 @@ export default function FriendsSidebar() {
                             }}
                         />
                         <div className="flex flex-col">
-                            <p className="text-white text-sm font-medium">
+                            <p className="text-paper text-sm font-medium">
                                 {friend.name}
                             </p>
-                            <p className="text-gray-400 text-xs truncate max-w-[160px]">
+                            <p className="text-paper-soft text-xs truncate max-w-[160px]">
                                 {friend.email}
                             </p>
                         </div>
@@ -72,16 +72,15 @@ export default function FriendsSidebar() {
 
                 {!loading && friends.length === 0 && (
                     <div className="text-center mt-4 space-y-3">
-                        <p className="text-gray-400 text-sm">
+                        <p className="text-paper-soft text-sm">
                             No friends found
                         </p>
-                        <button
-                            type="button"
+                        <Button
+                            variant="primary"
                             onClick={() => navigate("/chat")}
-                            className="px-4 py-2 rounded-lg bg-gradient-to-r from-[#0EA5E9] to-[#6D28D9] text-white text-sm font-medium hover:opacity-90 transition-all"
                         >
                             Go to Chat
-                        </button>
+                        </Button>
                     </div>
                 )}
             </div>

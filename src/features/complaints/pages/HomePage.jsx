@@ -4,6 +4,7 @@ import { FaPlus } from "react-icons/fa";
 import { useSelector } from "react-redux";
 import { useNavigate } from "react-router-dom";
 import useFetchData from "../../../hooks/DynamicFetchData.js";
+import Button from "../../../shared/ui/Button";
 import SkeletonLoader from "../../../shared/ui/SkeletonLoader";
 import { timeAgo } from "../../../utils/timeAgo";
 import Navbar from "../../../widgets/navigation/Navbar";
@@ -172,41 +173,31 @@ export default function HomePage() {
     }, [allPosts, statusPriority]);
 
     return (
-        <div className="flex flex-col min-h-screen bg-gradient-to-b from-[#0B1026] via-[#0f142e] to-[#070a1a] text-white">
+        <div className="app-shell flex flex-col">
             <Navbar />
             <div className="flex flex-1">
                 <Sidebar className="hidden md:block w-64 flex-shrink-0" />
 
                 <main className="flex-1 max-w-4xl mx-auto w-full p-4 md:p-6 lg:p-8">
                     <div className="flex justify-center items-center py-10">
-                        <button
+                        <Button
+                            variant="primary"
                             onClick={handleShareIssue}
-                            className="
-            flex items-center gap-2
-            px-6 py-3
-            text-sm font-semibold
-            text-white
-            bg-gradient-to-r from-[#0EA5E9] to-[#6D28D9]
-            rounded-xl
-            shadow-md
-            hover:scale-105 hover:shadow-indigo-300
-            transition-all duration-300 ease-in-out
-            active:scale-95
-        "
+                            className="flex items-center gap-2"
                         >
                             <CiShare2 className="text-lg" />
                             Share New Issue
-                        </button>
+                        </Button>
                     </div>
 
                     {responseError && (
                         <div className="text-center py-12 px-4">
-                            <div className="bg-red-500/10 border border-red-500/50 rounded-xl p-6 max-w-md mx-auto">
-                                <p className="text-red-400 font-semibold mb-2">Failed to load feed</p>
-                                <p className="text-gray-400 text-sm mb-4">{responseError}</p>
-                                <button 
+                            <div className="bg-danger-soft border border-danger/40 rounded-xl p-6 max-w-md mx-auto">
+                                <p className="text-danger font-semibold mb-2">Failed to load feed</p>
+                                <p className="text-ink-soft text-sm mb-4">{responseError}</p>
+                                <button
                                     onClick={() => window.location.reload()}
-                                    className="px-4 py-2 bg-red-600/20 text-red-400 rounded-lg border border-red-500/50 hover:bg-red-600/30"
+                                    className="px-4 py-2 bg-danger/10 text-danger rounded-lg border border-danger/40 hover:bg-danger/20"
                                 >
                                     Retry
                                 </button>
@@ -215,20 +206,20 @@ export default function HomePage() {
                     )}
 
                     {!loading && !responseError && allPosts.length === 0 && (
-                        <div className="text-center py-12 text-gray-400">
+                        <div className="empty-state">
                             {locationLoading ? (
                                 <div className="flex flex-col items-center gap-3">
-                                    <div className="animate-spin rounded-full h-8 w-8 border-b-2 border-white"></div>
+                                    <div className="animate-spin rounded-full h-8 w-8 border-b-2 border-ink"></div>
                                     <p>Getting your location...</p>
                                 </div>
                             ) : (
                                 <div>
                                     <p className="mb-2">No issues found nearby.</p>
-                                    <p className="text-[10px] text-gray-500 mb-2">
+                                    <p className="text-[10px] text-ink-soft/70 mb-2">
                                         Coords: {location?.lat?.toFixed(4)}, {location?.lng?.toFixed(4)}
                                     </p>
                                     {location?.lat === 0 && location?.lng === 0 && (
-                                        <p className="text-xs text-yellow-500/80">
+                                        <p className="text-xs text-warning">
                                             Note: Location is disabled. We're showing global results.
                                         </p>
                                     )}
@@ -289,21 +280,18 @@ export default function HomePage() {
 
                     {!hasMore && allPosts.length > 0 && (
                         <div className="text-center py-8 mt-8">
-                            <h3 className="text-xl font-bold mb-2">
+                            <h3 className="font-display text-xl font-semibold mb-2 text-ink">
                                 Load More
                             </h3>
-                            <button
-                                onClick={handleShareIssue}
-                                className="px-6 py-2 border border-purple-400 text-purple-400 rounded-full"
-                            >
+                            <Button variant="secondary" onClick={handleShareIssue}>
                                 Share New Issue
-                            </button>
+                            </Button>
                         </div>
                     )}
 
                     <button
                         onClick={handleShareIssue}
-                        className="md:hidden fixed bottom-6 right-6 w-14 h-14 bg-purple-600 rounded-full flex items-center justify-center shadow-lg"
+                        className="fab-button md:hidden"
                     >
                         <FaPlus className="text-2xl" />
                     </button>

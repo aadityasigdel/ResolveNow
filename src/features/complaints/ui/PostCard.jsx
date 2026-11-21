@@ -21,6 +21,13 @@ import FlagComplaintModal from "../feed/FlagComplaintModal";
 import ReportModal from "../feed/ReportModal";
 import Review from "../feed/Review";
 import Vote from "../feed/Vote";
+
+const statusStyles = {
+    Resolved: { text: "text-moss", dot: "bg-moss" },
+    "In Progress": { text: "text-rust", dot: "bg-rust" },
+    default: { text: "text-paper-soft", dot: "bg-paper-soft/60" },
+};
+
 const PostCard = React.memo(function PostCard({
     complaintId,
     user,
@@ -225,33 +232,34 @@ const PostCard = React.memo(function PostCard({
         };
     }, [showComments]);
 
+    const statusStyle = statusStyles[status] || statusStyles.default;
+
     return (
         <>
             <div
                 ref={cardRef}
-                className="bg-[#1B1C4A] rounded-2xl overflow-hidden shadow-lg mb-8 border border-white/5"
+                className={`feed-card ${critical ? "feed-card--critical" : ""}`}
             >
-                <div className="p-5 border-b border-[#2A2B6B] flex justify-between items-start">
+                <div className="p-5 feed-card-section flex justify-between items-start">
                     <button
                         onClick={() => userId && navigate(`/user/${userId}`)}
-                        className={`flex items-center gap-3 mb-3 text-left ${userId ? "hover:opacity-80 cursor-pointer" : "cursor-default"} transition-opacity`}
+                        className={`flex items-center gap-3 text-left ${userId ? "hover:opacity-80 cursor-pointer" : "cursor-default"} transition-opacity`}
                     >
                         <img
                             src={avatarSrc}
                             alt={user || "User"}
-                            className="w-10 h-10 rounded-full object-cover border border-white/10 flex-shrink-0"
+                            className="w-9 h-9 rounded-full object-cover border border-line-strong flex-shrink-0"
                             onError={(e) => {
                                 e.target.onerror = null;
                                 setAvatarSrc("/default-avatar.png");
                             }}
                         />
                         <div>
-                            <p className="font-semibold text-white hover:underline">
+                            <p className="font-medium text-paper hover:underline">
                                 {user}
                             </p>
-                            <p className="text-sm text-gray-400">
-                                {timeAgo || "Just now"}
-                                {distance && ` • ${distance}`}
+                            <p className="text-xs text-paper-soft/70">
+                                {timeAgo || "Just now"}{distance && `, ${distance} away`}
                             </p>
                         </div>
                     </button>
@@ -260,13 +268,13 @@ const PostCard = React.memo(function PostCard({
                         <div className="relative" ref={menuRef}>
                             <button
                                 onClick={() => setShowMenu(!showMenu)}
-                                className="text-gray-400 hover:text-white p-2 rounded-full hover:bg-white/5 transition-colors"
+                                className="text-paper-soft hover:text-paper p-2 rounded-full hover:bg-paper/5 transition-colors"
                             >
                                 <FaEllipsisV />
                             </button>
 
                             {showMenu && (
-                                <div className="absolute right-0 mt-2 w-52 bg-[#2A2B6B] rounded-xl shadow-2xl border border-white/10 overflow-hidden z-[70] animate-in fade-in slide-in-from-top-2 duration-200">
+                                <div className="dropdown-panel absolute right-0 mt-2 w-52 z-[70] animate-in fade-in slide-in-from-top-2 duration-200">
                                     {isOwner && (
                                         <>
                                             <button
@@ -276,7 +284,7 @@ const PostCard = React.memo(function PostCard({
                                                 disabled={
                                                     actionLoading === "resolve"
                                                 }
-                                                className="w-full text-left px-4 py-3 text-sm text-green-400 hover:bg-white/5 transition-colors flex items-center gap-2 disabled:opacity-50"
+                                                className="dropdown-item text-moss"
                                             >
                                                 <TiTick />{" "}
                                                 {actionLoading === "resolve"
@@ -284,7 +292,7 @@ const PostCard = React.memo(function PostCard({
                                                     : "Mark as Resolved"}
                                             </button>
 
-                                            <div className="border-t border-white/10" />
+                                            <div className="border-t border-paper/10" />
                                         </>
                                     )}
                                     {isOwner &&
@@ -299,7 +307,7 @@ const PostCard = React.memo(function PostCard({
                                                 disabled={
                                                     actionLoading === "delete"
                                                 }
-                                                className="w-full text-left px-4 py-3 text-sm text-red-400 hover:bg-white/5 transition-colors flex items-center gap-2 disabled:opacity-50"
+                                                className="dropdown-item text-danger"
                                             >
                                                 <MdDeleteForever />
                                                 {actionLoading === "delete"
@@ -314,7 +322,7 @@ const PostCard = React.memo(function PostCard({
                                                 setShowMenu(false);
                                                 setShowReportModal(true);
                                             }}
-                                            className="w-full text-left px-4 py-3 text-sm text-purple-400 hover:bg-white/5 transition-colors flex items-center gap-2"
+                                            className="dropdown-item text-info"
                                         >
                                             <TbFileReport /> Report Complaint
                                         </button>
@@ -326,7 +334,7 @@ const PostCard = React.memo(function PostCard({
                                                 setShowMenu(false);
                                                 setShowFlagModal(true);
                                             }}
-                                            className="w-full text-left px-4 py-3 text-sm text-rose-400 hover:bg-white/5 transition-colors flex items-center gap-2"
+                                            className="dropdown-item text-warning"
                                         >
                                             <TbFileReport /> Flag Complaint
                                         </button>
@@ -338,19 +346,19 @@ const PostCard = React.memo(function PostCard({
                 </div>
 
                 <div className="px-5 pb-5">
-                    <h2 className="text-xl font-bold text-white mb-2">
+                    <h2 className="font-display text-[1.4rem] font-medium text-paper mb-1.5">
                         {title || "Untitled issue"}
                     </h2>
 
-                    <p className="text-gray-300 leading-relaxed text-sm">
+                    <p className="text-paper-soft/80 leading-relaxed text-sm max-w-[65ch]">
                         {description || "No description was provided."}
                     </p>
                 </div>
 
                 {hasImage && (
-                    <div className="relative min-h-[224px] bg-[#15184A]/50">
+                    <div className="relative min-h-[224px] bg-line-strong/40">
                         {imageLoading ? (
-                            <div className="absolute inset-0 flex items-center justify-center text-gray-400">
+                            <div className="absolute inset-0 flex items-center justify-center text-paper-soft">
                                 <div className="animate-pulse">
                                     Loading image...
                                 </div>
@@ -364,57 +372,45 @@ const PostCard = React.memo(function PostCard({
                         ) : null}
 
                         {critical && (
-                            <div className="absolute top-3 right-3 bg-red-600 px-3 py-1 rounded-full text-xs font-bold text-white shadow-lg">
-                                CRITICAL
+                            <div className="badge-critical absolute top-3 left-0">
+                                Critical
                             </div>
                         )}
                     </div>
                 )}
 
-                <div className="p-4 border-t border-[#2A2B6B] flex justify-between items-center bg-[#1B1C4A]/40">
+                <div className="p-4 feed-card-section flex justify-between items-center">
                     <div className="flex items-center gap-5">
-                        <Vote
-                            complaintId={complaintId}
-                            onVoteSuccess={onVoteSuccess}
-                        />
-                        <span className="text-white font-medium">
-                            {votes || 0}
-                        </span>
+                        <div className="flex items-center gap-2">
+                            <Vote
+                                complaintId={complaintId}
+                                onVoteSuccess={onVoteSuccess}
+                            />
+                            <span className="text-paper text-sm">
+                                {votes || 0}
+                            </span>
+                        </div>
 
                         <button
                             onClick={() => setShowComments(true)}
-                            className="text-sm transition flex items-center gap-1 text-gray-300 hover:text-white"
+                            className="text-sm transition text-paper-soft/80 hover:text-paper"
                         >
-                            <FaCommentDots /> {reviews || 0}
+                            {reviews || 0} comments
                         </button>
 
                         {!isOwner && (
                             <button
                                 onClick={() => setShowFlagModal(true)}
-                                className="text-sm transition flex items-center gap-1 text-rose-300 hover:text-rose-200"
+                                className="text-sm transition text-paper-soft/50 hover:text-rust"
                                 title="Flag complaint"
                             >
-                                <TbFileReport /> Flag
+                                Flag
                             </button>
                         )}
                     </div>
 
-                    <span
-                        className={`text-xs px-2.5 py-1 rounded-full font-medium max-w-[150px] truncate border flex items-center gap-1 ${
-                            status === "Resolved"
-                                ? "bg-green-500/10 text-green-400 border-green-500/20"
-                                : status === "In Progress"
-                                  ? "bg-yellow-500/10 text-yellow-400 border-yellow-500/20"
-                                  : "bg-blue-500/10 text-blue-400 border-blue-500/20"
-                        }`}
-                    >
-                        {status === "Resolved" ? (
-                            <FaCheckCircle />
-                        ) : status === "In Progress" ? (
-                            <FaClock />
-                        ) : (
-                            <FaRegEdit />
-                        )}
+                    <span className={`text-xs px-2 py-1 font-medium flex items-center gap-1.5 ${statusStyle.text}`}>
+                        <span className={`w-1.5 h-1.5 rounded-full ${statusStyle.dot}`} />
                         {status || "Posted"}
                     </span>
                 </div>
@@ -422,10 +418,8 @@ const PostCard = React.memo(function PostCard({
 
             {toast && (
                 <div
-                    className={`fixed bottom-6 left-1/2 -translate-x-1/2 z-[200] flex items-center gap-3 px-5 py-3 rounded-2xl shadow-2xl border backdrop-blur-md animate-in fade-in slide-in-from-bottom-4 duration-300 ${
-                        toast.type === "success"
-                            ? "bg-green-900/80 border-green-500/40 text-green-300"
-                            : "bg-red-900/80 border-red-500/40 text-red-300"
+                    className={`toast-base ${
+                        toast.type === "success" ? "toast-success" : "toast-error"
                     }`}
                 >
                     <span className="text-lg">
@@ -435,7 +429,7 @@ const PostCard = React.memo(function PostCard({
                             <FaExclamationTriangle />
                         )}
                     </span>
-                    <p className="text-sm font-medium">{toast.message}</p>
+                    <p>{toast.message}</p>
                     <button
                         onClick={() => setToast(null)}
                         className="ml-2 opacity-60 hover:opacity-100 transition-opacity text-xs"
@@ -446,20 +440,20 @@ const PostCard = React.memo(function PostCard({
             )}
 
             {showComments && (
-                <div className="fixed inset-0 z-[60] flex items-center justify-center p-4">
+                <div className="modal-overlay">
                     <div
-                        className="absolute inset-0 bg-black/80 backdrop-blur-md"
+                        className="modal-backdrop"
                         onClick={() => setShowComments(false)}
                     />
 
-                    <div className="relative bg-[#14184B] w-full max-w-2xl max-h-[90vh] rounded-2xl shadow-2xl flex flex-col border border-white/10 animate-in fade-in zoom-in duration-200">
-                        <div className="flex justify-between items-center px-6 py-4 border-b border-white/10">
-                            <h3 className="text-white font-semibold text-lg flex items-center gap-2">
+                    <div className="modal-panel--dark w-full max-w-2xl max-h-[90vh] flex flex-col animate-in fade-in zoom-in duration-200 p-0">
+                        <div className="flex justify-between items-center px-6 py-4 border-b border-line-strong">
+                            <h3 className="font-semibold text-lg flex items-center gap-2 text-paper">
                                 <FaCommentDots /> Comments & Reviews
                             </h3>
                             <button
                                 onClick={() => setShowComments(false)}
-                                className="w-8 h-8 flex items-center justify-center rounded-full hover:bg-white/10 text-gray-400 hover:text-white transition-colors"
+                                className="w-8 h-8 flex items-center justify-center rounded-full hover:bg-paper/10 text-paper-soft hover:text-paper transition-colors"
                             >
                                 <FaTimes />
                             </button>
@@ -477,30 +471,30 @@ const PostCard = React.memo(function PostCard({
             )}
 
             {showResolveModal && (
-                <div className="fixed inset-0 z-[100] flex items-center justify-center p-4">
+                <div className="modal-overlay">
                     <div
-                        className="absolute inset-0 bg-slate-950/80 backdrop-blur-md transition-opacity"
+                        className="modal-backdrop"
                         onClick={() => {
                             setShowResolveModal(false);
                             setResolveImage(null);
                         }}
                     />
 
-                    <div className="relative bg-[#1B1C4A] rounded-2xl p-6 w-full max-w-md shadow-2xl border border-white/10 overflow-hidden">
+                    <div className="modal-panel--dark overflow-hidden">
                         <div className="mb-6">
-                            <h2 className="text-white text-xl font-bold flex items-center gap-2">
+                            <h2 className="text-paper text-xl font-bold flex items-center gap-2">
                                 Resolution Proof
                             </h2>
-                            <p className="text-slate-400 text-sm mt-1">
+                            <p className="text-paper-soft text-sm mt-1">
                                 Please upload an image showing the completed
                                 work.
                             </p>
                         </div>
 
                         {!resolveImage ? (
-                            <label className="flex flex-col items-center justify-center w-full h-44 border-2 border-dashed border-slate-700 rounded-2xl cursor-pointer hover:border-emerald-500/50 hover:bg-emerald-500/5 transition-all group">
+                            <label className="flex flex-col items-center justify-center w-full h-44 border-2 border-dashed border-line-strong rounded-2xl cursor-pointer hover:border-moss/50 hover:bg-moss/5 transition-all group">
                                 <div className="flex flex-col items-center justify-center pt-5 pb-6">
-                                    <p className="text-sm flex gap-x-2 text-slate-400">
+                                    <p className="text-sm flex gap-x-2 text-paper-soft">
                                         <FaCloudUploadAlt /> Click to upload or
                                         drag and drop
                                     </p>
@@ -516,7 +510,7 @@ const PostCard = React.memo(function PostCard({
                                 />
                             </label>
                         ) : (
-                            <div className="relative group rounded-2xl overflow-hidden border border-white/10 bg-slate-900">
+                            <div className="relative group rounded-2xl overflow-hidden border border-line-strong bg-ink">
                                 <img
                                     src={URL.createObjectURL(resolveImage)}
                                     alt="Preview"
@@ -525,10 +519,10 @@ const PostCard = React.memo(function PostCard({
                                     }
                                     className="w-full h-44 object-contain transition-transform duration-500 group-hover:scale-105"
                                 />
-                                <div className="absolute inset-0 bg-slate-900/60 opacity-0 group-hover:opacity-100 transition-all flex items-center justify-center">
+                                <div className="absolute inset-0 bg-ink/60 opacity-0 group-hover:opacity-100 transition-all flex items-center justify-center">
                                     <button
                                         onClick={() => setResolveImage(null)}
-                                        className="bg-red-500 hover:bg-red-600 text-white px-4 py-2 rounded-lg text-xs font-bold uppercase tracking-wider"
+                                        className="bg-danger hover:bg-danger-hover text-paper px-4 py-2 rounded-lg text-xs font-bold uppercase tracking-wider"
                                     >
                                         Remove & Replace
                                     </button>
@@ -542,7 +536,7 @@ const PostCard = React.memo(function PostCard({
                                     setShowResolveModal(false);
                                     setResolveImage(null);
                                 }}
-                                className="flex-1 px-4 py-3 text-sm font-medium rounded-xl bg-slate-800 text-slate-300 hover:bg-slate-700 transition-colors"
+                                className="flex-1 px-4 py-3 text-sm font-medium rounded-xl bg-paper/10 text-paper-soft hover:bg-paper/15 transition-colors"
                             >
                                 Cancel
                             </button>
@@ -596,7 +590,7 @@ const PostCard = React.memo(function PostCard({
                                 disabled={
                                     actionLoading === "resolve" || !resolveImage
                                 }
-                                className="flex-[1.5] px-4 py-3 text-sm font-bold rounded-xl bg-gradient-to-r cursor-pointer from-[#0EA5E9] to-[#6D28D9]  text-white shadow-lg hover:brightness-110 transition-all disabled:opacity-40 disabled:grayscale disabled:cursor-not-allowed"
+                                className="flex-[1.5] px-4 py-3 text-sm font-bold rounded-xl bg-moss hover:bg-moss-hover text-paper shadow-lg transition-colors disabled:opacity-40 disabled:grayscale disabled:cursor-not-allowed"
                             >
                                 {actionLoading === "resolve" ? (
                                     <span className="flex items-center justify-center gap-2">
@@ -612,15 +606,15 @@ const PostCard = React.memo(function PostCard({
             )}
 
             {showDeleteConfirm && (
-                <div className="fixed inset-0 z-[100] flex items-center justify-center p-4">
+                <div className="modal-overlay">
                     <div
-                        className="absolute inset-0 bg-slate-950/80 backdrop-blur-md"
+                        className="modal-backdrop"
                         onClick={() => setShowDeleteConfirm(false)}
                     />
 
-                    <div className="relative bg-[#1B1C4A] rounded-2xl p-6 w-full max-w-md shadow-2xl border border-white/10 overflow-hidden">
-                        <h2 className="text-white text-xl font-bold">Delete Complaint</h2>
-                        <p className="text-slate-300 text-sm mt-2">
+                    <div className="modal-panel--dark overflow-hidden">
+                        <h2 className="text-paper text-xl font-bold">Delete Complaint</h2>
+                        <p className="text-paper-soft text-sm mt-2">
                             Are you sure you want to delete this complaint? This action cannot be undone.
                         </p>
 
@@ -628,7 +622,7 @@ const PostCard = React.memo(function PostCard({
                             <button
                                 onClick={() => setShowDeleteConfirm(false)}
                                 disabled={actionLoading === "delete"}
-                                className="flex-1 px-4 py-3 text-sm font-medium rounded-xl bg-slate-800 text-slate-300 hover:bg-slate-700 transition-colors disabled:opacity-50 disabled:cursor-not-allowed"
+                                className="flex-1 px-4 py-3 text-sm font-medium rounded-xl bg-paper/10 text-paper-soft hover:bg-paper/15 transition-colors disabled:opacity-50 disabled:cursor-not-allowed"
                             >
                                 Cancel
                             </button>
@@ -636,7 +630,7 @@ const PostCard = React.memo(function PostCard({
                             <button
                                 onClick={handleDelete}
                                 disabled={actionLoading === "delete"}
-                                className="flex-[1.2] px-4 py-3 text-sm font-bold rounded-xl bg-gradient-to-r from-red-500 to-rose-600 text-white shadow-lg hover:brightness-110 transition-all disabled:opacity-40 disabled:grayscale disabled:cursor-not-allowed"
+                                className="flex-[1.2] px-4 py-3 text-sm font-bold rounded-xl bg-danger hover:bg-danger-hover text-paper shadow-lg transition-colors disabled:opacity-40 disabled:grayscale disabled:cursor-not-allowed"
                             >
                                 {actionLoading === "delete" ? "Deleting..." : "Delete"}
                             </button>
