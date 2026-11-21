@@ -1,7 +1,7 @@
 const pool = require('../../db');
 
 //resolve complaint
-const resolveComplaint = async (complaintId, imgProof) => {
+const resolveComplaint = async (complaintId, imgProof, requestingUserId) => {
     const client = await pool.connect();
 
     try {
@@ -19,6 +19,13 @@ const resolveComplaint = async (complaintId, imgProof) => {
         }
 
         const complaint = complaintCheck.rows[0];
+
+        // P0K-01: only the original complainant may resolve their own complaint.
+        // Ownership is derived from the complaint row fetched above, never from
+        // a client-supplied value, and checked before any status or image mutation.
+        if (complaint.user_id !== requestingUserId) {
+            throw new Error("You are not authorized to resolve this complaint");
+        }
 
         if (complaint.status === "Resolved") {
             throw new Error("Complaint already resolved");

@@ -1,7 +1,17 @@
 const request = require("supertest");
 const express = require("express");
 const sharp = require("sharp");
+const jwt = require("jsonwebtoken");
 const pool = require("../../src/db");
+
+const JWT_SECRET = process.env.JWT_SECRET || "test-secret";
+// Matches the mocked complaint owner (user_id: 1) used by the pool.connect
+// mock below for the SELECT complaint_id, status, user_id query.
+const resolveOwnerToken = jwt.sign(
+    { user_id: 1, role: "citizen", email: "owner@example.com" },
+    JWT_SECRET,
+    { expiresIn: "1h" }
+);
 const {
     detectImageMime,
     verifyImageBuffer,
@@ -129,7 +139,11 @@ describe("P0-G: Backend Upload Security & Hardening Test Suite", () => {
                 if (sql === "BEGIN" || sql === "COMMIT" || sql === "ROLLBACK") {
                     return Promise.resolve();
                 }
-                if (sql.includes("SELECT complaint_id, status, user_id FROM complaint")) {
+                // Matched as two substrings (not one contiguous phrase) because the
+                // real query is a multi-line template literal with indentation between
+                // "user_id" and "FROM complaint" — a single-space substring never matched
+                // this mock, which previously masked the gap silently (P0K-01 verification).
+                if (sql.includes("SELECT complaint_id, status, user_id") && sql.includes("FROM complaint")) {
                     return Promise.resolve({
                         rows: [{ complaint_id: 101, status: "Pending", user_id: 1 }],
                         rowCount: 1
@@ -345,8 +359,12 @@ describe("P0-G: Backend Upload Security & Hardening Test Suite", () => {
         });
 
         it("accepts resolution with valid PNG proof", async () => {
+            // P0K-01: resolution now requires the authenticated user to own the
+            // complaint, so this must authenticate as the mocked owner (user_id: 1)
+            // rather than relying on the VITEST no-token admin shortcut.
             const res = await request(app)
                 .post("/api/complaint/report/resolve")
+                .set("Authorization", `Bearer ${resolveOwnerToken}`)
                 .field("complaintId", "101")
                 .attach("img_proof", validPngBuffer, "fixed.png");
 

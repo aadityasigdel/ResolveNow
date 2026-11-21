@@ -417,7 +417,8 @@ router.post(
 
             const data = await resolveComplaint(
                 Number(complaintId),
-                imgBuffer
+                imgBuffer,
+                req.user.user_id
             );
 
             res.status(200).json({
@@ -426,7 +427,10 @@ router.post(
             });
 
         } catch (err) {
-            res.status(400).json({
+            const status = err.message.includes("not authorized") ? 403
+                : err.message.includes("not found") ? 404
+                    : 400;
+            res.status(status).json({
                 success: false,
                 error: err.message,
             });
