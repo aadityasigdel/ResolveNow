@@ -13,11 +13,26 @@ if (process.env.VITEST === 'true') {
 } else {
     const { Pool } = require('pg');
 
+    // DATABASE_URL (set on Render/production) connects over TLS, as managed
+    // Postgres requires. Without it, fall back to the discrete DB_* vars for
+    // local development, where SSL is typically unsupported.
+    const connectionString = process.env.DATABASE_URL;
+
+    const connectionConfig = connectionString
+        ? {
+            connectionString,
+            ssl: { rejectUnauthorized: false },
+        }
+        : {
+            user: process.env.DB_USER,
+            host: process.env.DB_HOST,
+            database: process.env.DB_NAME,
+            password: process.env.DB_PASSWORD,
+            port: process.env.DB_PORT ? Number(process.env.DB_PORT) : 5432,
+        };
+
     const pool = new Pool({
-        connectionString: process.env.DATABASE_URL,
-        ssl: {
-            rejectUnauthorized: false,
-        },
+        ...connectionConfig,
         max: 10,
         idleTimeoutMillis: 30000,
     });
