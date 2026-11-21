@@ -1,3 +1,159 @@
 html {
     scroll-behavior: smooth;
 }
+
+body {
+    background-color: var(--color-paper);
+    color: var(--color-ink);
+}
+
+/*
+ * Semantic theme foundations
+ * -----------------------------------------------------------------
+ * Warm is the default theme. The dark theme is activated explicitly by
+ * data-theme="dark"; feature components can continue to use existing
+ * primitives until they are migrated.
+ */
+:root,
+:root[data-theme="warm"] {
+    --surface-app: var(--color-paper);
+    --surface-raised: var(--color-surface);
+    --surface-recessed: var(--color-surface-dim);
+    --surface-overlay: var(--color-surface);
+    --surface-hover: rgba(193, 82, 31, 0.08);
+    --surface-selected: var(--color-rust-soft);
+    --surface-disabled: var(--color-surface-dim);
+
+    --text-primary: var(--color-ink);
+    --text-secondary: var(--color-ink-soft);
+    --text-muted: var(--color-ink-soft);
+    --text-inverse: var(--color-paper);
+    --text-link: var(--color-rust);
+    --text-danger: var(--color-danger);
+    --text-success: var(--color-moss);
+
+    --border-default: var(--color-line);
+    --border-strong: var(--color-line-strong);
+    --border-hover: var(--color-rust);
+    --border-focus: var(--color-rust);
+    --border-danger: var(--color-danger);
+    --divide-default: var(--color-line);
+
+    --accent-primary: var(--color-rust);
+    --accent-primary-hover: var(--color-rust-hover);
+    --accent-primary-pressed: #7f3512;
+    --accent-secondary: var(--color-info);
+    --accent-secondary-hover: #33586f;
+    --accent-selection: var(--color-rust-soft);
+
+    --status-success-background: var(--color-moss-soft);
+    --status-success-foreground: var(--color-moss-hover);
+    --status-success-border: var(--color-moss);
+    --status-warning-background: var(--color-warning-soft);
+    --status-warning-foreground: #775515;
+    --status-warning-border: var(--color-warning);
+    --status-danger-background: var(--color-danger-soft);
+    --status-danger-foreground: var(--color-danger-hover);
+    --status-danger-border: var(--color-danger);
+    --status-info-background: var(--color-info-soft);
+    --status-info-foreground: #2f526a;
+    --status-info-border: var(--color-info);
+
+    --space-1: 4px;
+    --space-2: 8px;
+    --space-3: 12px;
+    --space-4: 16px;
+    --space-6: 24px;
+    --space-8: 32px;
+    --space-12: 48px;
+    --space-16: 64px;
+
+    --radius-control: 8px;
+    --radius-card: 12px;
+    --radius-panel: 16px;
+    --radius-round: 9999px;
+
+    --shadow-none: none;
+    --shadow-subtle: 0 1px 2px rgb(18 21 26 / 0.06);
+    --shadow-raised: 0 8px 24px rgb(18 21 26 / 0.10);
+    --shadow-overlay: 0 20px 48px rgb(18 21 26 / 0.18);
+    --shadow-focus: 0 0 0 3px rgb(193 82 31 / 0.24);
+
+    --duration-fast: 100ms;
+    --duration-normal: 150ms;
+    --duration-emphasis: 200ms;
+    --ease-standard: cubic-bezier(0.2, 0, 0, 1);
+    --ease-enter: cubic-bezier(0.16, 1, 0.3, 1);
+    --ease-exit: cubic-bezier(0.7, 0, 0.84, 0);
+
+    --text-xs: 0.75rem;
+    --text-sm: 0.875rem;
+    --text-base: 1rem;
+    --text-lg: 1.125rem;
+    --text-xl: 1.25rem;
+    --text-2xl: 1.5rem;
+    --text-3xl: 1.875rem;
+    --text-4xl: 2.25rem;
+}
+
+:root[data-theme="dark"] {
+    --surface-app: #0b1026;
+    --surface-raised: #14184b;
+    --surface-recessed: #0f142e;
+    --surface-overlay: #0a0f1f;
+    --surface-hover: rgba(255, 255, 255, 0.08);
+    --surface-selected: rgba(193, 82, 31, 0.20);
+    --surface-disabled: rgba(255, 255, 255, 0.04);
+
+    --text-primary: #f8fafc;
+    --text-secondary: #cbd5e1;
+    --text-muted: #94a3b8;
+    --text-inverse: #12151a;
+    --text-link: #60a5fa;
+    --text-danger: #f3a29b;
+    --text-success: #c0d2bf;
+
+    --border-default: #2a3349;
+    --border-strong: #3a4661;
+    --border-hover: #4f6b52;
+    --border-focus: #60a5fa;
+    --border-danger: #f87171;
+    --divide-default: rgba(255, 255, 255, 0.10);
+
+    --accent-primary: var(--color-rust);
+    --accent-primary-hover: var(--color-rust-hover);
+    --accent-primary-pressed: #7f3512;
+    --accent-secondary: #60a5fa;
+    --accent-secondary-hover: #3b82f6;
+    --accent-selection: rgba(193, 82, 31, 0.20);
+
+    --status-success-background: rgba(79, 107, 82, 0.20);
+    --status-success-foreground: #b9ccb8;
+    --status-success-border: var(--color-moss);
+    --status-warning-background: rgba(201, 151, 44, 0.16);
+    --status-warning-foreground: #f4d88b;
+    --status-warning-border: var(--color-warning);
+    --status-danger-background: rgba(179, 38, 30, 0.18);
+    --status-danger-foreground: #f3a29b;
+    --status-danger-border: #ef4444;
+    --status-info-background: rgba(62, 107, 138, 0.20);
+    --status-info-foreground: #93c5fd;
+    --status-info-border: #60a5fa;
+}
+
+/* Legacy aliases — kept so any old references to --rn-* still resolve. */
+:root {
+    --rn-ink: var(--color-ink);
+    --rn-paper: var(--color-paper);
+    --rn-rust: var(--color-rust);
+    --rn-moss: var(--color-moss);
+    --rn-line: var(--color-line-strong);
+}
+
+.font-display {
+    font-family: var(--font-display);
+}
+
+.font-ui {
+    font-family: var(--font-ui);
+}

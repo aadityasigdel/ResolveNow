@@ -1,1 +1,185 @@
 @import "tailwindcss";
+
+/*
+ * ResolveNow design tokens
+ * Single source of truth for color & type. Every component should pull
+ * from these Tailwind utilities (bg-paper, text-ink, bg-rust, etc.)
+ * instead of hardcoding hex values.
+ */
+@theme {
+    /* Surfaces */
+    --color-ink: #12151a;          /* primary text / dark surface */
+    --color-ink-soft: #585b61;     /* secondary / muted text on paper */
+    --color-paper: #ece7dc;        /* app background */
+    --color-paper-soft: rgba(236, 231, 220, 0.72); /* muted text on ink surfaces */
+    --color-surface: #f6f2e9;      /* raised cards on paper bg */
+    --color-surface-dim: #ded5c2;  /* recessed fills: inputs, hover states */
+
+    /* Primary accent */
+    --color-rust: #c1521f;
+    --color-rust-hover: #9c4017;
+    --color-rust-soft: #f1d9c8;    /* tints, badges, subtle fills */
+
+    /* Secondary accent */
+    --color-moss: #4f6b52;
+    --color-moss-hover: #3d5540;
+    --color-moss-soft: #dce4d7;
+
+    /* Status */
+    --color-danger: #b3261e;
+    --color-danger-hover: #8f1e18;
+    --color-danger-soft: #f3dad6;
+    --color-warning: #c9972c;
+    --color-warning-soft: #f4e6c4;
+    --color-info: #3e6b8a;
+    --color-info-soft: #d9e6ed;
+
+    /* Structure */
+    --color-line: #d8d0be;         /* default border on paper surfaces */
+    --color-line-strong: #2e3238;  /* border on ink / dark surfaces */
+
+    /* Typography */
+    --font-display: "Fraunces", Georgia, serif;
+    --font-ui: "IBM Plex Sans", system-ui, sans-serif;
+}
+
+/*
+ * Semantic design-system aliases
+ * -----------------------------------------------------------------
+ * Runtime theme values are defined below. These Tailwind theme entries
+ * expose stable utility names without replacing the existing primitives.
+ */
+@theme {
+    --color-app: var(--surface-app);
+    --color-raised: var(--surface-raised);
+    --color-recessed: var(--surface-recessed);
+    --color-overlay: var(--surface-overlay);
+    --color-primary-text: var(--text-primary);
+    --color-secondary-text: var(--text-secondary);
+    --color-muted-text: var(--text-muted);
+    --color-inverse-text: var(--text-inverse);
+    --color-link: var(--text-link);
+    --color-accent: var(--accent-primary);
+    --color-accent-hover: var(--accent-primary-hover);
+    --color-accent-pressed: var(--accent-primary-pressed);
+    --color-selection: var(--accent-selection);
+    --color-border: var(--border-default);
+    --color-border-strong: var(--border-strong);
+    --color-border-hover: var(--border-hover);
+    --color-border-focus: var(--border-focus);
+    --color-border-danger: var(--border-danger);
+    --color-status-success: var(--status-success-background);
+    --color-status-success-text: var(--status-success-foreground);
+    --color-status-success-border: var(--status-success-border);
+    --color-status-warning: var(--status-warning-background);
+    --color-status-warning-text: var(--status-warning-foreground);
+    --color-status-warning-border: var(--status-warning-border);
+    --color-status-danger: var(--status-danger-background);
+    --color-status-danger-text: var(--status-danger-foreground);
+    --color-status-danger-border: var(--status-danger-border);
+    --color-status-info: var(--status-info-background);
+    --color-status-info-text: var(--status-info-foreground);
+    --color-status-info-border: var(--status-info-border);
+}
+
+/*
+ * Component layer
+ * -----------------------------------------------------------------
+ * Reusable, named classes built on top of the tokens above. Pages and
+ * components should reach for these (e.g. className="app-navbar")
+ * instead of repeating long utility strings. To re-theme the whole
+ * app, edit the @theme tokens above and/or the rules below — nothing
+ * in src/features/** should need to change.
+ */
+@layer components {
+    /* ---- Page shells ---- */
+    .app-shell {
+        @apply min-h-screen bg-paper text-ink font-ui;
+    }
+
+    /* ---- Top navigation (dark bar used across the whole app) ---- */
+    .app-navbar {
+        @apply sticky top-0 z-50 bg-ink/90 backdrop-blur-md border-b border-line-strong px-4 md:px-8 py-3 text-paper;
+    }
+    .app-navbar-link {
+        @apply flex items-center gap-2 px-4 py-2 rounded-lg text-sm font-medium transition-colors duration-150;
+    }
+    .app-navbar-link--active {
+        @apply bg-rust/20 text-rust;
+    }
+    .app-navbar-link--inactive {
+        @apply text-paper-soft hover:text-paper hover:bg-paper/5;
+    }
+
+    /* ---- Side panels (friends list, dashboard sidebars) ---- */
+    .app-sidebar {
+        @apply flex flex-col bg-ink border-r border-line-strong text-paper;
+    }
+    .app-sidebar-header {
+        @apply sticky top-0 bg-ink p-4 border-b border-line-strong z-10 font-display font-semibold text-lg;
+    }
+    .app-sidebar-item {
+        @apply flex items-center gap-3 p-2 rounded-lg hover:bg-paper/10 cursor-pointer transition-colors duration-150;
+    }
+
+    /* ---- Cards ---- */
+    .surface-card {
+        @apply bg-surface border border-line rounded-xl;
+    }
+
+    /* The dark "post" card used in the complaint feed */
+    .feed-card {
+        @apply font-ui bg-ink rounded-sm overflow-hidden mb-6 border border-line-strong border-l-[3px] border-l-line-strong text-paper relative;
+    }
+    .feed-card--critical {
+        @apply border-l-rust;
+    }
+    .feed-card-section {
+        @apply border-t border-line-strong;
+    }
+
+    /* ---- Overlays: dropdowns, modals, toasts ---- */
+    .dropdown-panel {
+        @apply bg-ink border border-line-strong rounded-xl shadow-2xl overflow-hidden text-paper;
+    }
+    .dropdown-item {
+        @apply w-full text-left px-4 py-3 text-sm hover:bg-paper/5 transition-colors duration-150 flex items-center gap-2 disabled:opacity-50;
+    }
+
+    .modal-overlay {
+        @apply fixed inset-0 z-[100] flex items-center justify-center p-4;
+    }
+    .modal-backdrop {
+        @apply absolute inset-0 bg-ink/80 backdrop-blur-md;
+    }
+    /* Light modal, for forms/confirmations in the main (paper) theme */
+    .modal-panel {
+        @apply relative bg-surface rounded-2xl p-6 w-full max-w-md shadow-2xl border border-line text-ink;
+    }
+    /* Dark modal, for overlays launched from dark surfaces (e.g. the feed) */
+    .modal-panel--dark {
+        @apply relative bg-ink rounded-2xl p-6 w-full max-w-md shadow-2xl border border-line-strong text-paper;
+    }
+
+    .badge-critical {
+        @apply bg-rust text-paper text-xs font-medium tracking-wide px-3 py-1;
+    }
+
+    .toast-base {
+        @apply fixed bottom-6 left-1/2 -translate-x-1/2 z-[200] flex items-center gap-3 px-5 py-3 rounded-2xl shadow-2xl border backdrop-blur-md text-sm font-medium;
+    }
+    .toast-success {
+        @apply bg-moss-soft border-moss/40 text-moss-hover;
+    }
+    .toast-error {
+        @apply bg-danger-soft border-danger/40 text-danger-hover;
+    }
+
+    .fab-button {
+        @apply fixed bottom-6 right-6 w-14 h-14 bg-rust hover:bg-rust-hover rounded-full flex items-center justify-center shadow-lg text-paper transition-colors duration-150;
+    }
+
+    .empty-state {
+        @apply text-center py-12 text-ink-soft;
+    }
+}
