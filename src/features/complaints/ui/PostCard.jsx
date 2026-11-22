@@ -23,9 +23,9 @@ import Review from "../feed/Review";
 import Vote from "../feed/Vote";
 
 const statusStyles = {
-    Resolved: { text: "text-moss", dot: "bg-moss" },
-    "In Progress": { text: "text-rust", dot: "bg-rust" },
-    default: { text: "text-paper-soft", dot: "bg-paper-soft/60" },
+    Resolved: { text: "text-status-success-text", dot: "bg-moss" },
+    "In Progress": { text: "text-accent", dot: "bg-rust" },
+    default: { text: "text-secondary", dot: "bg-muted" },
 };
 
 const PostCard = React.memo(function PostCard({
@@ -240,7 +240,7 @@ const PostCard = React.memo(function PostCard({
                 ref={cardRef}
                 className={`feed-card ${critical ? "feed-card--critical" : ""}`}
             >
-                <div className="p-5 feed-card-section flex justify-between items-start">
+                <div className="p-5 flex justify-between items-start">
                     <button
                         onClick={() => userId && navigate(`/user/${userId}`)}
                         className={`flex items-center gap-3 text-left ${userId ? "hover:opacity-80 cursor-pointer" : "cursor-default"} transition-opacity`}
@@ -248,118 +248,126 @@ const PostCard = React.memo(function PostCard({
                         <img
                             src={avatarSrc}
                             alt={user || "User"}
-                            className="w-9 h-9 rounded-full object-cover border border-line-strong flex-shrink-0"
+                            className="w-10 h-10 rounded-full object-cover border border-border flex-shrink-0"
                             onError={(e) => {
                                 e.target.onerror = null;
                                 setAvatarSrc("/default-avatar.png");
                             }}
                         />
                         <div>
-                            <p className="font-medium text-paper hover:underline">
+                            <p className="font-medium text-primary hover:underline">
                                 {user}
                             </p>
-                            <p className="text-xs text-paper-soft/70">
-                                {timeAgo || "Just now"}{distance && `, ${distance} away`}
+                            <p className="text-xs text-muted">
+                                {timeAgo || "Just now"}{distance && ` · ${distance} away`}
                             </p>
                         </div>
                     </button>
 
-                    {showMenuOption && (
-                        <div className="relative" ref={menuRef}>
-                            <button
-                                onClick={() => setShowMenu(!showMenu)}
-                                className="text-paper-soft hover:text-paper p-2 rounded-full hover:bg-paper/5 transition-colors"
-                            >
-                                <FaEllipsisV />
-                            </button>
+                    <div className="flex items-center gap-2">
+                        {critical && (
+                            <span className="badge-critical">
+                                Critical
+                            </span>
+                        )}
 
-                            {showMenu && (
-                                <div className="dropdown-panel absolute right-0 mt-2 w-52 z-[70] animate-in fade-in slide-in-from-top-2 duration-200">
-                                    {isOwner && (
-                                        <>
-                                            <button
-                                                onClick={() =>
-                                                    setShowResolveModal(true)
-                                                }
-                                                disabled={
-                                                    actionLoading === "resolve"
-                                                }
-                                                className="dropdown-item text-moss"
-                                            >
-                                                <TiTick />{" "}
-                                                {actionLoading === "resolve"
-                                                    ? "Resolving..."
-                                                    : "Mark as Resolved"}
-                                            </button>
+                        {showMenuOption && (
+                            <div className="relative" ref={menuRef}>
+                                <button
+                                    onClick={() => setShowMenu(!showMenu)}
+                                    className="icon-button rounded-full"
+                                >
+                                    <FaEllipsisV />
+                                </button>
 
-                                            <div className="border-t border-paper/10" />
-                                        </>
-                                    )}
-                                    {isOwner &&
-                                        ![
-                                            "Reported",
-                                            "Noticed",
-                                            "Resolved",
-                                            "Declined",
-                                        ].includes(status) && (
+                                {showMenu && (
+                                    <div className="dropdown-panel absolute right-0 mt-2 w-52 z-[70] animate-in fade-in slide-in-from-top-2 duration-200">
+                                        {isOwner && (
+                                            <>
+                                                <button
+                                                    onClick={() =>
+                                                        setShowResolveModal(true)
+                                                    }
+                                                    disabled={
+                                                        actionLoading === "resolve"
+                                                    }
+                                                    className="dropdown-item text-moss"
+                                                >
+                                                    <TiTick />{" "}
+                                                    {actionLoading === "resolve"
+                                                        ? "Resolving..."
+                                                        : "Mark as Resolved"}
+                                                </button>
+
+                                                <div className="border-t border-paper/10" />
+                                            </>
+                                        )}
+                                        {isOwner &&
+                                            ![
+                                                "Reported",
+                                                "Noticed",
+                                                "Resolved",
+                                                "Declined",
+                                            ].includes(status) && (
+                                                <button
+                                                    onClick={openDeleteConfirm}
+                                                    disabled={
+                                                        actionLoading === "delete"
+                                                    }
+                                                    className="dropdown-item text-danger"
+                                                >
+                                                    <MdDeleteForever />
+                                                    {actionLoading === "delete"
+                                                        ? "Deleting..."
+                                                        : "Delete Post"}
+                                                </button>
+                                            )}
+
+                                        {isOwner && (
                                             <button
-                                                onClick={openDeleteConfirm}
-                                                disabled={
-                                                    actionLoading === "delete"
-                                                }
-                                                className="dropdown-item text-danger"
+                                                onClick={() => {
+                                                    setShowMenu(false);
+                                                    setShowReportModal(true);
+                                                }}
+                                                className="dropdown-item text-info"
                                             >
-                                                <MdDeleteForever />
-                                                {actionLoading === "delete"
-                                                    ? "Deleting..."
-                                                    : "Delete Post"}
+                                                <TbFileReport /> Report Complaint
                                             </button>
                                         )}
 
-                                    {isOwner && (
-                                        <button
-                                            onClick={() => {
-                                                setShowMenu(false);
-                                                setShowReportModal(true);
-                                            }}
-                                            className="dropdown-item text-info"
-                                        >
-                                            <TbFileReport /> Report Complaint
-                                        </button>
-                                    )}
-
-                                    {!isOwner && (
-                                        <button
-                                            onClick={() => {
-                                                setShowMenu(false);
-                                                setShowFlagModal(true);
-                                            }}
-                                            className="dropdown-item text-warning"
-                                        >
-                                            <TbFileReport /> Flag Complaint
-                                        </button>
-                                    )}
-                                </div>
-                            )}
-                        </div>
-                    )}
+                                        {!isOwner && (
+                                            <button
+                                                onClick={() => {
+                                                    setShowMenu(false);
+                                                    setShowFlagModal(true);
+                                                }}
+                                                className="dropdown-item text-warning"
+                                            >
+                                                <TbFileReport /> Flag Complaint
+                                            </button>
+                                        )}
+                                    </div>
+                                )}
+                            </div>
+                        )}
+                    </div>
                 </div>
 
                 <div className="px-5 pb-5">
-                    <h2 className="font-display text-[1.4rem] font-medium text-paper mb-1.5">
+                    <h2 className="font-display text-xl sm:text-[1.4rem] font-semibold tracking-[-0.02em] text-primary mb-2">
                         {title || "Untitled issue"}
                     </h2>
 
-                    <p className="text-paper-soft/80 leading-relaxed text-sm max-w-[65ch]">
+                    <p className="text-secondary leading-relaxed text-sm max-w-[65ch]">
                         {description || "No description was provided."}
                     </p>
                 </div>
 
                 {hasImage && (
-                    <div className="relative min-h-[224px] bg-line-strong/40">
+                    <div className="relative min-h-[224px] bg-recessed border-t border-border-subtle">
                         {imageLoading ? (
-                            <div className="absolute inset-0 flex items-center justify-center text-paper-soft">
-                                <div className="animate-pulse">
+                            <div className="absolute inset-0 flex items-center justify-center text-muted">
+                                <div className="animate-pulse text-sm">
                                     Loading image...
                                 </div>
                             </div>
@@ -367,33 +375,27 @@ const PostCard = React.memo(function PostCard({
                             <img
                                 src={imageSrc}
                                 alt={title}
-                                className="w-full h-auto max-h-[400px] object-cover transition-opacity duration-300"
+                                className="w-full h-auto max-h-[420px] object-cover transition-opacity duration-300"
                             />
                         ) : null}
-
-                        {critical && (
-                            <div className="badge-critical absolute top-3 left-0">
-                                Critical
-                            </div>
-                        )}
                     </div>
                 )}
 
-                <div className="p-4 feed-card-section flex justify-between items-center">
+                <div className="px-5 py-3.5 feed-card-section flex justify-between items-center bg-recessed/40">
                     <div className="flex items-center gap-5">
                         <div className="flex items-center gap-2">
                             <Vote
                                 complaintId={complaintId}
                                 onVoteSuccess={onVoteSuccess}
                             />
-                            <span className="text-paper text-sm">
+                            <span className="text-primary text-sm font-medium tabular-nums">
                                 {votes || 0}
                             </span>
                         </div>
 
                         <button
                             onClick={() => setShowComments(true)}
-                            className="text-sm transition text-paper-soft/80 hover:text-paper"
+                            className="text-sm transition text-secondary hover:text-primary cursor-pointer"
                         >
                             {reviews || 0} comments
                         </button>
@@ -401,7 +403,7 @@ const PostCard = React.memo(function PostCard({
                         {!isOwner && (
                             <button
                                 onClick={() => setShowFlagModal(true)}
-                                className="text-sm transition text-paper-soft/50 hover:text-rust"
+                                className="text-sm transition text-muted hover:text-danger cursor-pointer"
                                 title="Flag complaint"
                             >
                                 Flag
@@ -409,7 +411,7 @@ const PostCard = React.memo(function PostCard({
                         )}
                     </div>
 
-                    <span className={`text-xs px-2 py-1 font-medium flex items-center gap-1.5 ${statusStyle.text}`}>
+                    <span className={`text-xs px-2.5 py-1 font-medium flex items-center gap-1.5 ${statusStyle.text}`}>
                         <span className={`w-1.5 h-1.5 rounded-full ${statusStyle.dot}`} />
                         {status || "Posted"}
                     </span>
