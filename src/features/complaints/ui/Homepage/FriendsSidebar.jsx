@@ -29,13 +29,13 @@ export default function FriendsSidebar() {
 
             <div className="flex-1 overflow-y-auto p-3 space-y-2">
                 {loading && (
-                    <p className="text-paper-soft text-sm text-center mt-4">
+                    <p className="text-secondary text-sm text-center mt-4">
                         Loading...
                     </p>
                 )}
 
                 {responseError && (
-                    <p className="text-danger text-sm text-center mt-4">
+                    <p className="text-status-danger-text text-sm text-center mt-4">
                         {responseError}
                     </p>
                 )}
@@ -53,17 +53,17 @@ export default function FriendsSidebar() {
                                     : "/default-avatar.png"
                             }
                             alt={`${friend.name} avatar`}
-                            className="w-14 h-14 rounded-full object-cover"
+                            className="w-11 h-11 rounded-full object-cover border border-border shrink-0"
                             onError={(e) => {
                                 e.target.onerror = null;
                                 e.target.src = "/default-avatar.png";
                             }}
                         />
-                        <div className="flex flex-col">
-                            <p className="text-paper text-sm font-medium">
+                        <div className="flex flex-col min-w-0">
+                            <p className="text-primary text-sm font-medium truncate">
                                 {friend.name}
                             </p>
-                            <p className="text-paper-soft text-xs truncate max-w-[160px]">
+                            <p className="text-secondary text-xs truncate max-w-[160px]">
                                 {friend.email}
                             </p>
                         </div>
@@ -72,7 +72,7 @@ export default function FriendsSidebar() {
 
                 {!loading && friends.length === 0 && (
                     <div className="text-center mt-4 space-y-3">
-                        <p className="text-paper-soft text-sm">
+                        <p className="text-secondary text-sm">
                             No friends found
                         </p>
                         <Button
