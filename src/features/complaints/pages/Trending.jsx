@@ -222,29 +222,27 @@ export default function Trending() {
     const getPriorityColor = (priority) => {
         switch (priority) {
             case "High":
-                return "text-red-500";
+                return "text-priority-high";
             case "Medium":
-                return "text-yellow-500";
+                return "text-priority-medium";
             case "Low":
-                return "text-green-500";
+                return "text-priority-low";
             default:
-                return "text-gray-400";
+                return "text-muted";
         }
     };
 
     return (
-        <div className="min-h-screen bg-gradient-to-b from-[#0b132b] via-[#0f172a] to-[#020617]">
+        <div className="app-shell">
             <div className="sticky top-0 z-50">
                 <Navbar />
             </div>
 
-            <div className="px-4 py-6 max-w-6xl mx-auto">
+            <div className="page-container--wide">
                 <div className="flex justify-between items-center mb-6">
                     <div>
-                        <h1 className="text-3xl font-bold text-white">
-                            Trending Complaints
-                        </h1>
-                        <p className="text-gray-400">
+                        <h1 className="page-title">Trending Complaints</h1>
+                        <p className="page-subtitle">
                             Most voted community issues
                         </p>
                     </div>
@@ -252,7 +250,7 @@ export default function Trending() {
                     <button
                         onClick={handleRefresh}
                         disabled={isRefreshing || loading}
-                        className="flex items-center gap-2 px-4 py-2 bg-[#1e293b] text-white rounded-lg hover:bg-[#334155]"
+                        className="btn btn-secondary"
                     >
                         {isRefreshing ? (
                             <FaSpinner className="animate-spin" />
@@ -266,13 +264,12 @@ export default function Trending() {
                 <div className="relative max-w-2xl mb-6">
                     <InputField
                         placeholder="Search complaints..."
-                        icon={<FaSearch className="text-gray-400" />}
+                        icon={<FaSearch className="text-muted" />}
                         value={searchQuery}
                         onChange={(e) => setSearchQuery(e.target.value)}
-                        className="bg-[#1a2036]"
                     />
                     <div className="mt-3">
-                        <label className="inline-flex items-center gap-3 text-sm text-gray-300">
+                        <label className="inline-flex items-center gap-3 text-sm text-secondary cursor-pointer">
                             <button
                                 type="button"
                                 role="switch"
@@ -280,28 +277,28 @@ export default function Trending() {
                                 onClick={() =>
                                     setSearchAllComplaints((prev) => !prev)
                                 }
-                                className={`flex h-6 w-11 items-center rounded-full border p-0.5 transition-colors duration-200 focus:outline-none focus:ring-2 focus:ring-blue-400/60 ${
+                                className={`toggle-switch ${
                                     searchAllComplaints
-                                        ? "justify-end bg-blue-600 border-blue-500"
-                                        : "justify-start bg-slate-700 border-slate-600"
+                                        ? "toggle-switch--on"
+                                        : "toggle-switch--off"
                                 }`}
                             >
-                                <span className="h-5 w-5 rounded-full bg-white shadow" />
+                                <span className="toggle-thumb" />
                             </button>
                             Search in all complaints
                         </label>
                     </div>
                 </div>
 
-                <div className="bg-[#14184B]/50 rounded-xl border border-[#2d3748] p-4 mb-8">
+                <div className="panel p-4 mb-8">
                     <div className="flex justify-between items-center mb-4">
-                        <div className="flex items-center gap-2 text-white">
+                        <div className="flex items-center gap-2 text-primary font-medium">
                             <FaFilter />
                             Filters
                         </div>
                         <button
                             onClick={() => setShowFilters(!showFilters)}
-                            className="text-gray-400 hover:text-white"
+                            className="text-secondary hover:text-primary cursor-pointer"
                         >
                             {showFilters ? "Hide" : "Show"}
                         </button>
@@ -312,7 +309,7 @@ export default function Trending() {
                             <select
                                 value={priority}
                                 onChange={(e) => setPriority(e.target.value)}
-                                className="bg-[#1a2036] text-white px-3 py-2 rounded-lg"
+                                className="form-control"
                             >
                                 <option value="all">All Priorities</option>
                                 <option value="High">High</option>
@@ -328,7 +325,7 @@ export default function Trending() {
                                     setSearchQuery("");
                                     setSearchAllComplaints(false);
                                 }}
-                                className="border border-gray-500 text-gray-300 rounded-lg"
+                                className="btn btn-secondary"
                             >
                                 Reset
                             </button>
@@ -373,7 +370,7 @@ export default function Trending() {
                     <div className="text-center mt-10">
                         <button
                             onClick={() => setPage((p) => p + 1)}
-                            className="px-8 py-3 bg-gradient-to-r from-[#0EA5E9] to-[#6D28D9] text-white rounded-full hover:shadow-sm shadow-white"
+                            className="btn btn-primary btn-pill px-8 py-3"
                         >
                             Load More
                         </button>
@@ -381,8 +378,8 @@ export default function Trending() {
                 )}
 
                 {loading && (
-                    <div className="text-center py-8">
-                        <FaSpinner className="animate-spin text-blue-400 mx-auto" />
+                    <div className="flex justify-center py-8">
+                        <div className="spinner" />
                     </div>
                 )}
             </div>
