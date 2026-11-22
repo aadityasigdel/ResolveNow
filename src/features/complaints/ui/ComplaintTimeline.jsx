@@ -34,8 +34,8 @@ export default function ComplaintTimeline({ complaint, statusOverride = null }) 
     };
 
     return (
-        <div className="bg-[#1B1C4A]/60 rounded-2xl border border-white/10 p-6">
-            <h2 className="text-sm font-semibold text-gray-400 uppercase tracking-wide mb-4">
+        <div className="panel panel-body">
+            <h2 className="eyebrow mb-4">
                 Complaint Timeline
             </h2>
 
@@ -49,7 +49,7 @@ export default function ComplaintTimeline({ complaint, statusOverride = null }) 
                             <div className="relative flex flex-col items-center">
                                 <span
                                     className={`z-10 mt-0.5 ${
-                                        isDone ? "text-emerald-400" : "text-gray-600"
+                                        isDone ? "text-status-success-text" : "text-muted"
                                     }`}
                                 >
                                     {isDone ? <FiCheckCircle /> : <FiCircle />}
@@ -58,8 +58,8 @@ export default function ComplaintTimeline({ complaint, statusOverride = null }) 
                                     <span
                                         className={`mt-1 h-6 w-px ${
                                             index < activeIndex
-                                                ? "bg-emerald-500/70"
-                                                : "bg-gray-700"
+                                                ? "bg-status-success-border"
+                                                : "bg-border"
                                         }`}
                                     />
                                 )}
@@ -68,12 +68,12 @@ export default function ComplaintTimeline({ complaint, statusOverride = null }) 
                             <div>
                                 <p
                                     className={`text-sm font-medium ${
-                                        isDone ? "text-white" : "text-gray-400"
+                                        isDone ? "text-primary" : "text-secondary"
                                     }`}
                                 >
                                     {step}
                                 </p>
-                                <p className="text-xs text-gray-500 mt-1">
+                                <p className="meta-text mt-1">
                                     {timelineEvents[step] || "Awaiting update"}
                                 </p>
                             </div>
