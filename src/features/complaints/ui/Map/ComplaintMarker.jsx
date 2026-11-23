@@ -59,21 +59,21 @@ function ComplaintMarkerComponent({
                         pixelOffset: new window.google.maps.Size(0, -40),
                     }}
                 >
-                    <div className="p-2 max-w-xs">
+                    <div className="p-2 max-w-xs text-ink">
                         <div className="space-y-2">
                             <div className="flex items-start justify-between">
-                                <h3 className="font-bold text-base text-gray-900 pr-2">
+                                <h3 className="font-bold text-base text-ink pr-2">
                                     {complaint.title}
                                 </h3>
                                 {complaint.status && (
                                     <span
-                                        className={`px-2 py-1 text-xs rounded-full ${
+                                        className={`status-pill ${
                                             complaint.status === "resolved"
-                                                ? "bg-green-100 text-green-800"
+                                                ? "status-pill--success"
                                                 : complaint.status ===
                                                     "in_progress"
-                                                  ? "bg-blue-100 text-blue-800"
-                                                  : "bg-yellow-100 text-yellow-800"
+                                                  ? "status-pill--info"
+                                                  : "status-pill--warning"
                                         }`}
                                     >
                                         {complaint.status}
@@ -81,7 +81,7 @@ function ComplaintMarkerComponent({
                                 )}
                             </div>
 
-                            <div className="text-sm text-gray-600">
+                            <div className="text-sm text-ink-soft">
                                 {complaint.category && (
                                     <p className="mb-1">
                                         <span className="font-medium">
@@ -101,8 +101,8 @@ function ComplaintMarkerComponent({
                             </div>
 
                             {complaint.description && (
-                                <div className="border-t pt-2">
-                                    <p className="text-sm text-gray-700 leading-relaxed">
+                                <div className="border-t border-line pt-2">
+                                    <p className="text-sm text-ink leading-relaxed">
                                         {complaint.description}
                                     </p>
                                 </div>
