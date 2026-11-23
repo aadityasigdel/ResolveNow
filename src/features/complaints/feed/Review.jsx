@@ -131,40 +131,40 @@ export default function Review({ complaintId, onReviewSuccess, onLoadReviewCount
     return (
         <div className="space-y-6">
             <div className="flex items-center justify-between">
-                <h3 className="text-transparent bg-clip-text bg-gradient-to-r from-blue-400 to-purple-400 text-lg font-bold">
+                <h3 className="text-primary text-lg font-display font-bold">
                     Community Reviews
                 </h3>
-                <span className="bg-[#2A2B6B] text-white text-sm px-3 py-1 rounded-full">
+                <span className="status-pill status-pill--neutral text-sm px-3 py-1">
                     {reviews.length}{" "}
                     {reviews.length === 1 ? "Review" : "Reviews"}
                 </span>
             </div>
 
             {report && (
-                <div className="bg-gradient-to-br from-[#1B1C4A] to-[#252a6b] p-6 rounded-2xl shadow-xl border border-white/10 animate-in fade-in slide-in-from-top-4 duration-500">
+                <div className="panel panel-body animate-in fade-in slide-in-from-top-4 duration-500">
                     <div className="flex items-center justify-between mb-4">
                         <div className="flex items-center gap-3">
-                            <span className="p-2 bg-blue-500/20 rounded-lg">
+                            <span className="title-icon">
                                 <FaBuilding />
                             </span>
                             <div>
-                                <h4 className="text-white font-bold">
+                                <h4 className="text-primary font-bold">
                                     {report.organization_name}
                                 </h4>
-                                <p className="text-xs text-gray-400">
+                                <p className="meta-text">
                                     Official Resolution Response
                                 </p>
                             </div>
                         </div>
 
                         <span
-                            className={`text-xs px-3 py-1 rounded-full font-bold uppercase tracking-wider ${
+                            className={`status-pill uppercase tracking-wider ${
                                 report.report_status === "Declined"
-                                    ? "bg-red-500/10 text-red-400 border border-red-500/20"
+                                    ? "status-pill--danger"
                                     : report.report_status === "Resolved" ||
                                         report.img_proof
-                                      ? "bg-emerald-500/10 text-emerald-400 border border-emerald-500/20"
-                                      : "bg-blue-500/10 text-blue-400 border border-blue-500/20"
+                                      ? "status-pill--success"
+                                      : "status-pill--info"
                             }`}
                         >
                             {report.img_proof
@@ -174,9 +174,9 @@ export default function Review({ complaintId, onReviewSuccess, onLoadReviewCount
                     </div>
 
                     {report.report_status === "Declined" ? (
-                        <div className="bg-red-950/30 border border-red-500/20 p-4 rounded-xl">
-                            <p className="text-red-300 text-sm italic leading-relaxed">
-                                <span className="font-bold text-red-400 not-italic block mb-1">
+                        <div className="callout callout--danger p-4 rounded-xl">
+                            <p className="text-sm italic leading-relaxed">
+                                <span className="font-bold not-italic block mb-1">
                                     Decline Message:
                                 </span>
                                 "
@@ -187,28 +187,28 @@ export default function Review({ complaintId, onReviewSuccess, onLoadReviewCount
                         </div>
                     ) : report.img_proof ? (
                         <div className="space-y-4">
-                            <div className="relative rounded-xl overflow-hidden border border-white/5 bg-slate-900 group">
+                            <div className="relative rounded-xl overflow-hidden border border-border bg-recessed group">
                                 <img
                                     src={`data:image/png;base64,${report.img_proof}`}
                                     className="w-full h-auto max-h-[300px] object-cover transition-transform duration-700 group-hover:scale-105"
                                     alt="Resolution proof"
                                 />
-                                <div className="absolute inset-0 bg-gradient-to-t from-black/60 to-transparent opacity-0 group-hover:opacity-100 transition-opacity flex items-end p-4">
-                                    <p className="text-white text-xs font-medium">
+                                <div className="absolute inset-0 bg-ink/60 opacity-0 group-hover:opacity-100 transition-opacity flex items-end p-4">
+                                    <p className="text-paper text-xs font-medium">
                                         Submitted by {report.organization_name}
                                     </p>
                                 </div>
                             </div>
-                            <div className="bg-emerald-500/10 border border-emerald-500/20 p-4 rounded-xl">
-                                <p className="text-emerald-300 text-sm font-medium flex items-center gap-2">
+                            <div className="callout bg-status-success text-status-success-text border-status-success-border p-4 rounded-xl">
+                                <p className="text-sm font-medium flex items-center gap-2">
                                     <FaCheckCircle /> This complaint has been officially
                                     resolved with visual proof.
                                 </p>
                             </div>
                         </div>
                     ) : (
-                        <div className="bg-blue-500/10 border border-blue-500/20 p-4 rounded-xl">
-                            <p className="text-blue-300 text-sm font-medium italic">
+                        <div className="callout callout--info p-4 rounded-xl">
+                            <p className="text-sm font-medium italic flex items-center gap-2">
                                 <FaCheck /> This complaint is currently being
                                 looked into by the organization.
                             </p>
@@ -218,7 +218,7 @@ export default function Review({ complaintId, onReviewSuccess, onLoadReviewCount
             )}
 
             {(responseError || postError) && (
-                <div className="bg-red-900/20 border-l-4 border-red-500 text-red-400 p-4 rounded-lg flex gap-3">
+                <div className="alert-danger flex gap-3 items-center">
                     <span>
                         <IoIosWarning />
                     </span>
@@ -231,9 +231,9 @@ export default function Review({ complaintId, onReviewSuccess, onLoadReviewCount
             <form
                 ref={formRef}
                 onSubmit={handleSubmit}
-                className="bg-gradient-to-br from-[#1B1C4A] to-[#25267a] p-6 rounded-2xl shadow-xl border border-[#2A2B6B]"
+                className="review-composer"
             >
-                <label className="block text-gray-300 text-sm font-medium mb-2">
+                <label className="form-label mb-2">
                     Your Rating
                 </label>
                 <div className="flex items-center gap-2 mb-4">
@@ -243,16 +243,16 @@ export default function Review({ complaintId, onReviewSuccess, onLoadReviewCount
                             type="button"
                             onClick={() => setRating(star)}
                             disabled={posting}
-                            className={`p-2 rounded-lg transition-all ${
+                            className={`p-2 rounded-lg transition-all cursor-pointer ${
                                 rating >= star
-                                    ? "text-yellow-400 scale-110"
-                                    : "text-gray-500 hover:text-gray-400"
+                                    ? "text-warning scale-110"
+                                    : "text-muted hover:text-secondary"
                             }`}
                         >
                             {rating >= star ? <IoStar /> : <IoStarOutline />}
                         </button>
                     ))}
-                    <span className="ml-2 text-white font-medium">
+                    <span className="ml-2 text-primary font-medium">
                         {rating}.0
                     </span>
                 </div>
@@ -265,9 +265,9 @@ export default function Review({ complaintId, onReviewSuccess, onLoadReviewCount
                         maxLength={500}
                         placeholder="Share your experience..."
                         disabled={posting}
-                        className="w-full bg-[#2A2B6B] text-white p-4 rounded-xl border border-[#3A3B7B] focus:border-blue-500 focus:ring-2 focus:ring-blue-500/20 resize-none"
+                        className="form-control p-4 rounded-xl resize-none"
                     />
-                    <div className="absolute bottom-3 right-3 text-xs text-gray-400">
+                    <div className="meta-text absolute bottom-3 right-3">
                         {comment.length}/500
                     </div>
                 </div>
@@ -276,7 +276,7 @@ export default function Review({ complaintId, onReviewSuccess, onLoadReviewCount
                     <button
                         type="submit"
                         disabled={posting || !comment.trim()}
-                        className="px-6 py-2.5 bg-gradient-to-r from-blue-600 to-purple-600 text-white font-medium rounded-xl hover:from-blue-700 hover:to-purple-700 disabled:opacity-50 transition-all"
+                        className="btn btn-primary px-6"
                     >
                         {posting ? "Posting..." : "Post Review"}
                     </button>
@@ -284,7 +284,7 @@ export default function Review({ complaintId, onReviewSuccess, onLoadReviewCount
             </form>
 
             {reviews.length === 0 && !loading && (
-                <div className="text-center py-12 text-gray-400">
+                <div className="empty-state">
                     <div className="text-6xl mb-4 flex justify-center">
                         <FaComments />
                     </div>
@@ -296,12 +296,11 @@ export default function Review({ complaintId, onReviewSuccess, onLoadReviewCount
                 {reviews.map((r, index) => (
                     <div
                         key={r.feedback_id}
-                        className={`bg-[#1B1C4A] p-5 rounded-xl border border-[#2A2B6B] transition-all ${
+                        className={`review-card animate-rn-fade-in ${
                             r.isTemp ? "opacity-60" : ""
                         }`}
                         style={{
                             animationDelay: `${index * 100}ms`,
-                            animation: "fadeIn 0.5s ease-out forwards",
                         }}
                     >
                         <div className="flex gap-4">
@@ -314,15 +313,15 @@ export default function Review({ complaintId, onReviewSuccess, onLoadReviewCount
                                         : "/default-avatar.png"
                                 }
                                 alt={r.name}
-                                className="w-10 h-10 rounded-full border-2 border-[#2A2B6B]"
+                                className="w-10 h-10 rounded-full border-2 border-border"
                             />
 
                             <div className="flex-1">
                                 <div className="flex items-center gap-2 mb-1">
-                                    <span className="text-white font-medium">
+                                    <span className="text-primary font-medium">
                                         {r.name || "Anonymous"}
                                     </span>
-                                    <span className="text-xs text-gray-400">
+                                    <span className="meta-text">
                                         {new Date(
                                             r.created_at,
                                         ).toLocaleDateString()}
@@ -330,7 +329,7 @@ export default function Review({ complaintId, onReviewSuccess, onLoadReviewCount
                                 </div>
 
                                 {r.rating && (
-                                    <div className="text-yellow-400 text-sm mb-2 flex items-center">
+                                    <div className="text-warning text-sm mb-2 flex items-center">
                                         {[...Array(r.rating)].map((_, i) => (
                                             <IoStar key={`filled-${i}`} />
                                         ))}
@@ -343,13 +342,13 @@ export default function Review({ complaintId, onReviewSuccess, onLoadReviewCount
                                             ),
                                         )}
 
-                                        <span className="ml-1 text-gray-400 text-xs">
+                                        <span className="ml-1 meta-text">
                                             ({r.rating}/5)
                                         </span>
                                     </div>
                                 )}
 
-                                <p className="text-gray-300 text-sm">
+                                <p className="text-secondary text-sm">
                                     {r.comment}
                                 </p>
                             </div>
@@ -359,7 +358,7 @@ export default function Review({ complaintId, onReviewSuccess, onLoadReviewCount
             </div>
 
             {loading && (
-                <div className="text-center py-6 text-gray-400">
+                <div className="text-center py-6 text-secondary">
                     Loading reviews...
                 </div>
             )}
@@ -368,25 +367,12 @@ export default function Review({ complaintId, onReviewSuccess, onLoadReviewCount
                 <div className="text-center pt-2">
                     <button
                         onClick={handleLoadMore}
-                        className="px-6 py-3 bg-[#1B1C4A] hover:bg-[#25267a] text-white rounded-xl border border-[#2A2B6B] transition-all"
+                        className="btn btn-secondary px-6 py-3"
                     >
                         Load More Reviews
                     </button>
                 </div>
             )}
-
-            <style jsx>{`
-                @keyframes fadeIn {
-                    from {
-                        opacity: 0;
-                        transform: translateY(10px);
-                    }
-                    to {
-                        opacity: 1;
-                        transform: translateY(0);
-                    }
-                }
-            `}</style>
         </div>
     );
 }
