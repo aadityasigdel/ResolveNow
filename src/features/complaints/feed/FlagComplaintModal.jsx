@@ -84,32 +84,32 @@ export default function FlagComplaintModal({ isOpen, onClose, complaintId, onSuc
     if (!isOpen) return null;
 
     return (
-        <div className="fixed inset-0 z-[120] flex items-center justify-center p-4">
-            <div className="absolute inset-0 bg-black/75 backdrop-blur-sm" onClick={onClose} />
+        <div className="modal-overlay z-[120]">
+            <div className="modal-backdrop" onClick={onClose} />
 
-            <div className="relative bg-[#1B1C4A] w-full max-w-md rounded-2xl shadow-2xl border border-white/10 p-6">
-                <h3 className="text-xl font-bold text-white mb-4 flex items-center gap-2">
-                    <FaFlag className="text-rose-400" /> Flag Complaint
+            <div className="modal-panel--themed">
+                <h3 className="modal-title text-xl mb-4 flex items-center gap-2">
+                    <FaFlag className="text-danger" /> Flag Complaint
                 </h3>
 
                 {success ? (
                     <div className="text-center py-6">
-                        <div className="w-16 h-16 bg-green-500/20 rounded-full flex items-center justify-center mx-auto mb-4">
-                            <FaCheckCircle className="text-green-500 text-3xl" />
+                        <div className="icon-circle icon-circle--success w-16 h-16">
+                            <FaCheckCircle className="text-3xl" />
                         </div>
-                        <p className="text-green-400 font-semibold">Flag submitted for moderation</p>
+                        <p className="text-status-success-text font-semibold">Flag submitted for moderation</p>
                     </div>
                 ) : (
                     <form className="space-y-4" onSubmit={handleSubmit}>
                         <div>
-                            <label className="block text-sm text-gray-400 mb-2">Reason</label>
+                            <label className="form-label mb-2">Reason</label>
                             <select
                                 value={reasonCode}
                                 onChange={(e) => setReasonCode(e.target.value)}
-                                className="w-full bg-white/5 border border-white/10 rounded-lg px-4 py-2.5 text-white focus:outline-none focus:ring-2 focus:ring-rose-400 appearance-none"
+                                className="form-control appearance-none"
                             >
                                 {REASON_OPTIONS.map((opt) => (
-                                    <option key={opt.value} value={opt.value} className="bg-[#1B1C4A]">
+                                    <option key={opt.value} value={opt.value}>
                                         {opt.label}
                                     </option>
                                 ))}
@@ -117,12 +117,12 @@ export default function FlagComplaintModal({ isOpen, onClose, complaintId, onSuc
                         </div>
 
                         <div>
-                            <label className="block text-sm text-gray-400 mb-2">Details (optional)</label>
+                            <label className="form-label mb-2">Details (optional)</label>
                             <textarea
                                 value={reasonText}
                                 onChange={(e) => setReasonText(e.target.value)}
                                 placeholder="Add more context for moderators"
-                                className="w-full h-28 resize-none bg-white/5 border border-white/10 rounded-lg px-4 py-2.5 text-white placeholder-gray-500 focus:outline-none focus:ring-2 focus:ring-rose-400"
+                                className="form-control h-28 resize-none"
                             />
                         </div>
 
@@ -130,14 +130,14 @@ export default function FlagComplaintModal({ isOpen, onClose, complaintId, onSuc
                             <button
                                 type="button"
                                 onClick={onClose}
-                                className="flex-1 px-4 py-2.5 rounded-lg bg-white/5 text-gray-300 hover:bg-white/10 transition-colors"
+                                className="btn btn-secondary flex-1"
                             >
                                 Cancel
                             </button>
                             <button
                                 type="submit"
                                 disabled={submitting}
-                                className="flex-1 px-4 py-2.5 rounded-lg bg-rose-600 text-white font-semibold hover:bg-rose-500 disabled:opacity-50 transition-colors"
+                                className="btn btn-danger flex-1 font-semibold"
                             >
                                 {submitting ? "Submitting..." : "Submit Flag"}
                             </button>
