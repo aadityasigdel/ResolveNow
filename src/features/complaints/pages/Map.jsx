@@ -157,27 +157,27 @@ export default function MapPage() {
     const hasActiveFilters = search || category;
 
     return (
-        <div className="min-h-screen bg-[#0B1026]">
+        <div className="app-shell">
             <div className="sticky top-0 z-50">
                 <Navbar />
             </div>
-            <div className="bg-[#0f142e] border-b border-white/10 sticky top-[64px] z-40">
+            <div className="sticky-bar">
                 <div className="max-w-7xl mx-auto px-4 py-3">
                     <div className="flex items-center gap-2">
                         <div className="flex-1 relative">
-                            <FiSearch className="absolute left-3 top-1/2 transform -translate-y-1/2 text-gray-400" />
+                            <FiSearch className="search-field-icon" />
                             <input
                                 ref={searchInputRef}
                                 type="text"
                                 placeholder="Search complaints by title or description..."
                                 value={search}
                                 onChange={handleSearchChange}
-                                className="w-full pl-10 pr-4 py-2.5 rounded-lg bg-white/5 border border-white/10 text-white placeholder-gray-400 focus:outline-none focus:ring-2 focus:ring-blue-500/50 focus:border-blue-500/50 transition-all"
+                                className="search-field-input"
                             />
                             {search && (
                                 <button
                                     onClick={() => setSearch("")}
-                                    className="absolute right-3 top-1/2 transform -translate-y-1/2 text-gray-400 hover:text-white"
+                                    className="icon-button absolute right-2 top-1/2 -translate-y-1/2"
                                 >
                                     <FiX size={18} />
                                 </button>
@@ -186,7 +186,7 @@ export default function MapPage() {
 
                         <button
                             onClick={() => setShowFilters(!showFilters)}
-                            className="md:hidden px-4 py-2.5 rounded-lg bg-white/5 border border-white/10 text-white hover:bg-white/10 transition-colors"
+                            className="btn btn-secondary md:hidden"
                         >
                             <FiFilter size={20} />
                         </button>
@@ -195,7 +195,7 @@ export default function MapPage() {
                             <select
                                 value={category}
                                 onChange={handleCategoryChange}
-                                className="w-full px-4 py-2.5 rounded-lg bg-[#1a2036]  text-white appearance-none cursor-pointer focus:outline-none focus:ring-2 focus:ring-blue-500/50"
+                                className="form-control appearance-none cursor-pointer pr-9"
                             >
                                 <option value="">
                                     All Categories ({complaints.length})
@@ -206,9 +206,9 @@ export default function MapPage() {
                                     </option>
                                 ))}
                             </select>
-                            <div className="absolute right-3 top-1/2 transform -translate-y-1/2 pointer-events-none">
+                            <div className="absolute right-3 top-1/2 -translate-y-1/2 pointer-events-none">
                                 <svg
-                                    className="w-4 h-4 text-gray-400"
+                                    className="w-4 h-4 text-muted"
                                     fill="none"
                                     stroke="currentColor"
                                     viewBox="0 0 24 24"
@@ -226,7 +226,7 @@ export default function MapPage() {
                         {hasActiveFilters && (
                             <button
                                 onClick={handleClearFilters}
-                                className="px-4 py-2.5 rounded-lg bg-red-600/20 text-red-400 hover:bg-red-600/30 hover:text-red-300 transition-colors border border-red-600/30"
+                                className="btn bg-status-danger text-status-danger-text border border-status-danger-border hover:opacity-90"
                             >
                                 Clear
                             </button>
@@ -237,10 +237,10 @@ export default function MapPage() {
                             filteredComplaints.length > 0 && (
                                 <button
                                     onClick={toggleResultsList}
-                                    className="px-4 py-2.5 rounded-lg bg-blue-600/20 text-blue-400 hover:bg-blue-600/30 hover:text-blue-300 transition-colors border border-blue-600/30"
+                                    className="btn bg-status-info text-status-info-text border border-status-info-border hover:opacity-90"
                                 >
                                     <FiMapPin
-                                        className="inline mr-2"
+                                        className="inline mr-1"
                                         size={16}
                                     />
                                     {filteredComplaints.length} Results
@@ -252,7 +252,7 @@ export default function MapPage() {
                             <select
                                 value={category}
                                 onChange={handleCategoryChange}
-                                className="w-full px-4 py-2.5 rounded-lg bg-[#1a2036] border border-white/10 text-white"
+                                className="form-control"
                             >
                                 <option value="">
                                     All Categories ({complaints.length})
@@ -269,16 +269,16 @@ export default function MapPage() {
                     {hasActiveFilters && !loading && (
                         <div className="flex flex-wrap items-center gap-2 mt-3">
                             {search && (
-                                <span className="px-3 py-1 bg-blue-600/20 text-blue-400 rounded-full text-sm border border-blue-600/30">
+                                <span className="status-pill status-pill--info">
                                     Search: "{search}"
                                 </span>
                             )}
                             {category && (
-                                <span className="px-3 py-1 bg-purple-600/20 text-purple-400 rounded-full text-sm border border-purple-600/30">
+                                <span className="status-pill status-pill--neutral">
                                     Category: {category}
                                 </span>
                             )}
-                            <span className="text-sm text-gray-400 ml-auto">
+                            <span className="text-sm text-secondary ml-auto">
                                 Found {filteredComplaints.length} of{" "}
                                 {complaints.length} complaints
                             </span>
@@ -289,13 +289,13 @@ export default function MapPage() {
 
             <div className="relative">
                 {loading && (
-                    <div className="absolute inset-0 bg-[#0B1026]/80 backdrop-blur-sm z-30 flex items-center justify-center">
-                        <div className="text-white text-center">
-                            <div className="animate-spin rounded-full h-12 w-12 border-b-2 border-white mx-auto mb-4"></div>
-                            <p className="text-lg">
+                    <div className="map-overlay">
+                        <div className="text-primary text-center">
+                            <div className="spinner mx-auto mb-4"></div>
+                            <p className="text-lg font-medium">
                                 Loading complaints on map...
                             </p>
-                            <p className="text-sm text-gray-400 mt-2">
+                            <p className="text-sm text-secondary mt-2">
                                 Please wait
                             </p>
                         </div>
@@ -303,13 +303,13 @@ export default function MapPage() {
                 )}
 
                 {responseError && (
-                    <div className="absolute inset-0 bg-[#0B1026]/80 backdrop-blur-sm z-30 flex items-center justify-center">
-                        <div className="bg-red-600/10 border border-red-600/30 rounded-xl p-8 max-w-md text-center">
-                            <FiAlertCircle className="w-12 h-12 text-red-400 mx-auto mb-4" />
-                            <p className="text-red-400 text-lg mb-2">
+                    <div className="map-overlay">
+                        <div className="alert-danger p-8 max-w-md text-center">
+                            <FiAlertCircle className="w-12 h-12 text-status-danger-text mx-auto mb-4" />
+                            <p className="text-status-danger-text text-lg font-semibold mb-2">
                                 Error Loading Data
                             </p>
-                            <p className="text-gray-400 mb-6">
+                            <p className="text-secondary mb-6">
                                 {responseError}
                             </p>
                             <button
@@ -320,7 +320,7 @@ export default function MapPage() {
                                         token,
                                     )
                                 }
-                                className="px-6 py-3 bg-red-600 text-white rounded-lg hover:bg-red-700 transition-colors"
+                                className="btn btn-danger px-6 py-3"
                             >
                                 Try Again
                             </button>
@@ -328,11 +328,7 @@ export default function MapPage() {
                     </div>
                 )}
 
-    
-                <div
-                    style={{ height: "calc(100vh - 180px)" }}
-                    className="w-full relative"
-                >
+                <div className="map-viewport">
                     {!loading && !responseError && (
                         <MapContainer
                             key={mapKeyRef.current}
@@ -347,7 +343,7 @@ export default function MapPage() {
                     !responseError &&
                     filteredComplaints.length > 0 &&
                     focusedId && (
-                        <div className="absolute bottom-6 left-1/2 transform -translate-x-1/2 z-30 flex gap-2">
+                        <div className="absolute bottom-6 left-1/2 -translate-x-1/2 z-30 flex gap-2">
                             <button
                                 onClick={handleFocusPrev}
                                 disabled={
@@ -355,7 +351,7 @@ export default function MapPage() {
                                         (c) => c.id === focusedId,
                                     ) === 0
                                 }
-                                className="px-4 py-2 bg-[#0f142e] border border-white/10 rounded-lg text-white disabled:opacity-50 disabled:cursor-not-allowed hover:bg-[#1a1f3a] transition-colors"
+                                className="btn btn-secondary shadow-lg"
                             >
                                 ← Previous
                             </button>
@@ -367,7 +363,7 @@ export default function MapPage() {
                                     ) ===
                                     filteredComplaints.length - 1
                                 }
-                                className="px-4 py-2 bg-[#0f142e] border border-white/10 rounded-lg text-white disabled:opacity-50 disabled:cursor-not-allowed hover:bg-[#1a1f3a] transition-colors"
+                                className="btn btn-secondary shadow-lg"
                             >
                                 Next →
                             </button>
@@ -378,78 +374,64 @@ export default function MapPage() {
                     !loading &&
                     !responseError &&
                     filteredComplaints.length > 0 && (
-                        <div className="absolute top-4 right-4 z-30 w-80">
-                            <div className="bg-[#0f142e] border border-white/10 rounded-xl shadow-2xl overflow-hidden">
-                                <div className="p-3 bg-[#1a1f3a] border-b border-white/10 flex justify-between items-center">
-                                    <h3 className="text-white font-semibold">
-                                        Search Results (
-                                        {filteredComplaints.length})
-                                    </h3>
+                        <div className="map-drawer">
+                            <div className="p-3 bg-recessed border-b border-border flex justify-between items-center">
+                                <h3 className="text-primary font-semibold">
+                                    Search Results ({filteredComplaints.length})
+                                </h3>
+                                <button
+                                    onClick={toggleResultsList}
+                                    className="icon-button"
+                                >
+                                    <FiX size={20} />
+                                </button>
+                            </div>
+                            <div className="max-h-96 overflow-y-auto">
+                                {filteredComplaints.map((complaint, index) => (
                                     <button
-                                        onClick={toggleResultsList}
-                                        className="text-gray-400 hover:text-white"
+                                        key={complaint.id}
+                                        onClick={() =>
+                                            handleComplaintClick(complaint.id)
+                                        }
+                                        className={`w-full text-left p-3 border-b border-border-subtle hover:bg-control-hover transition-colors ${
+                                            focusedId === complaint.id
+                                                ? "bg-selection"
+                                                : ""
+                                        }`}
                                     >
-                                        <FiX size={20} />
-                                    </button>
-                                </div>
-                                <div className="max-h-96 overflow-y-auto">
-                                    {filteredComplaints.map(
-                                        (complaint, index) => (
-                                            <button
-                                                key={complaint.id}
-                                                onClick={() =>
-                                                    handleComplaintClick(
-                                                        complaint.id,
-                                                    )
-                                                }
-                                                className={`w-full text-left p-3 border-b border-white/5 hover:bg-white/5 transition-colors ${
+                                        <div className="flex items-start gap-3">
+                                            <div
+                                                className={`mt-1 ${
                                                     focusedId === complaint.id
-                                                        ? "bg-blue-600/20"
-                                                        : ""
+                                                        ? "text-link"
+                                                        : "text-muted"
                                                 }`}
                                             >
-                                                <div className="flex items-start gap-3">
-                                                    <div
-                                                        className={`mt-1 ${
-                                                            focusedId ===
-                                                            complaint.id
-                                                                ? "text-blue-400"
-                                                                : "text-gray-400"
-                                                        }`}
-                                                    >
-                                                        {index === 0
-                                                            ? "⭐"
-                                                            : "•"}
-                                                    </div>
-                                                    <div className="flex-1">
-                                                        <p
-                                                            className={`text-sm font-medium ${
-                                                                focusedId ===
-                                                                complaint.id
-                                                                    ? "text-blue-400"
-                                                                    : "text-white"
-                                                            }`}
-                                                        >
-                                                            {complaint.title}
-                                                        </p>
-                                                        <p className="text-xs text-gray-400 mt-1 line-clamp-2">
-                                                            {
-                                                                complaint.description
-                                                            }
-                                                        </p>
-                                                        <div className="flex items-center gap-2 mt-2">
-                                                            <span className="px-2 py-0.5 bg-purple-600/20 text-purple-400 rounded-full text-xs">
-                                                                {
-                                                                    complaint.category
-                                                                }
-                                                            </span>
-                                                        </div>
-                                                    </div>
+                                                {index === 0 ? "★" : "•"}
+                                            </div>
+                                            <div className="flex-1">
+                                                <p
+                                                    className={`text-sm font-medium ${
+                                                        focusedId ===
+                                                        complaint.id
+                                                            ? "text-link"
+                                                            : "text-primary"
+                                                    }`}
+                                                >
+                                                    {complaint.title}
+                                                </p>
+                                                <p className="text-xs text-secondary mt-1 line-clamp-2">
+                                                    {complaint.description}
+                                                </p>
+                                                <div className="flex items-center gap-2 mt-2">
+                                                    <span className="status-pill status-pill--info">
+                                                        {complaint.category}
+                                                    </span>
                                                 </div>
-                                            </button>
-                                        ),
-                                    )}
-                                </div>
+                                            </div>
+                                        </div>
+                                    </button>
+                                ))}
                             </div>
                         </div>
                     )}
@@ -459,28 +441,26 @@ export default function MapPage() {
                     complaints.length > 0 &&
                     filteredComplaints.length === 0 &&
                     hasActiveFilters && (
-                        <div className="absolute top-4 left-1/2 transform -translate-x-1/2 z-30">
-                            <div className="bg-red-600 border border-yellow-600/30 rounded-lg px-6 py-3">
-                                <p className="text-white">
-                                    No complaints match your search criteria
-                                </p>
+                        <div className="absolute top-4 left-1/2 -translate-x-1/2 z-30">
+                            <div className="alert-danger px-6 py-3">
+                                <p>No complaints match your search criteria</p>
                             </div>
                         </div>
                     )}
             </div>
 
             {!loading && !responseError && complaints.length > 0 && (
-                <div className="fixed bottom-0 left-0 right-0 bg-[#0f142e] border-t border-white/10 py-2 px-4 z-40">
+                <div className="map-footer">
                     <div className="max-w-7xl mx-auto flex items-center justify-between text-sm">
                         <div className="flex items-center gap-4">
-                            <span className="text-gray-400">
-                                <span className="text-white font-semibold">
+                            <span className="text-secondary">
+                                <span className="text-primary font-semibold">
                                     {complaints.length}
                                 </span>{" "}
                                 Total Complaints
                             </span>
-                            <span className="text-gray-400">
-                                <span className="text-white font-semibold">
+                            <span className="text-secondary">
+                                <span className="text-primary font-semibold">
                                     {categories.length}
                                 </span>{" "}
                                 Categories
@@ -488,7 +468,7 @@ export default function MapPage() {
                         </div>
                         <button
                             onClick={handleRetryMap}
-                            className="text-gray-400 hover:text-white transition-colors"
+                            className="text-secondary hover:text-primary transition-colors cursor-pointer"
                         >
                             Refresh Map
                         </button>
