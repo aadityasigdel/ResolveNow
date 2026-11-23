@@ -128,12 +128,11 @@ export default function MapContainer({
 
     if (loadError) {
         return (
-            <div
-                style={containerStyle}
-                className="flex items-center justify-center bg-[#0B1026]"
-            >
-                <div className="text-red-400 text-center bg-red-400/10 p-6 rounded-lg">
-                    <p className="text-lg mb-2">Error loading Google Maps</p>
+            <div className="map-container-box flex items-center justify-center bg-app">
+                <div className="alert-danger p-6 text-center">
+                    <p className="text-lg font-semibold mb-2">
+                        Error loading Google Maps
+                    </p>
                     <p className="text-sm">
                         Please check your API key configuration
                     </p>
@@ -144,12 +143,9 @@ export default function MapContainer({
 
     if (!isLoaded) {
         return (
-            <div
-                style={containerStyle}
-                className="flex items-center justify-center bg-[#0B1026]"
-            >
-                <div className="text-white text-center">
-                    <div className="animate-spin rounded-full h-8 w-8 border-b-2 border-white mx-auto mb-2"></div>
+            <div className="map-container-box flex items-center justify-center bg-app">
+                <div className="text-primary text-center">
+                    <div className="spinner mx-auto mb-2"></div>
                     <p>Loading Google Maps...</p>
                 </div>
             </div>
@@ -157,7 +153,7 @@ export default function MapContainer({
     }
 
     return (
-        <div className="relative w-full" style={{ height: "calc(100vh - 64px)" }}>
+        <div className="map-container-box">
             <GoogleMap
                 mapContainerStyle={containerStyle}
                 center={center}
@@ -181,12 +177,14 @@ export default function MapContainer({
 
             {/* Nearby Complaints Sidebar */}
             {selectedComplaint && nearbyComplaints.length > 0 && (
-                <div className="absolute right-0 top-20 rounded-2xl h-fit w-96 bg-[#0a0f1f] border-l border-[#2a3349] shadow-lg overflow-hidden flex flex-col z-40">
+                <div className="map-drawer">
                     {/* Header */}
-                    <div className=" p-4 flex justify-between items-center">
+                    <div className="p-4 flex justify-between items-center border-b border-border bg-recessed">
                         <div>
-                            <h3 className="text-white font-bold">Nearby Issues</h3>
-                            <p className="text-xs text-white/70">{nearbyComplaints.length} within 2km</p>
+                            <h3 className="text-primary font-bold">Nearby Issues</h3>
+                            <p className="meta-text">
+                                {nearbyComplaints.length} within 2km
+                            </p>
                         </div>
                         <button
                             onClick={() => {
@@ -194,22 +192,22 @@ export default function MapContainer({
                                 setNearbyComplaints([]);
                                 setActiveId(null);
                             }}
-                            className="text-white hover:bg-white/20 p-2 rounded-lg transition"
+                            className="icon-button"
                         >
                             <FaTimes />
                         </button>
                     </div>
 
                     {/* Selected Complaint Details */}
-                    <div className="border-b border-[#2a3349] p-4">
-                        <div className="bg-[#14184B]/50 rounded-lg p-3">
-                            <h4 className="text-blue-400 font-semibold text-sm mb-2">
+                    <div className="border-b border-border p-4">
+                        <div className="inset-box p-3">
+                            <h4 className="text-link font-semibold text-sm mb-2">
                                 Current Selection
                             </h4>
-                            <p className="text-white font-medium text-sm mb-1">
+                            <p className="text-primary font-medium text-sm mb-1">
                                 {selectedComplaint.title}
                             </p>
-                            <p className="text-gray-400 text-xs">
+                            <p className="text-secondary text-xs">
                                 {selectedComplaint.category}
                             </p>
                         </div>
@@ -222,20 +220,20 @@ export default function MapContainer({
                                 <button
                                     key={complaint.id}
                                     onClick={() => handleMarkerClick(complaint.id)}
-                                    className="w-full text-left bg-[#14184B]/30 hover:bg-[#14184B]/60 border border-[#2a3349] hover:border-blue-500 rounded-lg p-3 transition group"
+                                    className="w-full text-left bg-control hover:bg-control-hover border border-border hover:border-border-hover rounded-lg p-3 transition group cursor-pointer"
                                 >
                                     <div className="flex justify-between items-start mb-2">
-                                        <h5 className="text-white font-semibold text-sm group-hover:text-blue-400 transition flex-1 line-clamp-2">
+                                        <h5 className="text-primary font-semibold text-sm group-hover:text-link transition flex-1 line-clamp-2">
                                             {complaint.title}
                                         </h5>
-                                        <span className="text-xs bg-blue-500/20 text-blue-400 px-2 py-1 rounded ml-2 flex-shrink-0">
+                                        <span className="status-pill status-pill--info ml-2 shrink-0">
                                             {complaint.distance.toFixed(2)}km
                                         </span>
                                     </div>
-                                    <p className="text-gray-400 text-xs mb-2">
+                                    <p className="text-secondary text-xs mb-2">
                                         {complaint.category}
                                     </p>
-                                    <p className="text-gray-500 text-xs line-clamp-2">
+                                    <p className="meta-text line-clamp-2">
                                         {complaint.description}
                                     </p>
                                 </button>
