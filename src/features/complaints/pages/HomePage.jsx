@@ -178,12 +178,20 @@ export default function HomePage() {
             <div className="flex flex-1">
                 <Sidebar className="hidden md:block w-64 flex-shrink-0" />
 
-                <main className="flex-1 max-w-4xl mx-auto w-full p-4 md:p-6 lg:p-8">
-                    <div className="flex justify-center items-center py-10">
+                <main className="flex-1 max-w-3xl mx-auto w-full px-4 py-6 md:px-8 md:py-8">
+                    <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4 pb-6 mb-6 border-b border-border">
+                        <div>
+                            <h1 className="page-title text-2xl sm:text-3xl">
+                                Community Feed
+                            </h1>
+                            <p className="text-secondary text-sm mt-1">
+                                Nearby issues reported by your community
+                            </p>
+                        </div>
                         <Button
                             variant="primary"
                             onClick={handleShareIssue}
-                            className="flex items-center gap-2"
+                            className="flex items-center gap-2 shrink-0"
                         >
                             <CiShare2 className="text-lg" />
                             Share New Issue
@@ -279,10 +287,13 @@ export default function HomePage() {
                     )}
 
                     {!hasMore && allPosts.length > 0 && (
-                        <div className="text-center py-8 mt-8">
-                            <h3 className="font-display text-xl font-semibold mb-2 text-ink">
-                                Load More
+                        <div className="text-center py-8 mt-8 border-t border-border">
+                            <h3 className="font-display text-lg font-semibold mb-2 text-primary">
+                                You're all caught up
                             </h3>
+                            <p className="text-secondary text-sm mb-4">
+                                Seen an issue in your neighborhood?
+                            </p>
                             <Button variant="secondary" onClick={handleShareIssue}>
                                 Share New Issue
                             </Button>

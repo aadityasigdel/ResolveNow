@@ -219,23 +219,18 @@ export default function ComplaintSubmit() {
     };
 
     return (
-        <div className="min-h-screen bg-[#0a0f1f] text-white">
+        <div className="app-shell">
             <Navbar />
 
-           
-
-            <div className="max-w-5xl mx-auto px-4 py-8">
-       
-                <div className="mb-8">
+            <div className="page-container">
+                <div className="page-header">
                     <div className="flex items-center gap-4">
-                        <div className="w-12 h-12 rounded-xl bg-gradient-to-br from-blue-500 to-purple-500 flex items-center justify-center shadow-lg">
-                            <FaExclamationTriangle className="text-white text-xl" />
+                        <div className="icon-badge">
+                            <FaExclamationTriangle className="text-xl" />
                         </div>
                         <div>
-                            <h1 className="text-3xl font-bold bg-gradient-to-r from-white to-gray-300 bg-clip-text text-transparent">
-                                Report an Issue
-                            </h1>
-                            <p className="text-sm text-gray-400 mt-1">
+                            <h1 className="page-title">Report an Issue</h1>
+                            <p className="page-subtitle">
                                 Help us improve your community by reporting
                                 problems
                             </p>
@@ -245,13 +240,10 @@ export default function ComplaintSubmit() {
 
                 {!result?.success && (
                     <form onSubmit={handleSubmit} className="space-y-6">
-            
                         <div className="grid grid-cols-1 lg:grid-cols-3 gap-6">
-                         
                             <div className="lg:col-span-2 space-y-6">
-                               
-                                <div className="bg-[#14184B]/30 backdrop-blur-sm rounded-xl border border-[#2a3349] p-6">
-                                    <h2 className="text-xs font-semibold text-gray-400 uppercase tracking-wider mb-4">
+                                <div className="panel panel-body">
+                                    <h2 className="eyebrow mb-4">
                                         Basic Information
                                     </h2>
 
@@ -261,7 +253,7 @@ export default function ComplaintSubmit() {
                                             value={form.title}
                                             onChange={handleChange}
                                             placeholder="Enter a descriptive title"
-                                            className="w-full bg-[#0c1322] border border-[#2a3349] rounded-lg px-4 py-3 text-sm placeholder-gray-600 focus:outline-none focus:border-blue-500 transition"
+                                            className="form-control text-sm"
                                             required
                                         />
 
@@ -271,15 +263,14 @@ export default function ComplaintSubmit() {
                                             onChange={handleChange}
                                             rows={4}
                                             placeholder="Describe the issue in detail..."
-                                            className="w-full bg-[#0c1322] border border-[#2a3349] rounded-lg px-4 py-3 text-sm placeholder-gray-600 focus:outline-none focus:border-blue-500 transition resize-none"
+                                            className="form-control text-sm resize-none"
                                             required
                                         />
                                     </div>
                                 </div>
 
-                         
-                                <div className="bg-[#14184B]/30 backdrop-blur-sm rounded-xl border border-[#2a3349] p-6">
-                                    <h2 className="text-xs font-semibold text-gray-400 uppercase tracking-wider mb-4">
+                                <div className="panel panel-body">
+                                    <h2 className="eyebrow mb-4">
                                         Location Details
                                     </h2>
 
@@ -288,18 +279,18 @@ export default function ComplaintSubmit() {
                                             type="button"
                                             onClick={getCurrentLocation}
                                             disabled={isGettingLocation}
-                                            className="flex items-center gap-3 text-sm bg-[#0c1322] border border-[#2a3349] px-4 py-3 rounded-lg hover:border-blue-500 transition w-full disabled:opacity-50"
+                                            className="choice-button w-full"
                                         >
                                             {isGettingLocation ? (
                                                 <>
-                                                    <FaSpinner className="animate-spin text-blue-400" />
+                                                    <FaSpinner className="animate-spin text-link" />
                                                     <span>
                                                         Getting your location...
                                                     </span>
                                                 </>
                                             ) : (
                                                 <>
-                                                    <FaCrosshairs className="text-blue-400" />
+                                                    <FaCrosshairs className="text-link" />
                                                     <span>
                                                         Use My Current Location
                                                     </span>
@@ -308,18 +299,28 @@ export default function ComplaintSubmit() {
                                         </button>
 
                                         {(form.latitude || form.longitude) && (
-                                            <div className="bg-[#0c1322] border border-[#2a3349] rounded-lg px-4 py-3 text-sm">
-                                                <p className="text-gray-400 mb-2">
-                                                    <span className="text-blue-400 font-semibold">Location Captured:</span>
+                                            <div className="inset-box py-3">
+                                                <p className="text-secondary mb-2">
+                                                    <span className="text-link font-semibold">
+                                                        Location Captured:
+                                                    </span>
                                                 </p>
                                                 <div className="grid grid-cols-2 gap-3 text-xs">
                                                     <div>
-                                                        <p className="text-gray-500">Latitude</p>
-                                                        <p className="text-white font-mono">{form.latitude || "—"}</p>
+                                                        <p className="text-muted">
+                                                            Latitude
+                                                        </p>
+                                                        <p className="text-primary font-mono">
+                                                            {form.latitude || "—"}
+                                                        </p>
                                                     </div>
                                                     <div>
-                                                        <p className="text-gray-500">Longitude</p>
-                                                        <p className="text-white font-mono">{form.longitude || "—"}</p>
+                                                        <p className="text-muted">
+                                                            Longitude
+                                                        </p>
+                                                        <p className="text-primary font-mono">
+                                                            {form.longitude || "—"}
+                                                        </p>
                                                     </div>
                                                 </div>
                                             </div>
@@ -330,18 +331,16 @@ export default function ComplaintSubmit() {
                                             value={form.address}
                                             onChange={handleChange}
                                             placeholder="Enter full address"
-                                            className="w-full bg-[#0c1322] border border-[#2a3349] rounded-lg px-4 py-3 text-sm placeholder-gray-600 focus:outline-none focus:border-blue-500 transition"
+                                            className="form-control text-sm"
                                             required
                                         />
                                     </div>
                                 </div>
                             </div>
 
-                           
                             <div className="space-y-6">
-                               
-                                <div className="bg-[#14184B]/30 backdrop-blur-sm rounded-xl border border-[#2a3349] p-6">
-                                    <h2 className="text-xs font-semibold text-gray-400 uppercase tracking-wider mb-4">
+                                <div className="panel panel-body">
+                                    <h2 className="eyebrow mb-4">
                                         Priority Level
                                     </h2>
 
@@ -356,14 +355,15 @@ export default function ComplaintSubmit() {
                                                         priority: p,
                                                     }))
                                                 }
-                                                className={`w-full px-4 py-3 rounded-lg text-sm font-medium transition ${form.priority === p
+                                                className={`choice-button w-full justify-center ${
+                                                    form.priority === p
                                                         ? p === "Low"
-                                                            ? "bg-green-500/20 border border-green-500 text-green-400"
+                                                            ? "choice-button--success"
                                                             : p === "Medium"
-                                                                ? "bg-yellow-500/20 border border-yellow-500 text-yellow-400"
-                                                                : "bg-red-500/20 border border-red-500 text-red-400"
-                                                        : "bg-[#0c1322] border border-[#2a3349] text-gray-400 hover:text-white"
-                                                    }`}
+                                                              ? "choice-button--warning"
+                                                              : "choice-button--danger"
+                                                        : ""
+                                                }`}
                                             >
                                                 {p} Priority
                                             </button>
@@ -371,11 +371,10 @@ export default function ComplaintSubmit() {
                                     </div>
                                 </div>
 
-                                
-                                <div className="bg-[#14184B]/30 backdrop-blur-sm rounded-xl border border-[#2a3349] p-6">
-                                    <h2 className="text-xs font-semibold text-gray-400 uppercase tracking-wider mb-4">
+                                <div className="panel panel-body">
+                                    <h2 className="eyebrow mb-4">
                                         Image
-                                        <span className="text-red-400 ml-1">
+                                        <span className="text-status-danger-text ml-1">
                                             *
                                         </span>
                                     </h2>
@@ -386,9 +385,9 @@ export default function ComplaintSubmit() {
                                         accept="image/jpeg,image/png,image/webp"
                                         required={!form.img_proof}
                                         onChange={handleFileChange}
-                                        className="w-full bg-[#0c1322] border border-[#2a3349] rounded-lg px-4 py-3 text-sm text-gray-400"
+                                        className="form-control text-sm text-secondary"
                                     />
-                                    <p className="mt-1.5 text-xs text-gray-500">
+                                    <p className="meta-text mt-1.5">
                                         Max size: 5 MB. Supported formats: JPEG, PNG, WebP.
                                     </p>
 
@@ -397,7 +396,7 @@ export default function ComplaintSubmit() {
                                             <img
                                                 src={imagePreview}
                                                 alt="preview"
-                                                className="w-full h-32 object-cover rounded-lg border border-[#2a3349]"
+                                                className="w-full h-32 object-cover rounded-lg border border-border"
                                                 onError={(e) => {
                                                     e.target.src =
                                                         "https://via.placeholder.com/400x200?text=Invalid+Image+URL";
@@ -406,7 +405,7 @@ export default function ComplaintSubmit() {
                                             <button
                                                 type="button"
                                                 onClick={handleRemoveImage}
-                                                className="absolute top-2 right-2 p-1.5 bg-red-500/80 hover:bg-red-500 rounded-lg text-white transition opacity-0 group-hover:opacity-100"
+                                                className="badge-removable top-2 right-2 opacity-0 group-hover:opacity-100 transition-opacity"
                                             >
                                                 <FaTimes className="text-sm" />
                                             </button>
@@ -416,11 +415,10 @@ export default function ComplaintSubmit() {
                             </div>
                         </div>
 
-                        
-                        <div className="bg-[#14184B]/30 backdrop-blur-sm rounded-xl border border-[#2a3349] p-6">
-                            <h2 className="text-xs font-semibold text-gray-400 uppercase tracking-wider mb-4">
+                        <div className="panel panel-body">
+                            <h2 className="eyebrow mb-4">
                                 Category{" "}
-                                <span className="text-red-400 ml-1">*</span>
+                                <span className="text-status-danger-text ml-1">*</span>
                             </h2>
 
                             <div className="grid grid-cols-2 md:grid-cols-3 lg:grid-cols-5 gap-3">
@@ -434,10 +432,11 @@ export default function ComplaintSubmit() {
                                                 category: cat.value,
                                             }))
                                         }
-                                        className={`flex items-center gap-3 px-4 py-3 rounded-lg text-sm transition ${form.category === cat.value
-                                                ? "bg-blue-500/20 border border-blue-500 text-blue-400"
-                                                : "bg-[#0c1322] border border-[#2a3349] text-gray-400 hover:text-white hover:border-gray-500"
-                                            }`}
+                                        className={`choice-button ${
+                                            form.category === cat.value
+                                                ? "choice-button--active"
+                                                : ""
+                                        }`}
                                     >
                                         <span className="text-lg">
                                             {cat.icon}
@@ -454,7 +453,7 @@ export default function ComplaintSubmit() {
                             <button
                                 type="submit"
                                 disabled={loading}
-                                className="px-12 py-4 bg-gradient-to-r from-blue-500 to-purple-600 text-white font-semibold rounded-xl flex items-center gap-3 transition-all hover:shadow-lg hover:shadow-blue-500/20 disabled:opacity-50 disabled:cursor-not-allowed"
+                                className="btn btn-primary btn-lg px-12 py-4 shadow-lg"
                             >
                                 {loading ? (
                                     <>
@@ -470,58 +469,70 @@ export default function ComplaintSubmit() {
                             </button>
                         </div>
 
-                      
-                        <p className="text-center text-xs text-gray-600">
-                            <span className="inline-block w-1.5 h-1.5 bg-green-500 rounded-full mr-1.5"></span>
-                            Resolve it Quick  
+                        <p className="meta-text text-center">
+                            <span className="inline-block w-1.5 h-1.5 bg-moss rounded-full mr-1.5"></span>
+                            Resolve it Quick
                         </p>
                     </form>
                 )}
             </div>
 
             {showConfirmation && (
-                <div className="fixed inset-0 z-50 flex items-center justify-center p-4">
-                    <div className="absolute inset-0 bg-black/75 backdrop-blur-sm" onClick={() => setShowConfirmation(false)} />
-                    
-                    <div className="relative bg-[#1B1C4A] w-full max-w-md rounded-2xl shadow-2xl border border-white/10 p-8">
-                        <h3 className="text-2xl font-bold text-white mb-4">Confirm Submission</h3>
-                        
+                <div className="modal-overlay">
+                    <div
+                        className="modal-backdrop"
+                        onClick={() => setShowConfirmation(false)}
+                    />
+
+                    <div className="modal-panel--themed p-8">
+                        <h3 className="modal-title text-2xl mb-4">
+                            Confirm Submission
+                        </h3>
+
                         <div className="space-y-3 mb-6 text-sm">
-                            <div className="bg-[#0c1322] rounded-lg p-4 space-y-2">
-                                <div className="flex justify-between">
-                                    <span className="text-gray-400">Title:</span>
-                                    <span className="text-white font-medium">{form.title}</span>
+                            <div className="inset-box p-4 space-y-2">
+                                <div className="kv-row">
+                                    <span className="kv-label">Title:</span>
+                                    <span className="text-primary font-medium">
+                                        {form.title}
+                                    </span>
                                 </div>
-                                <div className="flex justify-between">
-                                    <span className="text-gray-400">Category:</span>
-                                    <span className="text-white font-medium">{form.category}</span>
+                                <div className="kv-row">
+                                    <span className="kv-label">Category:</span>
+                                    <span className="text-primary font-medium">
+                                        {form.category}
+                                    </span>
                                 </div>
-                                <div className="flex justify-between">
-                                    <span className="text-gray-400">Priority:</span>
-                                    <span className="text-white font-medium">{form.priority}</span>
+                                <div className="kv-row">
+                                    <span className="kv-label">Priority:</span>
+                                    <span className="text-primary font-medium">
+                                        {form.priority}
+                                    </span>
                                 </div>
-                                <div className="flex justify-between">
-                                    <span className="text-gray-400">Address:</span>
-                                    <span className="text-white font-medium">{form.address}</span>
+                                <div className="kv-row">
+                                    <span className="kv-label">Address:</span>
+                                    <span className="text-primary font-medium">
+                                        {form.address}
+                                    </span>
                                 </div>
                             </div>
                         </div>
 
-                        <p className="text-gray-300 text-sm mb-6">
+                        <p className="modal-text mb-6">
                             Are you sure you want to submit this complaint? Please review the details above before confirming.
                         </p>
 
                         <div className="flex gap-3">
                             <button
                                 onClick={() => setShowConfirmation(false)}
-                                className="flex-1 px-4 py-3 rounded-lg bg-[#0c1322] border border-[#2a3349] text-white hover:bg-[#1a1f33] transition font-medium"
+                                className="btn btn-secondary flex-1 py-3"
                             >
                                 Cancel
                             </button>
                             <button
                                 onClick={handleConfirmSubmit}
                                 disabled={loading}
-                                className="flex-1 px-4 py-3 rounded-lg bg-gradient-to-r from-[#0EA5E9] to-[#6D28D9]  text-white transition font-medium disabled:opacity-50"
+                                className="btn btn-primary flex-1 py-3"
                             >
                                 {loading ? "Submitting..." : "Confirm"}
                             </button>
