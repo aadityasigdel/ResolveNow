@@ -20,17 +20,17 @@ export default function SearchResults({
     };
 
     return (
-        <div className="bg-white/5 rounded-2xl border border-white/10 p-5">
-            <h2 className="text-white text-lg font-semibold mb-4">
+        <div className="panel p-5">
+            <h2 className="section-title mb-4">
                 Search Results ({results?.length || 0})
             </h2>
 
             {loading ? (
-                <div className="text-white/60">Searching users...</div>
+                <div className="text-secondary">Searching users...</div>
             ) : !Array.isArray(results) ? (
-                <div className="text-red-400">Error: Invalid search results format</div>
+                <div className="form-error">Error: Invalid search results format</div>
             ) : results.length === 0 ? (
-                <div className="text-white/60">No users found</div>
+                <div className="text-secondary">No users found</div>
             ) : (
                 <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
                     {results.map((user) => {
@@ -49,7 +49,7 @@ export default function SearchResults({
                         return (
                             <div
                                 key={user.user_id}
-                                className="bg-white/10 rounded-xl p-4 border border-white/10 flex items-center justify-between"
+                                className="bg-control rounded-xl p-4 border border-border flex items-center justify-between"
                             >
                                 <div className="flex items-center gap-3">
                                     <img
@@ -58,7 +58,7 @@ export default function SearchResults({
                                                 ? `${import.meta.env.VITE_API_BASE_URL}/api/user/${user.user_id}/avatar`
                                                 : "/default-avatar.png"
                                         }
-                                        className="w-14 h-14 rounded-full object-cover border border-white/10"
+                                        className="w-14 h-14 rounded-full object-cover border border-border"
                                         alt={user.name || "User"}
                                         onError={(e) => {
                                             e.target.onerror = null;
@@ -69,11 +69,11 @@ export default function SearchResults({
                                         <button
                                             type="button"
                                             onClick={() => navigate(`/user/${user.user_id}`)}
-                                            className="text-white font-medium hover:text-blue-300 transition-colors"
+                                            className="text-primary font-medium hover:text-link transition-colors cursor-pointer"
                                         >
                                             {user.name || "Unknown"}
                                         </button>
-                                        <p className="text-white/60 text-sm">
+                                        <p className="text-secondary text-sm">
                                             {user.email || "No email"}
                                         </p>
                                     </div>
@@ -82,7 +82,7 @@ export default function SearchResults({
                                 <button
                                     disabled={requestLoading}
                                     onClick={handleAddFriend}
-                                    className="px-7 py-3 rounded-lg bg-gradient-to-r from-[#0EA5E9] to-[#6D28D9] border-b-1 hover:shadow-sm shadow-white text-white text-sm disabled:opacity-50"
+                                    className="btn btn-primary px-7 py-3"
                                 >
                                     {isAdding ? "Sending..." : "Add"}
                                 </button>

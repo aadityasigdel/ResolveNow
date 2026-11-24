@@ -79,30 +79,30 @@ const ChatSidebar = memo(function ChatSidebar({
 
     console.log("organizations:", organizations);
     return (
-        <div className="w-full md:w-80 flex flex-col h-full border-r border-white/10 bg-[#0F172A]/60 backdrop-blur-md">
-            <div className="flex border-b border-white/10">
+        <div className="chat-list-pane flex flex-col bg-raised">
+            <div className="flex border-b border-border">
                 <button
                     onClick={() => setActiveTab("chats")}
-                    className={`flex-1 flex items-center justify-center gap-2 p-4 text-sm font-thin transition-colors ${
+                    className={`flex-1 flex items-center justify-center gap-2 p-4 text-sm font-medium transition-colors cursor-pointer ${
                         activeTab === "chats"
-                            ? "text-blue-400 border-b-2 border-blue-500"
-                            : "text-white/60 hover:text-white hover:bg-white/5"
+                            ? "text-link border-b-2 border-border-focus"
+                            : "text-secondary hover:text-primary hover:bg-control-hover"
                     }`}
                     aria-label="Show recent chats"
                 >
                     <FaComments /> Chats
                     {totalUnreadChats > 0 && (
-                        <span className="min-w-[18px] h-[18px] px-1 rounded-full bg-red-500 text-white text-[10px] font-semibold flex items-center justify-center leading-none">
+                        <span className="min-w-[18px] h-[18px] px-1 rounded-full bg-danger text-paper text-[10px] font-semibold flex items-center justify-center leading-none">
                             {totalUnreadChats > 9 ? "9+" : totalUnreadChats}
                         </span>
                     )}
                 </button>
                 <button
                     onClick={() => setActiveTab("friends")}
-                    className={`flex-1 flex items-center justify-center gap-2 p-4 text-sm font-thin transition-colors ${
+                    className={`flex-1 flex items-center justify-center gap-2 p-4 text-sm font-medium transition-colors cursor-pointer ${
                         activeTab === "friends"
-                            ? "text-blue-400 border-b-2 border-blue-500"
-                            : "text-white/60 hover:text-white hover:bg-white/5"
+                            ? "text-link border-b-2 border-border-focus"
+                            : "text-secondary hover:text-primary hover:bg-control-hover"
                     }`}
                     aria-label="Show friends list"
                 >
@@ -110,25 +110,25 @@ const ChatSidebar = memo(function ChatSidebar({
                 </button>
                 <button
                     onClick={() => setActiveTab("organizations")}
-                    className={`flex-1 flex items-center justify-center gap-2 p-4 text-sm font-thin transition-colors ${
+                    className={`flex-1 flex items-center justify-center gap-2 p-4 text-sm font-medium transition-colors cursor-pointer ${
                         activeTab === "organizations"
-                            ? "text-blue-400 border-b-2 border-blue-500"
-                            : "text-white/60 hover:text-white hover:bg-white/5"
+                            ? "text-link border-b-2 border-border-focus"
+                            : "text-secondary hover:text-primary hover:bg-control-hover"
                     }`}
                 >
                     <FaBuilding /> Organizations
                 </button>
             </div>
 
-            <div className="p-4 border-b border-white/10">
+            <div className="p-4 border-b border-border">
                 <div className="relative">
-                    <FaSearch className="absolute left-3 top-1/2 -translate-y-1/2 text-white/30 text-sm" />
+                    <FaSearch className="search-field-icon text-sm" />
                     <input
                         type="text"
                         placeholder={`Search ${activeTab}...`}
                         value={searchTerm}
                         onChange={(e) => setSearchTerm(e.target.value)}
-                        className="w-full bg-white/5 border border-white/10 rounded-lg pl-10 pr-4 py-2 text-white placeholder-white/40 focus:outline-none focus:border-blue-500/50"
+                        className="search-field-input py-2"
                         aria-label={`Search ${activeTab}`}
                     />
                 </div>
@@ -150,8 +150,8 @@ const ChatSidebar = memo(function ChatSidebar({
                                         onClick={() =>
                                             setActiveConversation(conversation)
                                         }
-                                        className={`w-full flex items-center gap-3 p-4 hover:bg-white/5 transition-colors border-b border-white/5 ${
-                                            unreadCount > 0 ? "bg-blue-500/5" : ""
+                                        className={`w-full flex items-center gap-3 p-4 hover:bg-control-hover transition-colors border-b border-border-subtle cursor-pointer ${
+                                            unreadCount > 0 ? "bg-selection" : ""
                                         }`}
                                     >
                                         <div className="flex-shrink-0">
@@ -159,7 +159,7 @@ const ChatSidebar = memo(function ChatSidebar({
                                                 loading="lazy"
                                                 src={`${import.meta.env.VITE_API_BASE_URL}/api/user/${other?.id}/avatar`}
                                                 alt={other?.name || "User"}
-                                                className="w-10 h-10 rounded-full object-cover"
+                                                className="chat-avatar"
                                                 onError={(e) => {
                                                     e.target.onerror = null;
                                                     e.target.src =
@@ -169,19 +169,19 @@ const ChatSidebar = memo(function ChatSidebar({
                                         </div>
 
                                         <div className="flex-1 min-w-0 text-left">
-                                            <p className={`font-medium truncate ${unreadCount > 0 ? "text-white" : "text-white"}`}>
+                                            <p className="font-medium truncate text-primary">
                                                 {other?.name || "Unknown User"}
                                             </p>
 
                                             {conversation.lastMessage && (
-                                                <p className={`text-sm truncate ${unreadCount > 0 ? "text-white/80" : "text-white/50"}`}>
+                                                <p className={`text-sm truncate ${unreadCount > 0 ? "text-primary font-medium" : "text-secondary"}`}>
                                                     {conversation.lastMessage}
                                                 </p>
                                             )}
                                         </div>
 
                                         {unreadCount > 0 && (
-                                            <span className="min-w-[20px] h-[20px] px-1 rounded-full bg-blue-500 text-white text-[11px] font-semibold flex items-center justify-center leading-none">
+                                            <span className="min-w-[20px] h-[20px] px-1 rounded-full bg-action text-paper text-[11px] font-semibold flex items-center justify-center leading-none">
                                                 {unreadCount > 9 ? "9+" : unreadCount}
                                             </span>
                                         )}
@@ -190,7 +190,7 @@ const ChatSidebar = memo(function ChatSidebar({
                             })}
                         </>
                     ) : (
-                        <div className="p-8 text-center text-white/40">
+                        <div className="empty-state p-8">
                             No recent conversations found
                         </div>
                     )
@@ -203,14 +203,14 @@ const ChatSidebar = memo(function ChatSidebar({
                                     onClick={() =>
                                         onFriendClick && onFriendClick(friend)
                                     }
-                                    className="w-full flex items-center gap-3 p-4 hover:bg-white/5 transition-colors border-b border-white/5"
+                                    className="w-full flex items-center gap-3 p-4 hover:bg-control-hover transition-colors border-b border-border-subtle cursor-pointer"
                                 >
                                     <div className="flex-shrink-0">
                                         <img
                                             loading="lazy"
                                             src={`${import.meta.env.VITE_API_BASE_URL}/api/user/${friend.user_id}/avatar`}
                                             alt={friend.name}
-                                            className="w-10 h-10 rounded-full object-cover"
+                                            className="chat-avatar"
                                             onError={(e) => {
                                                 e.target.onerror = null;
                                                 e.target.src =
@@ -220,10 +220,10 @@ const ChatSidebar = memo(function ChatSidebar({
                                     </div>
 
                                     <div className="flex-1 min-w-0 text-left">
-                                        <p className="font-medium text-white truncate">
+                                        <p className="font-medium text-primary truncate">
                                             {friend.name}
                                         </p>
-                                        <p className="text-sm text-blue-400/80 truncate">
+                                        <p className="text-sm text-link truncate">
                                             Start a conversation
                                         </p>
                                     </div>
@@ -231,7 +231,7 @@ const ChatSidebar = memo(function ChatSidebar({
                             ))}
                         </>
                     ) : (
-                        <div className="p-8 text-center text-white/40">
+                        <div className="empty-state p-8">
                             No new friends to start chat with
                         </div>
                     )
@@ -242,14 +242,14 @@ const ChatSidebar = memo(function ChatSidebar({
                             onClick={() =>
                                 onOrganizationClick && onOrganizationClick(org)
                             }
-                            className="w-full flex items-center gap-3 p-4 hover:bg-white/5 transition-colors border-b border-white/5 last:border-b-0"
+                            className="w-full flex items-center gap-3 p-4 hover:bg-control-hover transition-colors border-b border-border-subtle last:border-b-0 cursor-pointer"
                         >
                             <div className="flex-shrink-0">
                                 <img
                                     loading="lazy"
                                     src={`${import.meta.env.VITE_API_BASE_URL}/api/user/${org.user_id || org.id}/avatar`}
                                     alt={org.name}
-                                    className="w-10 h-10 rounded-lg object-cover"
+                                    className="w-10 h-10 rounded-lg object-cover border border-border"
                                     onError={(e) => {
                                         e.target.onerror = null;
                                         e.target.src = "/default-avatar.png";
@@ -258,11 +258,11 @@ const ChatSidebar = memo(function ChatSidebar({
                             </div>
 
                             <div className="flex-1 min-w-0 text-left">
-                                <p className="font-medium text-white truncate">
+                                <p className="font-medium text-primary truncate">
                                     {org.name}
                                 </p>
                                 {org.memberCount && (
-                                    <p className="text-sm text-white/50">
+                                    <p className="text-sm text-secondary">
                                         {org.memberCount} members
                                     </p>
                                 )}
@@ -270,7 +270,7 @@ const ChatSidebar = memo(function ChatSidebar({
                         </button>
                     ))
                 ) : (
-                    <div className="p-8 text-center text-white/40">
+                    <div className="empty-state p-8">
                         No organizations found
                     </div>
                 )}

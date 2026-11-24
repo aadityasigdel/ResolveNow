@@ -6,12 +6,12 @@ export default function FriendsList({ friends, onRemove, removingUserId, removeL
 
     if (!Array.isArray(friends) || friends.length === 0) {
         return (
-            <div className="text-center py-10 px-4 bg-white/5 border border-white/10 rounded-xl">
-                <p className="text-white/70 mb-4">No friends yet.</p>
+            <div className="empty-state px-4 bg-recessed border border-border rounded-xl">
+                <p className="text-secondary mb-4">No friends yet.</p>
                 <button
                     type="button"
                     onClick={() => navigate("/chat")}
-                    className="px-5 py-2.5 rounded-lg bg-gradient-to-r from-[#0EA5E9] to-[#6D28D9] text-white text-base font-medium hover:opacity-90 transition-all"
+                    className="btn btn-primary px-5 py-2.5 text-base"
                 >
                     Go to Chat
                 </button>

@@ -5,24 +5,24 @@ export default function FriendsHeader({ searchQuery, setSearchQuery }) {
         <div className="mb-8 space-y-4">
             <div className="flex items-center justify-between">
                 <div>
-                    <h1 className="text-white text-3xl font-bold flex items-center gap-3">
-                        <FaUserFriends className="text-blue-400" />
+                    <h1 className="page-title flex items-center gap-3">
+                        <FaUserFriends className="text-accent" />
                         Friends
                     </h1>
-                    <p className="text-white/60 mt-1">
+                    <p className="page-subtitle">
                         Connect and grow your network
                     </p>
                 </div>
             </div>
 
             <div className="relative">
-                <FaSearch className="absolute left-3 top-1/2 -translate-y-1/2 text-white/50" />
+                <FaSearch className="search-field-icon" />
                 <input
                     type="text"
                     placeholder="Search users to add..."
                     value={searchQuery}
                     onChange={(e) => setSearchQuery(e.target.value)}
-                    className="pl-10 pr-4 py-2.5 w-full rounded-lg bg-white/10 border border-white/20 text-white"
+                    className="search-field-input"
                 />
             </div>
         </div>

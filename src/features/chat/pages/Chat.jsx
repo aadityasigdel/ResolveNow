@@ -241,13 +241,12 @@ export default function Chat() {
     };
 
     return (
-        <div className="min-h-screen flex flex-col bg-gradient-to-b from-[#0F172A] to-[#0B1120] text-white">
+        <div className="app-shell flex flex-col">
             <Navbar />
 
             <div className="flex-1 max-w-7xl mx-auto w-full p-4">
-                <div className="h-[calc(100vh-120px)] bg-[#14184B]/30 backdrop-blur-sm rounded-2xl border border-white/10 flex overflow-hidden relative">
-                
-                    <div className={`${activeConversation ? "hidden md:flex" : "flex"} w-full md:w-80 h-full border-r border-white/10`}>
+                <div className="chat-panel relative">
+                    <div className={`${activeConversation ? "hidden md:flex" : "flex"} w-full md:w-80 h-full`}>
                         <ChatSidebar
                             conversations={conversations || []}
                             friends={friendsList}
@@ -261,37 +260,34 @@ export default function Chat() {
                         />
                     </div>
 
-                
-                    <div className={`${activeConversation ? "flex" : "hidden md:flex"} flex-1 flex flex-col bg-[#0F172A]/60`}>
+                    <div className={`${activeConversation ? "flex" : "hidden md:flex"} chat-thread`}>
                         {activeConversation ? (
                             <div className="flex-1 flex flex-col overflow-hidden h-full">
-                              
-                                <div className="p-4 border-b border-white/10 flex items-center gap-3">
-                                    <button 
+                                <div className="chat-header">
+                                    <button
                                         onClick={() => setActiveConversation(null)}
-                                        className="md:hidden p-2 hover:bg-white/10 rounded-full transition-colors"
+                                        className="icon-button md:hidden rounded-full"
                                     >
                                         <svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"><path d="m15 18-6-6 6-6"/></svg>
                                     </button>
                                     <div className="flex items-center gap-3">
-                                        <img 
+                                        <img
                                             src={`${import.meta.env.VITE_API_BASE_URL}/api/user/${activeConversation.participants?.find(p => p.id !== currentUserId)?.id}/avatar`}
                                             alt="Avatar"
-                                            className="w-10 h-10 rounded-full object-cover border border-white/10"
+                                            className="chat-avatar"
                                             onError={(e) => { e.target.src = "/default-avatar.png" }}
                                         />
                                         <div>
-                                            <h3 className="font-semibold">
+                                            <h3 className="font-semibold text-primary">
                                                 {activeConversation.participants?.find(p => p.id !== currentUserId)?.name || "Chat"}
                                             </h3>
-                                            
                                         </div>
                                     </div>
                                 </div>
 
                                 <div className="flex-1 overflow-y-auto p-4 space-y-3">
                                     {(messages || []).length === 0 ? (
-                                        <div className="flex-1 flex items-center justify-center text-white/50 h-full">
+                                        <div className="empty-state flex-1 flex items-center justify-center h-full">
                                             Start your conversation...
                                         </div>
                                     ) : (
@@ -302,11 +298,11 @@ export default function Chat() {
                                                         ? `msg-${msg.id}`
                                                         : `msg-idx-${idx}`
                                                 }
-                                                className={`max-w-[75%] px-4 py-2 rounded-2xl text-sm ${
+                                                className={`chat-bubble ${
                                                     msg.sender_id ===
                                                     currentUserId
-                                                        ? "ml-auto bg-blue-600 text-white rounded-br-none"
-                                                        : "mr-auto bg-white/10 text-white rounded-bl-none"
+                                                        ? "chat-bubble--own"
+                                                        : "chat-bubble--other"
                                                 }`}
                                             >
                                                 {msg.image_data && (
@@ -321,17 +317,17 @@ export default function Chat() {
                                         ))
                                     )}
                                 </div>
-                                <div className="p-4 border-t border-white/10 mt-auto bg-[#0F172A]/80">
+                                <div className="chat-composer">
                                     {imagePreview && (
                                         <div className="relative inline-block mb-3">
                                             <img
                                                 src={imagePreview}
                                                 alt="Preview"
-                                                className="h-20 w-20 object-cover rounded-lg border border-white/20"
+                                                className="h-20 w-20 object-cover rounded-lg border border-border"
                                             />
                                             <button
                                                 onClick={handleRemoveImage}
-                                                className="absolute -top-2 -right-2 bg-red-500 rounded-full p-1 shadow-lg"
+                                                className="badge-removable"
                                             >
                                                 <X size={12} />
                                             </button>
@@ -353,7 +349,7 @@ export default function Chat() {
                                             onClick={() =>
                                                 fileInputRef.current?.click()
                                             }
-                                            className="p-2 text-white/60 hover:text-white hover:bg-white/10 rounded-xl transition-all"
+                                            className="icon-button"
                                             disabled={messageSending}
                                         >
                                             <Image size={24} />
@@ -365,7 +361,7 @@ export default function Chat() {
                                                 setNewMessage(e.target.value)
                                             }
                                             placeholder="Type a message..."
-                                            className="flex-1 bg-white/5 border border-white/10 rounded-xl px-4 py-2 text-white placeholder-white/40 focus:outline-none focus:border-blue-500/50"
+                                            className="form-control flex-1"
                                             disabled={messageSending}
                                         />
                                         <button
@@ -375,7 +371,7 @@ export default function Chat() {
                                                     !selectedImage) ||
                                                 messageSending
                                             }
-                                            className="bg-blue-600 hover:bg-blue-700 text-white p-2 sm:px-5 sm:py-2 rounded-xl transition-all disabled:opacity-50 disabled:cursor-not-allowed flex items-center justify-center gap-2"
+                                            className="btn btn-primary sm:px-5"
                                         >
                                             <Send
                                                 size={18}
@@ -395,12 +391,12 @@ export default function Chat() {
                                 </div>
                             </div>
                         ) : (
-                            <div className="flex-1 flex items-center justify-center text-white/60 flex-col gap-4 p-6 text-center">
-                                <div className="w-20 h-20 bg-blue-500/10 rounded-full flex items-center justify-center text-blue-500">
+                            <div className="flex-1 flex items-center justify-center text-secondary flex-col gap-4 p-6 text-center">
+                                <div className="chat-empty-icon">
                                     <FaComments size={40} />
                                 </div>
                                 <div>
-                                    <h2 className="text-xl font-semibold text-white mb-2">Your Messages</h2>
+                                    <h2 className="section-title text-xl mb-2">Your Messages</h2>
                                     <p className="max-w-xs text-sm">Select a friend or organization from the sidebar to start a conversation.</p>
                                 </div>
                             </div>
