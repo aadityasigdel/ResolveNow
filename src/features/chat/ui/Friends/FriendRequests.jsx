@@ -59,7 +59,7 @@ export default function FriendRequests({ requests, onRespond }) {
     }, [declineApi.responseError]);
 
     if (!requests.length)
-        return <div className="text-white">No pending requests</div>;
+        return <div className="text-secondary">No pending requests</div>;
 
     return (
         <div className="space-y-4">
