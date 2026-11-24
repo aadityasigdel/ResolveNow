@@ -25,7 +25,7 @@ export default function FriendRequestCard({ request, onAccept, onDecline }) {
     };
 
     return (
-        <div className="bg-white/5 rounded-xl p-4 border border-white/10">
+        <div className="bg-control rounded-xl p-4 border border-border">
             <div className="flex items-center gap-3 mb-4">
                 <img
                     src={
@@ -34,29 +34,29 @@ export default function FriendRequestCard({ request, onAccept, onDecline }) {
                             : "/default-avatar.png"
                     }
                     alt={`${request.name} avatar`}
-                    className="w-12 h-12 rounded-full object-cover border border-white/10"
+                    className="w-12 h-12 rounded-full object-cover border border-border"
                     onError={(e) => {
                         e.target.onerror = null;
                         e.target.src = "/default-avatar.png";
                     }}
                 />
                 <div>
-                    <h3 className="text-white font-medium">{request.name}</h3>
-                    <p className="text-white/60 text-sm">{request.email}</p>
+                    <h3 className="text-primary font-medium">{request.name}</h3>
+                    <p className="text-secondary text-sm">{request.email}</p>
                 </div>
             </div>
 
             <div className="flex gap-2">
                 <button
                     onClick={handleAccept}
-                    className="flex-1 py-2 bg-gradient-to-r from-[#0EA5E9] to-[#6D28D9] text-white rounded-lg flex items-center justify-center gap-2"
+                    className="btn btn-primary flex-1 py-2"
                 >
                     <FaCheck /> Accept
                 </button>
 
                 <button
                     onClick={handleDecline}
-                    className="flex-1 py-2 bg-red-500 text-white rounded-lg flex items-center justify-center gap-2"
+                    className="btn btn-danger flex-1 py-2"
                 >
                     <FaTimes /> Decline
                 </button>
