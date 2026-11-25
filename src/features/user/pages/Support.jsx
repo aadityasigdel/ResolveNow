@@ -121,66 +121,66 @@ export default function Support() {
     }, [responseError]);
 
     return (
-        <div className="min-h-screen bg-gradient-to-b from-[#0F172A] to-[#0B1120] text-white">
-            <div className="max-w-4xl mx-auto px-4 md:px-6 pt-6">
+        <div className="app-shell">
+            <div className="page-container--narrow pt-6 pb-0">
                 <button
                     onClick={() => navigate(-1)}
-                    className="flex items-center gap-2 text-gray-300 hover:text-white transition-all bg-white/5 hover:bg-white/10 px-4 py-2 rounded-xl border border-white/10"
+                    className="btn btn-secondary"
                 >
                     ← Back
                 </button>
             </div>
 
-            <div className="max-w-4xl mx-auto px-4 md:px-6 py-12">
+            <div className="page-container--narrow py-12">
                 <div className="mb-12 text-center">
-                    <h1 className="text-4xl md:text-5xl font-bold mb-4 bg-gradient-to-r from-blue-400 to-purple-500 bg-clip-text text-transparent">
+                    <h1 className="page-title text-4xl md:text-5xl mb-4">
                         Support Center
                     </h1>
-                    <p className="text-gray-300 text-lg max-w-2xl mx-auto">
+                    <p className="text-secondary text-lg max-w-2xl mx-auto">
                         Have a question or issue? We're here to help. Send us a
                         message and we'll respond as soon as possible.
                     </p>
                 </div>
 
                 <div className="grid grid-cols-1 md:grid-cols-3 gap-6 mb-12">
-                    <div className="bg-[#14184B]/50 backdrop-blur-sm rounded-xl border border-white/10 p-6 text-center hover:border-blue-500/30 transition-all">
-                        <div className="w-12 h-12 bg-blue-500/20 rounded-full flex items-center justify-center mx-auto mb-4">
-                            <FaEnvelope className="text-blue-400 text-xl" />
+                    <div className="tile">
+                        <div className="icon-circle icon-circle--info">
+                            <FaEnvelope />
                         </div>
-                        <h3 className="font-semibold mb-2">Email</h3>
-                        <p className="text-gray-400 text-sm break-all">
+                        <h3 className="font-semibold text-primary mb-2">Email</h3>
+                        <p className="text-secondary text-sm break-all">
                             aadityasigdel953@gmail.com
                         </p>
                     </div>
 
-                    <div className="bg-[#14184B]/50 backdrop-blur-sm rounded-xl border border-white/10 p-6 text-center hover:border-purple-500/30 transition-all">
-                        <div className="w-12 h-12 bg-purple-500/20 rounded-full flex items-center justify-center mx-auto mb-4">
-                            <FaPhone className="text-purple-400 text-xl" />
+                    <div className="tile">
+                        <div className="icon-circle icon-circle--warning">
+                            <FaPhone />
                         </div>
-                        <h3 className="font-semibold mb-2">Response Time</h3>
-                        <p className="text-gray-400 text-sm">12 hours</p>
+                        <h3 className="font-semibold text-primary mb-2">Response Time</h3>
+                        <p className="text-secondary text-sm">12 hours</p>
                     </div>
 
-                    <div className="bg-[#14184B]/50 backdrop-blur-sm rounded-xl border border-white/10 p-6 text-center hover:border-green-500/30 transition-all">
-                        <div className="w-12 h-12 bg-green-500/20 rounded-full flex items-center justify-center mx-auto mb-4">
-                            <div className="w-3 h-3 bg-green-400 rounded-full animate-pulse"></div>
+                    <div className="tile">
+                        <div className="icon-circle icon-circle--success">
+                            <div className="w-3 h-3 bg-moss rounded-full animate-pulse"></div>
                         </div>
-                        <h3 className="font-semibold mb-2">Status</h3>
-                        <p className="text-gray-400 text-sm">
+                        <h3 className="font-semibold text-primary mb-2">Status</h3>
+                        <p className="text-secondary text-sm">
                             Online & Available
                         </p>
                     </div>
                 </div>
 
-                <div className="bg-[#14184B]/60 backdrop-blur-md rounded-2xl border border-white/10 p-8 md:p-10">
-                    <h2 className="text-2xl font-bold mb-8">
+                <div className="panel panel-body--lg">
+                    <h2 className="section-title text-2xl mb-8">
                         Send us a Message
                     </h2>
 
                     <form onSubmit={handleSubmit} className="space-y-6">
                         <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
                             <div>
-                                <label className="block text-sm font-medium mb-2 text-gray-300">
+                                <label className="form-label mb-2">
                                     Full Name
                                 </label>
                                 <input
@@ -189,12 +189,12 @@ export default function Support() {
                                     value={formData.name}
                                     onChange={handleInputChange}
                                     placeholder="Your name"
-                                    className="w-full px-4 py-3 bg-white/5 border border-white/10 rounded-lg focus:outline-none focus:ring-2 focus:ring-blue-500 focus:border-transparent text-white placeholder-gray-500 transition-all"
+                                    className="form-control"
                                 />
                             </div>
 
                             <div>
-                                <label className="block text-sm font-medium mb-2 text-gray-300">
+                                <label className="form-label mb-2">
                                     Email Address
                                 </label>
                                 <input
@@ -203,14 +203,14 @@ export default function Support() {
                                     value={formData.email}
                                     onChange={handleInputChange}
                                     placeholder="your.email@example.com"
-                                    className="w-full px-4 py-3 bg-white/5 border border-white/10 rounded-lg focus:outline-none focus:ring-2 focus:ring-blue-500 focus:border-transparent text-white placeholder-gray-500 transition-all"
+                                    className="form-control"
                                 />
                             </div>
                         </div>
 
                         <div>
-                            <label className="block text-sm font-medium mb-2 text-gray-300">
-                                Subject <span className="text-red-400">*</span>
+                            <label className="form-label mb-2">
+                                Subject <span className="text-status-danger-text">*</span>
                             </label>
                             <input
                                 type="text"
@@ -218,13 +218,13 @@ export default function Support() {
                                 value={formData.subject}
                                 onChange={handleInputChange}
                                 placeholder="What is this about?"
-                                className="w-full px-4 py-3 bg-white/5 border border-white/10 rounded-lg focus:outline-none focus:ring-2 focus:ring-blue-500 focus:border-transparent text-white placeholder-gray-500 transition-all"
+                                className="form-control"
                             />
                         </div>
 
                         <div>
-                            <label className="block text-sm font-medium mb-2 text-gray-300">
-                                Message <span className="text-red-400">*</span>
+                            <label className="form-label mb-2">
+                                Message <span className="text-status-danger-text">*</span>
                             </label>
                             <textarea
                                 name="message"
@@ -232,7 +232,7 @@ export default function Support() {
                                 onChange={handleInputChange}
                                 placeholder="Please describe your issue or question in detail..."
                                 rows={6}
-                                className="w-full px-4 py-3 bg-white/5 border border-white/10 rounded-lg focus:outline-none focus:ring-2 focus:ring-blue-500 focus:border-transparent text-white placeholder-gray-500 resize-none transition-all"
+                                className="form-control resize-none"
                             />
                         </div>
 
@@ -240,7 +240,7 @@ export default function Support() {
                             <button
                                 type="submit"
                                 disabled={sending}
-                                className="w-full px-6 py-4 bg-gradient-to-r from-blue-600 to-purple-600 hover:from-blue-500 hover:to-purple-500 disabled:from-blue-800 disabled:to-purple-800 disabled:opacity-50 text-white font-semibold rounded-lg transition-all duration-200 flex items-center justify-center gap-2 disabled:cursor-not-allowed"
+                                className="btn btn-primary w-full py-4 font-semibold"
                             >
                                 {sending ? (
                                     <>
@@ -259,7 +259,7 @@ export default function Support() {
                 </div>
 
                 <div className="mt-16">
-                    <h2 className="text-2xl font-bold mb-8 text-center">
+                    <h2 className="section-title text-2xl mb-8 text-center">
                         Frequently Asked Questions
                     </h2>
 
@@ -284,12 +284,12 @@ export default function Support() {
                         ].map((faq, idx) => (
                             <div
                                 key={idx}
-                                className="bg-[#14184B]/30 backdrop-blur-sm rounded-xl border border-white/5 p-6 hover:border-white/10 transition-all"
+                                className="panel panel-body"
                             >
-                                <h3 className="font-semibold text-blue-300 mb-2">
+                                <h3 className="font-semibold text-primary mb-2">
                                     {faq.q}
                                 </h3>
-                                <p className="text-gray-400 text-sm">{faq.a}</p>
+                                <p className="text-secondary text-sm">{faq.a}</p>
                             </div>
                         ))}
                     </div>

@@ -37,7 +37,7 @@ export default function GeneralInfoForm({
 
             {userRole === "user" && (
                 <div className="mt-6">
-                    <label className="block text-gray-300 text-sm mb-2">
+                    <label className="form-label mb-2">
                         Bio
                     </label>
                     <textarea
@@ -45,7 +45,7 @@ export default function GeneralInfoForm({
                         value={formData.bio}
                         onChange={handleChange}
                         rows={4}
-                        className="w-full p-3 rounded-xl bg-white/5 border border-white/10 text-white"
+                        className="form-control p-3 rounded-xl"
                     />
                 </div>
             )}
@@ -59,7 +59,7 @@ export default function GeneralInfoForm({
                         onChange={handleChange}
                     />
                     <div className="md:col-span-2">
-                        <label className="block text-gray-300 text-sm mb-2">
+                        <label className="form-label mb-2">
                             Organization Description
                         </label>
                         <textarea
@@ -67,13 +67,13 @@ export default function GeneralInfoForm({
                             value={formData.orgDescription}
                             onChange={handleChange}
                             rows={4}
-                            className="w-full p-3 rounded-xl bg-white/5 border border-white/10 text-white"
+                            className="form-control p-3 rounded-xl"
                         />
                     </div>
                 </div>
             )}
 
-            <div className="pt-8 mt-8 border-t border-white/10">
+            <div className="pt-8 mt-8 border-t border-border">
                 <Button
                     type="submit"
                     disabled={loading}

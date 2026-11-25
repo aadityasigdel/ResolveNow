@@ -16,13 +16,13 @@ function ViewProfileHeader({ user, userId }) {
         : "/default-avatar.png";
 
     return (
-        <div className="bg-[#14184B] rounded-2xl p-6 shadow-xl">
+        <div className="panel panel-body">
             <div className="flex flex-col md:flex-row items-center md:items-start gap-6">
                 <div className="relative">
                     <img
                         src={avatarSrc}
                         alt={`${user.name || "User"} avatar`}
-                        className="w-24 h-24 rounded-full border-4 border-blue-500 object-cover"
+                        className="avatar-lg w-24 h-24"
                         onError={(e) => {
                             e.target.onerror = null;
                             e.target.src = "/default-avatar.png";
@@ -31,31 +31,31 @@ function ViewProfileHeader({ user, userId }) {
                 </div>
 
                 <div className="flex-1 text-center md:text-left">
-                    <h2 className="text-2xl font-semibold text-white">
+                    <h2 className="font-display text-2xl font-semibold text-primary">
                         {user.name || "Unknown User"}
                     </h2>
 
                     {user.role && (
-                        <p className="text-gray-300 text-sm capitalize mt-1">
+                        <p className="text-secondary text-sm capitalize mt-1">
                             {user.role}
                         </p>
                     )}
 
                     {user.address && (
-                        <div className="flex items-center gap-2 mt-2 text-sm text-gray-400 justify-center md:justify-start">
+                        <div className="flex items-center gap-2 mt-2 text-sm text-secondary justify-center md:justify-start">
                             <FaMapMarkerAlt /> {user.address}
                         </div>
                     )}
 
                     {user.bio && (
-                        <p className="mt-3 text-gray-400 text-sm italic">
+                        <p className="mt-3 text-secondary text-sm italic">
                             "{user.bio}"
                         </p>
                     )}
                 </div>
             </div>
 
-            <div className="grid grid-cols-1 md:grid-cols-2 gap-4 mt-6 text-sm text-gray-300">
+            <div className="grid grid-cols-1 md:grid-cols-2 gap-4 mt-6 text-sm text-secondary">
                 {user.email && (
                     <div className="flex items-center gap-2">
                         <FaEnvelope /> {user.email}
@@ -67,7 +67,7 @@ function ViewProfileHeader({ user, userId }) {
             </div>
 
             {user.created_at && (
-                <p className="mt-4 text-xs text-gray-500">
+                <p className="meta-text mt-4">
                     Member since{" "}
                     {new Date(user.created_at).toLocaleDateString("en-US", {
                         year: "numeric",
@@ -113,13 +113,13 @@ function ViewProfileComplaints({ userId, token }) {
         }
     }, [responseError]);
 
-    if (loading) return <p className="text-gray-400">Loading complaints...</p>;
+    if (loading) return <p className="text-secondary">Loading complaints...</p>;
     if (responseError)
-        return <p className="text-gray-400">Unable to load complaints.</p>;
+        return <p className="text-secondary">Unable to load complaints.</p>;
     if (complaints.length === 0)
         return (
-            <div className="bg-[#14184B]/40 backdrop-blur-md rounded-2xl p-8 text-center border border-white/10">
-                <p className="text-gray-400">
+            <div className="panel panel-body--lg text-center">
+                <p className="text-secondary">
                     This user hasn't posted any complaints yet.
                 </p>
             </div>
@@ -127,7 +127,7 @@ function ViewProfileComplaints({ userId, token }) {
 
     return (
         <div className="space-y-6">
-            <h3 className="text-xl font-semibold px-2">Their Complaints</h3>
+            <h3 className="section-title px-2">Their Complaints</h3>
             <div className="grid grid-cols-1 gap-6">
                 {complaints.map((complaint) => (
                     <PostCard
@@ -174,43 +174,43 @@ export default function ViewProfile() {
     const user = userResult?.data;
 
     return (
-        <div className="min-h-screen bg-gradient-to-b from-[#0b132b] to-[#020617]">
+        <div className="app-shell">
             <div className="sticky top-0 z-50">
                 <Navbar />
             </div>
 
-            <div className="max-w-5xl mx-auto px-6 py-10 text-white space-y-8">
+            <div className="page-container px-6 py-10 space-y-8">
                 {userLoading && (
-                    <div className="text-center py-12 text-gray-400">
+                    <div className="empty-state">
                         Loading profile...
                     </div>
                 )}
                 {userError && (
-                    <p className="text-gray-400">Unable to load profile.</p>
+                    <p className="text-secondary">Unable to load profile.</p>
                 )}
 
                 {user && (
                     <>
                         <ViewProfileHeader user={user} userId={userId} />
 
-                        <div className="bg-[#14184B]/60 backdrop-blur-md rounded-2xl border border-white/10 p-6">
-                            <h3 className="text-xl font-semibold mb-4">
+                        <div className="panel panel-body">
+                            <h3 className="section-title mb-4">
                                 Account Information
                             </h3>
                             <div className="space-y-4 text-sm">
-                                <div className="flex justify-between border-b border-white/5 pb-2">
-                                    <span className="text-gray-400">
+                                <div className="kv-row divider-b pb-2">
+                                    <span className="kv-label">
                                         Account Type
                                     </span>
-                                    <span className="capitalize">
+                                    <span className="capitalize text-primary">
                                         {user.role}
                                     </span>
                                 </div>
-                                <div className="flex justify-between border-b border-white/5 pb-2">
-                                    <span className="text-gray-400">
+                                <div className="kv-row divider-b pb-2">
+                                    <span className="kv-label">
                                         Join Date
                                     </span>
-                                    <span>
+                                    <span className="text-primary">
                                         {user.created_at
                                             ? new Date(
                                                   user.created_at,
@@ -222,11 +222,11 @@ export default function ViewProfile() {
                                             : "N/A"}
                                     </span>
                                 </div>
-                                <div className="flex justify-between">
-                                    <span className="text-gray-400">
+                                <div className="kv-row">
+                                    <span className="kv-label">
                                         Contact Number
                                     </span>
-                                    <span>
+                                    <span className="text-primary">
                                         {user.contact_number || "Not provided"}
                                     </span>
                                 </div>
@@ -237,8 +237,8 @@ export default function ViewProfile() {
                     </>
                 )}
 
-                <div className="text-center pt-8 border-t border-white/5">
-                    <p className="text-gray-500 text-xs text-center">
+                <div className="text-center pt-8 border-t border-border">
+                    <p className="meta-text text-center">
                         ResolveNow Platform • Helping communities improve
                         together
                     </p>
