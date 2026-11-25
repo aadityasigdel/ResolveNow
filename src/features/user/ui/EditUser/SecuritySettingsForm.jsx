@@ -84,21 +84,21 @@ export default function SecuritySettingsForm({ token }) {
     }, [updateResult, responseError]);
 
     return (
-        <div className="bg-[#1B1C4A]/40 backdrop-blur-sm rounded-2xl border border-white/10 shadow-xl overflow-hidden mt-8">
-            <div className="relative px-8 pt-8 pb-6 border-b border-white/10">
-                <h2 className="text-xl font-bold text-white">
+        <div className="panel mt-8">
+            <div className="px-8 pt-8 pb-6 divider-b">
+                <h2 className="section-title text-xl mb-0">
                     Security Settings
                 </h2>
-                <p className="text-gray-400 text-sm mt-1">
+                <p className="text-secondary text-sm mt-1">
                     Update your account password
                 </p>
             </div>
 
             {passwordError && (
-                <div className="px-8 pt-6 text-red-400">{passwordError}</div>
+                <div className="px-8 pt-6 form-error">{passwordError}</div>
             )}
             {passwordMessage && (
-                <div className="px-8 pt-6 text-green-400">
+                <div className="px-8 pt-6 text-sm text-status-success-text">
                     {passwordMessage}
                 </div>
             )}
@@ -118,7 +118,7 @@ export default function SecuritySettingsForm({ token }) {
                         <button
                             type="button"
                             onClick={() => setShowOldPassword(!showOldPassword)}
-                            className="absolute right-3 top-[38px] cursor-pointer text-gray-400 hover:text-white"
+                            className="icon-button absolute right-3 top-[38px]"
                         >
                             {showOldPassword ? (
                                 <EyeOff className="h-5 w-5" />
@@ -141,7 +141,7 @@ export default function SecuritySettingsForm({ token }) {
                         <button
                             type="button"
                             onClick={() => setShowNewPassword(!showNewPassword)}
-                            className="absolute right-3 top-[38px] cursor-pointer text-gray-400 hover:text-white"
+                            className="icon-button absolute right-3 top-[38px]"
                         >
                             {showNewPassword ? (
                                 <EyeOff className="h-5 w-5" />
@@ -165,7 +165,7 @@ export default function SecuritySettingsForm({ token }) {
                             onClick={() =>
                                 setShowConfirmPassword(!showConfirmPassword)
                             }
-                            className="absolute right-3 top-[38px] cursor-pointer text-gray-400 hover:text-white"
+                            className="icon-button absolute right-3 top-[38px]"
                         >
                             {showConfirmPassword ? (
                                 <EyeOff className="h-5 w-5" />
@@ -176,7 +176,7 @@ export default function SecuritySettingsForm({ token }) {
                     </div>
                 </div>
 
-                <div className="pt-8 mt-8 border-t border-white/10">
+                <div className="pt-8 mt-8 border-t border-border">
                     <Button
                         type="submit"
                         className="w-full flex items-center justify-center gap-2"
