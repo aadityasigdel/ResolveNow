@@ -28,46 +28,36 @@ function Pagination({ currentPage, totalPages, onPageChange }) {
 
     return (
         <div className="flex items-center justify-center gap-1 mt-8 flex-wrap">
-           
             <button
                 onClick={() => onPageChange(currentPage - 1)}
                 disabled={currentPage === 1}
-                className="flex items-center gap-1 px-3 py-2 rounded-lg text-sm font-medium
-                    bg-white/5 border border-white/10 text-white/70
-                    hover:bg-blue-600/20 hover:border-blue-500/40 hover:text-white
-                    disabled:opacity-30 disabled:cursor-not-allowed transition-all"
+                className="pager-button flex items-center gap-1 px-3 py-2 text-sm font-medium border border-border bg-control"
             >
                 <FaChevronLeft className="text-xs" /> Prev
             </button>
 
             {pages.map((p, idx) =>
                 p === "..." ? (
-                    <span key={`ellipsis-${idx}`} className="px-2 text-white/40 select-none">
+                    <span key={`ellipsis-${idx}`} className="px-2 text-muted select-none">
                         …
                     </span>
                 ) : (
                     <button
                         key={p}
                         onClick={() => onPageChange(p)}
-                        className={`w-9 h-9 rounded-lg text-sm font-semibold transition-all border
-                            ${p === currentPage
-                                ? "bg-blue-600/40 border-blue-500/60 text-white shadow-lg shadow-blue-500/10"
-                                : "bg-white/5 border-white/10 text-white/70 hover:bg-blue-600/20 hover:border-blue-500/40 hover:text-white"
-                            }`}
+                        className={`pager-page ${
+                            p === currentPage ? "pager-page--active" : ""
+                        }`}
                     >
                         {p}
                     </button>
                 )
             )}
 
-           
             <button
                 onClick={() => onPageChange(currentPage + 1)}
                 disabled={currentPage === totalPages}
-                className="flex items-center gap-1 px-3 py-2 rounded-lg text-sm font-medium
-                    bg-white/5 border border-white/10 text-white/70
-                    hover:bg-blue-600/20 hover:border-blue-500/40 hover:text-white
-                    disabled:opacity-30 disabled:cursor-not-allowed transition-all"
+                className="pager-button flex items-center gap-1 px-3 py-2 text-sm font-medium border border-border bg-control"
             >
                 Next <FaChevronRight className="text-xs" />
             </button>
@@ -195,30 +185,28 @@ export default function Notification() {
     const SkeletonRows = () => (
         <div className="space-y-3">
             {[...Array(4)].map((_, i) => (
-                <div key={i} className="h-20 bg-white/5 rounded-xl animate-pulse" />
+                <div key={i} className="skeleton-bar h-20 rounded-xl" />
             ))}
         </div>
     );
 
     return (
-        <div className="min-h-screen flex flex-col bg-gradient-to-b from-[#0F172A] to-[#0B1120]">
+        <div className="app-shell flex flex-col">
             <Navbar />
 
-            <div className="max-w-4xl mx-auto w-full p-4 md:p-6">
-
-             
-                <div className="bg-[#14184B]/50 backdrop-blur-sm rounded-2xl p-6 mb-8 border border-white/10">
+            <div className="page-container--narrow w-full p-4 md:p-6">
+                <div className="panel panel-body mb-8">
                     <div className="flex flex-col md:flex-row md:items-center justify-between gap-4">
                         <div className="flex items-center gap-3">
-                            <div className="p-3 bg-blue-600/20 rounded-xl">
-                                <FaBell className="text-blue-400 text-xl" />
+                            <div className="icon-badge">
+                                <FaBell className="text-xl" />
                             </div>
                             <div>
-                                <h1 className="text-white text-2xl font-bold">Notifications</h1>
-                                <p className="text-white/60 text-sm">
+                                <h1 className="page-title text-2xl">Notifications</h1>
+                                <p className="text-secondary text-sm">
                                     {totalCount} total
                                     {unreadCount > 0 && (
-                                        <span className="ml-2 px-2 py-0.5 bg-blue-500/20 text-blue-300 rounded-full text-xs font-semibold">
+                                        <span className="ml-2 status-pill status-pill--info">
                                             {unreadCount} unread on this page
                                         </span>
                                     )}
@@ -226,8 +214,7 @@ export default function Notification() {
                             </div>
                         </div>
 
-                       
-                        <div className="flex gap-1 p-1 bg-white/5 rounded-xl w-fit">
+                        <div className="tab-group">
                             {[
                                 { key: "all", label: "All", count: items.length },
                                 { key: "unread", label: "Unread", count: unreadCount },
@@ -236,11 +223,7 @@ export default function Notification() {
                                 <button
                                     key={key}
                                     onClick={() => setFilter(key)}
-                                    className={`px-4 py-2 rounded-lg text-sm font-medium transition-all
-                                        ${filter === key
-                                            ? "bg-blue-600/40 text-white shadow-lg"
-                                            : "text-white/70 hover:text-white hover:bg-white/5"
-                                        }`}
+                                    className={`tab ${filter === key ? "tab--active" : ""}`}
                                 >
                                     {label}{" "}
                                     <span className="ml-1 opacity-80">({count})</span>
@@ -250,7 +233,6 @@ export default function Notification() {
                     </div>
                 </div>
 
-                
                 {loading ? (
                     <SkeletonRows />
                 ) : (
@@ -258,43 +240,41 @@ export default function Notification() {
                         {filteredItems.map((item) => (
                             <div
                                 key={item.notification_id}
-                                className={`group p-5 rounded-xl transition-all duration-300 hover:scale-[1.01]
-                                    ${item.is_read
-                                        ? "bg-white/5 hover:bg-white/10"
-                                        : "bg-blue-600/20 border border-blue-500/30 shadow-lg shadow-blue-500/10"
-                                    }`}
+                                className={`group list-item border border-border ${
+                                    item.is_read ? "" : "list-item--highlight shadow-md"
+                                }`}
                             >
                                 <div className="flex items-start gap-3">
                                     <div className="pt-1">
                                         {item.is_read ? (
-                                            <IoMdCheckmarkCircle className="text-blue-400/60 text-lg" />
+                                            <IoMdCheckmarkCircle className="text-link/70 text-lg" />
                                         ) : (
-                                            <FaCircle className="text-blue-400 text-xs animate-pulse" />
+                                            <FaCircle className="text-link text-xs animate-pulse" />
                                         )}
                                     </div>
 
                                     <div className="flex-1 min-w-0">
                                         <div className="flex flex-wrap items-center gap-2 mb-2">
                                             <span
-                                                className={`px-2.5 py-1 rounded-full text-xs font-semibold
-                                                    ${item.is_read
-                                                        ? "bg-white/10 text-white/80"
-                                                        : "bg-blue-500/30 text-blue-300"
-                                                    }`}
+                                                className={`status-pill ${
+                                                    item.is_read
+                                                        ? "status-pill--neutral"
+                                                        : "status-pill--info"
+                                                }`}
                                             >
                                                 {item.type.replace(/_/g, " ").toUpperCase()}
                                             </span>
                                             {!item.is_read && (
-                                                <span className="px-2 py-0.5 rounded-full text-xs font-semibold bg-blue-500/20 text-blue-300">
+                                                <span className="status-pill status-pill--info">
                                                     NEW
                                                 </span>
                                             )}
                                         </div>
 
-                                        <p className="text-white mb-2 leading-relaxed">{item.message}</p>
+                                        <p className="text-primary mb-2 leading-relaxed">{item.message}</p>
 
                                         <div className="flex items-center justify-between">
-                                            <span className="text-xs text-white/50">
+                                            <span className="meta-text">
                                                 {formatDate(item.created_at)}
                                             </span>
 
@@ -302,11 +282,11 @@ export default function Notification() {
                                                 <button
                                                     onClick={() => handleMarkAsRead(item.notification_id)}
                                                     disabled={markingAsRead.has(item.notification_id)}
-                                                    className={`text-xs transition-opacity
-                                                        ${markingAsRead.has(item.notification_id)
-                                                            ? "text-blue-400/50 cursor-not-allowed"
-                                                            : "text-blue-400 hover:text-blue-300 opacity-0 group-hover:opacity-100"
-                                                        }`}
+                                                    className={`text-xs transition-opacity cursor-pointer ${
+                                                        markingAsRead.has(item.notification_id)
+                                                            ? "text-muted cursor-not-allowed"
+                                                            : "text-link hover:underline opacity-0 group-hover:opacity-100"
+                                                    }`}
                                                 >
                                                     {markingAsRead.has(item.notification_id)
                                                         ? "Marking…"
@@ -322,10 +302,10 @@ export default function Notification() {
                 )}
 
                 {!loading && filteredItems.length === 0 && (
-                    <div className="text-center py-16">
-                        <FaBell className="text-white/30 text-3xl mx-auto mb-4" />
-                        <h3 className="text-white text-xl font-semibold mb-2">No notifications</h3>
-                        <p className="text-white/60">
+                    <div className="empty-state py-16">
+                        <FaBell className="text-muted text-3xl mx-auto mb-4" />
+                        <h3 className="text-primary text-xl font-semibold mb-2">No notifications</h3>
+                        <p className="text-secondary">
                             {filter === "all" ? "You're all caught up!" : `No ${filter} notifications on this page.`}
                         </p>
                     </div>
@@ -340,7 +320,7 @@ export default function Notification() {
                 )}
 
                 {!loading && totalPages > 1 && (
-                    <p className="text-center text-white/40 text-xs mt-3">
+                    <p className="meta-text text-center mt-3">
                         Page {currentPage} of {totalPages} · {totalCount} total notifications
                     </p>
                 )}
