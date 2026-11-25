@@ -49,20 +49,20 @@ export default function UserComplaints({ userId }) {
     }, [responseError]);
 
     if (loading)
-        return <p className="text-gray-400">Loading your complaints...</p>;
+        return <p className="font-ui text-muted">Loading your complaints...</p>;
     if (responseError)
-        return <p className="text-gray-400">Unable to load complaints.</p>;
+        return <p className="font-ui text-muted">Unable to load complaints.</p>;
     if (!loading && complaints.length === 0)
         return (
-            <div className="bg-[#14184B]/40 backdrop-blur-md rounded-2xl p-8 text-center border border-white/10">
-                <p className="text-gray-400">
+            <div className="bg-raised/40 backdrop-blur-md rounded-2xl p-8 text-center border border-default-border font-ui">
+                <p className="text-muted">
                     You haven't posted any complaints yet.
                 </p>
             </div>
         );
 
     return (
-        <div className="space-y-6">
+        <div className="space-y-6 font-ui">
             <h3 className="text-xl font-semibold px-2">My Complaints</h3>
             <div className="grid grid-cols-1 gap-6">
                 {complaints.map((complaint) => (
@@ -88,12 +88,12 @@ export default function UserComplaints({ userId }) {
             </div>
 
             {result?.total > 0 && (
-                <div className="mt-10 flex flex-col items-center gap-4 py-6 border-t border-white/5">
+                <div className="mt-10 flex flex-col items-center gap-4 py-6 border-t border-border-subtle">
                     <div className="flex items-center gap-2">
                         <button
                             onClick={() => setPage((p) => Math.max(1, p - 1))}
                             disabled={page === 1 || loading}
-                            className="flex items-center gap-1 px-4 py-2 bg-white/5 border border-white/10 rounded-xl text-sm font-medium hover:bg-white/10 transition-all disabled:opacity-30 disabled:cursor-not-allowed"
+                            className="flex items-center gap-1 px-4 py-2 bg-control/40 border border-default-border rounded-xl text-sm font-medium hover:bg-control/60 transition-all disabled:opacity-30 disabled:cursor-not-allowed"
                         >
                             Previous
                         </button>
@@ -108,8 +108,8 @@ export default function UserComplaints({ userId }) {
                                     onClick={() => setPage(p)}
                                     className={`w-9 h-9 rounded-xl text-sm font-semibold transition-all border ${
                                         p === page
-                                            ? "bg-gradient-to-r from-[#0EA5E9] to-[#6D28D9] border-transparent text-white shadow-lg"
-                                            : "bg-white/5 border-white/10 text-gray-400 hover:border-indigo-500/50 hover:text-white"
+                                            ? "bg-status-info border-status-info-border text-primary shadow-lg"
+                                            : "bg-control/40 border-default-border text-muted hover:border-status-info-border hover:text-primary"
                                     }`}
                                 >
                                     {p}
@@ -126,12 +126,12 @@ export default function UserComplaints({ userId }) {
                             disabled={
                                 page >= (result?.totalPages || 1) || loading
                             }
-                            className="flex items-center gap-1 px-4 py-2 bg-white/5 border border-white/10 rounded-xl text-sm font-medium hover:bg-white/10 transition-all disabled:opacity-30 disabled:cursor-not-allowed"
+                            className="flex items-center gap-1 px-4 py-2 bg-control/40 border border-default-border rounded-xl text-sm font-medium hover:bg-control/60 transition-all disabled:opacity-30 disabled:cursor-not-allowed"
                         >
                             Next
                         </button>
                     </div>
-                    <p className="text-[10px] text-gray-500 uppercase tracking-widest">
+                    <p className="text-[10px] text-muted uppercase tracking-widest">
                         Page {page} of {result?.totalPages || 1}
                     </p>
                 </div>
