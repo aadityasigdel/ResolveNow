@@ -5,9 +5,14 @@ import { BrowserRouter } from "react-router-dom";
 import "./App.css";
 import RouteSetup from "./app/router/RouteSetup";
 import { loginSuccess } from "./app/store/AuthSlice";
+import { initTheme } from "./utils/theme";
 
 function App() {
     const dispatch = useDispatch();
+
+    useEffect(() => {
+        initTheme();
+    }, []);
 
     useEffect(() => {
         const token =
