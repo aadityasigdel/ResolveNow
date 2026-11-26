@@ -45,6 +45,7 @@ const Notification = lazy(
     () => import("../../features/user/pages/Notification"),
 );
 const Profile = lazy(() => import("../../features/user/pages/Profile"));
+const Settings = lazy(() => import("../../features/user/pages/Settings"));
 const Trending = lazy(() => import("../../features/complaints/pages/Trending"));
 const Announcement = lazy(
     () => import("../../features/user/pages/Announcement"),
@@ -86,8 +87,8 @@ const PrivacyPolicy = lazy(
 const NotFound = lazy(() => import("../../features/landing/pages/NotFound"));
 
 const PageSuspenseFallback = () => (
-    <div className="flex items-center justify-center min-h-screen bg-gray-50">
-        <div className="animate-spin rounded-full h-12 w-12 border-b-2 border-blue-600"></div>
+    <div className="app-shell flex items-center justify-center">
+        <div className="spinner h-12 w-12"></div>
     </div>
 );
 
@@ -110,6 +111,7 @@ export default function RouteSetup() {
                     <Route path="/Trending" element={<Trending />} />
                     <Route path="/map" element={<Map />} />
                     <Route path="/Profile" element={<Profile />} />
+                    <Route path="/settings" element={<Settings />} />
                     <Route path="/Submit" element={<ComplaintSubmit />} />
                     <Route path="/Friend" element={<Friends />} />
                     <Route path="/EditUser" element={<EditUser />} />
