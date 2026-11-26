@@ -7,7 +7,6 @@ import useFetchData from "../../../hooks/FetchData.js";
 import usePutData from "../../../hooks/PutData.js";
 import AvatarUpload from "../ui/EditUser/AvatarUpload";
 import GeneralInfoForm from "../ui/EditUser/GeneralInfoForm";
-import SecuritySettingsForm from "../ui/EditUser/SecuritySettingsForm";
 
 export default function EditUser() {
     const token = useSelector((state) => state.auth.token);
@@ -133,29 +132,27 @@ export default function EditUser() {
     }, [updateResult, responseError, dispatch, navigate, token]);
 
     return (
-        <div className="min-h-screen bg-gradient-to-b from-[#0B1026] via-[#0f142e] to-[#070a1a]">
-            <div className="max-w-4xl mx-auto px-4 py-8">
+        <div className="app-shell">
+            <div className="page-container--narrow">
                 <button
                     onClick={() => navigate(-1)}
-                    className="inline-flex items-center gap-2 px-3 py-2 text-sm mb-2 font-medium text-white 
-               bg-[#1B1C4A]/50 rounded-lg border border-gray-700/40 
-               transition-all duration-200 ease-in-out"
+                    className="btn btn-secondary mb-4"
                     aria-label="Go back"
                 >
                     Back
                 </button>
 
-                <div className="bg-[#1B1C4A]/40 backdrop-blur-sm rounded-2xl border border-white/10 shadow-xl overflow-hidden">
-                    <div className="relative px-8 pt-8 pb-6 bg-gradient-to-r from-blue-600/20 to-purple-600/20 border-b border-white/10">
+                <div className="panel">
+                    <div className="px-8 pt-8 pb-6 bg-recessed border-b border-border">
                         <div className="flex items-center gap-4">
-                            <div className="p-4 bg-gradient-to-br from-blue-500 to-purple-600 rounded-2xl shadow-lg">
-                                <UserCircle className="h-8 w-8 text-white" />
+                            <div className="icon-badge w-14 h-14 rounded-2xl">
+                                <UserCircle className="h-8 w-8" />
                             </div>
                             <div>
-                                <h2 className="text-2xl font-bold text-white">
+                                <h2 className="page-title text-2xl">
                                     Edit Profile
                                 </h2>
-                                <p className="text-gray-400 text-sm mt-1">
+                                <p className="text-secondary text-sm mt-1">
                                     Update your personal information
                                 </p>
                             </div>
@@ -164,7 +161,7 @@ export default function EditUser() {
 
                     <div className="p-8">
                         {responseError && (
-                            <div className="mb-4 text-red-400">
+                            <div className="form-error mb-4">
                                 {responseError}
                             </div>
                         )}
@@ -184,8 +181,6 @@ export default function EditUser() {
                         />
                     </div>
                 </div>
-
-                <SecuritySettingsForm token={token} />
             </div>
         </div>
     );
