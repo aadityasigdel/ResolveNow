@@ -1,0 +1,657 @@
+@import "tailwindcss";
+
+/*
+ * ResolveNow design tokens
+ * Single source of truth for color & type. Every component should pull
+ * from these Tailwind utilities (bg-paper, text-ink, bg-rust, etc.)
+ * instead of hardcoding hex values.
+ */
+@theme {
+    /* Surfaces */
+    --color-ink: #12151a;          /* primary text / dark surface */
+    --color-ink-soft: #585b61;     /* secondary / muted text on paper */
+    --color-paper: #ece7dc;        /* app background */
+    --color-paper-soft: rgba(236, 231, 220, 0.72); /* muted text on ink surfaces */
+    --color-surface: #f6f2e9;      /* raised cards on paper bg */
+    --color-surface-dim: #ded5c2;  /* recessed fills: inputs, hover states */
+
+    /* Primary accent */
+    --color-rust: #c1521f;
+    --color-rust-hover: #9c4017;
+    --color-rust-soft: #f1d9c8;    /* tints, badges, subtle fills */
+
+    /* Secondary accent */
+    --color-moss: #4f6b52;
+    --color-moss-hover: #3d5540;
+    --color-moss-soft: #dce4d7;
+
+    /* Status */
+    --color-danger: #b3261e;
+    --color-danger-hover: #8f1e18;
+    --color-danger-soft: #f3dad6;
+    --color-warning: #c9972c;
+    --color-warning-soft: #f4e6c4;
+    --color-info: #3e6b8a;
+    --color-info-soft: #d9e6ed;
+
+    /* Structure */
+    --color-line: #d8d0be;         /* default border on paper surfaces */
+    --color-line-strong: #2e3238;  /* border on ink / dark surfaces */
+
+    /* Typography */
+    --font-display: "Fraunces", Georgia, serif;
+    --font-ui: "IBM Plex Sans", system-ui, sans-serif;
+}
+
+/*
+ * Semantic design-system aliases
+ * -----------------------------------------------------------------
+ * Runtime theme values are defined below. These Tailwind theme entries
+ * expose stable utility names without replacing the existing primitives.
+ */
+@theme {
+    --color-app: var(--surface-app);
+    --color-raised: var(--surface-raised);
+    --color-elevated: var(--surface-elevated);
+    --color-sunken: var(--surface-sunken);
+    --color-recessed: var(--surface-recessed);
+    --color-overlay: var(--surface-overlay);
+    --color-primary: var(--text-primary);
+    --color-secondary: var(--text-secondary);
+    --color-muted: var(--text-muted);
+    --color-disabled-text: var(--text-disabled);
+    --color-primary-text: var(--text-primary);
+    --color-secondary-text: var(--text-secondary);
+    --color-muted-text: var(--text-muted);
+    --color-inverse-text: var(--text-inverse);
+    --color-link: var(--text-link);
+    --color-accent: var(--accent-primary);
+    --color-accent-hover: var(--accent-primary-hover);
+    --color-accent-pressed: var(--accent-primary-pressed);
+    --color-action: var(--action-primary);
+    --color-action-hover: var(--action-primary-hover);
+    --color-action-pressed: var(--action-primary-pressed);
+    --color-selection: var(--accent-selection);
+    --color-default-border: var(--border-default);
+    --color-border: var(--border-default);
+    --color-border-subtle: var(--border-subtle);
+    --color-border-strong: var(--border-strong);
+    --color-border-hover: var(--border-hover);
+    --color-border-focus: var(--border-focus);
+    --color-border-danger: var(--border-danger);
+    --color-control: var(--control-surface);
+    --color-control-hover: var(--control-hover);
+    --color-control-disabled: var(--control-disabled);
+    --color-nav: var(--nav-surface);
+    --color-nav-text: var(--nav-text);
+    --color-nav-active: var(--nav-active);
+    --color-nav-hover: var(--nav-hover);
+    --color-nav-border: var(--nav-border);
+    --color-table-header: var(--table-header);
+    --color-table-row: var(--table-row);
+    --color-table-hover: var(--table-hover);
+    --color-table-selected: var(--table-selected);
+    --color-table-border: var(--table-border);
+    --color-empty-text: var(--empty-text);
+    --color-status-success: var(--status-success-background);
+    --color-status-success-text: var(--status-success-foreground);
+    --color-status-success-border: var(--status-success-border);
+    --color-status-warning: var(--status-warning-background);
+    --color-status-warning-text: var(--status-warning-foreground);
+    --color-status-warning-border: var(--status-warning-border);
+    --color-status-danger: var(--status-danger-background);
+    --color-status-danger-text: var(--status-danger-foreground);
+    --color-status-danger-border: var(--status-danger-border);
+    --color-status-info: var(--status-info-background);
+    --color-status-info-text: var(--status-info-foreground);
+    --color-status-info-border: var(--status-info-border);
+}
+
+/*
+ * Component layer
+ * -----------------------------------------------------------------
+ * Reusable, named classes built on top of the tokens above. Pages and
+ * components should reach for these (e.g. className="app-navbar")
+ * instead of repeating long utility strings. To re-theme the whole
+ * app, edit the @theme tokens above and/or the rules below — nothing
+ * in src/features/** should need to change.
+ */
+@layer components {
+    /* ---- Page shells ---- */
+    .app-shell {
+        @apply min-h-screen bg-app text-primary font-ui;
+    }
+
+    /* ---- Top navigation ---- */
+    .app-navbar {
+        @apply sticky top-0 z-50 bg-ink/95 backdrop-blur-md border-b border-line-strong px-4 md:px-8 py-3 text-paper;
+    }
+    .app-navbar-link {
+        @apply flex items-center gap-2 px-3.5 py-2 rounded-lg text-sm font-medium transition-colors duration-150 active:scale-[0.97];
+    }
+    .app-navbar-link--active {
+        @apply bg-rust/20 text-rust;
+    }
+    .app-navbar-link--inactive {
+        @apply text-paper-soft hover:text-paper hover:bg-paper/5;
+    }
+
+    /* ---- Side panels (friends list, dashboard sidebars) ---- */
+    .app-sidebar {
+        @apply flex flex-col bg-raised border-r border-border text-primary;
+    }
+    .app-sidebar-header {
+        @apply sticky top-0 bg-raised px-5 py-4 border-b border-border z-10 font-display font-semibold text-lg tracking-[-0.02em] text-primary;
+    }
+    .app-sidebar-item {
+        @apply flex items-center gap-3 p-2.5 rounded-xl hover:bg-control-hover cursor-pointer transition-colors duration-150 active:scale-[0.98];
+    }
+
+    /* ---- Cards ---- */
+    .surface-card {
+        @apply bg-raised border border-border rounded-2xl;
+    }
+
+    /* Editorial complaint card used in the feed */
+    .feed-card {
+        @apply font-ui bg-raised rounded-2xl overflow-hidden mb-6 border border-border text-primary relative transition-colors duration-150 hover:border-border-hover/60;
+    }
+    .feed-card--critical {
+        @apply border-accent/40;
+    }
+    .feed-card-section {
+        @apply border-t border-border-subtle;
+    }
+
+    /* ---- Overlays: dropdowns, modals, toasts ---- */
+    .dropdown-panel {
+        @apply bg-ink rounded-xl shadow-2xl overflow-hidden text-paper origin-top-right;
+    }
+    .dropdown-item {
+        @apply w-full text-left px-4 py-2.5 text-sm hover:bg-paper/10 transition-colors duration-150 flex items-center gap-2.5 disabled:opacity-50 cursor-pointer;
+    }
+
+    .modal-overlay {
+        @apply fixed inset-0 z-[100] flex items-center justify-center p-4;
+    }
+    .modal-backdrop {
+        @apply absolute inset-0 bg-ink/75 backdrop-blur-sm;
+    }
+    /* Light modal, for forms/confirmations in the main (paper) theme */
+    .modal-panel {
+        @apply relative bg-surface rounded-2xl p-6 w-full max-w-md shadow-2xl text-ink origin-center;
+    }
+    /* Dark modal, for overlays launched from dark surfaces */
+    .modal-panel--dark {
+        @apply relative bg-ink rounded-2xl p-6 w-full max-w-md shadow-2xl text-paper origin-center;
+    }
+
+    .badge-critical {
+        @apply bg-rust text-paper text-xs font-semibold tracking-wide px-3 py-1 rounded-full;
+    }
+
+    .toast-base {
+        @apply fixed bottom-6 left-1/2 -translate-x-1/2 z-[200] flex items-center gap-3 px-5 py-3 rounded-2xl shadow-2xl border backdrop-blur-md text-sm font-medium;
+    }
+    .toast-success {
+        @apply bg-moss-soft border-moss/40 text-moss-hover;
+    }
+    .toast-error {
+        @apply bg-danger-soft border-danger/40 text-danger-hover;
+    }
+
+    .fab-button {
+        @apply fixed bottom-6 right-6 w-14 h-14 bg-rust hover:bg-rust-hover rounded-full flex items-center justify-center shadow-lg text-paper transition-all duration-150 active:scale-95 cursor-pointer;
+    }
+
+    .empty-state {
+        @apply text-center py-12 text-empty-text;
+    }
+
+    /* ---- Themed dashboard shell (admin / organization / user) ----
+       Uses semantic tokens only, so it follows data-theme on the root. */
+    .dashboard-shell {
+        @apply min-h-screen flex bg-app text-primary font-ui;
+    }
+    .dashboard-main {
+        @apply flex-1 min-w-0 p-6 lg:p-10 overflow-y-auto;
+    }
+    .dashboard-container {
+        @apply max-w-7xl mx-auto w-full space-y-8;
+    }
+    .page-header {
+        @apply mb-8;
+    }
+    .page-title {
+        @apply font-display text-3xl lg:text-4xl font-semibold text-primary tracking-[-0.025em] text-balance;
+    }
+    .page-subtitle {
+        @apply mt-2 text-secondary flex items-center gap-2;
+    }
+    .eyebrow {
+        @apply text-xs font-semibold uppercase tracking-wider text-muted;
+    }
+    .section-title {
+        @apply font-display text-lg font-semibold text-primary tracking-[-0.02em] mb-4;
+    }
+    .title-icon {
+        @apply p-2 rounded-lg bg-accent text-inverse-text;
+    }
+
+    /* ---- Themed surfaces (single elevation: crisp 1px border, no ghost shadow) ---- */
+    .panel {
+        @apply bg-raised border border-border rounded-2xl overflow-hidden;
+    }
+    .panel-body {
+        @apply p-6;
+    }
+    .panel-body--lg {
+        @apply p-8;
+    }
+    .inset-box {
+        @apply bg-recessed px-4 py-2 rounded-lg border border-border-subtle text-sm text-primary;
+    }
+
+    /* ---- Themed form controls ---- */
+    .search-field {
+        @apply relative w-full sm:w-96;
+    }
+    .search-field-icon {
+        @apply absolute left-3 top-1/2 -translate-y-1/2 text-muted pointer-events-none;
+    }
+    .search-field-input {
+        @apply w-full min-h-11 bg-control text-primary border border-border rounded-xl py-2.5 pl-10 pr-4 placeholder:text-muted
+               hover:border-border-hover focus:outline-none focus-visible:ring-2 focus-visible:ring-border-focus transition-colors duration-150;
+    }
+    .pager {
+        @apply flex items-center gap-2 bg-control border border-border rounded-xl p-1;
+    }
+    .pager-button {
+        @apply p-2 rounded-lg text-primary hover:bg-control-hover disabled:opacity-40 disabled:cursor-not-allowed transition-colors duration-150 cursor-pointer;
+    }
+    .pager-label {
+        @apply px-3 text-sm font-medium text-primary;
+    }
+    .pager-page {
+        @apply w-9 h-9 rounded-lg border border-border bg-control text-sm font-semibold text-secondary hover:bg-control-hover transition-colors duration-150 cursor-pointer;
+    }
+    .pager-page--active {
+        @apply bg-selection border-border-focus text-primary;
+    }
+    .toolbar {
+        @apply flex flex-wrap items-center gap-3;
+    }
+
+    /* ---- Themed table ---- */
+    .data-table {
+        @apply w-full text-left;
+    }
+    .data-table thead tr {
+        @apply border-b border-table-border bg-table-header;
+    }
+    .data-table th {
+        @apply px-6 py-4 text-sm font-semibold text-secondary;
+    }
+    .data-table tbody {
+        @apply divide-y divide-table-border;
+    }
+    .data-table tbody tr {
+        @apply bg-table-row hover:bg-table-hover transition-colors duration-150;
+    }
+    .data-table td {
+        @apply px-6 py-4 text-sm text-primary;
+    }
+    .cell-meta {
+        @apply text-xs text-muted;
+    }
+    .skeleton-bar {
+        @apply h-4 w-full rounded bg-control-disabled motion-safe:animate-pulse;
+    }
+
+    /* ---- Status pills & alerts ---- */
+    .status-pill {
+        @apply inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full text-xs font-semibold border;
+    }
+    .status-pill--success {
+        @apply bg-status-success text-status-success-text border-status-success-border;
+    }
+    .status-pill--warning {
+        @apply bg-status-warning text-status-warning-text border-status-warning-border;
+    }
+    .status-pill--danger {
+        @apply bg-status-danger text-status-danger-text border-status-danger-border;
+    }
+    .status-pill--info {
+        @apply bg-status-info text-status-info-text border-status-info-border;
+    }
+    .status-pill--neutral {
+        @apply bg-control text-secondary border-border;
+    }
+    .alert-danger {
+        @apply bg-status-danger text-status-danger-text border border-status-danger-border rounded-xl p-5;
+    }
+    .spinner {
+        @apply h-10 w-10 rounded-full border-2 border-border border-t-accent motion-safe:animate-spin;
+    }
+
+    /* ---- Avatars ---- */
+    .avatar-lg {
+        @apply w-28 h-28 rounded-full object-cover border-4 border-accent shadow-lg;
+    }
+    .presence-dot {
+        @apply absolute bottom-1 right-1 w-4 h-4 rounded-full bg-moss border-2 border-app;
+    }
+
+    /* ---- Key/value rows ---- */
+    .kv-row {
+        @apply flex justify-between text-sm;
+    }
+    .kv-label {
+        @apply text-secondary;
+    }
+
+    /* ---- Themed modal (follows data-theme) ---- */
+    .modal-panel--themed {
+        @apply relative bg-overlay rounded-2xl p-6 w-full max-w-md shadow-2xl border border-border text-primary;
+    }
+    .modal-title {
+        @apply font-display text-lg font-semibold text-primary;
+    }
+    .modal-text {
+        @apply mt-2 text-sm text-secondary;
+    }
+    .modal-actions {
+        @apply mt-6 flex items-center justify-end gap-3;
+    }
+
+    /* ---- Themed popover menu ---- */
+    .menu-panel {
+        @apply absolute right-0 mt-2 w-56 z-50 bg-overlay text-primary border border-border rounded-lg shadow-2xl py-1;
+    }
+    .menu-heading {
+        @apply px-4 py-2 text-xs text-muted border-b border-border;
+    }
+    .menu-item {
+        @apply w-full text-left px-4 py-3 text-sm flex items-center gap-3 hover:bg-control-hover disabled:opacity-50 disabled:cursor-not-allowed transition-colors duration-150 cursor-pointer;
+    }
+    .menu-item--current {
+        @apply bg-selection;
+    }
+    .menu-divider {
+        @apply border-t border-border mt-1;
+    }
+    .avatar-initial {
+        @apply w-16 h-16 rounded-full bg-accent text-inverse-text flex items-center justify-center text-2xl font-bold;
+    }
+    .divider-b {
+        @apply border-b border-border;
+    }
+
+    /* ---- Chat layout ---- */
+    .chat-panel {
+        @apply flex overflow-hidden rounded-2xl border border-border bg-raised;
+        height: calc(100vh - 7.5rem);
+    }
+    .chat-list-pane {
+        @apply h-full w-full md:w-80 border-r border-border;
+    }
+    .chat-thread {
+        @apply flex-1 flex-col bg-recessed;
+    }
+    .chat-header {
+        @apply p-4 border-b border-border flex items-center gap-3;
+    }
+    .chat-composer {
+        @apply p-4 border-t border-border mt-auto bg-recessed;
+    }
+    .chat-bubble {
+        @apply max-w-3/4 px-4 py-2 rounded-2xl text-sm;
+    }
+    .chat-bubble--own {
+        @apply ml-auto bg-action text-paper rounded-br-none;
+    }
+    .chat-bubble--other {
+        @apply mr-auto bg-control text-primary rounded-bl-none;
+    }
+    .chat-avatar {
+        @apply w-10 h-10 rounded-full object-cover border border-border;
+    }
+    .chat-empty-icon {
+        @apply w-20 h-20 rounded-full flex items-center justify-center bg-status-info text-status-info-text;
+    }
+    .icon-circle {
+        @apply w-12 h-12 rounded-full flex items-center justify-center mx-auto mb-4 text-xl;
+    }
+    .icon-circle--info {
+        @apply bg-status-info text-status-info-text;
+    }
+    .icon-circle--warning {
+        @apply bg-status-warning text-status-warning-text;
+    }
+    .icon-circle--success {
+        @apply bg-status-success text-status-success-text;
+    }
+    .tile {
+        @apply bg-raised border border-border rounded-xl p-6 text-center hover:border-border-hover transition-colors duration-150;
+    }
+    .tab-group {
+        @apply flex gap-1 p-1 rounded-xl w-fit bg-recessed;
+    }
+    .tab {
+        @apply px-4 py-2 rounded-lg text-sm font-medium text-secondary hover:text-primary hover:bg-control-hover transition-colors duration-150 cursor-pointer;
+    }
+    .tab--active {
+        @apply bg-selection text-primary;
+    }
+    .list-item {
+        @apply p-5 rounded-xl bg-control hover:bg-control-hover transition-colors duration-200;
+    }
+    .list-item--highlight {
+        @apply bg-status-info border border-status-info-border;
+    }
+    .gradient-free-hero {
+        @apply text-center mb-10;
+    }
+    .badge-removable {
+        @apply absolute -top-2 -right-2 rounded-full p-1 shadow-lg bg-danger text-paper cursor-pointer;
+    }
+
+    /* ---- Form controls (select, date, text) on themed surfaces ---- */
+    .form-control {
+        @apply w-full min-h-11 bg-control text-primary border border-border rounded-lg px-4 py-2.5 placeholder:text-muted
+               hover:border-border-hover focus:outline-none focus-visible:ring-2 focus-visible:ring-border-focus
+               disabled:opacity-60 disabled:cursor-not-allowed transition-colors duration-150;
+    }
+    .form-label {
+        @apply block mb-1 text-sm font-medium text-secondary;
+    }
+    .form-error {
+        @apply mt-3 text-sm text-status-danger-text;
+    }
+
+    /* ---- Stat tiles ---- */
+    .stat-tile {
+        @apply p-6 rounded-lg bg-raised border border-border shadow-lg hover:shadow-xl transition-shadow duration-200 min-h-30 flex flex-col justify-between;
+    }
+    .stat-tile-label {
+        @apply text-sm md:text-base text-secondary;
+    }
+    .stat-tile-value {
+        @apply font-display text-xl md:text-2xl font-bold text-primary;
+    }
+    .trend {
+        @apply mt-2 text-xs;
+    }
+    .trend--up {
+        @apply text-status-success-text;
+    }
+    .trend--down {
+        @apply text-status-danger-text;
+    }
+
+    /* ---- Icon & small buttons ---- */
+    .icon-button {
+        @apply p-1.5 rounded-lg text-secondary hover:bg-control-hover transition-colors duration-150 cursor-pointer;
+    }
+    .icon-button--danger {
+        @apply text-status-danger-text hover:bg-status-danger;
+    }
+    .button-subtle {
+        @apply flex-1 inline-flex items-center justify-center gap-2 rounded-lg py-2 text-xs bg-control text-primary hover:bg-control-hover transition-colors duration-150 cursor-pointer;
+    }
+    .button-subtle--info {
+        @apply bg-status-info text-status-info-text hover:bg-status-info/70;
+    }
+
+    /* ---- Snapshot / report cards ---- */
+    .snapshot-card {
+        @apply bg-raised rounded-xl border border-border p-4;
+    }
+    .snapshot-list {
+        @apply bg-recessed rounded-lg p-3 text-xs text-secondary mb-4 max-h-52 overflow-y-auto;
+    }
+    .snapshot-item {
+        @apply bg-raised rounded-md p-2 flex flex-wrap justify-between items-start gap-2;
+    }
+    .snapshot-item-title {
+        @apply font-semibold text-primary text-sm;
+    }
+    .meta-text {
+        @apply text-xs text-muted;
+    }
+    .callout {
+        @apply p-2 rounded-md border text-xs;
+    }
+    .callout--info {
+        @apply bg-status-info text-status-info-text border-status-info-border;
+    }
+    .callout--danger {
+        @apply bg-status-danger text-status-danger-text border-status-danger-border;
+    }
+    .metric-chip {
+        @apply text-xs px-2 py-1 rounded-md border;
+    }
+
+    /* ---- Clickable table rows & plain text colours ---- */
+    .data-table--interactive tbody tr {
+        @apply cursor-pointer;
+    }
+    .text-priority-high {
+        @apply text-status-danger-text font-semibold;
+    }
+    .text-priority-medium {
+        @apply text-status-warning-text font-semibold;
+    }
+    .text-priority-low {
+        @apply text-status-success-text font-semibold;
+    }
+
+    /* ---- Page containers ---- */
+    .page-container {
+        @apply max-w-5xl mx-auto px-4 py-8;
+    }
+    .page-container--narrow {
+        @apply max-w-4xl mx-auto px-4 py-8;
+    }
+    .page-container--wide {
+        @apply max-w-6xl mx-auto px-4 py-6;
+    }
+    .icon-badge {
+        @apply w-12 h-12 rounded-xl bg-accent text-paper flex items-center justify-center shadow-lg shrink-0;
+    }
+
+    /* ---- Buttons ---- */
+    .btn {
+        @apply inline-flex items-center justify-center gap-2 rounded-xl px-4 py-2.5 text-sm font-medium transition-all duration-150 cursor-pointer active:scale-[0.97] disabled:opacity-50 disabled:cursor-not-allowed disabled:active:scale-100;
+    }
+    .btn-primary {
+        @apply bg-action text-paper hover:bg-action-hover;
+    }
+    .btn-accent {
+        @apply bg-accent text-paper hover:bg-accent-hover;
+    }
+    .btn-secondary {
+        @apply bg-control text-primary border border-border hover:bg-control-hover;
+    }
+    .btn-danger {
+        @apply bg-danger text-paper hover:bg-danger-hover;
+    }
+    .btn-lg {
+        @apply px-8 py-3.5 text-base font-semibold;
+    }
+    .btn-pill {
+        @apply rounded-full;
+    }
+
+    /* ---- Choice buttons & switches ---- */
+    .choice-button {
+        @apply flex items-center gap-3 px-4 py-3 rounded-lg text-sm font-medium bg-control border border-border text-secondary hover:text-primary hover:border-border-hover transition-colors duration-150 cursor-pointer;
+    }
+    .choice-button--active {
+        @apply bg-selection border-border-focus text-primary;
+    }
+    .choice-button--success {
+        @apply bg-status-success border-status-success-border text-status-success-text;
+    }
+    .choice-button--warning {
+        @apply bg-status-warning border-status-warning-border text-status-warning-text;
+    }
+    .choice-button--danger {
+        @apply bg-status-danger border-status-danger-border text-status-danger-text;
+    }
+    .toggle-switch {
+        @apply flex h-6 w-11 items-center rounded-full border p-0.5 transition-colors duration-200 focus:outline-none focus-visible:ring-2 focus-visible:ring-border-focus cursor-pointer;
+    }
+    .toggle-switch--on {
+        @apply justify-end bg-accent border-accent;
+    }
+    .toggle-switch--off {
+        @apply justify-start bg-recessed border-border;
+    }
+    .toggle-thumb {
+        @apply h-5 w-5 rounded-full bg-raised shadow;
+    }
+
+    /* ---- Map layout & overlays ---- */
+    .sticky-bar {
+        @apply bg-raised/95 backdrop-blur-md border-b border-border sticky top-16 z-40;
+    }
+    .map-viewport {
+        @apply w-full relative h-[calc(100vh-11.25rem)];
+    }
+    .map-container-box {
+        @apply w-full relative h-[calc(100vh-4rem)];
+    }
+    .map-overlay {
+        @apply absolute inset-0 bg-app/80 backdrop-blur-sm z-30 flex items-center justify-center;
+    }
+    .map-drawer {
+        @apply absolute right-4 top-4 rounded-2xl h-fit max-h-[calc(100vh-12rem)] w-80 sm:w-96 bg-overlay border border-border shadow-2xl overflow-hidden flex flex-col z-40;
+    }
+    .map-footer {
+        @apply fixed bottom-0 left-0 right-0 bg-raised border-t border-border py-2 px-4 z-40;
+    }
+
+    /* ---- Reviews & timeline ---- */
+    .review-card {
+        @apply bg-raised p-5 rounded-xl border border-border transition-all;
+    }
+    .review-composer {
+        @apply bg-raised p-6 rounded-2xl shadow-lg border border-border;
+    }
+}
+
+@keyframes rn-fade-in {
+    from {
+        opacity: 0;
+        transform: translateY(10px);
+    }
+    to {
+        opacity: 1;
+        transform: translateY(0);
+    }
+}
+
+.animate-rn-fade-in {
+    animation: rn-fade-in 0.5s ease-out forwards;
+}

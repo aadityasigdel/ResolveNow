@@ -1,0 +1,361 @@
+html {
+    scroll-behavior: smooth;
+    -webkit-font-smoothing: antialiased;
+    -moz-osx-font-smoothing: grayscale;
+}
+
+body {
+    background-color: var(--surface-app);
+    color: var(--text-primary);
+    font-family: var(--font-ui);
+    caret-color: var(--accent-primary);
+}
+
+::selection {
+    background-color: var(--accent-selection);
+    color: var(--text-primary);
+}
+
+:focus-visible {
+    outline: 2px solid var(--border-focus);
+    outline-offset: 2px;
+}
+
+/* Custom subtle scrollbars themed from the palette */
+::-webkit-scrollbar {
+    width: 8px;
+    height: 8px;
+}
+
+::-webkit-scrollbar-track {
+    background: var(--surface-app);
+}
+
+::-webkit-scrollbar-thumb {
+    background: var(--border-default);
+    border-radius: 9999px;
+}
+
+::-webkit-scrollbar-thumb:hover {
+    background: var(--text-muted);
+}
+
+@media (prefers-reduced-motion: reduce) {
+    html {
+        scroll-behavior: auto;
+    }
+
+    *,
+    *::before,
+    *::after {
+        animation-duration: 0.01ms !important;
+        animation-iteration-count: 1 !important;
+        scroll-behavior: auto !important;
+        transition-duration: 0.01ms !important;
+    }
+}
+
+/*
+ * Semantic theme foundations
+ * -----------------------------------------------------------------
+ * Warm is the default theme. The dark theme is activated explicitly by
+ * data-theme="dark"; feature components can continue to use existing
+ * primitives until they are migrated.
+ */
+:root,
+:root[data-theme="warm"] {
+    --surface-app: var(--color-paper);
+    --surface-raised: var(--color-surface);
+    --surface-elevated: #faf7ef;
+    --surface-sunken: #e4dcc9;
+    --surface-recessed: var(--color-surface-dim);
+    --surface-overlay: var(--color-surface);
+    --surface-hover: rgba(193, 82, 31, 0.08);
+    --surface-selected: var(--color-rust-soft);
+    --surface-disabled: var(--color-surface-dim);
+
+    --text-primary: var(--color-ink);
+    --text-secondary: var(--color-ink-soft);
+    --text-muted: var(--color-ink-soft);
+    --text-disabled: #98927f;
+    --text-inverse: var(--color-paper);
+    --text-link: var(--color-rust);
+    --text-danger: var(--color-danger);
+    --text-success: var(--color-moss);
+
+    --border-default: var(--color-line);
+    --border-subtle: #e5dfd1;
+    --border-strong: var(--color-line-strong);
+    --border-hover: var(--color-rust);
+    --border-focus: var(--color-rust);
+    --border-danger: var(--color-danger);
+    --divide-default: var(--color-line);
+
+    --control-surface: var(--color-surface);
+    --control-hover: var(--color-surface-dim);
+    --control-disabled: var(--color-surface-dim);
+
+    --nav-surface: var(--color-ink);
+    --nav-text: var(--color-paper);
+    --nav-active: rgba(193, 82, 31, 0.20);
+    --nav-hover: rgba(236, 231, 220, 0.05);
+    --nav-border: var(--color-line-strong);
+
+    --table-header: #e8e1d2;
+    --table-row: var(--color-surface);
+    --table-hover: #eee7d8;
+    --table-selected: var(--color-rust-soft);
+    --table-border: var(--color-line);
+    --empty-text: var(--color-ink-soft);
+
+    --accent-primary: var(--color-rust);
+    --accent-primary-hover: var(--color-rust-hover);
+    --accent-primary-pressed: #7f3512;
+    --accent-secondary: var(--color-info);
+    --accent-secondary-hover: #33586f;
+    --accent-selection: var(--color-rust-soft);
+
+    --action-primary: #9c4017;
+    --action-primary-hover: #7f3512;
+    --action-primary-pressed: #68290e;
+
+    --status-success-background: var(--color-moss-soft);
+    --status-success-foreground: var(--color-moss-hover);
+    --status-success-border: var(--color-moss);
+    --status-warning-background: var(--color-warning-soft);
+    --status-warning-foreground: #775515;
+    --status-warning-border: var(--color-warning);
+    --status-danger-background: var(--color-danger-soft);
+    --status-danger-foreground: var(--color-danger-hover);
+    --status-danger-border: var(--color-danger);
+    --status-info-background: var(--color-info-soft);
+    --status-info-foreground: #2f526a;
+    --status-info-border: var(--color-info);
+
+    --space-1: 4px;
+    --space-2: 8px;
+    --space-3: 12px;
+    --space-4: 16px;
+    --space-6: 24px;
+    --space-8: 32px;
+    --space-12: 48px;
+    --space-16: 64px;
+
+    --radius-control: 8px;
+    --radius-card: 12px;
+    --radius-panel: 16px;
+    --radius-round: 9999px;
+
+    --shadow-none: none;
+    --shadow-subtle: 0 1px 2px rgb(18 21 26 / 0.06);
+    --shadow-raised: 0 8px 24px rgb(18 21 26 / 0.10);
+    --shadow-overlay: 0 20px 48px rgb(18 21 26 / 0.18);
+    --shadow-focus: 0 0 0 3px rgb(193 82 31 / 0.24);
+
+    --duration-fast: 100ms;
+    --duration-normal: 150ms;
+    --duration-emphasis: 200ms;
+    --ease-standard: cubic-bezier(0.2, 0, 0, 1);
+    --ease-enter: cubic-bezier(0.16, 1, 0.3, 1);
+    --ease-exit: cubic-bezier(0.7, 0, 0.84, 0);
+
+    --control-height-sm: 36px;
+    --control-height-md: 44px;
+    --control-height-lg: 48px;
+    --card-padding: 24px;
+    --modal-width-sm: 28rem;
+    --modal-width-md: 32rem;
+    --modal-width-lg: 42rem;
+    --container-content: 64rem;
+    --z-navigation: 50;
+    --z-overlay: 100;
+    --z-toast: 200;
+
+    --text-xs: 0.75rem;
+    --text-sm: 0.875rem;
+    --text-base: 1rem;
+    --text-lg: 1.125rem;
+    --text-xl: 1.25rem;
+    --text-2xl: 1.5rem;
+    --text-3xl: 1.875rem;
+    --text-4xl: 2.25rem;
+}
+
+:root[data-theme="dark"] {
+    --surface-app: #0b1026;
+    --surface-raised: #14184b;
+    --surface-elevated: #1b1c4a;
+    --surface-sunken: #0f142e;
+    --surface-recessed: #0f142e;
+    --surface-overlay: #0a0f1f;
+    --surface-hover: rgba(255, 255, 255, 0.08);
+    --surface-selected: rgba(193, 82, 31, 0.20);
+    --surface-disabled: rgba(255, 255, 255, 0.04);
+
+    --text-primary: #f8fafc;
+    --text-secondary: #cbd5e1;
+    --text-muted: #94a3b8;
+    --text-disabled: #64748b;
+    --text-inverse: #12151a;
+    --text-link: #60a5fa;
+    --text-danger: #f3a29b;
+    --text-success: #c0d2bf;
+
+    --border-default: #2a3349;
+    --border-subtle: #1f2940;
+    --border-strong: #3a4661;
+    --border-hover: #4f6b52;
+    --border-focus: #60a5fa;
+    --border-danger: #f87171;
+    --divide-default: rgba(255, 255, 255, 0.10);
+
+    --control-surface: #14184b;
+    --control-hover: #1b1c4a;
+    --control-disabled: rgba(255, 255, 255, 0.04);
+
+    --nav-surface: #0b1026;
+    --nav-text: #f8fafc;
+    --nav-active: rgba(193, 82, 31, 0.20);
+    --nav-hover: rgba(255, 255, 255, 0.08);
+    --nav-border: #3a4661;
+
+    --table-header: #10152f;
+    --table-row: #14184b;
+    --table-hover: #1b1c4a;
+    --table-selected: rgba(193, 82, 31, 0.20);
+    --table-border: #2a3349;
+    --empty-text: #94a3b8;
+
+    --accent-primary: var(--color-rust);
+    --accent-primary-hover: var(--color-rust-hover);
+    --accent-primary-pressed: #7f3512;
+    --accent-secondary: #60a5fa;
+    --accent-secondary-hover: #3b82f6;
+    --accent-selection: rgba(193, 82, 31, 0.20);
+
+    --action-primary: #9c4017;
+    --action-primary-hover: #7f3512;
+    --action-primary-pressed: #68290e;
+
+    --status-success-background: rgba(79, 107, 82, 0.20);
+    --status-success-foreground: #b9ccb8;
+    --status-success-border: var(--color-moss);
+    --status-warning-background: rgba(201, 151, 44, 0.16);
+    --status-warning-foreground: #f4d88b;
+    --status-warning-border: var(--color-warning);
+    --status-danger-background: rgba(179, 38, 30, 0.18);
+    --status-danger-foreground: #f3a29b;
+    --status-danger-border: #ef4444;
+    --status-info-background: rgba(62, 107, 138, 0.20);
+    --status-info-foreground: #93c5fd;
+    --status-info-border: #60a5fa;
+}
+
+:root[data-theme="forest"] {
+    --surface-app: #e9efe9;
+    --surface-raised: #f4f8f4;
+    --surface-elevated: #fafcfa;
+    --surface-sunken: #dce6dc;
+    --surface-recessed: #dce6dc;
+    --surface-overlay: #f4f8f4;
+    --surface-hover: rgba(47, 107, 71, 0.08);
+    --surface-selected: #d6e6da;
+    --surface-disabled: #dce6dc;
+
+    --text-primary: #14241a;
+    --text-secondary: #43594b;
+    --text-muted: #5b7163;
+    --text-disabled: #8ea195;
+    --text-inverse: #f4f8f4;
+    --text-link: #2f6b47;
+
+    --border-default: #c7d6ca;
+    --border-subtle: #d9e4db;
+    --border-strong: #23382b;
+    --border-hover: #2f6b47;
+    --border-focus: #2f6b47;
+    --divide-default: #c7d6ca;
+
+    --control-surface: #f4f8f4;
+    --control-hover: #e1ebe2;
+    --control-disabled: #dce6dc;
+
+    --table-header: #e1ebe2;
+    --table-row: #f4f8f4;
+    --table-hover: #e8f0e9;
+    --table-selected: #d6e6da;
+    --table-border: #c7d6ca;
+    --empty-text: #5b7163;
+
+    --accent-primary: #2f6b47;
+    --accent-primary-hover: #245438;
+    --accent-primary-pressed: #1b402a;
+    --accent-selection: #d6e6da;
+
+    --action-primary: #2f6b47;
+    --action-primary-hover: #245438;
+    --action-primary-pressed: #1b402a;
+}
+
+:root[data-theme="slate"] {
+    --surface-app: #edf1f7;
+    --surface-raised: #f8fafc;
+    --surface-elevated: #ffffff;
+    --surface-sunken: #e2e8f0;
+    --surface-recessed: #e2e8f0;
+    --surface-overlay: #ffffff;
+    --surface-hover: rgba(37, 99, 235, 0.08);
+    --surface-selected: #dbeafe;
+    --surface-disabled: #e2e8f0;
+
+    --text-primary: #0f172a;
+    --text-secondary: #475569;
+    --text-muted: #64748b;
+    --text-disabled: #94a3b8;
+    --text-inverse: #f8fafc;
+    --text-link: #2563eb;
+
+    --border-default: #cbd5e1;
+    --border-subtle: #e2e8f0;
+    --border-strong: #1e293b;
+    --border-hover: #2563eb;
+    --border-focus: #2563eb;
+    --divide-default: #cbd5e1;
+
+    --control-surface: #f8fafc;
+    --control-hover: #e2e8f0;
+    --control-disabled: #e2e8f0;
+
+    --table-header: #e2e8f0;
+    --table-row: #f8fafc;
+    --table-hover: #f1f5f9;
+    --table-selected: #dbeafe;
+    --table-border: #cbd5e1;
+    --empty-text: #64748b;
+
+    --accent-primary: #2563eb;
+    --accent-primary-hover: #1d4ed8;
+    --accent-primary-pressed: #1e40af;
+    --accent-selection: #dbeafe;
+
+    --action-primary: #2563eb;
+    --action-primary-hover: #1d4ed8;
+    --action-primary-pressed: #1e40af;
+}
+
+/* Legacy aliases — kept so any old references to --rn-* still resolve. */
+:root {
+    --rn-ink: var(--color-ink);
+    --rn-paper: var(--color-paper);
+    --rn-rust: var(--color-rust);
+    --rn-moss: var(--color-moss);
+    --rn-line: var(--color-line-strong);
+}
+
+.font-display {
+    font-family: var(--font-display);
+}
+
+.font-ui {
+    font-family: var(--font-ui);
+}
